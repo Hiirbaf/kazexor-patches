@@ -10,3 +10,6 @@
   - `CapCutHookEngine.isPatchableBytecode()` strictly skips every `AccessFlags.NATIVE` method and avoids R8 single-letter method names, ensuring 100% safe DEX verification and zero JNI registration breakage.
 - **Side-by-Side Coexistence:**
   - Optional `Change package name (Side-by-side install)` rewrites `com.lemon.lvoverseas` → `com.lemon.lvoverseas.x0r` cleanly so users can run CapCut X0R alongside official stock CapCut without losing drafts or Play Store installs.
+- **Known Upstream Non-Root Anti-Repackaging Blocker (GitHub Issue #23):**
+  - On online launches of re-signed non-root CapCut `20.5.0` builds, ByteDance's native `libluster.so` (`CrackingInterceptor.intercept`) and `com.pgl.ssdk` on-disk APK signature verifier trigger `capcut://main/lynx?channel=image_lynx_global_unsafe_pkg_modal` (*"Safety notice: This version of the app is unsafe / Thông báo về tính an toàn"*).
+  - Because resolving that modal requires defeating ByteDance's native anti-tamper/DRM checks (`libluster.so`, `PGL`, `CrackingInterceptor`, `HiddenApiBypass`), KazeXor intentionally does **not** include anti-tamper cracking or entitlement-bypass patches. This limitation is documented honestly and tracked openly under Issue #23.

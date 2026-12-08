@@ -1,15 +1,18 @@
 {
-  "generated_at": "2026-12-08T11:23:00Z",
-  "gate": "scripts/localization_quality_gate.py --root . --strict",
   "status": "PASS",
-  "locale_count": 53,
-  "rtl_locales": ["ar", "fa", "he", "ur"],
-  "keys_per_locale": 192,
-  "total_verified_strings": 10176,
-  "threads_tsv_locales": 11,
-  "untranslated_english_ratio": 0.0,
-  "placeholder_parity_errors": 0,
-  "errors": 0,
-  "warnings": 0,
-  "wave_o_added_locales": ["sk", "sr", "my", "km", "lo", "ta", "te", "mr", "gu", "pa", "kn", "ml", "ne", "si", "am"]
+  "aurora_locales": 53,
+  "aurora_rtl_locales": [
+    "ar",
+    "fa",
+    "he",
+    "ur"
+  ],
+  "aurora_keys_per_locale": 192,
+  "aurora_total_strings": 10176,
+  "threads_tsv_files": 11,
+  "universal_deliverables": 14,
+  "verified_packs_sha256": 53,
+  "errors": [],
+  "warnings": [],
+  "generated_at": "2026-12-08T17:53:32Z"
 }

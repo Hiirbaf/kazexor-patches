@@ -258,6 +258,16 @@ projects under GPL-3.0:
     Facebook X0R Wave O zero-Redex feed, media, privacy, reels, stories, groups/marketplace,
     and UI customization superset expansion).
 
+- Wave R Overnight Master Consolidation, Bug Resolution & 1,600-Patch Milestone (GPL-3.0 attributions):
+  - SysAdminDoc/HushGram (@39ec39c, GPL-3.0: Reels Share button ClipsViewerConfig check and
+    recent-search truncation lift adapted with clean zero-Redex guards inside Instagram X0R's
+    Granular UFI button hider and Explore & search power tools).
+  - Clean-room KazeXor Wave R original innovations (+26 verified patches across Google Photos +6,
+    Tinder +5, CapCut +4, Chess.com +4, Spotify +4, and Netflix +3 Widevine-L1-safe browse
+    enhancements), plus shared D8 RETURN_VOID register-safety utility (ReturnVoidSafety.kt),
+    Zalo Issue #22 QuickCommentView.R6 ThreadLocal WeakRef fix & minSdk=32 update, and Threads
+    458+ playInternal & PermalinkScreenCoordinator compatibility hardening.
+
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
 are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,

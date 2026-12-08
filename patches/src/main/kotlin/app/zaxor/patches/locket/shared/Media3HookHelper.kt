@@ -11,6 +11,8 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.zaxor.patches.shared.insertSafeReturnVoidHook
+import app.zaxor.patches.shared.isParamRegisterClobbered
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -312,13 +314,19 @@ internal fun ensurePlayerViewTextureModeHooked() {
     }
     if (setPlayerMethod != null && !setPlayerMethod.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "onPlayerViewSetPlayer")) {
         val spInsns = setPlayerMethod.instructions
-        for (i in spInsns.indices.reversed()) {
-            if (spInsns[i].opcode == Opcode.RETURN_VOID) {
-                setPlayerMethod.addInstructions(
-                    i,
-                    "invoke-static/range { p0 .. p1 }, $LOCKET_VIDEO_HELPER_CLASS->onPlayerViewSetPlayer(Landroid/view/View;Ljava/lang/Object;)V",
-                )
-            }
+        if (spInsns.any { it.opcode == Opcode.RETURN_VOID } && !isParamRegisterClobbered(setPlayerMethod, 0, 1)) {
+            insertSafeReturnVoidHook(
+                setPlayerMethod,
+                "invoke-static/range { p0 .. p1 }, $LOCKET_VIDEO_HELPER_CLASS->onPlayerViewSetPlayer(Landroid/view/View;Ljava/lang/Object;)V",
+                "LocketPlayerViewSetPlayer",
+                0,
+                1,
+            )
+        } else {
+            setPlayerMethod.addInstructions(
+                0,
+                "invoke-static/range { p0 .. p1 }, $LOCKET_VIDEO_HELPER_CLASS->onPlayerViewSetPlayer(Landroid/view/View;Ljava/lang/Object;)V",
+            )
         }
     }
 }

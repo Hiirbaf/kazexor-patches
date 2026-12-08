@@ -64,6 +64,17 @@ public final class WallCommentPhotoPicker {
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     private static volatile WeakReference<Object> activeCommentViewRef = new WeakReference<>(null);
+    private static final ThreadLocal<PendingRoot> PENDING_ROOT = new ThreadLocal<>();
+
+    private static final class PendingRoot {
+        final WeakReference<Object> quickCommentViewRef;
+        final WeakReference<LinearLayout> rootRef;
+
+        PendingRoot(Object quickCommentView, LinearLayout root) {
+            this.quickCommentViewRef = new WeakReference<>(quickCommentView);
+            this.rootRef = new WeakReference<>(root);
+        }
+    }
 
     private WallCommentPhotoPicker() { }
 
@@ -81,6 +92,33 @@ public final class WallCommentPhotoPicker {
     public static boolean isEnabled(Context context) {
         if (context == null) return false;
         return ZaxorPrefs.bool(context, ZaxorPrefs.WALL_COMMENT_GOOGLE_PHOTOS, true);
+    }
+
+    /**
+     * Hooked at index 0 of {@code QuickCommentView.R6(LinearLayout)} before D8 register reuse can
+     * overwrite {@code p0}/{@code p1}, capturing verified parameter references on the current thread.
+     */
+    public static void rememberCommentRoot(Object quickCommentView, LinearLayout root) {
+        if (quickCommentView == null || root == null) {
+            PENDING_ROOT.remove();
+            return;
+        }
+        PENDING_ROOT.set(new PendingRoot(quickCommentView, root));
+    }
+
+    /**
+     * Zero-argument exit hook invoked at every {@code return-void} of {@code QuickCommentView.R6(LinearLayout)}.
+     * Immune to ART {@link VerifyError} from D8 reusing {@code p0} or {@code p1} for unrelated types (Issue #22).
+     */
+    public static void attachPending() {
+        PendingRoot pending = PENDING_ROOT.get();
+        PENDING_ROOT.remove();
+        if (pending == null) return;
+        Object qcv = pending.quickCommentViewRef.get();
+        LinearLayout root = pending.rootRef.get();
+        if (qcv != null && root != null) {
+            attachToQuickCommentView(qcv, root);
+        }
     }
 
     /**

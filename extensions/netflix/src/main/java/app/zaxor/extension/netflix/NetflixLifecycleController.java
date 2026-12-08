@@ -172,6 +172,7 @@ public final class NetflixLifecycleController implements Application.ActivityLif
     public void onActivityResumed(Activity activity) {
         NetflixAppLock.onActivityResumed(activity);
         applyRefreshRate(activity);
+        NetflixWaveRStudio.applyBrowseWindowTweaks(activity);
         syncPredictiveDoubleBack(activity);
         if (isPlayerActivity(activity)) {
             NetflixNoisyGuard.setPlayerForeground(!NetflixAppLock.isLocked());

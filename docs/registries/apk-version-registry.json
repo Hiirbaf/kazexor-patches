@@ -1,0 +1,362 @@
+{
+  "schema_version": 2,
+  "wave": "Wave R",
+  "generated_at": "2026-12-08T17:53:32Z",
+  "bundle_artifact": "patches-1.67.0.mpp",
+  "targets_verified": 17,
+  "targets_total": 17,
+  "unique_apps_verified": 15,
+  "total_dex_verified": 308,
+  "total_dex_checked": 308,
+  "targets": [
+    {
+      "key": "instagram_clone",
+      "app_id": "instagram",
+      "label": "Instagram 457.0.0.55.73 (Clone com.instagram.x0r)",
+      "package": "com.instagram.x0r",
+      "versionName": "457.0.0.55.73",
+      "versionCode": "386314341",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size_mb": 169.62,
+      "sha256": "85776831A37FA004011FB6B7264BD1937AF1ADE3ACD3EBCAD5B4149B9186C21A",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "36/36",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "discord_clone",
+      "app_id": "discord",
+      "label": "Discord 356.11 (Clone com.discord.x0r)",
+      "package": "com.discord.x0r",
+      "versionName": "356.11 - Stable",
+      "versionCode": "356011",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size_mb": 248.73,
+      "sha256": "ACC9400611A7C51510E1BA7F20A071B79213292DD7451DB6FB7C3073BFF008C2",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "5/5",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "messenger_clone",
+      "app_id": "messenger",
+      "label": "Messenger 589.0.0.118.98 (Clone com.facebook.orca.x0r)",
+      "package": "com.facebook.orca.x0r",
+      "versionName": "589.0.0.118.98",
+      "versionCode": "347826165",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size_mb": 114.7,
+      "sha256": "F2E9D91CF7512EE529FEBC89992779321340D17176E91B3D2A49001B3EA1C9FB",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "21/21",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "facebook_clone",
+      "app_id": "facebook",
+      "label": "Facebook 589.0.0.103.55 (Clone com.facebook.katana.x0r)",
+      "package": "com.facebook.katana.x0r",
+      "versionName": "589.0.0.103.55",
+      "versionCode": "707827228",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size_mb": 139.18,
+      "sha256": "820E7B1084A3FAECDBA255D7111E89EADB5E8A01738D65F18EB808868F3C3E68",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "36/36",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "locket",
+      "app_id": "locket",
+      "label": "Locket 1.247.3",
+      "package": "com.locket.Locket",
+      "versionName": "1.247.3",
+      "versionCode": "636",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "size_mb": 193.48,
+      "sha256": "58E37A78DF59A080658AB67DD6A1065D52EEBDF8CF335B51AF5BBBA29CC75425",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "7/7",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "zalo_clone",
+      "app_id": "zalo",
+      "label": "Zalo 26.12.01 (Clone com.zing.zalo.clone)",
+      "package": "com.zing.zalo.clone",
+      "versionName": "26.12.01",
+      "versionCode": "261201901",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a"
+      ],
+      "size_mb": 178.96,
+      "sha256": "2E2E910A67B232E48D8FF32DFC4883DA847B3B027683BACC803BEF30D3A81C73",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "8/8",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "maps_clone",
+      "app_id": "maps",
+      "label": "Google Maps 26.49.00 (Clone app.zaxor.android.apps.maps)",
+      "package": "app.zaxor.android.apps.maps",
+      "versionName": "26.49.00.1032234246",
+      "versionCode": "1068916962",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "size_mb": 267.43,
+      "sha256": "DC110222B467DA44F7081F5AB8BD004DC4FD9C36E0477D2DF1F57304E515A58C",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "14/14",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "soundcloud_clone",
+      "app_id": "soundcloud",
+      "label": "SoundCloud 2026.12.03-release (Clone)",
+      "package": "com.soundcloud.android.zaxor",
+      "versionName": "2026.12.03-release",
+      "versionCode": "384050",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size_mb": 54.34,
+      "sha256": "2E21B1A76C71EB582A86E3673E058D63882A17D857390FD44349E381B76747C4",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "12/12",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "threads_clone",
+      "app_id": "threads",
+      "label": "Threads 457.0.0.57.74 ARM64 (Clone com.instagram.barcelona.zaxor)",
+      "package": "com.instagram.barcelona.zaxor",
+      "versionName": "457.0.0.57.74",
+      "versionCode": "512708498",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size_mb": 162.21,
+      "sha256": "7BF78FA460BD19EBE9F9974BD756C55CF64A3355B3DFB6B59E4ED52FAB9FB65D",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "24/24",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "threads_x86_64",
+      "app_id": "threads",
+      "label": "Threads 457.0.0.57.74 x86_64 (Emulator)",
+      "package": "com.instagram.barcelona",
+      "versionName": "457.0.0.57.74",
+      "versionCode": "512708510",
+      "abis": [
+        "x86_64"
+      ],
+      "size_mb": 174.26,
+      "sha256": "E9ACDC98D1A420208FF24FB83C92416F289940CFB4962CDB34FD15FF16300CD5",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "24/24",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "netflix",
+      "app_id": "netflix",
+      "label": "Netflix 9.95.0",
+      "package": "com.netflix.mediaclient",
+      "versionName": "9.95.0 build 3 74918",
+      "versionCode": "74918",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size_mb": 62.39,
+      "sha256": "7ECC343F0B853AE40B7646700AB2DE15E46C1A49648744B60175AF7264CD42A3",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "8/8",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "spotify_clone",
+      "app_id": "spotify",
+      "label": "Spotify 9.2.6.2785 (Clone)",
+      "package": "com.spotify.music.x0r",
+      "versionName": "9.2.6.2785",
+      "versionCode": "149179431",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "size_mb": 156.02,
+      "sha256": "EA40C2D4CA99E9EE474C0A0002B8C6A0C602AF73EAE0677BFCE28C557CD40D77",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "16/16",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "chess_clone",
+      "app_id": "chess",
+      "label": "Chess.com 4.10.33-googleplay (Clone)",
+      "package": "com.chess.x0r",
+      "versionName": "4.10.33-googleplay",
+      "versionCode": "280151",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size_mb": 223.66,
+      "sha256": "77023A1C682CE40137B709FCA4DCF6325FA0F2BDD1B7DD142735F00C2427F6A9",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "10/10",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "capcut_clone",
+      "app_id": "capcut",
+      "label": "CapCut 20.5.0 (Clone com.lemon.lvoverseas.x0r)",
+      "package": "com.lemon.lvoverseas.x0r",
+      "versionName": "20.5.0",
+      "versionCode": "20501600",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a"
+      ],
+      "size_mb": 327.82,
+      "sha256": "66BB8B71557A4CE84902813A014D09DCB44B3AFCB879BD066CB6EC13E3941FD5",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "50/50",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "photos_clone",
+      "app_id": "photos",
+      "label": "Google Photos 8.3.0 (Clone com.google.android.apps.photos.x0r)",
+      "package": "com.google.android.apps.photos.x0r",
+      "versionName": "8.3.0.1035852144",
+      "versionCode": "52801740",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "size_mb": 216.5,
+      "sha256": "A3030E024FD5E57E64D735B6502CB50132293243ECEADC22837BC251685360B4",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "11/11",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "tinder_17461_clone",
+      "app_id": "tinder",
+      "label": "Tinder 17.46.1 (Clone com.tinder.x0r)",
+      "package": "com.tinder.x0r",
+      "versionName": "17.46.1",
+      "versionCode": "17460123",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size_mb": 93.07,
+      "sha256": "AD0528DA97D42EA3471C4718BBA5C4262E04CE63E8224D2B230D82B4039118CD",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "13/13",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    },
+    {
+      "key": "tinder_17450_compat",
+      "app_id": "tinder",
+      "label": "Tinder 17.45.0 (Compat)",
+      "package": "com.tinder",
+      "versionName": "17.45.0",
+      "versionCode": "17450019",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size_mb": 103.76,
+      "sha256": "FF661CF52333ABB825DBF17A3A145DB193EEE24B88D3D280D2CD6AFED8D7203D",
+      "morphe_validate_rc": 0,
+      "apksigner_v24_rc": 0,
+      "dex_verified": "13/13",
+      "aurora_markers": "6/6",
+      "added_forbidden_perms": [],
+      "verified": true
+    }
+  ],
+  "upstream_version_probes": [
+    {
+      "app": "Threads",
+      "package": "com.instagram.barcelona",
+      "probed_version": "458.0.0.54.164",
+      "current_supported_version": "457.0.0.57.74",
+      "status": "UPSTREAM_COMPOSE_MARKERS_STRIPPED",
+      "passed_patches": 45,
+      "failed_patches": 17,
+      "root_cause": "Meta stripped Jetpack Compose sourceInformation markers (PostDenseUfi.kt:*, PostVideo.kt:*, FocusedProfilePictureScreen, BarcelonaMainTabsScreen) in 458.0.0.54.164; upstream SysAdminDoc/HushThreads also pins 457.0.0.57.74. Wave R hardened playInternal D8 RETURN_VOID & dual PermalinkScreenCoordinator paths in preparation."
+    }
+  ]
+}

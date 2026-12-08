@@ -23,6 +23,8 @@ import app.zaxor.patches.netflix.shared.applyNetflixDefault
 import app.zaxor.patches.netflix.shared.ensureApplicationOnCreateHooked
 import app.zaxor.patches.netflix.shared.indexAfterSuperCall
 import app.zaxor.patches.netflix.shared.stringConstants
+import app.zaxor.patches.shared.insertSafeReturnVoidHook
+import app.zaxor.patches.shared.isParamRegisterClobbered
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
@@ -129,11 +131,16 @@ val netflixSettingsMenuPatch = bytecodePatch(
                     m.implementation != null
             } ?: return@classDefForEach
 
-            val insns = onViewCreated.implementation!!.instructions.toList()
-            val retIdx = insns.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-            if (retIdx >= 0) {
+            if (!isParamRegisterClobbered(onViewCreated, 1)) {
+                insertSafeReturnVoidHook(
+                    onViewCreated,
+                    "invoke-static/range {p1 .. p1}, $RUNTIME_CLASS->attachSettingsBanner(Landroid/view/View;)V",
+                    "NetflixSettingsMenuPatch",
+                    1,
+                )
+            } else {
                 onViewCreated.addInstruction(
-                    retIdx,
+                    0,
                     "invoke-static/range {p1 .. p1}, $RUNTIME_CLASS->attachSettingsBanner(Landroid/view/View;)V",
                 )
             }

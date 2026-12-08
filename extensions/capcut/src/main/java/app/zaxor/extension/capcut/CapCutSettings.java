@@ -39,6 +39,7 @@ public final class CapCutSettings {
     public static final String KEY_REAL_VERSION_CODE = "capcut_real_version_code";
     public static final String KEY_PILL_X = "capcut_pill_x";
     public static final String KEY_PILL_Y = "capcut_pill_y";
+    public static final String KEY_FONT_SCALE_PCT = "capcut_font_scale_pct";
 
     private static final String PREFIX_FEAT = "feat_";
     private static final String PREFIX_UNDO = "undo_";
@@ -253,6 +254,14 @@ public final class CapCutSettings {
 
     public static void setLoudnessMb(int mb) {
         putInt(KEY_LOUDNESS_MB, clamp(mb, 0, 900));
+    }
+
+    public static int getFontScalePct() {
+        return clamp(getInt(KEY_FONT_SCALE_PCT, 100), 85, 125);
+    }
+
+    public static void setFontScalePct(int pct) {
+        putInt(KEY_FONT_SCALE_PCT, clamp(pct, 85, 125));
     }
 
     public static int getRealVersionCode() {

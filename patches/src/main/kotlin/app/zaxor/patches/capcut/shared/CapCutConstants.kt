@@ -82,8 +82,10 @@ internal object CapCutFeatureId {
     const val FRAMING_SAFE_ZONE_GRID = "framing_safe_zone_grid"
     const val DEFAULT_STARTUP_EDIT_TAB = "default_startup_edit_tab"
     const val CLEAN_HOME_BADGES = "clean_home_badges"
+    const val MONOCHROME_LUMA_CHECK = "monochrome_luma_check"
+    const val CUSTOM_UI_FONT_SCALE = "custom_ui_font_scale"
 
-    // Drafts, Projects & Storage (10)
+    // Drafts, Projects & Storage (11)
     const val PROJECT_NOTES_VAULT = "project_notes_vault"
     const val DRAFT_METADATA_INSPECTOR = "draft_metadata_inspector"
     const val SAFE_DRAFT_BACKUP_EXPORT = "safe_draft_backup_export"
@@ -94,6 +96,7 @@ internal object CapCutFeatureId {
     const val EDIT_SESSION_TIMER = "edit_session_timer"
     const val REMOVE_EXTRA_LANGUAGE_ASSETS = "remove_extra_language_assets"
     const val REMOVE_UNUSED_AD_NATIVE_LIB = "remove_unused_ad_native_lib"
+    const val RENDER_SESSION_LEDGER = "render_session_ledger"
 
     // Audio, Playback & Monitoring (5)
     const val HEADPHONE_DISCONNECT_AUTOPAUSE = "headphone_disconnect_autopause"
@@ -112,6 +115,7 @@ internal object CapCutFeatureId {
     const val SANITIZE_SHARED_LINKS = "sanitize_shared_links"
     const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
     const val PRIVACY_RECENTS_SHIELD = "privacy_recents_shield"
+    const val PER_APP_PROXY_ROUTER = "per_app_proxy_router"
 
     // System, Diagnostics & Coexistence (7)
     const val SUPPRESS_FORCED_UPDATE_POPUPS = "suppress_forced_update_popups"
@@ -166,5 +170,9 @@ internal object CapCutFeatureId {
         DISABLE_PLAY_AUTO_UPDATES,
         CUSTOM_LAUNCHER_APP_NAME,
         CHANGE_PACKAGE_NAME,
+        MONOCHROME_LUMA_CHECK,
+        CUSTOM_UI_FONT_SCALE,
+        RENDER_SESSION_LEDGER,
+        PER_APP_PROXY_ROUTER,
     )
 }

@@ -1,22 +1,102 @@
 {
-  "generated_at": "2026-12-08T12:15:00Z",
+  "schema_version": 2,
+  "wave": "Wave R",
+  "generated_at": "2026-12-08T17:53:32Z",
   "repository": "k4z3x0r/kazexor-patches",
   "total_issues_audited": 13,
   "open_issues": 10,
   "closed_issues": 3,
   "issues": [
-    {"number": 20, "state": "OPEN", "title": "feat: Thêm tùy chọn mở Google Photos bên cạnh thư viện mặc định khi bình luận bài viết trên tường nhà Zalo", "status": "IMPLEMENTED_IN_8477DFD", "evidence": "Commit 8477dfd implemented Wall comment Google Photos picker alongside Mini Chat touch-blocking repair; verified in Wave O Zalo 26.12.01 build."},
-    {"number": 19, "state": "OPEN", "title": "bug: App nhận diện đúng tên nhạc nhưng play sai bài nhạc, một số bài nhạc không hỗ trợ xem nhanh trên locket", "status": "FIXED_AND_VERIFIED_WAVE_N_O", "evidence": "Strict title+artist+Vietnam storefront matching in LocketLiveMusicReader; awaiting user confirmation to close."},
-    {"number": 18, "state": "OPEN", "title": "[Crash] during lichess analysis", "status": "FIXED_AND_VERIFIED_V1471_WAVE_N", "evidence": "ArrowsBar.readState() verified present & non-crashing across Chess 4.10.33 Wave N/O builds; awaiting user confirmation to close."},
-    {"number": 16, "state": "OPEN", "title": "bug: messenger bug", "status": "FIXED_AND_VERIFIED_WAVE_N_O", "evidence": "Messenger local read-state bytecode/liveness/coordinator hardening + Wave O Mini Chat overlay touch-blocking repair."},
-    {"number": 15, "state": "CLOSED", "title": "bug: InstaX0R (v457.0.0.55.73) crashes immediately on startup", "status": "CLOSED_VERIFIED", "evidence": "Fixed WaitingForStringsActivity labelRes=0 and feed JSON String register mismatch; confirmed 240/240 Wave O pass."},
-    {"number": 14, "state": "CLOSED", "title": "Turkish language support", "status": "CLOSED_VERIFIED", "evidence": "Native Turkish + 53 global locales (4 RTL) verified via localization_quality_gate.py --strict."},
-    {"number": 12, "state": "OPEN", "title": "Bug: app respond slow and not get music from yt music", "status": "FIXED_AND_VERIFIED_WAVE_H_N", "evidence": "Relocated CopyTextPatch off DynamicAnimatedText and added non-root LocketMediaListenerService + LocketLiveMusicReader."},
-    {"number": 11, "state": "CLOSED", "title": "bug: Error on patch with one ui 9", "status": "CLOSED_VERIFIED", "evidence": "Verified on Samsung Galaxy S23+ Android 17 (API 37) + AuroraGraphics GPU blur probe."},
-    {"number": 9, "state": "OPEN", "title": "bug: Google map không load dữ liệu", "status": "MITIGATED_DOCUMENTED_WAVE_H_J", "evidence": "Exact MicroG-RE 7.5 OAuth/Privacy guidance wired into MicroG.java & ZaloMicroGSupport.java."},
-    {"number": 8, "state": "OPEN", "title": "[Crash]", "status": "AWAITING_USER_LOG_AURORA_SUPPORT_CENTER", "evidence": "Empty crash template; Aurora X0R v3.5 Smart Support Center adds redacted Error History & API 30+ ApplicationExitInfo export."},
-    {"number": 7, "state": "OPEN", "title": "[Crash]", "status": "AWAITING_USER_LOG_AURORA_SUPPORT_CENTER", "evidence": "Empty crash template; Aurora X0R v3.5 Smart Support Center adds redacted Error History & API 30+ ApplicationExitInfo export."},
-    {"number": 6, "state": "OPEN", "title": "bug: Call recording caused random forced close", "status": "FIXED_AND_LOCKED_BY_SYNC_TEST", "evidence": "Fixed in Zalo Wave 11 & locked by ZaloExtensionSyncTest."},
-    {"number": 5, "state": "OPEN", "title": "bug: can log in", "status": "MITIGATED_AND_HARDENED", "evidence": "Meta coexistence & signature trust recovery verified across Messenger/Facebook/Instagram Wave M/N/O builds."}
+    {
+      "number": 20,
+      "state": "OPEN",
+      "title": "feat: Thêm tùy chọn mở Google Photos bên cạnh thư viện mặc định khi bình luận bài viết trên tường nhà Zalo",
+      "status": "IMPLEMENTED_IN_8477DFD",
+      "evidence": "Commit 8477dfd implemented Wall comment Google Photos picker alongside Mini Chat touch-blocking repair; verified in Wave O Zalo 26.12.01 build."
+    },
+    {
+      "number": 19,
+      "state": "OPEN",
+      "title": "bug: App nhận diện đúng tên nhạc nhưng play sai bài nhạc, một số bài nhạc không hỗ trợ xem nhanh trên locket",
+      "status": "FIXED_AND_VERIFIED_WAVE_N_O",
+      "evidence": "Strict title+artist+Vietnam storefront matching in LocketLiveMusicReader; awaiting user confirmation to close."
+    },
+    {
+      "number": 18,
+      "state": "OPEN",
+      "title": "[Crash] during lichess analysis",
+      "status": "FIXED_AND_VERIFIED_V1471_WAVE_N",
+      "evidence": "ArrowsBar.readState() verified present & non-crashing across Chess 4.10.33 Wave N/O builds; awaiting user confirmation to close."
+    },
+    {
+      "number": 16,
+      "state": "OPEN",
+      "title": "bug: messenger bug",
+      "status": "FIXED_AND_VERIFIED_WAVE_N_O",
+      "evidence": "Messenger local read-state bytecode/liveness/coordinator hardening + Wave O Mini Chat overlay touch-blocking repair."
+    },
+    {
+      "number": 15,
+      "state": "CLOSED",
+      "title": "bug: InstaX0R (v457.0.0.55.73) crashes immediately on startup",
+      "status": "CLOSED_VERIFIED",
+      "evidence": "Fixed WaitingForStringsActivity labelRes=0 and feed JSON String register mismatch; confirmed 240/240 Wave O pass."
+    },
+    {
+      "number": 14,
+      "state": "CLOSED",
+      "title": "Turkish language support",
+      "status": "CLOSED_VERIFIED",
+      "evidence": "Native Turkish + 53 global locales (4 RTL) verified via localization_quality_gate.py --strict."
+    },
+    {
+      "number": 12,
+      "state": "OPEN",
+      "title": "Bug: app respond slow and not get music from yt music",
+      "status": "FIXED_AND_VERIFIED_WAVE_H_N",
+      "evidence": "Relocated CopyTextPatch off DynamicAnimatedText and added non-root LocketMediaListenerService + LocketLiveMusicReader."
+    },
+    {
+      "number": 11,
+      "state": "CLOSED",
+      "title": "bug: Error on patch with one ui 9",
+      "status": "CLOSED_VERIFIED",
+      "evidence": "Verified on Samsung Galaxy S23+ Android 17 (API 37) + AuroraGraphics GPU blur probe."
+    },
+    {
+      "number": 9,
+      "state": "OPEN",
+      "title": "bug: Google map không load dữ liệu",
+      "status": "MITIGATED_DOCUMENTED_WAVE_H_J",
+      "evidence": "Exact MicroG-RE 7.5 OAuth/Privacy guidance wired into MicroG.java & ZaloMicroGSupport.java."
+    },
+    {
+      "number": 8,
+      "state": "OPEN",
+      "title": "[Crash]",
+      "status": "AWAITING_USER_LOG_AURORA_SUPPORT_CENTER",
+      "evidence": "Empty crash template; Aurora X0R v3.5 Smart Support Center adds redacted Error History & API 30+ ApplicationExitInfo export."
+    },
+    {
+      "number": 7,
+      "state": "OPEN",
+      "title": "[Crash]",
+      "status": "AWAITING_USER_LOG_AURORA_SUPPORT_CENTER",
+      "evidence": "Empty crash template; Aurora X0R v3.5 Smart Support Center adds redacted Error History & API 30+ ApplicationExitInfo export."
+    },
+    {
+      "number": 6,
+      "state": "OPEN",
+      "title": "bug: Call recording caused random forced close",
+      "status": "FIXED_AND_LOCKED_BY_SYNC_TEST",
+      "evidence": "Fixed in Zalo Wave 11 & locked by ZaloExtensionSyncTest."
+    },
+    {
+      "number": 5,
+      "state": "OPEN",
+      "title": "bug: can log in",
+      "status": "MITIGATED_AND_HARDENED",
+      "evidence": "Meta coexistence & signature trust recovery verified across Messenger/Facebook/Instagram Wave M/N/O builds."
+    }
   ]
 }

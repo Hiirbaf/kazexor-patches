@@ -41,6 +41,8 @@ public final class PhotosSettings {
     public static final String KEY_AI_MODELS_BYPASS_MODE = "photos_ai_models_bypass_mode";
     public static final String KEY_BRANDING_STYLE = "photos_branding_style";
     public static final String KEY_SPOOF_PROFILE = "photos_spoof_profile";
+    public static final String KEY_ORIENTATION_MODE = "photos_orientation_mode";
+    public static final String KEY_FONT_SCALE_PCT = "photos_font_scale_pct";
 
     // Security keys strictly excluded from JSON export/import & preserved across reset/profiles.
     private static final Set<String> NON_EXPORTABLE_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
@@ -62,7 +64,9 @@ public final class PhotosSettings {
             KEY_VIEWER_BRIGHTNESS_PCT,
             KEY_DIMMER_INTENSITY_PCT,
             KEY_PILL_X,
-            KEY_PILL_Y
+            KEY_PILL_Y,
+            KEY_FONT_SCALE_PCT,
+            PhotosSessionGuard.KEY_REMINDER_MIN
     )));
     private static final Set<String> EXPORTABLE_STRING_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             KEY_LANGUAGE,
@@ -70,6 +74,7 @@ public final class PhotosSettings {
             KEY_AI_MODELS_BYPASS_MODE,
             KEY_BRANDING_STYLE,
             KEY_SPOOF_PROFILE,
+            KEY_ORIENTATION_MODE,
             PhotosTimelineFilter.KEY_MODE,
             PhotosTimelineFilter.KEY_FOLDERS,
             PhotosPhenotypeManager.KEY_PRESET
@@ -116,6 +121,40 @@ public final class PhotosSettings {
             Context app = context.getApplicationContext();
             prefs = (app != null ? app : context).getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         } catch (Throwable ignored) {
+        }
+    }
+
+    public static String getOrientationMode() {
+        SharedPreferences sp = prefs;
+        String val = sp != null ? sp.getString(KEY_ORIENTATION_MODE, "auto") : "auto";
+        if (val == null) return "auto";
+        String n = val.trim().toLowerCase(java.util.Locale.ROOT);
+        if ("portrait".equals(n) || "landscape".equals(n) || "sensor_landscape".equals(n)) return n;
+        return "auto";
+    }
+
+    public static void setOrientationMode(String mode) {
+        String n = "auto";
+        if (mode != null) {
+            String s = mode.trim().toLowerCase(java.util.Locale.ROOT);
+            if ("portrait".equals(s) || "landscape".equals(s) || "sensor_landscape".equals(s)) n = s;
+        }
+        SharedPreferences sp = prefs;
+        if (sp != null) {
+            sp.edit().putString(KEY_ORIENTATION_MODE, n).apply();
+        }
+    }
+
+    public static int getFontScalePct() {
+        SharedPreferences sp = prefs;
+        int raw = sp != null ? sp.getInt(KEY_FONT_SCALE_PCT, 100) : 100;
+        return clamp(raw, 85, 130);
+    }
+
+    public static void setFontScalePct(int pct) {
+        SharedPreferences sp = prefs;
+        if (sp != null) {
+            sp.edit().putInt(KEY_FONT_SCALE_PCT, clamp(pct, 85, 130)).apply();
         }
     }
 
@@ -544,6 +583,8 @@ public final class PhotosSettings {
                             if (KEY_VIEWER_BRIGHTNESS_PCT.equals(k)) n = clamp(n, 40, 100);
                             else if (KEY_DIMMER_INTENSITY_PCT.equals(k)) n = clamp(n, 0, 65);
                             else if (KEY_PILL_X.equals(k) || KEY_PILL_Y.equals(k)) n = clamp(n, 0, 10000);
+                            else if (KEY_FONT_SCALE_PCT.equals(k)) n = clamp(n, 85, 130);
+                            else if (PhotosSessionGuard.KEY_REMINDER_MIN.equals(k)) n = clamp(n, 5, 180);
                             ed.putInt(k, n);
                         }
                     }
@@ -591,6 +632,11 @@ public final class PhotosSettings {
                                 ed.putString(k, sv.trim());
                             } else if (PhotosPhenotypeManager.KEY_PRESET.equals(k)) {
                                 ed.putString(k, PhotosPhenotypeManager.normalizePreset(sv));
+                            } else if (KEY_ORIENTATION_MODE.equals(k)) {
+                                String om = sv.trim().toLowerCase(java.util.Locale.ROOT);
+                                if ("auto".equals(om) || "portrait".equals(om) || "landscape".equals(om) || "sensor_landscape".equals(om)) {
+                                    ed.putString(k, om);
+                                }
                             }
                         }
                     }
@@ -611,6 +657,7 @@ public final class PhotosSettings {
         lastProfileUndoSnapshot = null;
         PhotosPhenotypeManager.resetForTesting();
         PhotosToolkit.resetForTesting();
+        PhotosSessionGuard.resetForTesting();
     }
 
     private static int clamp(int v, int min, int max) {

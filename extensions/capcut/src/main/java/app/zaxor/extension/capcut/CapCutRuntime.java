@@ -35,6 +35,7 @@ public final class CapCutRuntime {
         if (app == null || !INITIALIZED.compareAndSet(false, true)) return;
         CapCutSettings.init(app);
         CapCutLogger.init(app);
+        CapCutProxyRouter.applyIfConfigured();
         CapCutAudioController.registerNoisyReceiver(app);
         CapCutDraftManager.ensureNoMediaGuards(app);
 

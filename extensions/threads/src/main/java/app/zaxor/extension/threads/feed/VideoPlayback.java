@@ -10,6 +10,8 @@ import app.zaxor.extension.threads.shared.Utils;
 import app.zaxor.extension.threads.shared.diagnostics.HookStatus;
 import app.zaxor.extension.threads.shared.settings.StringSetting;
 
+import java.lang.ref.WeakReference;
+
 /**
  * Custom video playback speed controller (0.5x to 2.0x) for Threads' HeroServicePlayer and HeroManager.
  */
@@ -19,6 +21,7 @@ public final class VideoPlayback {
 
     private static final float MIN_SPEED = 0.5f;
     private static final float MAX_SPEED = 2.0f;
+    private static final ThreadLocal<WeakReference<Object>> PENDING_PLAY_INTERNAL = new ThreadLocal<>();
 
     private VideoPlayback() {
     }
@@ -61,6 +64,29 @@ public final class VideoPlayback {
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.VIDEO_PLAYBACK_SPEED, "resolveSpeed", t);
             return requested;
+        }
+    }
+
+    /**
+     * Captures the HeroServicePlayer instance at playInternal entry so RETURN_VOID exit hooks stay
+     * immune to D8/R8 parameter-register clobbering across Threads 457 and 458+.
+     */
+    public static void rememberPlayInternal(Object heroServicePlayer) {
+        if (heroServicePlayer == null) {
+            PENDING_PLAY_INTERNAL.remove();
+            return;
+        }
+        PENDING_PLAY_INTERNAL.set(new WeakReference<>(heroServicePlayer));
+    }
+
+    /** Zero-argument exit hook paired with {@link #rememberPlayInternal(Object)}. */
+    public static void onPlayInternalPending() {
+        WeakReference<Object> ref = PENDING_PLAY_INTERNAL.get();
+        PENDING_PLAY_INTERNAL.remove();
+        if (ref == null) return;
+        Object player = ref.get();
+        if (player != null) {
+            onPlayInternal(player);
         }
     }
 

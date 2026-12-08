@@ -44,6 +44,15 @@ public class WallCommentPhotoPickerTest {
     }
 
     @Test
+    public void rememberAndAttachPendingHandlesNullAndClearsThreadLocalSafely() {
+        WallCommentPhotoPicker.rememberCommentRoot(null, null);
+        WallCommentPhotoPicker.attachPending();
+        WallCommentPhotoPicker.rememberCommentRoot(new Object(), null);
+        WallCommentPhotoPicker.attachPending();
+        WallCommentPhotoPicker.attachPending();
+    }
+
+    @Test
     public void cleanupStaleTempFilesOnlyDeletesExpiredZaxorCommentFiles() throws Exception {
         File dir = Files.createTempDirectory("zaxor_wall_cmt_test").toFile();
         try {

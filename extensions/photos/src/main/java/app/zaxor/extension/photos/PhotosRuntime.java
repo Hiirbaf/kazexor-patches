@@ -48,6 +48,7 @@ public final class PhotosRuntime {
         PhotosSettings.init(app);
         PhotosAppLock.init(app);
         PhotosLogger.init(app);
+        PhotosProxyRouter.applyIfConfigured();
 
         if (PhotosSettings.isFeatureActive(PhotosPatchFeature.CRASH_HANDLER_LOGS)) {
             PhotosLogger.installCrashHandler(app);
@@ -158,6 +159,7 @@ public final class PhotosRuntime {
             public void onActivityStarted(Activity activity) {
                 if (STARTED_ACTIVITIES.getAndIncrement() == 0) {
                     PhotosAppLock.onAppForegrounded();
+                    PhotosSessionGuard.onForegrounded(activity);
                 }
                 topActivity = new WeakReference<>(activity);
                 if (!(activity instanceof PhotosSettingsActivity)) {
@@ -204,6 +206,7 @@ public final class PhotosRuntime {
                 }
                 if (remaining == 0 && !activity.isChangingConfigurations()) {
                     PhotosAppLock.onAppBackgrounded();
+                    PhotosSessionGuard.onBackgrounded();
                 }
             }
 

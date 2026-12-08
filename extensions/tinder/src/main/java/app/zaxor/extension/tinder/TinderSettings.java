@@ -32,6 +32,8 @@ public final class TinderSettings {
     public static final String KEY_PILL_Y = "tinder_pill_y";
     public static final String KEY_REAL_VERSION_CODE = "tinder_real_version_code";
     public static final String KEY_RECENTS_WITH_LOCK = "tinder_lock_recents_shield";
+    public static final String KEY_BRIGHTNESS_PCT = "tinder_brightness_pct";
+    public static final String KEY_FONT_SCALE_PCT = "tinder_font_scale_pct";
 
     // Security keys strictly EXCLUDED from JSON backup/restore and Quick Profiles Undo
     public static final String KEY_PIN_HASH = "tinder_applock_pin_hash";
@@ -236,6 +238,32 @@ public final class TinderSettings {
         SharedPreferences p = prefs;
         if (p != null) {
             p.edit().putInt(KEY_ORIENTATION_MODE, clamped).commit();
+        }
+    }
+
+    public static int getBrightnessPct() {
+        SharedPreferences p = prefs;
+        int raw = p != null ? p.getInt(KEY_BRIGHTNESS_PCT, 88) : 88;
+        return Math.max(50, Math.min(100, raw));
+    }
+
+    public static void setBrightnessPct(int pct) {
+        SharedPreferences p = prefs;
+        if (p != null) {
+            p.edit().putInt(KEY_BRIGHTNESS_PCT, Math.max(50, Math.min(100, pct))).commit();
+        }
+    }
+
+    public static int getFontScalePct() {
+        SharedPreferences p = prefs;
+        int raw = p != null ? p.getInt(KEY_FONT_SCALE_PCT, 100) : 100;
+        return Math.max(85, Math.min(130, raw));
+    }
+
+    public static void setFontScalePct(int pct) {
+        SharedPreferences p = prefs;
+        if (p != null) {
+            p.edit().putInt(KEY_FONT_SCALE_PCT, Math.max(85, Math.min(130, pct))).commit();
         }
     }
 

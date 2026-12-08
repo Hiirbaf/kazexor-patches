@@ -97,8 +97,9 @@ internal object TinderFeatureId {
     const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
     const val PRIVACY_RECENTS_SHIELD = "privacy_recents_shield"
     const val DOUBLE_BACK_EXIT = "double_back_exit"
+    const val PER_APP_PROXY_ROUTER = "per_app_proxy_router"
 
-    // Interface & System (13)
+    // Interface & System (17)
     const val FIX_WEBVIEW_PRECONNECT = "fix_webview_preconnect"
     const val SPOOF_SIGNATURE = "spoof_signature"
     const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
@@ -112,4 +113,8 @@ internal object TinderFeatureId {
     const val CUSTOM_APP_NAME = "custom_app_name"
     const val CHANGE_PACKAGE_NAME = "change_package_name"
     const val DISABLE_PLAY_AUTO_UPDATES = "disable_play_auto_updates"
+    const val GRAYSCALE_MINDFUL_MODE = "grayscale_mindful_mode"
+    const val OUTDOOR_CARD_BRIGHTNESS = "outdoor_card_brightness"
+    const val CUSTOM_UI_FONT_SCALE = "custom_ui_font_scale"
+    const val STORAGE_CACHE_CLEANER = "storage_cache_cleaner"
 }

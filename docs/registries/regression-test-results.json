@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "wave": "Wave R",
+  "generated_at": "2026-12-08T17:53:32Z",
+  "status": "PASS",
+  "suites": [
+    {
+      "id": "REG-ZALO-22",
+      "name": "WallCommentPhotoPickerTest + Zalo 26.12.01 minSdk=32",
+      "status": "PASS",
+      "evidence": "QuickCommentView.R6 ThreadLocal WeakRef capture prevents D8 RETURN_VOID VerifyError; 8/8 DEX dexdump PASS"
+    },
+    {
+      "id": "REG-D8-RET",
+      "name": "ReturnVoidSafetyTest (Netflix, Messenger x2, Discord, Locket)",
+      "status": "PASS",
+      "evidence": "Shared ReturnVoidSafety.kt guards parameter register clobbering across 5 RETURN_VOID hooks"
+    },
+    {
+      "id": "REG-THR-458",
+      "name": "Threads playInternal D8 Guard + Dual PermalinkScreenCoordinator",
+      "status": "PASS",
+      "evidence": "Zero-arg ThreadLocal onPlayInternalPending() + 24/24 DEX verified on Threads 457 ARM64 & x86_64"
+    },
+    {
+      "id": "REG-MINICHAT",
+      "name": "Zalo & Messenger Mini Chat Touch Modality Audit",
+      "status": "PASS",
+      "evidence": "0 touch_modal_blockers, 0 fatals across Wave R builds"
+    },
+    {
+      "id": "REG-CAPCUT-POL",
+      "name": "CapCutExtensionSyncTest Policy & Zero-Entitlement Gate",
+      "status": "PASS",
+      "evidence": "Strictly forbids anti-tamper/PGL/VIP bypass tokens; 50/50 DEX verified"
+    },
+    {
+      "id": "REG-NETFLIX-L1",
+      "name": "NetflixWaveRStudioTest Widevine L1 PlayerActivity Isolation",
+      "status": "PASS",
+      "evidence": "Grayscale & font scale strictly disabled on PlayerActivity; DRM/offline cache paths protected"
+    },
+    {
+      "id": "REG-CHESS-FP",
+      "name": "ChessWaveRStudioTest + ChessExtensionSyncTest Fair-Play Gate",
+      "status": "PASS",
+      "evidence": "Zero online-game assist; LAN sf-bridge localhost/RFC1918 proxy bypass preserved"
+    },
+    {
+      "id": "REG-SPOTIFY-DRM",
+      "name": "SpotifyWaveRStudioTest + SpotifyExtensionSyncTest Zero-DRM Gate",
+      "status": "PASS",
+      "evidence": "65 kt files 1:1 synced; zero DRM/paywall/ad-bypass"
+    }
+  ]
+}

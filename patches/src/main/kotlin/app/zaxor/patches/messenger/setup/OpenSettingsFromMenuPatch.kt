@@ -18,6 +18,8 @@ import app.zaxor.patches.messenger.shared.MessengerFeatureId
 import app.zaxor.patches.messenger.shared.hookId
 import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
 import app.zaxor.patches.messenger.shared.stringConstants
+import app.zaxor.patches.shared.insertSafeReturnVoidHook
+import app.zaxor.patches.shared.isParamRegisterClobbered
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 
@@ -53,10 +55,16 @@ val openSettingsFromMenuPatch = bytecodePatch(
         }
         for ((clsType, methodId) in targets) {
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
-            val code = m.implementation!!.instructions.toList()
-            for (retIdx in code.indices.filter { code[it].opcode == Opcode.RETURN_VOID }.sortedDescending()) {
+            if (!isParamRegisterClobbered(m, 1)) {
+                insertSafeReturnVoidHook(
+                    m,
+                    "invoke-static/range {p1 .. p1}, $MEDIA_MENUS_CLASS->onLogoLongPressed(Landroid/content/Context;)V",
+                    "MessengerOpenSettingsFromMenu",
+                    1,
+                )
+            } else {
                 m.addInstruction(
-                    retIdx,
+                    0,
                     "invoke-static/range {p1 .. p1}, $MEDIA_MENUS_CLASS->onLogoLongPressed(Landroid/content/Context;)V",
                 )
             }

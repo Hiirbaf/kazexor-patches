@@ -50,6 +50,7 @@ public final class TinderRuntime {
         TinderSwipeStats.init(app);
         TinderVaultStore.init(app);
         TinderLogger.init(app);
+        TinderProxyRouter.applyIfConfigured();
 
         if (TinderSettings.isFeatureActive(TinderPatchFeature.CRASH_HANDLER_LOGS)) {
             TinderLogger.installCrashHandler(app);

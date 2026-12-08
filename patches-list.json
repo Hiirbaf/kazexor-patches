@@ -1091,7 +1091,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -5118,7 +5118,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -6568,6 +6568,62 @@
       "options": []
     },
     {
+      "name": "B&W luminance contrast check mode",
+      "description": "Applies a hardware-accelerated grayscale filter inside Editor and Preview screens to inspect exposure balance and luminance contrast (never baked into exports).",
+      "default": false,
+      "category": "Timeline & Editing",
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (44 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (53 languages + 4 RTL), 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector & ZIP Backup, Projects-protected Cache Cleaner, .nomedia guard, pre-export Storage & Thermal monitors, headphone auto-pause, ear-health & loudness audio monitor, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "BYD EV battery & range on navigation card",
       "description": "Optional: appends your BYD EV's live battery percentage and remaining electric range (from byd-open-remote) to the navigation card status line on phone and Android Auto. Toggleable in Customization.",
       "default": false,
@@ -7741,7 +7797,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -8342,7 +8398,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -8501,7 +8557,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -8918,7 +8974,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -9849,7 +9905,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -10055,7 +10111,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -10147,7 +10203,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -10492,7 +10548,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -11068,7 +11124,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -11743,7 +11799,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -11927,7 +11983,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -12518,7 +12574,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -12552,7 +12608,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -12691,7 +12747,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -12817,7 +12873,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -12888,7 +12944,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -12922,7 +12978,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -13326,7 +13382,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -13492,7 +13548,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -14085,7 +14141,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -14554,7 +14610,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -14672,7 +14728,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -14854,7 +14910,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -14964,7 +15020,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -15072,7 +15128,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -15143,7 +15199,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -16270,6 +16326,46 @@
     },
     {
       "name": "Custom UI font scale",
+      "description": "Scales Google Photos interface text cleanly between 85% and 130% without altering system-wide font size.",
+      "default": false,
+      "category": "Viewer & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.photos",
+          "name": "Google Photos",
+          "description": "Customize Google Photos with Photos X0R (Aurora X0R v2): Hide AI/Gemini/Ask Photos, Hide Google One/Storage/Memories/Print promos, Remove Telemetry (Firebase/Clearcut/Primes/Surveys/GrowthKit), Only DCIM/Camera counts as Camera, DCIM Backup Control, Independent Media Scanner, AMOLED Pure Black, Viewer Brightness Boost, 120Hz, OLED Night Dimmer, Lossless EXIF/GPS Scrubber, Share Link Sanitizer, Biometric/PIN App Lock, Recents Shield, MicroG-RE Support, and Side-by-Side Clone (100% non-root, zero paid-storage spoofing).",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6",
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.3.0.1035852144",
+              "versionCodes": {
+                "ARM64_V8A": 52801740,
+                "X86_64": 52801740
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Custom UI font scale",
       "description": "Applies an independent UI font scale (80% to 135%) inside Threads without altering Android system font size. Starts off in Threads X0R settings > Appearance.",
       "default": true,
       "category": "Interface",
@@ -16306,6 +16402,53 @@
       "options": []
     },
     {
+      "name": "Custom UI font scale",
+      "description": "Scales Tinder bio and chat typography between 85% and 130% without modifying Android system-wide font size.",
+      "default": false,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.46.1",
+              "versionCodes": {
+                "ARM64_V8A": 17460123
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Custom UI font scale & high-contrast coordinates",
       "description": "Independent UI typography scaling (85%–135%) across both Compose and XML views plus high-contrast board coordinate labels.",
       "default": true,
@@ -16334,6 +16477,218 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Custom UI font scale for browse cards",
+      "description": "Scales Netflix browse typography from 85% to 125% for easier readability or denser title rows, strictly skipping PlayerActivity so subtitle layout and DRM video surfaces remain untouched. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Appearance & Categories",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.96.0 build 10 74962",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.96.0 build 7 74946",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74917",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74836",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74898",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74889",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 7 74878",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74833",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74752",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.1 build 12 74736",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74793",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74712",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.89.0 build 14 74684",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.88.0 build 7 74729",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Custom UI font scale for dense timelines",
+      "description": "Scales CapCut interface typography between 85% and 125% for cleaner multi-track labels on compact screens without changing system font settings.",
+      "default": false,
+      "category": "Timeline & Editing",
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (44 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (53 languages + 4 RTL), 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector & ZIP Backup, Projects-protected Cache Cleaner, .nomedia guard, pre-export Storage & Thermal monitors, headphone auto-pause, ear-health & loudness audio monitor, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -16436,7 +16791,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -16561,7 +16916,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -16595,7 +16950,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -17325,7 +17680,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -17359,7 +17714,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -17431,7 +17786,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -17711,7 +18066,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -18893,7 +19248,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -19684,7 +20039,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -22537,7 +22892,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -22571,7 +22926,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -22785,7 +23140,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -22819,7 +23174,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -23065,7 +23420,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -23099,7 +23454,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -24167,7 +24522,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -24297,7 +24652,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -26132,7 +26487,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -27288,7 +27643,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -27420,7 +27775,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -27664,7 +28019,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -27736,7 +28091,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -27808,7 +28163,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -27947,7 +28302,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -28615,7 +28970,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -29091,7 +29446,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -30060,7 +30415,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -31229,7 +31584,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -31263,7 +31618,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -31968,6 +32323,46 @@
       "options": []
     },
     {
+      "name": "Gallery session timer & eye-rest guard",
+      "description": "Tracks daily offline gallery viewing time on-device and displays gentle 20-second eye-rest reminders at your chosen interval with zero telemetry.",
+      "default": false,
+      "category": "Viewer & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.photos",
+          "name": "Google Photos",
+          "description": "Customize Google Photos with Photos X0R (Aurora X0R v2): Hide AI/Gemini/Ask Photos, Hide Google One/Storage/Memories/Print promos, Remove Telemetry (Firebase/Clearcut/Primes/Surveys/GrowthKit), Only DCIM/Camera counts as Camera, DCIM Backup Control, Independent Media Scanner, AMOLED Pure Black, Viewer Brightness Boost, 120Hz, OLED Night Dimmer, Lossless EXIF/GPS Scrubber, Share Link Sanitizer, Biometric/PIN App Lock, Recents Shield, MicroG-RE Support, and Side-by-Side Clone (100% non-root, zero paid-storage spoofing).",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6",
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.3.0.1035852144",
+              "versionCodes": {
+                "ARM64_V8A": 52801740,
+                "X86_64": 52801740
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Game Review on your computer",
       "description": "Adds Stockfish on your computer to Game Review: the same review, searched there over Wi-Fi by sf-bridge, much faster than on the phone. The settings have the computer's address and token, its own depth and thread count, a connection test and a benchmark. Selected by default. Needs Unlimited Game Review from this bundle: select both patches, and do not also select Unlimited Game Review from another source - two of them cannot be applied to one app, the second one fails.",
       "default": true,
@@ -32558,7 +32953,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -32810,6 +33205,263 @@
       "options": []
     },
     {
+      "name": "Grayscale focus listening mode",
+      "description": "Applies a GPU hardware B&W grayscale layer across Spotify screens for calm distraction-free study and late-night listening.",
+      "default": false,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Grayscale late-night browse mode",
+      "description": "Applies a GPU hardware-layer monochrome filter on Netflix browse screens for calmer late-night scrolling, automatically disabled in PlayerActivity so cinema colors and Widevine L1 video surfaces remain 100% untouched. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Appearance & Categories",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.96.0 build 10 74962",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.96.0 build 7 74946",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74917",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74836",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74898",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74889",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 7 74878",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74833",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74752",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.1 build 12 74736",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74793",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74712",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.89.0 build 14 74684",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.88.0 build 7 74729",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Grayscale mindful swipe mode",
+      "description": "Applies a GPU hardware B&W grayscale layer across Tinder screens to encourage mindful browsing and reduce late-night glare.",
+      "default": false,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.46.1",
+              "versionCodes": {
+                "ARM64_V8A": 17460123
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Grayscale monochrome reading mode",
       "description": "Applies a hardware-accelerated monochrome / low-saturation filter (40%, 70%, or 100% e-ink grayscale) across Threads windows for calmer reading and reduced doomscrolling. Starts off in Threads X0R settings > Display.",
       "default": true,
@@ -32839,6 +33491,82 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Grayscale monochrome study mode",
+      "description": "Applies a GPU hardware B&W grayscale layer across Chess.com for calm late-night tactics and visual focus without eye glare.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": "Chess X0R: 100% Non-Root, Fair-Play Chess.com suite with offline Stockfish 19 post-game analysis, Lichess puzzles, manual arrows, Zen Mode, 120Hz, AMOLED/6 dark palettes, bilingual VI/EN Studio UI, and privacy hardening.",
+          "apkFileType": "XAPK",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "4.10.33-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Grayscale monochrome viewing mode",
+      "description": "Applies a hardware-accelerated B&W grayscale layer across Google Photos for tonal composition checks and eye comfort (live toggleable in Photos X0R).",
+      "default": false,
+      "category": "Viewer & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.photos",
+          "name": "Google Photos",
+          "description": "Customize Google Photos with Photos X0R (Aurora X0R v2): Hide AI/Gemini/Ask Photos, Hide Google One/Storage/Memories/Print promos, Remove Telemetry (Firebase/Clearcut/Primes/Surveys/GrowthKit), Only DCIM/Camera counts as Camera, DCIM Backup Control, Independent Media Scanner, AMOLED Pure Black, Viewer Brightness Boost, 120Hz, OLED Night Dimmer, Lossless EXIF/GPS Scrubber, Share Link Sanitizer, Biometric/PIN App Lock, Recents Shield, MicroG-RE Support, and Side-by-Side Clone (100% non-root, zero paid-storage spoofing).",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6",
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.3.0.1035852144",
+              "versionCodes": {
+                "ARM64_V8A": 52801740,
+                "X86_64": 52801740
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -33636,7 +34364,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -33670,7 +34398,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -34052,7 +34780,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -34791,7 +35519,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -35456,7 +36184,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -36239,7 +36967,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -36511,7 +37239,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -36704,7 +37432,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -36738,7 +37466,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -36986,7 +37714,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -37431,7 +38159,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -37504,7 +38232,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -37665,7 +38393,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -38092,7 +38820,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -38535,7 +39263,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -38643,7 +39371,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -40339,7 +41067,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -40685,7 +41413,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -41390,7 +42118,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -41507,7 +42235,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -42057,7 +42785,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -42748,7 +43476,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -42782,7 +43510,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -42816,7 +43544,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -43221,7 +43949,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -43370,7 +44098,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -43943,7 +44671,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -44017,7 +44745,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -44389,7 +45117,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -45205,7 +45933,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -45283,7 +46011,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -45752,7 +46480,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -46478,7 +47206,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -47443,7 +48171,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -48655,7 +49383,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -50003,7 +50731,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -50624,7 +51352,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -50784,7 +51512,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -50856,7 +51584,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -51010,7 +51738,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -51184,7 +51912,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -51535,7 +52263,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -51980,7 +52708,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -52541,7 +53269,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -52575,7 +53303,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -52754,7 +53482,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -52788,7 +53516,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -53485,7 +54213,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -53676,6 +54404,62 @@
       ]
     },
     {
+      "name": "Offline editing & render session ledger",
+      "description": "Tracks daily offline editing sessions, cumulative timeline minutes, and completed export timings locally inside CapCut X0R with zero telemetry.",
+      "default": true,
+      "category": "Drafts & Storage",
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (44 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (53 languages + 4 RTL), 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector & ZIP Backup, Projects-protected Cache Cleaner, .nomedia guard, pre-export Storage & Thermal monitors, headphone auto-pause, ear-health & loudness audio monitor, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Offline local listening statistics",
       "description": "Tracks total plays, listening minutes, peak listening hour, and Top 10 songs/artists 100% locally on your device with zero network telemetry (live toggleable).",
       "default": true,
@@ -53712,6 +54496,82 @@
               "version": "9.2.4.2644",
               "versionCodes": {
                 "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Offline opening repertoire notes",
+      "description": "Adds an offline personal opening repertoire & endgame study flashcards vault (max 64 ECO-tagged lines with PGN-style export). Strictly study-only, never active in live games.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": "Chess X0R: 100% Non-Root, Fair-Play Chess.com suite with offline Stockfish 19 post-game analysis, Lichess puzzles, manual arrows, Zen Mode, 120Hz, AMOLED/6 dark palettes, bilingual VI/EN Studio UI, and privacy hardening.",
+          "apkFileType": "XAPK",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "4.10.33-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Offline photo journal & album notes",
+      "description": "Adds a private 100% offline photo journal & caption notes vault (up to 100 entries with search & plain-text export) inside Photos X0R with zero cloud upload.",
+      "default": true,
+      "category": "Privacy & Security",
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.photos",
+          "name": "Google Photos",
+          "description": "Customize Google Photos with Photos X0R (Aurora X0R v2): Hide AI/Gemini/Ask Photos, Hide Google One/Storage/Memories/Print promos, Remove Telemetry (Firebase/Clearcut/Primes/Surveys/GrowthKit), Only DCIM/Camera counts as Camera, DCIM Backup Control, Independent Media Scanner, AMOLED Pure Black, Viewer Brightness Boost, 120Hz, OLED Night Dimmer, Lossless EXIF/GPS Scrubber, Share Link Sanitizer, Biometric/PIN App Lock, Recents Shield, MicroG-RE Support, and Side-by-Side Clone (100% non-root, zero paid-storage spoofing).",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6",
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.3.0.1035852144",
+              "versionCodes": {
+                "ARM64_V8A": 52801740,
+                "X86_64": 52801740
               },
               "isExperimental": false,
               "minSdk": 26,
@@ -53885,6 +54745,60 @@
       "options": []
     },
     {
+      "name": "Offline track & lyrics notes vault",
+      "description": "Stores up to 100 private local song timestamps, lyric notes, and playlist curation reminders inside Spotify X0R with zero cloud upload.",
+      "default": true,
+      "category": "Privacy & Input",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Offline usage insights",
       "description": "Tracks local session time and launch metrics completely on-device inside Instagram X0R with zero external telemetry. [Toggle in Settings: Live]",
       "default": true,
@@ -54034,7 +54948,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -54477,7 +55391,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -54986,6 +55900,42 @@
       "options": []
     },
     {
+      "name": "Outdoor board brightness boost",
+      "description": "Boosts window screen brightness (50-100%) on Chess.com board screens for bright sunlight readability and restores system brightness on exit.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": "Chess X0R: 100% Non-Root, Fair-Play Chess.com suite with offline Stockfish 19 post-game analysis, Lichess puzzles, manual arrows, Zen Mode, 120Hz, AMOLED/6 dark palettes, bilingual VI/EN Studio UI, and privacy hardening.",
+          "apkFileType": "XAPK",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "4.10.33-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Outdoor preview brightness boost",
       "description": "Raises window brightness (50-100%) inside Editor/Preview screens for sunny conditions and restores system brightness on exit.",
       "default": false,
@@ -55034,6 +55984,53 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Outdoor swipe card brightness boost",
+      "description": "Boosts window screen brightness (50-100%) on active swipe screens for bright daylight viewing and restores system brightness cleanly on exit.",
+      "default": false,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.46.1",
+              "versionCodes": {
+                "ARM64_V8A": 17460123
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -55311,7 +56308,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -55588,6 +56585,239 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Per-app HTTP & SOCKS5 proxy router",
+      "description": "Routes in-app Java HTTP/HTTPS/SOCKS5 requests through a custom proxy host and port while bypassing localhost cleanly without root.",
+      "default": false,
+      "category": "Privacy & Network",
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (44 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (53 languages + 4 RTL), 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector & ZIP Backup, Projects-protected Cache Cleaner, .nomedia guard, pre-export Storage & Thermal monitors, headphone auto-pause, ear-health & loudness audio monitor, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Per-app HTTP & SOCKS5 proxy router",
+      "description": "Routes in-app Java HTTP/SOCKS5 network calls through your custom proxy host/port while automatically bypassing localhost and LAN subnets so sf-bridge keeps working.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": "Chess X0R: 100% Non-Root, Fair-Play Chess.com suite with offline Stockfish 19 post-game analysis, Lichess puzzles, manual arrows, Zen Mode, 120Hz, AMOLED/6 dark palettes, bilingual VI/EN Studio UI, and privacy hardening.",
+          "apkFileType": "XAPK",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "4.10.33-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Per-app HTTP & SOCKS5 proxy router",
+      "description": "Routes in-app Java HTTP/HTTPS/SOCKS5 network requests through your configured proxy endpoint while bypassing localhost cleanly without root.",
+      "default": false,
+      "category": "MicroG & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.photos",
+          "name": "Google Photos",
+          "description": "Customize Google Photos with Photos X0R (Aurora X0R v2): Hide AI/Gemini/Ask Photos, Hide Google One/Storage/Memories/Print promos, Remove Telemetry (Firebase/Clearcut/Primes/Surveys/GrowthKit), Only DCIM/Camera counts as Camera, DCIM Backup Control, Independent Media Scanner, AMOLED Pure Black, Viewer Brightness Boost, 120Hz, OLED Night Dimmer, Lossless EXIF/GPS Scrubber, Share Link Sanitizer, Biometric/PIN App Lock, Recents Shield, MicroG-RE Support, and Side-by-Side Clone (100% non-root, zero paid-storage spoofing).",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6",
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.3.0.1035852144",
+              "versionCodes": {
+                "ARM64_V8A": 52801740,
+                "X86_64": 52801740
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Per-app HTTP & SOCKS5 proxy router",
+      "description": "Routes in-app Java HTTP/SOCKS5 requests through your configured proxy host/port while automatically bypassing localhost and LAN subnets for Spotify Connect.",
+      "default": false,
+      "category": "Privacy & Input",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Per-app HTTP & SOCKS5 proxy router",
+      "description": "Routes in-app Java HTTP/HTTPS/SOCKS5 network traffic through your configured proxy endpoint while bypassing localhost cleanly without root.",
+      "default": false,
+      "category": "Privacy & Stealth",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.46.1",
+              "versionCodes": {
+                "ARM64_V8A": 17460123
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -55950,7 +57180,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -59589,7 +60819,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -60028,7 +61258,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -60100,7 +61330,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -61684,7 +62914,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -62514,7 +63744,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -62548,7 +63778,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -62720,7 +63950,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -63246,7 +64476,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -64331,7 +65561,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -64440,7 +65670,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -65323,7 +66553,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -65616,7 +66846,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -65998,7 +67228,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -67168,7 +68398,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -69535,7 +70765,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -71996,6 +73226,162 @@
       "options": []
     },
     {
+      "name": "Storage & artwork cache cleaner",
+      "description": "Adds a 1-tap symlink-safe artwork and thumbnail cache cleaner in Netflix X0R Settings that reports reclaimable cache space while strictly preserving Widevine DRM licenses, offline downloads, and account data. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Appearance & Categories",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.96.0 build 10 74962",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.96.0 build 7 74946",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74917",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74836",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74898",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74889",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 7 74878",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74833",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74752",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.1 build 12 74736",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74793",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74712",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.89.0 build 14 74684",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.88.0 build 7 74729",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Storage & cache cleaner",
       "description": "Adds an NIO symlink-safe cache analyzer and cleaner inside Photos X0R that clears temporary cache without ever touching user photos.",
       "default": true,
@@ -72018,6 +73404,60 @@
               "versionCodes": {
                 "ARM64_V8A": 52801740,
                 "X86_64": 52801740
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Storage & cache diagnostics cleaner",
+      "description": "Safely measures and clears temporary image/UI caches inside Spotify X0R without ever touching login tokens or offline downloaded tracks.",
+      "default": true,
+      "category": "Car, Widgets & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
               },
               "isExperimental": false,
               "minSdk": 26,
@@ -72064,6 +73504,53 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Storage & media cache cleaner",
+      "description": "Measures and safely clears Tinder temporary photo, WebView, and media disk caches asynchronously without touching login or matches.",
+      "default": true,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.46.1",
+              "versionCodes": {
+                "ARM64_V8A": 17460123
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -72535,7 +74022,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -75247,7 +76734,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -75743,7 +77230,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -76048,7 +77535,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -78108,7 +79595,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -78285,6 +79772,46 @@
       "name": "Viewer brightness boost",
       "description": "Automatically boosts screen brightness (configurable 40-100%) inside Google Photos full-screen photo/video viewer and restores system brightness on exit.",
       "default": true,
+      "category": "Viewer & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.photos",
+          "name": "Google Photos",
+          "description": "Customize Google Photos with Photos X0R (Aurora X0R v2): Hide AI/Gemini/Ask Photos, Hide Google One/Storage/Memories/Print promos, Remove Telemetry (Firebase/Clearcut/Primes/Surveys/GrowthKit), Only DCIM/Camera counts as Camera, DCIM Backup Control, Independent Media Scanner, AMOLED Pure Black, Viewer Brightness Boost, 120Hz, OLED Night Dimmer, Lossless EXIF/GPS Scrubber, Share Link Sanitizer, Biometric/PIN App Lock, Recents Shield, MicroG-RE Support, and Side-by-Side Clone (100% non-root, zero paid-storage spoofing).",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6",
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.3.0.1035852144",
+              "versionCodes": {
+                "ARM64_V8A": 52801740,
+                "X86_64": 52801740
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Viewer orientation lock",
+      "description": "Locks full-screen photo and video viewer screens to Portrait, Landscape, or Sensor Landscape and restores system orientation automatically on exit.",
+      "default": false,
       "category": "Viewer & Display",
       "compatiblePackages": [
         {
@@ -78750,7 +80277,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {
@@ -79118,7 +80645,7 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": 26,
+              "minSdk": 32,
               "description": null
             },
             {

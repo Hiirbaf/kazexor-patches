@@ -743,6 +743,39 @@ public enum NetflixPatchFeature {
             "Local watchlist & episode notes",
             "Lưu tối đa 64 ghi chú phim/tập phim, chấm điểm 1–5 sao và thẻ xem lại hoàn toàn cục bộ trên máy, kèm tìm kiếm và xuất TXT 1 chạm.",
             "Stores up to 64 offline show/episode notes, 1–5 star personal ratings, and rewatch reminders locally with search and 1-tap text export."
+    ),
+    GRAYSCALE_BROWSE_MODE(
+            "grayscale_browse_mode",
+            "nf_grayscale_browse_mode",
+            false,
+            Section.APPEARANCE,
+            false,
+            "Chế độ đơn sắc dịu mắt khi lướt ban đêm",
+            "Grayscale late-night browse mode",
+            "Áp dụng bộ lọc đơn sắc GPU cho màn hình duyệt phim ban đêm, tự động tắt trong trình phát để giữ nguyên màu phim và Widevine L1.",
+            "Applies a GPU hardware-layer monochrome filter on Netflix browse screens while automatically skipping PlayerActivity to preserve cinema colors and Widevine L1."
+    ),
+    CUSTOM_BROWSE_FONT_SCALE(
+            "custom_browse_font_scale",
+            "nf_custom_browse_font_scale",
+            false,
+            Section.APPEARANCE,
+            false,
+            "Tùy chỉnh cỡ chữ giao diện duyệt phim (85%–125%)",
+            "Custom UI font scale for browse cards",
+            "Điều chỉnh tỷ lệ chữ trên trang duyệt phim (85%–125%) dễ đọc hơn, tự động bỏ qua trình phát để không ảnh hưởng phụ đề & video DRM.",
+            "Adjusts browse UI typography scale (85%–125%) for readability or compact rows while strictly skipping PlayerActivity."
+    ),
+    STORAGE_ARTWORK_CLEANER(
+            "storage_artwork_cleaner",
+            "nf_storage_artwork_cleaner",
+            false,
+            Section.APPEARANCE,
+            false,
+            "Dọn bộ nhớ đệm ảnh bìa an toàn (Giữ nguyên Offline/DRM)",
+            "Storage & artwork cache cleaner",
+            "Dọn nhanh bộ nhớ đệm ảnh bìa & thumbnail chỉ với 1 chạm, kiểm tra chống symlink và bảo vệ tuyệt đối phim tải Offline, khóa Widevine DRM & đăng nhập.",
+            "1-tap symlink-safe artwork & thumbnail cache cleaner that strictly protects Widevine DRM licenses, offline downloads, and login state."
     );
 
     public enum Section {

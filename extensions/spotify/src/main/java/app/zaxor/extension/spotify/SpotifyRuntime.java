@@ -51,6 +51,7 @@ import app.zaxor.extension.spotify.playback.SpotifySleepTimer;
 import app.zaxor.extension.spotify.ui.SpotifyAppLock;
 import app.zaxor.extension.spotify.ui.SpotifyFontManager;
 import app.zaxor.extension.spotify.ui.SpotifyNowPlayingScrollLock;
+import app.zaxor.extension.spotify.ui.SpotifyWaveRStudio;
 
 @SuppressWarnings("unused")
 public final class SpotifyRuntime {
@@ -103,6 +104,7 @@ public final class SpotifyRuntime {
         registerLifecycle(app);
         SpotifyPlaybackExtras.registerNoisyGuard(app);
         SpotifyAudioStudio.registerOutputDeviceWatcher(app);
+        SpotifyWaveRStudio.installProxyRouter();
         registerDynamicShortcut(app);
         SpotifyLogger.info("Spotify X0R initialized (applied=" + SpotifySettings.getAppliedFeatureCount()
                 + ", safeMode=" + SpotifySettings.isSafeModeActive() + ", pkg=" + app.getPackageName() + ")");
@@ -299,6 +301,7 @@ public final class SpotifyRuntime {
         applyHapticPreference(activity);
         SpotifyAppLock.applyRecentsShield(activity);
         SpotifyFontManager.applyToActivity(activity);
+        SpotifyWaveRStudio.applyMonochrome(activity);
     }
 
     public static void refreshCurrentActivity() {

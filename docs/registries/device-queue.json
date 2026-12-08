@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "wave": "Wave R",
+  "generated_at": "2026-12-08T17:53:32Z",
+  "coordinator_script": "scripts/device_coordinator.py",
+  "devices": [
+    {
+      "file": "device_127.0.0.1_16544_4133f154.json",
+      "serial": "127.0.0.1:16544",
+      "active": null,
+      "queue_length": 3,
+      "history_count": 50,
+      "recent_wave_r_jobs": [
+        {
+          "job_id": "kazexor-patches-774bfdaf8e",
+          "package": "wave-r-suite-15apps",
+          "owner": "wave-r-overnight-e2e",
+          "status": "CANCELLED"
+        },
+        {
+          "job_id": "kazexor-patches-e04ea0e4a1",
+          "package": "wave-r-suite-15apps",
+          "owner": "wave-r-overnight-e2e",
+          "status": "COMPLETED"
+        },
+        {
+          "job_id": "kazexor-patches-8043eb9ce9",
+          "package": "wave-r-emu-5clones-reverify",
+          "owner": "wave-r-overnight-e2e",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "file": "device_49d8c506.json",
+      "serial": "49d8c506",
+      "active": null,
+      "queue_length": 0,
+      "history_count": 9,
+      "recent_wave_r_jobs": []
+    },
+    {
+      "file": "device_49d8c506_d15dddae.json",
+      "serial": "49d8c506",
+      "active": null,
+      "queue_length": 0,
+      "history_count": 50,
+      "recent_wave_r_jobs": [
+        {
+          "job_id": "kazexor-patches-b403942d4d",
+          "package": "wave-r-suite-15apps",
+          "owner": "wave-r-overnight-e2e",
+          "status": "CANCELLED"
+        },
+        {
+          "job_id": "kazexor-patches-f52f7fec53",
+          "package": "wave-r-suite-15apps",
+          "owner": "wave-r-overnight-e2e",
+          "status": "COMPLETED"
+        },
+        {
+          "job_id": "kazexor-patches-d012b79d3c",
+          "package": "wave-r-suite-15apps",
+          "owner": "wave-r-overnight-e2e",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "file": "device_R5CW13P74EF_679883ba.json",
+      "serial": "R5CW13P74EF",
+      "active": null,
+      "queue_length": 0,
+      "history_count": 11,
+      "recent_wave_r_jobs": []
+    },
+    {
+      "file": "state.json",
+      "serial": null,
+      "active": null,
+      "queue_length": 0,
+      "history_count": 100,
+      "recent_wave_r_jobs": []
+    }
+  ]
+}

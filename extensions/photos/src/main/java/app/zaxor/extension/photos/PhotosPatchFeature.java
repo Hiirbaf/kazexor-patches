@@ -245,6 +245,46 @@ public enum PhotosPatchFeature {
             Section.VIEWER_DISPLAY,
             true
     ),
+    MONOCHROME_VIEWING_MODE(
+            "monochrome_viewing_mode",
+            "Grayscale monochrome viewing mode",
+            "Chế độ xem ảnh đơn sắc đen trắng",
+            "Applies a GPU hardware B&W grayscale layer for tonal composition inspection and late-night eye comfort.",
+            "Áp dụng lớp hiển thị đen trắng tăng tốc phần cứng để kiểm tra bố cục ánh sáng và dịu mắt ban đêm.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    VIEWER_ORIENTATION_LOCK(
+            "viewer_orientation_lock",
+            "Viewer orientation lock",
+            "Khóa hướng xoay trong trình xem",
+            "Locks full-screen photo and video inspection windows to Portrait, Landscape or Sensor Landscape and restores cleanly.",
+            "Khóa hướng xoay Dọc, Ngang hoặc Ngang cảm biến trong trình xem toàn màn hình và tự trả về khi thoát.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    CUSTOM_UI_FONT_SCALE(
+            "custom_ui_font_scale",
+            "Custom UI font scale",
+            "Tùy chỉnh cỡ chữ giao diện",
+            "Scales Google Photos interface typography smoothly between 85% and 130% without changing system font size.",
+            "Điều chỉnh tỷ lệ chữ trong Google Photos từ 85% đến 130% mà không ảnh hưởng toàn hệ thống.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    VIEWER_SESSION_TIMER(
+            "viewer_session_timer",
+            "Gallery session timer & eye-rest guard",
+            "Hẹn giờ xem ảnh & nhắc nghỉ mắt",
+            "Tracks offline daily gallery minutes and triggers gentle 20-second eye-rest reminders with zero telemetry.",
+            "Theo dõi thời lượng xem ảnh ngoại tuyến mỗi ngày và nhắc thư giãn mắt 20 giây hoàn toàn trên máy.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
 
     // Privacy, Security & Sharing (6)
     BIOMETRIC_APP_LOCK(
@@ -303,6 +343,16 @@ public enum PhotosPatchFeature {
             "Dọn bộ nhớ đệm an toàn",
             "Safely inspects and clears temporary thumbnail and network caches inside Photos X0R without touching local media.",
             "Phân tích và dọn sạch bộ nhớ đệm tạm trong Photos X0R an toàn, tuyệt đối không xóa ảnh gốc.",
+            true,
+            Section.PRIVACY_SECURITY,
+            true
+    ),
+    PHOTO_JOURNAL_VAULT(
+            "photo_journal_vault",
+            "Offline photo journal & album notes",
+            "Sổ tay ghi chú ảnh ngoại tuyến",
+            "Stores up to 100 private local photo/trip notes & caption drafts inside Photos X0R with zero cloud upload.",
+            "Lưu trữ tối đa 100 ghi chú ảnh, chuyến đi và bản nháp chú thích riêng tư hoàn toàn ngoại tuyến.",
             true,
             Section.PRIVACY_SECURITY,
             true
@@ -405,6 +455,16 @@ public enum PhotosPatchFeature {
             "Giả lập Pixel (Sao lưu không giới hạn)",
             "Spoofs a Pixel XL / Pixel 5 / Auto device identity and system features for unlimited Google Photos backup.",
             "Giả lập danh tính thiết bị Pixel XL / Pixel 5 / Tự động và tính năng hệ thống để sao lưu không giới hạn.",
+            false,
+            Section.SYSTEM_COEXIST,
+            true
+    ),
+    PER_APP_PROXY_ROUTER(
+            "per_app_proxy_router",
+            "Per-app HTTP & SOCKS5 proxy router",
+            "Bộ định tuyến Proxy HTTP & SOCKS5 riêng",
+            "Routes in-app Java HTTP/SOCKS5 network requests through your configured proxy endpoint without root.",
+            "Định tuyến kết nối HTTP/SOCKS5 trong Google Photos qua máy chủ proxy riêng mà không cần root.",
             false,
             Section.SYSTEM_COEXIST,
             true

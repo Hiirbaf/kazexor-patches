@@ -382,6 +382,11 @@ public final class InstagramWaveOFeedCommentsHelpers {
         return true;
     }
 
+    /** Reels Share button guard wired to Instagram's ClipsViewerConfig share check (adapted from HushGram GPL-3.0). */
+    public static boolean shouldHideReelsShareButton() {
+        return !filterUfiActionFlag("isShareEnabled", 1);
+    }
+
     // ── 20. Explore Non-Personalized Lock & Search Power Tools ─────────────────
 
     public static boolean shouldLockNonPersonalizedExplore() {

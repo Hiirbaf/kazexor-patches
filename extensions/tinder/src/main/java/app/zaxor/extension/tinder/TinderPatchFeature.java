@@ -402,6 +402,56 @@ public enum TinderPatchFeature {
             "Chặn CH Play tự động cập nhật đè (Build-time)",
             "Sets manifest versionCode to Int.MAX_VALUE while restoring the real versionCode to in-app PackageInfo queries.",
             "Đặt versionCode tối đa để CH Play không cập nhật đè, vẫn giữ nguyên versionCode thật cho app."
+    ),
+    GRAYSCALE_MINDFUL_MODE(
+            "grayscale_mindful_mode",
+            "tinder_grayscale_mindful_mode",
+            false,
+            Section.SYSTEM,
+            "Grayscale mindful swipe mode",
+            "Chế độ quẹt thẻ đơn sắc dịu mắt",
+            "Applies a GPU hardware B&W grayscale layer across Tinder screens to reduce glare and mindless swiping.",
+            "Áp dụng lớp hiển thị đen trắng tăng tốc phần cứng giúp quẹt thẻ có kiểm soát và dịu mắt ban đêm."
+    ),
+    OUTDOOR_CARD_BRIGHTNESS(
+            "outdoor_card_brightness",
+            "tinder_outdoor_card_brightness",
+            false,
+            Section.SYSTEM,
+            "Outdoor swipe card brightness boost",
+            "Tăng độ sáng thẻ hồ sơ ngoài trời",
+            "Boosts screen brightness (50-100%) on active swipe screens in daylight and restores system brightness on exit.",
+            "Tăng độ sáng cửa sổ lên mức tùy chọn (50-100%) khi xem thẻ ngoài trời nắng và tự khôi phục khi thoát."
+    ),
+    CUSTOM_UI_FONT_SCALE(
+            "custom_ui_font_scale",
+            "tinder_custom_ui_font_scale",
+            false,
+            Section.SYSTEM,
+            "Custom UI font scale",
+            "Tùy chỉnh cỡ chữ giao diện",
+            "Scales Tinder profile bio and chat text cleanly between 85% and 130% without changing system font size.",
+            "Điều chỉnh tỷ lệ chữ phần tiểu sử và khung chat Tinder từ 85% đến 130% độc lập hệ thống."
+    ),
+    STORAGE_CACHE_CLEANER(
+            "storage_cache_cleaner",
+            "tinder_storage_cache_cleaner",
+            true,
+            Section.SYSTEM,
+            "Storage & media cache cleaner",
+            "Trình dọn bộ nhớ đệm ảnh & WebView",
+            "Measures and clears temporary image and WebView caches safely without affecting login sessions or matches.",
+            "Đo và dọn sạch bộ nhớ đệm ảnh/WebView tạm an toàn, tuyệt đối không làm mất đăng nhập hay tương hợp."
+    ),
+    PER_APP_PROXY_ROUTER(
+            "per_app_proxy_router",
+            "tinder_per_app_proxy_router",
+            false,
+            Section.PRIVACY,
+            "Per-app HTTP & SOCKS5 proxy router",
+            "Bộ định tuyến Proxy HTTP & SOCKS5 riêng",
+            "Routes in-app Java HTTP/SOCKS5 requests through your custom proxy host/port while bypassing localhost without root.",
+            "Định tuyến lưu lượng mạng HTTP/SOCKS5 trong Tinder qua máy chủ proxy riêng mà không cần root."
     );
 
     public enum Section {

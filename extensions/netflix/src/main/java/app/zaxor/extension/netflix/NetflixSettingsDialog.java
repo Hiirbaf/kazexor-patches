@@ -511,6 +511,9 @@ public final class NetflixSettingsDialog {
                     NetflixPlayerToolbox.refreshActivePlayerUi();
                 } else if (f == NetflixPatchFeature.APP_REFRESH_RATE) {
                     NetflixLifecycleController.applyRefreshRate(activity);
+                } else if (f == NetflixPatchFeature.GRAYSCALE_BROWSE_MODE
+                        || f == NetflixPatchFeature.CUSTOM_BROWSE_FONT_SCALE) {
+                    NetflixWaveRStudio.applyBrowseWindowTweaks(activity);
                 } else if (f == NetflixPatchFeature.DOUBLE_BACK_EXIT) {
                     NetflixLifecycleController.syncPredictiveDoubleBack(activity);
                 } else if (f == NetflixPatchFeature.KEEP_SCREEN_AWAKE) {
@@ -1290,6 +1293,39 @@ public final class NetflixSettingsDialog {
                     NetflixI18n.t("Mở Sổ tay phim", "Open Watchlist Notes") + " (" + count + ")",
             }, new Runnable[]{
                     new Runnable() { @Override public void run() { NetflixWatchlistNotes.showDialog(activity, rebuild); } },
+            });
+        }
+        if (f == NetflixPatchFeature.CUSTOM_BROWSE_FONT_SCALE) {
+            final int pct = NetflixSettings.getBrowseFontScalePct();
+            return makeChipRow(activity, new String[]{
+                    (pct == 85 ? "● " : "") + "85%",
+                    (pct == 95 ? "● " : "") + "95%",
+                    (pct == 100 ? "● " : "") + "100%",
+                    (pct == 115 ? "● " : "") + "115%",
+                    (pct == 125 ? "● " : "") + "125%",
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setBrowseFontScalePct(85); NetflixWaveRStudio.applyBrowseWindowTweaks(activity); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setBrowseFontScalePct(95); NetflixWaveRStudio.applyBrowseWindowTweaks(activity); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setBrowseFontScalePct(100); NetflixWaveRStudio.applyBrowseWindowTweaks(activity); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setBrowseFontScalePct(115); NetflixWaveRStudio.applyBrowseWindowTweaks(activity); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setBrowseFontScalePct(125); NetflixWaveRStudio.applyBrowseWindowTweaks(activity); rebuild.run(); } },
+            });
+        }
+        if (f == NetflixPatchFeature.STORAGE_ARTWORK_CLEANER) {
+            long bytes = NetflixWaveRStudio.measureCleanableCacheBytes(activity);
+            return makeChipRow(activity, new String[]{
+                    NetflixI18n.t("Dọn cache ngay", "Clean Cache Now") + " (" + NetflixWaveRStudio.formatBytes(bytes) + ")",
+            }, new Runnable[]{
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            long freed = NetflixWaveRStudio.cleanSafeCache(activity);
+                            Toast.makeText(activity,
+                                    NetflixI18n.t("Đã giải phóng: ", "Reclaimed: ") + NetflixWaveRStudio.formatBytes(freed),
+                                    Toast.LENGTH_SHORT).show();
+                            rebuild.run();
+                        }
+                    },
             });
         }
         if (f == NetflixPatchFeature.NETWORK_PROXY) {

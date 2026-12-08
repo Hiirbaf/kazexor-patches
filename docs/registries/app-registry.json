@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T15:35:52Z",
+  "generated_at": "2026-12-08T17:53:32Z",
   "applications": [
     {
       "package": "com.instagram.android",
@@ -270,6 +270,17 @@
         "description": "The home for your memories. Relive, share, and organize your photos.",
         "installs": 14902245111
       }
+    }
+  ],
+  "wave": "Wave R",
+  "total_live_patches": 1600,
+  "active_app_count": 15,
+  "owner_removed_apps": [
+    {
+      "name": "ChatGPT",
+      "package_name": "com.openai.chatgpt",
+      "removed_commit": "42ab9f0",
+      "status": "EXPLICITLY_EXCLUDED_BY_OWNER"
     }
   ]
 }

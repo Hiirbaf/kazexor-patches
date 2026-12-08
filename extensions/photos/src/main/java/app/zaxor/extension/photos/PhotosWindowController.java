@@ -6,8 +6,13 @@ package app.zaxor.extension.photos;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -48,8 +53,12 @@ public final class PhotosWindowController {
 
     private static final Set<Window> OWNED_KEEP_SCREEN_ON = Collections.newSetFromMap(new WeakHashMap<>());
     private static final WeakHashMap<Window, Float> OWNED_BRIGHTNESS_ORIG = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Integer> OWNED_ORIENTATION_ORIG = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Float> OWNED_FONT_SCALE_ORIG = new WeakHashMap<>();
+    private static final Set<View> OWNED_MONOCHROME_VIEWS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final WeakHashMap<Activity, Object> API33_DOUBLE_BACK = new WeakHashMap<>();
     private static volatile long lastBackPressMs;
+    private static volatile Paint monochromePaint;
 
     private PhotosWindowController() {
     }
@@ -68,9 +77,13 @@ public final class PhotosWindowController {
             applyHighRefreshRate(activity);
             applyViewerBrightness(activity, isViewer);
             applyKeepScreenOn(activity, isViewer);
+            applyMonochromeViewing(activity);
+            applyViewerOrientationLock(activity, isViewer);
+            applyCustomFontScale(activity);
             applyFloatingPill(activity, isHome);
             applyFloatingTabBarStyle(activity, isHome);
             syncDoubleBackExit(activity, isHome);
+            PhotosSessionGuard.checkEyeRestReminder(activity);
         }
         applyNightDimmer(activity);
     }
@@ -83,14 +96,135 @@ public final class PhotosWindowController {
     public static void onActivityDestroyed(Activity activity) {
         if (activity == null) return;
         unregisterApi33DoubleBack(activity);
+        synchronized (OWNED_ORIENTATION_ORIG) {
+            OWNED_ORIENTATION_ORIG.remove(activity);
+        }
+        synchronized (OWNED_FONT_SCALE_ORIG) {
+            OWNED_FONT_SCALE_ORIG.remove(activity);
+        }
         Window w = activity.getWindow();
         if (w != null) {
+            View decor = w.getDecorView();
+            if (decor != null) {
+                synchronized (OWNED_MONOCHROME_VIEWS) {
+                    OWNED_MONOCHROME_VIEWS.remove(decor);
+                }
+            }
             synchronized (OWNED_KEEP_SCREEN_ON) {
                 OWNED_KEEP_SCREEN_ON.remove(w);
             }
             synchronized (OWNED_BRIGHTNESS_ORIG) {
                 OWNED_BRIGHTNESS_ORIG.remove(w);
             }
+        }
+    }
+
+    // ---- Wave R: Grayscale Monochrome Viewing Mode (GPU ColorMatrixColorFilter) ----
+
+    private static void applyMonochromeViewing(Activity activity) {
+        Window w = activity.getWindow();
+        if (w == null) return;
+        View decor = w.getDecorView();
+        if (decor == null) return;
+        boolean want = PhotosSettings.isFeatureActive(PhotosPatchFeature.MONOCHROME_VIEWING_MODE);
+        try {
+            if (want) {
+                Paint p = monochromePaint;
+                if (p == null) {
+                    p = new Paint();
+                    ColorMatrix cm = new ColorMatrix();
+                    cm.setSaturation(0f);
+                    p.setColorFilter(new ColorMatrixColorFilter(cm));
+                    monochromePaint = p;
+                }
+                decor.setLayerType(View.LAYER_TYPE_HARDWARE, p);
+                synchronized (OWNED_MONOCHROME_VIEWS) {
+                    OWNED_MONOCHROME_VIEWS.add(decor);
+                }
+                PhotosHooks.recordHit("monochrome_viewing_mode");
+            } else {
+                boolean owned;
+                synchronized (OWNED_MONOCHROME_VIEWS) {
+                    owned = OWNED_MONOCHROME_VIEWS.remove(decor);
+                }
+                if (owned) {
+                    decor.setLayerType(View.LAYER_TYPE_NONE, null);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    // ---- Wave R: Viewer Orientation Lock ----
+
+    private static void applyViewerOrientationLock(Activity activity, boolean isViewer) {
+        boolean active = isViewer && PhotosSettings.isFeatureActive(PhotosPatchFeature.VIEWER_ORIENTATION_LOCK);
+        String mode = active ? PhotosSettings.getOrientationMode() : "auto";
+        int target = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+        if ("portrait".equals(mode)) target = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT;
+        else if ("landscape".equals(mode)) target = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
+        else if ("sensor_landscape".equals(mode)) target = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+
+        try {
+            if (target != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+                synchronized (OWNED_ORIENTATION_ORIG) {
+                    if (!OWNED_ORIENTATION_ORIG.containsKey(activity)) {
+                        OWNED_ORIENTATION_ORIG.put(activity, activity.getRequestedOrientation());
+                    }
+                }
+                if (activity.getRequestedOrientation() != target) {
+                    activity.setRequestedOrientation(target);
+                    PhotosHooks.recordHit("viewer_orientation_lock");
+                }
+            } else {
+                Integer orig;
+                synchronized (OWNED_ORIENTATION_ORIG) {
+                    orig = OWNED_ORIENTATION_ORIG.remove(activity);
+                }
+                if (orig != null && activity.getRequestedOrientation() != orig) {
+                    activity.setRequestedOrientation(orig);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    // ---- Wave R: Custom UI Font Scale ----
+
+    private static void applyCustomFontScale(Activity activity) {
+        try {
+            Resources res = activity.getResources();
+            if (res == null) return;
+            Configuration cfg = res.getConfiguration();
+            DisplayMetrics dm = res.getDisplayMetrics();
+            if (cfg == null || dm == null) return;
+            boolean active = PhotosSettings.isFeatureActive(PhotosPatchFeature.CUSTOM_UI_FONT_SCALE);
+            int pct = PhotosSettings.getFontScalePct();
+            if (active && pct != 100) {
+                float target = pct / 100f;
+                synchronized (OWNED_FONT_SCALE_ORIG) {
+                    if (!OWNED_FONT_SCALE_ORIG.containsKey(activity)) {
+                        OWNED_FONT_SCALE_ORIG.put(activity, cfg.fontScale);
+                    }
+                }
+                if (Math.abs(cfg.fontScale - target) > 0.01f) {
+                    cfg.fontScale = target;
+                    dm.scaledDensity = dm.density * target;
+                    res.updateConfiguration(cfg, dm);
+                    PhotosHooks.recordHit("custom_ui_font_scale");
+                }
+            } else {
+                Float orig;
+                synchronized (OWNED_FONT_SCALE_ORIG) {
+                    orig = OWNED_FONT_SCALE_ORIG.remove(activity);
+                }
+                if (orig != null && Math.abs(cfg.fontScale - orig) > 0.01f) {
+                    cfg.fontScale = orig;
+                    dm.scaledDensity = dm.density * orig;
+                    res.updateConfiguration(cfg, dm);
+                }
+            }
+        } catch (Throwable ignored) {
         }
     }
 

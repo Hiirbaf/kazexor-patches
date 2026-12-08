@@ -1,7 +1,8 @@
 package app.zaxor.patches.zalo
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.ApkFileType
@@ -46,7 +47,7 @@ val wallCommentGooglePhotosPatch = patch(
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
         targets = listOf(
-            AppTarget(version = "26.12.01", minSdk = 26),
+            AppTarget(version = "26.12.01", minSdk = 32),
             AppTarget(version = null, minSdk = 26, isExperimental = true),
         ),
     ))
@@ -105,16 +106,22 @@ val wallCommentGooglePhotosPatch = patch(
         bakeStringStub(WALL_COMMENT_PHOTO_PICKER, "bakedPresenterFieldName", presenterField.name)
         bakeStringStub(WALL_COMMENT_PHOTO_PICKER, "bakedPresenterOnMediaMethodName", presenterCallback.name)
 
-        // Hook every RETURN_VOID of QuickCommentView.R6(LinearLayout) to attach the Google Photos button
+        // Capture (p0, p1) at index 0 before D8 register reuse can overwrite p1 (e.g., v15 -> Lwfw; on Zalo 26.12.01),
+        // and invoke zero-arg attachPending() at every RETURN_VOID (replaceInstruction + addInstruction preserves jump labels).
         val r6Insns = layoutBuilder.implementation!!.instructions.toList()
         val returnIndices = r6Insns.indices.filter { r6Insns[it].opcode == Opcode.RETURN_VOID }.reversed()
         check(returnIndices.isNotEmpty()) { "QuickCommentView(LinearLayout) has no RETURN_VOID" }
         for (retIdx in returnIndices) {
-            layoutBuilder.addInstructions(
+            layoutBuilder.replaceInstruction(
                 retIdx,
-                "invoke-static {p0, p1}, $WALL_COMMENT_PHOTO_PICKER->attachToQuickCommentView(Ljava/lang/Object;Landroid/widget/LinearLayout;)V",
+                "invoke-static {}, $WALL_COMMENT_PHOTO_PICKER->attachPending()V",
             )
+            layoutBuilder.addInstruction(retIdx + 1, "return-void")
         }
+        layoutBuilder.addInstruction(
+            0,
+            "invoke-static/range {p0 .. p1}, $WALL_COMMENT_PHOTO_PICKER->rememberCommentRoot(Ljava/lang/Object;Landroid/widget/LinearLayout;)V",
+        )
 
         // Declare Google Photos packages in <queries> for Android 11+ (API 30+) package visibility
         document("AndroidManifest.xml").use { doc ->

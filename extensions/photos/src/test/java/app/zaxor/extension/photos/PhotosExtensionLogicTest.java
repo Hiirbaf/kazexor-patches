@@ -35,7 +35,7 @@ public class PhotosExtensionLogicTest {
 
     @Test
     public void testFeatureCountAndUniqueIds() {
-        assertEquals(39, PhotosPatchFeature.values().length);
+        assertEquals(45, PhotosPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         for (PhotosPatchFeature f : PhotosPatchFeature.values()) {
             assertTrue("Duplicate id: " + f.id, ids.add(f.id));
@@ -322,6 +322,42 @@ public class PhotosExtensionLogicTest {
         PhotosSettings.setSpoofProfile("pixel_9_pro_xl");
         assertEquals("Pixel 9 Pro XL", PhotosHooks.spoofBuildField("MODEL", "Galaxy S24"));
         assertEquals(Boolean.TRUE, PhotosHooks.checkSpoofedSystemFeature("com.google.android.apps.photos.PIXEL_2024_EXPERIENCE"));
+    }
+
+    @Test
+    public void testWaveRJournalVaultProxyAndDisplaySettings() throws Exception {
+        // 1. Offline Photo Journal Vault
+        assertTrue(PhotosJournalVault.addNote("Kyoto Sunrise", "35mm f/1.8 golden hour"));
+        assertTrue(PhotosJournalVault.addNote("Da Lat Pine Forest", "50mm foggy morning"));
+        assertEquals(2, PhotosJournalVault.listNotes().size());
+        assertEquals(1, PhotosJournalVault.searchNotes("kyoto").size());
+        String exported = PhotosJournalVault.exportPlainText();
+        assertTrue(exported.contains("Kyoto Sunrise"));
+        assertTrue(exported.contains("Da Lat Pine Forest"));
+        long firstId = PhotosJournalVault.listNotes().get(0).id;
+        assertTrue(PhotosJournalVault.deleteNote(firstId));
+        assertEquals(1, PhotosJournalVault.listNotes().size());
+
+        // 2. Per-App Proxy Router (strict localhost bypass & valid endpoint routing)
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PER_APP_PROXY_ROUTER, true);
+        PhotosProxyRouter.configure("socks", "10.0.0.5", 1080);
+        java.util.List<java.net.Proxy> extProxies = PhotosProxyRouter.resolveForUri(new java.net.URI("https://photos.google.com/"), null);
+        assertEquals(1, extProxies.size());
+        assertEquals(java.net.Proxy.Type.SOCKS, extProxies.get(0).type());
+        java.util.List<java.net.Proxy> localProxies = PhotosProxyRouter.resolveForUri(new java.net.URI("http://127.0.0.1:8080/"), null);
+        assertEquals(java.net.Proxy.NO_PROXY, localProxies.get(0));
+
+        // 3. Orientation Lock, Font Scale & Session Guard clamping
+        PhotosSettings.setOrientationMode("sensor_landscape");
+        assertEquals("sensor_landscape", PhotosSettings.getOrientationMode());
+        PhotosSettings.setOrientationMode("invalid_mode");
+        assertEquals("auto", PhotosSettings.getOrientationMode());
+        PhotosSettings.setFontScalePct(150);
+        assertEquals(130, PhotosSettings.getFontScalePct());
+        PhotosSettings.setFontScalePct(50);
+        assertEquals(85, PhotosSettings.getFontScalePct());
+        PhotosSessionGuard.setReminderMinutes(45);
+        assertEquals(45, PhotosSessionGuard.getReminderMinutes());
     }
 
     private static final class InMemoryPrefs implements SharedPreferences {

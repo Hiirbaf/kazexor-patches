@@ -1,0 +1,81 @@
+{
+  "generated_at_utc": "2026-12-08T16:27:47Z",
+  "device": {
+    "serial": "49d8c506",
+    "android_release": "15",
+    "api_level": "35",
+    "abi": "arm64-v8a"
+  },
+  "applications": {
+    "zalo": {
+      "package": "com.zing.zalo.clone",
+      "pid_observed": "28783",
+      "alive_after_6s": true,
+      "overlay_window_lines": [
+        "Window #12 Window{105da59 u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch}:",
+        "imeLayeringTarget in display# 0 Window{105da59 u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch}",
+        "imeInputTarget in display# 0 Window{105da59 u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch}",
+        "imeControlTarget in display# 0 Window{105da59 u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch}"
+      ],
+      "unexpected_input_blocking_overlays": [],
+      "fatals_or_verify_errors": [],
+      "status": "PASS"
+    },
+    "messenger": {
+      "package": "com.facebook.orca.x0r",
+      "pid_observed": "29822",
+      "alive_after_6s": true,
+      "overlay_window_lines": [
+        "Window #12 Window{4aee379 u0 com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity}:",
+        "imeLayeringTarget in display# 0 Window{4aee379 u0 com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity}",
+        "imeInputTarget in display# 0 Window{4aee379 u0 com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity}",
+        "imeControlTarget in display# 0 Window{4aee379 u0 com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity}"
+      ],
+      "unexpected_input_blocking_overlays": [],
+      "fatals_or_verify_errors": [],
+      "status": "PASS"
+    }
+  },
+  "generated_at": "2026-12-08T17:53:32Z",
+  "wave": "Wave R",
+  "wave_r_live_reverification": [
+    {
+      "serial": "49d8c506",
+      "key": "messenger_clone",
+      "pkg": "com.facebook.orca.x0r",
+      "sha256": "f2e9d91cf7512ee5",
+      "ok": true,
+      "fatals": [],
+      "audit": {
+        "pkg": "com.facebook.orca.x0r",
+        "window_count": 0,
+        "touch_modal_blockers": [],
+        "input_focus_sample": [
+          "FocusedWindows:"
+        ]
+      }
+    },
+    {
+      "serial": "49d8c506",
+      "key": "zalo_clone",
+      "pkg": "com.zing.zalo.clone",
+      "sha256": "2e2e910a67b232e4",
+      "ok": true,
+      "fatals": [],
+      "audit": {
+        "pkg": "com.zing.zalo.clone",
+        "window_count": 1,
+        "touch_modal_blockers": [],
+        "input_focus_sample": [
+          "displayId=0, name='ActivityRecord{7974f81 u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original t1174}', dispatchingTimeout=5000ms",
+          "FocusedWindows:",
+          "displayId=0, name='2f19aa1 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original'",
+          "displayId=0, name='2f19aa1 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original' result='OK'",
+          "6: name=2f19aa1 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original, id=20963, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2712], globalScale=1, applicationInfo.name=ActivityRecord{7974f81 u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original t1174}, applicationInfo.token=0xb40000708afb0a30, touchableRegion=[0,0][1220,2712], ownerPid=10288, ownerUid=10296, dispatchingTimeout=5000ms, token=0xb40000710b16ccd0, touchOcclusionMode=BLOCK_UNTRUSTED, needMiuiEmbeddedEventMapping=0, miuiEmbeddedHotRegion=<empty>, miuiEmbeddedMidRegion=<empty>, canOccludePresentation",
+          "7: name=326128b ActivityRecordInputSink com.zing.zalo.clone/com.zing.zalo.ui.ZaloLauncherActivity, id=20933, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, miuiFlags=0x0, alpha=1, frame=[0,0][0,0], globalScale=0, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-12199,-27119][12200,27120], ownerPid=10999, ownerUid=1000, dispatchingTimeout=0ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED, needMiuiEmbeddedEventMapping=0, miuiEmbeddedHotRegion=<empty>, miuiEmbeddedMidRegion=<empty>"
+        ]
+      }
+    }
+  ],
+  "status": "PASS"
+}

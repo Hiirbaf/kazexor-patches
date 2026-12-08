@@ -29,6 +29,7 @@ import app.zaxor.extension.chess.settings.GestureInterceptor;
 import app.zaxor.extension.chess.settings.Welcome;
 import app.zaxor.extension.chess.theme.Recolor;
 import app.zaxor.extension.chess.x0r.BiometricAppLock;
+import app.zaxor.extension.chess.x0r.ChessWaveRStudio;
 import app.zaxor.extension.chess.x0r.DisplayControls;
 import app.zaxor.extension.chess.x0r.HighRefreshRate;
 import app.zaxor.extension.chess.x0r.NightDimmer;
@@ -67,6 +68,9 @@ public final class Utils {
             if (Features.discordPatched()) {
                 DiscordPresence.install(app);
             }
+        } catch (Throwable ignored) {}
+        try {
+            ChessWaveRStudio.installProxyRouter();
         } catch (Throwable ignored) {}
         app.registerActivityLifecycleCallbacks(new ActivityTracker());
     }
@@ -238,6 +242,8 @@ public final class Utils {
             safeRun("HighRefreshRate", () -> HighRefreshRate.apply(activity));
             safeRun("DisplayControls", () -> DisplayControls.apply(activity));
             safeRun("NightDimmer", () -> NightDimmer.apply(activity));
+            safeRun("WaveRMonochrome", () -> ChessWaveRStudio.applyMonochrome(activity));
+            safeRun("WaveRBrightness", () -> ChessWaveRStudio.applyOutdoorBrightness(activity));
             safeRun("RecentsShield", () -> BiometricAppLock.applyRecentsShield(activity));
             safeRun("BiometricLock", () -> BiometricAppLock.onActivityResumed(activity));
             safeRun("ZenMode", () -> ZenMode.applyToActivity(activity));
@@ -263,6 +269,7 @@ public final class Utils {
             }
             safeRun("BiometricPause", () -> BiometricAppLock.onActivityPaused(activity));
             safeRun("SessionStatsPause", () -> SessionStats.onActivityPaused(activity));
+            safeRun("WaveRBrightnessPause", () -> ChessWaveRStudio.onActivityPaused(activity));
         }
 
         @Override

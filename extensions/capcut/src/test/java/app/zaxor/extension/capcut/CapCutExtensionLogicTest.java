@@ -25,9 +25,9 @@ public class CapCutExtensionLogicTest {
     }
 
     @Test
-    public void patchFeatureCatalogHas43UniqueToggleableFeatures() {
+    public void patchFeatureCatalogHas47UniqueToggleableFeatures() {
         CapCutPatchFeature[] all = CapCutPatchFeature.values();
-        assertEquals(43, all.length);
+        assertEquals(47, all.length);
         for (CapCutPatchFeature f : all) {
             assertSame(f, CapCutPatchFeature.byId(f.id));
             assertFalse(f.titleEn.isEmpty());
@@ -99,6 +99,31 @@ public class CapCutExtensionLogicTest {
         CapCutSettings.clearForTests();
         assertEquals(2, CapCutNotesVault.importJson(json));
         assertEquals(2, CapCutNotesVault.getNotes().size());
+    }
+
+    @Test
+    public void waveRProxyRouterLedgerAndFontScaleWorkCleanly() throws Exception {
+        CapCutSettings.markApplied(CapCutPatchFeature.PER_APP_PROXY_ROUTER.id);
+        CapCutSettings.setFeatureToggled(CapCutPatchFeature.PER_APP_PROXY_ROUTER, true);
+        CapCutProxyRouter.configure("http", "10.1.2.3", 8080);
+        List<java.net.Proxy> ext = CapCutProxyRouter.resolveForUri(new java.net.URI("https://capcut.com/"), null);
+        assertEquals(java.net.Proxy.Type.HTTP, ext.get(0).type());
+        List<java.net.Proxy> local = CapCutProxyRouter.resolveForUri(new java.net.URI("http://localhost:9000/"), null);
+        assertEquals(java.net.Proxy.NO_PROXY, local.get(0));
+
+        CapCutSettings.markApplied(CapCutPatchFeature.RENDER_SESSION_LEDGER.id);
+        CapCutSessionLedger.recordEditorEntry();
+        CapCutSessionLedger.recordEditorDurationSec(180);
+        CapCutSessionLedger.recordCompletedExport(42);
+        assertEquals(1, CapCutSessionLedger.getTodayEditSessions());
+        assertEquals(3L, CapCutSessionLedger.getTodayEditMinutes());
+        assertEquals(1, CapCutSessionLedger.getTodayExportCount());
+        assertEquals(42L, CapCutSessionLedger.getLastExportSeconds());
+
+        CapCutSettings.setFontScalePct(150);
+        assertEquals(125, CapCutSettings.getFontScalePct());
+        CapCutSettings.setFontScalePct(60);
+        assertEquals(85, CapCutSettings.getFontScalePct());
     }
 
     @Test

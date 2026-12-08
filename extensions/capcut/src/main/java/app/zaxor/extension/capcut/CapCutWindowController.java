@@ -7,14 +7,19 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -43,7 +48,10 @@ public final class CapCutWindowController {
     private static final WeakHashMap<Activity, Boolean> WE_SET_SECURE = new WeakHashMap<>();
     private static final WeakHashMap<Activity, Float> SAVED_BRIGHTNESS = new WeakHashMap<>();
     private static final WeakHashMap<Activity, Integer> SAVED_ORIENTATION = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Float> SAVED_FONT_SCALE = new WeakHashMap<>();
+    private static final WeakHashMap<View, Boolean> OWNED_MONOCHROME = new WeakHashMap<>();
     private static final WeakHashMap<Activity, Object> BACK_CALLBACKS = new WeakHashMap<>();
+    private static volatile Paint monochromePaint;
 
     private static volatile long lastBackPressMs = 0L;
     private static volatile long exportStartMs = 0L;
@@ -170,6 +178,10 @@ public final class CapCutWindowController {
         // 7. Color-grading-safe OLED night dimmer (auto-bypassed inside Editor/Preview!)
         applyNightDimmer(activity, !editor);
 
+        // 7b. Wave R: B&W luminance contrast check mode (Editor/Preview GPU grayscale) + Custom UI font scale
+        applyMonochromeLumaCheck(activity, editor);
+        applyCustomFontScale(activity);
+
         // 8. Framing & social safe-zone grid overlay (Editor only)
         applySafeZoneGrid(activity, editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.FRAMING_SAFE_ZONE_GRID));
 
@@ -201,6 +213,7 @@ public final class CapCutWindowController {
             if (editSessionStartMs == 0L) {
                 editSessionStartMs = SystemClock.elapsedRealtime();
                 sessionReminderShown = false;
+                CapCutSessionLedger.recordEditorEntry();
             } else if (!sessionReminderShown && CapCutSettings.isFeatureActive(CapCutPatchFeature.EDIT_SESSION_TIMER)) {
                 long mins = (SystemClock.elapsedRealtime() - editSessionStartMs) / 60_000L;
                 if (mins >= CapCutSettings.getSessionReminderMinutes()) {
@@ -219,10 +232,16 @@ public final class CapCutWindowController {
         if (activity == null) return;
         if (isEditorActivity(activity)) {
             CapCutLogger.markEditorSessionClosedCleanly();
+            if (editSessionStartMs > 0L) {
+                long editSec = Math.max(0L, (SystemClock.elapsedRealtime() - editSessionStartMs) / 1000L);
+                CapCutSessionLedger.recordEditorDurationSec(editSec);
+                editSessionStartMs = 0L;
+            }
         }
         if (isExportActivity(activity) && exportStartMs > 0L) {
             long sec = Math.max(1L, (SystemClock.elapsedRealtime() - exportStartMs) / 1000L);
             exportStartMs = 0L;
+            CapCutSessionLedger.recordCompletedExport(sec);
             if (CapCutSettings.isFeatureActive(CapCutPatchFeature.EXPORT_WAKELOCK_CHIME) && sec >= 3L) {
                 Toast.makeText(activity.getApplicationContext(),
                         CapCutI18n.t("Export finished in " + sec + "s",
@@ -235,6 +254,67 @@ public final class CapCutWindowController {
         WE_SET_SECURE.remove(activity);
         SAVED_BRIGHTNESS.remove(activity);
         SAVED_ORIENTATION.remove(activity);
+        SAVED_FONT_SCALE.remove(activity);
+        Window w = activity.getWindow();
+        if (w != null && w.getDecorView() != null) {
+            OWNED_MONOCHROME.remove(w.getDecorView());
+        }
+    }
+
+    private static void applyMonochromeLumaCheck(Activity activity, boolean editor) {
+        Window w = activity.getWindow();
+        if (w == null) return;
+        View decor = w.getDecorView();
+        if (decor == null) return;
+        boolean want = editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.MONOCHROME_LUMA_CHECK);
+        try {
+            if (want) {
+                Paint p = monochromePaint;
+                if (p == null) {
+                    p = new Paint();
+                    ColorMatrix cm = new ColorMatrix();
+                    cm.setSaturation(0f);
+                    p.setColorFilter(new ColorMatrixColorFilter(cm));
+                    monochromePaint = p;
+                }
+                decor.setLayerType(View.LAYER_TYPE_HARDWARE, p);
+                OWNED_MONOCHROME.put(decor, Boolean.TRUE);
+                CapCutLogger.recordHit("monochrome_luma_check");
+            } else if (Boolean.TRUE.equals(OWNED_MONOCHROME.remove(decor))) {
+                decor.setLayerType(View.LAYER_TYPE_NONE, null);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private static void applyCustomFontScale(Activity activity) {
+        try {
+            Resources res = activity.getResources();
+            if (res == null) return;
+            Configuration cfg = res.getConfiguration();
+            DisplayMetrics dm = res.getDisplayMetrics();
+            if (cfg == null || dm == null) return;
+            boolean active = CapCutSettings.isFeatureActive(CapCutPatchFeature.CUSTOM_UI_FONT_SCALE);
+            int pct = CapCutSettings.getFontScalePct();
+            if (active && pct != 100) {
+                float target = pct / 100f;
+                if (!SAVED_FONT_SCALE.containsKey(activity)) {
+                    SAVED_FONT_SCALE.put(activity, cfg.fontScale);
+                }
+                if (Math.abs(cfg.fontScale - target) > 0.01f) {
+                    cfg.fontScale = target;
+                    dm.scaledDensity = dm.density * target;
+                    res.updateConfiguration(cfg, dm);
+                    CapCutLogger.recordHit("custom_ui_font_scale");
+                }
+            } else if (SAVED_FONT_SCALE.containsKey(activity)) {
+                Float prev = SAVED_FONT_SCALE.remove(activity);
+                if (prev != null && Math.abs(cfg.fontScale - prev) > 0.01f) {
+                    cfg.fontScale = prev;
+                    dm.scaledDensity = dm.density * prev;
+                    res.updateConfiguration(cfg, dm);
+                }
+            }
+        } catch (Throwable ignored) { }
     }
 
     private static void checkThermalWarning(Activity activity) {

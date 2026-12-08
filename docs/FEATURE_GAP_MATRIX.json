@@ -1,19 +1,19 @@
 {
   "schema_version": "1.0.0",
-  "wave": "Wave O",
-  "generated_at": "2026-12-08T19:13:09+07:00",
+  "wave": "Wave R",
+  "generated_at": "2026-12-08T17:36:24Z",
   "repositories_probed": 332,
   "active_external_providers": 107,
   "portfolio_apps_count": 15,
-  "total_live_kazexor_patches": 1574,
+  "total_live_kazexor_patches": 1600,
   "total_unique_external_candidates": 1534,
   "global_status_counts": {
-    "ALREADY_IMPLEMENTED": 913,
-    "EXCLUDED": 99,
+    "ALREADY_IMPLEMENTED": 915,
     "DUPLICATE": 33,
-    "INCOMPATIBLE": 191,
-    "VERIFIED": 291,
-    "LICENSE_RESTRICTED": 7
+    "EXCLUDED": 99,
+    "INCOMPATIBLE": 186,
+    "LICENSE_RESTRICTED": 7,
+    "VERIFIED": 294
   },
   "owner_removed_apps": [
     {
@@ -27,7 +27,7 @@
     "com.chess": {
       "app_name": "Chess.com",
       "package_name": "com.chess",
-      "our_patch_count": 52,
+      "our_patch_count": 56,
       "external_providers_count": 6,
       "external_providers": [
         {
@@ -6798,7 +6798,7 @@
         },
         {
           "external_patch_name": "Dark mode on tablets",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "Just-a-lurker/facebook-morphe-patches",
           "primary_provider_url": "https://github.com/Just-a-lurker/facebook-morphe-patches",
           "primary_commit_sha": "1e3dba7dcbd3",
@@ -6809,8 +6809,10 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: covered by Force dark mode"
+          "kazexor_patch_names": [
+            "Force dark mode (tablet & fold fix)"
+          ],
+          "rationale": "Already covered in KazeXor Facebook X0R by 'Force dark mode (tablet & fold fix)' with verified tablet/foldable dark mode support."
         },
         {
           "external_patch_name": "De-Vanced Settings",
@@ -11022,7 +11024,7 @@
     "com.google.android.apps.photos": {
       "app_name": "Google Photos",
       "package_name": "com.google.android.apps.photos",
-      "our_patch_count": 40,
+      "our_patch_count": 46,
       "external_providers_count": 13,
       "external_providers": [
         {
@@ -15603,7 +15605,7 @@
         },
         {
           "external_patch_name": "Hide share button",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -15616,8 +15618,10 @@
             "452.1.0.53.64",
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides share button on posts/reels/stories"
+          "kazexor_patch_names": [
+            "Granular UFI button hider"
+          ],
+          "rationale": "Wave R: Wired real ClipsViewerConfig (0xe24407c8) Reels Share button bytecode hook adapted from HushGram @39ec39c (GPL-3.0) inside Granular UFI button hider; verified via Morphe --validate and 36/36 DEX dexdump."
         },
         {
           "external_patch_name": "Hide stories tray",
@@ -16082,7 +16086,7 @@
         },
         {
           "external_patch_name": "Hide the Share button",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -16096,8 +16100,10 @@
             "450.0.0.50.77",
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides share button on posts/reels"
+          "kazexor_patch_names": [
+            "Granular UFI button hider"
+          ],
+          "rationale": "Wave R: Wired real ClipsViewerConfig (0xe24407c8) Reels Share button bytecode hook adapted from HushGram @39ec39c (GPL-3.0) inside Granular UFI button hider; verified via Morphe --validate and 36/36 DEX dexdump."
         },
         {
           "external_patch_name": "Hide the Threads button",
@@ -18571,7 +18577,7 @@
         },
         {
           "external_patch_name": "Show all recent searches",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -18583,8 +18589,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: search dropdown truncation override"
+          "kazexor_patch_names": [
+            "Explore & search power tools"
+          ],
+          "rationale": "Wave R: Wired real null_state_recent / show_more_recents Math.min(II)I truncation lift adapted from HushGram @39ec39c (GPL-3.0) inside Explore & search power tools; verified via Morphe --validate and 36/36 DEX dexdump."
         },
         {
           "external_patch_name": "Show hidden like counts",
@@ -25061,7 +25069,7 @@
     "com.netflix.mediaclient": {
       "app_name": "Netflix",
       "package_name": "com.netflix.mediaclient",
-      "our_patch_count": 68,
+      "our_patch_count": 71,
       "external_providers_count": 1,
       "external_providers": [
         {
@@ -25736,7 +25744,7 @@
         },
         {
           "external_patch_name": "Russian language",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "2kshoka/morphe-patches",
           "primary_provider_url": "https://github.com/2kshoka/morphe-patches",
           "primary_commit_sha": "29c032363557",
@@ -25747,8 +25755,10 @@
           "target_versions": [
             "2026.12.03-release"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: single-locale Russian translation pack (KazeXor standardizes on EN/VI/TR Aurora i18n)"
+          "kazexor_patch_names": [
+            "Settings menu"
+          ],
+          "rationale": "Already covered by Aurora X0R v3.5 Global 53-Language System (including verified Russian 'ru' pack, 192/192 keys) integrated into SoundCloud X0R Settings menu."
         },
         {
           "external_patch_name": "Sleep timer in track menu",
@@ -25837,7 +25847,7 @@
     "com.spotify.music": {
       "app_name": "Spotify",
       "package_name": "com.spotify.music",
-      "our_patch_count": 59,
+      "our_patch_count": 63,
       "external_providers_count": 16,
       "external_providers": [
         {
@@ -27561,7 +27571,7 @@
     "com.tinder": {
       "app_name": "Tinder",
       "package_name": "com.tinder",
-      "our_patch_count": 40,
+      "our_patch_count": 45,
       "external_providers_count": 2,
       "external_providers": [
         {
@@ -30164,7 +30174,7 @@
     "com.lemon.lvoverseas": {
       "app_name": "CapCut",
       "package_name": "com.lemon.lvoverseas",
-      "our_patch_count": 44,
+      "our_patch_count": 48,
       "external_providers_count": 2,
       "external_providers": [
         {

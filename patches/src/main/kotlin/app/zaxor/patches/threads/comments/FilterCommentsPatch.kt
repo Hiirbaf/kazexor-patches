@@ -45,10 +45,11 @@ private const val PATCH = "Filter comments"
 internal const val COMMENTS = "$EXTENSION_PACKAGE/comments/CommentFilter;"
 
 /**
- * What parses an opened post's replies: its screen coordinator from 457 on, the repository up to 456.
- * Its name survives Redex; its methods' names don't.
+ * What parses an opened post's replies: its screen coordinator from 457 on (moved into
+ * `.data.repository.` in 458+). Its name survives Redex; its methods' names don't.
  */
 internal const val PERMALINK_SCREEN = "Lcom/instagram/barcelona/permalink/data/PermalinkScreenCoordinator;"
+internal const val PERMALINK_SCREEN_458 = "Lcom/instagram/barcelona/permalink/data/repository/PermalinkScreenCoordinator;"
 
 /** The answer Threads parses an opened post's replies from. */
 internal const val REPLIES_RESPONSE = "Lcom/instagram/api/schemas/TextAppRepliesResponseIntf;"
@@ -91,6 +92,12 @@ internal object RepliesParseFingerprint : Fingerprint(
     parameters = listOf(REPLIES_RESPONSE, PERMALINK_SCREEN, "L", "L", "Z", "Z"),
 )
 
+internal object RepliesParse458Fingerprint : Fingerprint(
+    definingClass = PERMALINK_SCREEN_458,
+    returnType = "L",
+    parameters = listOf(REPLIES_RESPONSE, PERMALINK_SCREEN_458, "L", "L", "Z", "Z"),
+)
+
 /**
  * Takes replies that match the user's patterns, or that carry a link while links are hidden, out of
  * an opened post before Threads parses them into rows.
@@ -123,7 +130,9 @@ val filterCommentsPatch = bytecodePatch(
     execute {
         requireStatusMethod("filterComments")
 
-        val parse = RepliesParseFingerprint.method
+        val parse = RepliesParseFingerprint.methodOrNull
+            ?: RepliesParse458Fingerprint.methodOrNull
+            ?: RepliesParseFingerprint.method
         val site = parse.replyListSite()
         // Read before the first stub is written, so a refusal leaves the extension as it was.
         val list = (parse.implementation!!.instructions.toList()[site + 1] as OneRegisterInstruction).registerA

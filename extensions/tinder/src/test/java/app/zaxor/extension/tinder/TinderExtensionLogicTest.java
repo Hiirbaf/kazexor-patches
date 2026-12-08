@@ -111,9 +111,9 @@ public class TinderExtensionLogicTest {
     }
 
     @Test
-    public void patchFeatureEnumHas39UniqueIdsAndPrefKeys() {
+    public void patchFeatureEnumHas44UniqueIdsAndPrefKeys() {
         TinderPatchFeature[] all = TinderPatchFeature.values();
-        assertEquals(39, all.length);
+        assertEquals(44, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         for (TinderPatchFeature f : all) {
@@ -500,5 +500,27 @@ public class TinderExtensionLogicTest {
         // Out-of-range values clamp cleanly
         assertTrue(TinderSettings.importJson("{\"schema\":\"zaxor-tinder-settings-v1\",\"tinder_orientation_mode\":99}"));
         assertEquals(TinderSettings.ORIENT_FULL_SENSOR, TinderSettings.getOrientationMode());
+    }
+
+    @Test
+    public void waveRProxyRouterBrightnessAndFontScaleWorkCleanly() throws Exception {
+        FakeSharedPreferences sp = new FakeSharedPreferences();
+        TinderSettings.initForTests(sp);
+        TinderSettings.markApplied(TinderPatchFeature.PER_APP_PROXY_ROUTER.featureId);
+        TinderSettings.setFeatureEnabled(TinderPatchFeature.PER_APP_PROXY_ROUTER, true);
+        TinderProxyRouter.configure("socks", "10.0.0.9", 9050);
+        List<java.net.Proxy> ext = TinderProxyRouter.resolveForUri(new java.net.URI("https://api.gotinder.com/"), null);
+        assertEquals(java.net.Proxy.Type.SOCKS, ext.get(0).type());
+        List<java.net.Proxy> local = TinderProxyRouter.resolveForUri(new java.net.URI("http://127.0.0.1:8080/"), null);
+        assertEquals(java.net.Proxy.NO_PROXY, local.get(0));
+
+        TinderSettings.setBrightnessPct(120);
+        assertEquals(100, TinderSettings.getBrightnessPct());
+        TinderSettings.setBrightnessPct(10);
+        assertEquals(50, TinderSettings.getBrightnessPct());
+        TinderSettings.setFontScalePct(160);
+        assertEquals(130, TinderSettings.getFontScalePct());
+        TinderSettings.setFontScalePct(40);
+        assertEquals(85, TinderSettings.getFontScalePct());
     }
 }

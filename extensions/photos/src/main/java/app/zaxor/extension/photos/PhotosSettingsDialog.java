@@ -295,7 +295,13 @@ public final class PhotosSettingsDialog extends Dialog {
                 {"floatingbar", PhotosI18n.t("Floating Tab Bar", "Thanh điều hướng nổi"),
                         PhotosSettings.getFloatingTabBarStyle()},
                 {"spoof", PhotosI18n.t("Pixel Spoof Profile", "Giả lập thiết bị Pixel"),
-                        PhotosSettings.getSpoofProfile()}
+                        PhotosSettings.getSpoofProfile()},
+                {"journal", PhotosI18n.t("Photo Journal Vault", "Sổ tay ghi chú ảnh"),
+                        PhotosJournalVault.listNotes().size() + " " + PhotosI18n.t("offline notes", "ghi chú nội bộ")},
+                {"proxy", PhotosI18n.t("Per-App Proxy Router", "Proxy riêng HTTP/SOCKS5"),
+                        PhotosProxyRouter.getProxyHost().isEmpty()
+                                ? PhotosI18n.t("Not configured", "Chưa cấu hình")
+                                : PhotosProxyRouter.getProxyType().toUpperCase(Locale.US) + " " + PhotosProxyRouter.getProxyHost() + ":" + PhotosProxyRouter.getProxyPort()}
         };
 
         for (int r = 0; r < items.length; r += 2) {
@@ -630,6 +636,10 @@ public final class PhotosSettingsDialog extends Dialog {
             showFloatingTabBarDialog();
         } else if ("spoof".equals(id)) {
             showSpoofProfileDialog();
+        } else if ("journal".equals(id)) {
+            showJournalVaultDialog();
+        } else if ("proxy".equals(id)) {
+            showProxyRouterDialog();
         } else if ("about".equals(id)) {
             AuroraAboutDialog.show(host, photosBrandSpec(),
                     PhotosSettings.getActiveFeatureCount(), PhotosSettings.getAppliedCount(), isViUi());
@@ -1076,6 +1086,99 @@ public final class PhotosSettingsDialog extends Dialog {
                             Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(PhotosI18n.t("Close", "Đóng"), null)
+                .create();
+        PhotosAppLock.secureDialog(dlg);
+        PhotosAppLock.trackOwnedDialog(dlg);
+        dlg.show();
+    }
+
+    private void showJournalVaultDialog() {
+        List<PhotosJournalVault.NoteEntry> notes = PhotosJournalVault.listNotes();
+        StringBuilder body = new StringBuilder();
+        if (notes.isEmpty()) {
+            body.append(PhotosI18n.t("No offline photo notes saved yet.", "Chưa có ghi chú ảnh ngoại tuyến nào."));
+        } else {
+            for (int i = 0; i < Math.min(notes.size(), 15); i++) {
+                PhotosJournalVault.NoteEntry e = notes.get(i);
+                body.append("• ").append(e.title);
+                if (!e.body.isEmpty()) body.append("\n  ").append(e.body);
+                body.append("\n\n");
+            }
+        }
+        AlertDialog dlg = new AlertDialog.Builder(host)
+                .setTitle(PhotosI18n.t("Offline Photo Journal (" + notes.size() + ")", "Sổ tay ảnh ngoại tuyến (" + notes.size() + ")"))
+                .setMessage(body.toString().trim())
+                .setPositiveButton(PhotosI18n.t("Add Note", "Thêm ghi chú"), (d, w) -> showAddJournalNoteDialog())
+                .setNeutralButton(PhotosI18n.t("Copy Export", "Chép toàn bộ"), (d, w) -> {
+                    String txt = PhotosJournalVault.exportPlainText();
+                    if (!txt.isEmpty()) {
+                        PhotosRuntime.copySensitiveToClipboard(host, "Photos X0R Journal", txt);
+                        Toast.makeText(host, PhotosI18n.t("Exported to clipboard", "Đã chép vào bộ nhớ tạm"), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(PhotosI18n.t("Close", "Đóng"), null)
+                .create();
+        PhotosAppLock.secureDialog(dlg);
+        PhotosAppLock.trackOwnedDialog(dlg);
+        dlg.show();
+    }
+
+    private void showAddJournalNoteDialog() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(18), dp(10), dp(18), dp(4));
+        EditText titleIn = new EditText(host);
+        titleIn.setHint(PhotosI18n.t("Title (e.g. Da Lat Trip)", "Tiêu đề (VD: Chuyến đi Đà Lạt)"));
+        box.addView(titleIn);
+        EditText bodyIn = new EditText(host);
+        bodyIn.setHint(PhotosI18n.t("Caption / lens / album note...", "Chú thích / ống kính / ghi chú album..."));
+        box.addView(bodyIn);
+        AlertDialog dlg = new AlertDialog.Builder(host)
+                .setTitle(PhotosI18n.t("New Offline Note", "Ghi chú ngoại tuyến mới"))
+                .setView(box)
+                .setPositiveButton(PhotosI18n.t("Save", "Lưu"), (d, w) -> {
+                    if (PhotosJournalVault.addNote(titleIn.getText().toString(), bodyIn.getText().toString())) {
+                        rebuildUi();
+                        Toast.makeText(host, PhotosI18n.t("Note saved locally", "Đã lưu ghi chú trên máy"), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(PhotosI18n.t("Cancel", "Hủy"), null)
+                .create();
+        PhotosAppLock.secureDialog(dlg);
+        PhotosAppLock.trackOwnedDialog(dlg);
+        dlg.show();
+    }
+
+    private void showProxyRouterDialog() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(18), dp(10), dp(18), dp(4));
+        EditText typeIn = new EditText(host);
+        typeIn.setHint("http or socks");
+        typeIn.setText(PhotosProxyRouter.getProxyType());
+        box.addView(typeIn);
+        EditText hostIn = new EditText(host);
+        hostIn.setHint(PhotosI18n.t("Proxy host (e.g. 127.0.0.1)", "Địa chỉ host proxy"));
+        hostIn.setText(PhotosProxyRouter.getProxyHost());
+        box.addView(hostIn);
+        EditText portIn = new EditText(host);
+        portIn.setInputType(InputType.TYPE_CLASS_NUMBER);
+        portIn.setHint(PhotosI18n.t("Port (1-65535)", "Cổng (1-65535)"));
+        if (PhotosProxyRouter.getProxyPort() > 0) portIn.setText(String.valueOf(PhotosProxyRouter.getProxyPort()));
+        box.addView(portIn);
+        AlertDialog dlg = new AlertDialog.Builder(host)
+                .setTitle(PhotosI18n.t("Per-App Proxy Router", "Proxy riêng HTTP/SOCKS5"))
+                .setView(box)
+                .setPositiveButton(PhotosI18n.t("Apply", "Áp dụng"), (d, w) -> {
+                    int port = 0;
+                    try {
+                        port = Integer.parseInt(portIn.getText().toString().trim());
+                    } catch (Throwable ignored) {
+                    }
+                    PhotosProxyRouter.configure(typeIn.getText().toString(), hostIn.getText().toString(), port);
+                    rebuildUi();
+                })
+                .setNegativeButton(PhotosI18n.t("Cancel", "Hủy"), null)
                 .create();
         PhotosAppLock.secureDialog(dlg);
         PhotosAppLock.trackOwnedDialog(dlg);

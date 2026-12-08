@@ -5,7 +5,9 @@
 package app.zaxor.patches.threads.feed.playback
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.string
@@ -14,7 +16,6 @@ import app.zaxor.patches.threads.misc.extension.EXTENSION_PACKAGE
 import app.zaxor.patches.threads.misc.extension.enableStatus
 import app.zaxor.patches.threads.misc.extension.parameterRegister
 import app.zaxor.patches.threads.misc.extension.parameterRegisterNumber
-import app.zaxor.patches.threads.misc.extension.requireParameterIntact
 import app.zaxor.patches.threads.misc.extension.requireStatusMethod
 import app.zaxor.patches.threads.misc.extension.threadsExtensionPatch
 import app.zaxor.patches.threads.misc.extension.writeStub
@@ -107,7 +108,6 @@ val videoPlaybackSpeedPatch = bytecodePatch(
         if (playReturns.isEmpty()) {
             throw PatchException("$SPEED_PATCH: playInternal has no return-void")
         }
-        playInternal.requireParameterIntact("$SPEED_PATCH: playInternal", 0, playReturns)
         val playerReg = playInternal.parameterRegister(0)
 
         val heroManagerSetSpeed = HeroManagerSetPlaybackSpeedFingerprint.method
@@ -138,12 +138,19 @@ val videoPlaybackSpeedPatch = bytecodePatch(
             """,
         )
 
+        // Capture player at entry and invoke zero-arg exit hook at each return-void so D8 parameter
+        // register clobbering (verified in Threads 458+) can never cause ART VerifyError.
         for (retIdx in playReturns.asReversed()) {
-            playInternal.addInstructions(
+            playInternal.replaceInstruction(
                 retIdx,
-                "invoke-static/range { $playerReg .. $playerReg }, $VIDEO_PLAYBACK->onPlayInternal(Ljava/lang/Object;)V",
+                "invoke-static {}, $VIDEO_PLAYBACK->onPlayInternalPending()V",
             )
+            playInternal.addInstruction(retIdx + 1, "return-void")
         }
+        playInternal.addInstruction(
+            0,
+            "invoke-static/range { $playerReg .. $playerReg }, $VIDEO_PLAYBACK->rememberPlayInternal(Ljava/lang/Object;)V",
+        )
 
         heroManagerSetSpeed.addInstructions(
             0,

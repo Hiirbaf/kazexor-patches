@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T15:35:52Z",
+  "generated_at": "2026-12-08T16:30:18Z",
   "providers": {
     "github:xboyrex/rex-ig-lite": {
       "source": "github",
@@ -15,12 +15,12 @@
         "454.0.0.54.77",
         "455.0.0.51.72"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "0daa11744532df050f93f3cf0e5621b807a4bb7b",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T20:00:33Z",
+      "html_url": "https://github.com/xboyrex/rex-ig-lite",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -46,12 +46,12 @@
       "versions": [
         "456.0.0.53.78"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "c63d25adfc810fa63ef9164e6e9385d3e70ba6ae",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T11:20:47Z",
+      "html_url": "https://github.com/Sayan201/jellyfinsta-morphe",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -72,12 +72,12 @@
       "versions": [
         "456.0.0.53.78"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "969c49f4e2b5d5e78e5ff8cf449299c40b620652",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T12:07:26Z",
+      "html_url": "https://github.com/crimera/piko",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -98,12 +98,12 @@
       "versions": [
         "439.0.0.37.89"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "9d5c9a1bd4704ffaf77ed48f59775e44ed4b9651",
+      "default_branch": "main",
+      "pushed_at": "2026-11-25T05:11:39Z",
+      "html_url": "https://github.com/ineednotitle/Proteus-Patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -132,12 +132,12 @@
       "versions": [
         "456.1.0.56.78"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "af5f94b4e25d673f07acfaefc050760628235c92",
+      "default_branch": "main",
+      "pushed_at": "2026-12-04T21:30:12Z",
+      "html_url": "https://github.com/aic0d3r/oxbow",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -158,12 +158,12 @@
       "versions": [
         "439.0.0.37.89"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "de158a4ebfc5376a71058b2c012a9895e46cdb14",
+      "default_branch": "main",
+      "pushed_at": "2026-11-01T14:23:49Z",
+      "html_url": "https://github.com/brosssh/morphe-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -184,12 +184,12 @@
       "versions": [
         "457.0.0.55.73"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "b5de90d960cf7bad0ee802950fa60186eb003a7c",
+      "default_branch": "main",
+      "pushed_at": "2026-12-06T14:34:45Z",
+      "html_url": "https://github.com/southstar21dev/southstar21-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -208,12 +208,12 @@
       "author": "hemk651",
       "patch_count": 9,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "NONE",
+      "head_sha": "7a761eb3341ee9dd384b816aec6385f630f6fd6f",
+      "default_branch": "main",
+      "pushed_at": "2026-11-27T17:12:16Z",
+      "html_url": "https://github.com/hemk651/meta-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -232,12 +232,12 @@
       "versions": [
         "453.0.0.57.79"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "a19bd8ae2c0a1212dc14c2ccbea02883e71ad5a7",
+      "default_branch": "main",
+      "pushed_at": "2026-12-05T22:32:46Z",
+      "html_url": "https://github.com/crimera/piko-ig-lite",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -258,12 +258,12 @@
       "versions": [
         "456.0.0.53.78"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T04:41:11+01:00",
+      "html_url": "https://codeberg.org/kveld9/kveld-extra-morphe-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -293,12 +293,12 @@
         "439.0.0.37.89",
         "452.1.0.53.64"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "e5dd64e6e795eb4dcd9d4360881f7fbbff87a5f9",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T03:41:18Z",
+      "html_url": "https://github.com/WaggBR/Wagg13Patch_Morphe",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -330,12 +330,12 @@
         "456.0.0.53.78",
         "457.0.0.55.73"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "35e5927cc36b2726306112c0d69958e10660ecb1",
+      "default_branch": "main",
+      "pushed_at": "2026-12-02T21:45:50Z",
+      "html_url": "https://github.com/brandonp2412/instagram-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -358,12 +358,12 @@
       "versions": [
         "447.0.0.55.81"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "9872b76af6df4a307165cae052311c37453b6530",
+      "default_branch": "main",
+      "pushed_at": "2026-12-04T09:03:57Z",
+      "html_url": "https://github.com/FoxxoOwO/foxxo-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -384,12 +384,12 @@
       "versions": [
         "457.0.0.55.73"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "dd6584fd503e83ecd20b608b100d80e7c0c7de34",
+      "default_branch": "main",
+      "pushed_at": "2026-12-04T17:01:29Z",
+      "html_url": "https://github.com/prophet1218/iris-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -412,12 +412,12 @@
         "447.0.0.55.81",
         "452.1.0.53.64"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "bab2004949c7584ab209e8ae84961546782b90c3",
+      "default_branch": "main",
+      "pushed_at": "2026-11-02T19:43:30Z",
+      "html_url": "https://github.com/warleysr/instagram-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -441,12 +441,12 @@
         "447.0.0.55.81",
         "452.1.0.53.64"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "f4d7833a7f33fb83bb44d568e7f58268b5bfcc96",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T02:18:13Z",
+      "html_url": "https://github.com/Dan1elTheMan1el/Morphe-Patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -478,12 +478,12 @@
         "439.0.0.37.89",
         "447.0.0.55.81"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "05f0a83c511fcbe99c8e0cf0d6a2a777f45ed25a",
+      "default_branch": "main",
+      "pushed_at": "2026-11-06T15:46:43Z",
+      "html_url": "https://github.com/dawidd612/dudeks-morphe-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -505,12 +505,12 @@
       "versions": [
         "426.0.0.37.68"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "0e0f42f0977611cfb372100fd8d94994d26f8285",
+      "default_branch": "main",
+      "pushed_at": "2026-11-29T10:52:57Z",
+      "html_url": "https://github.com/giaaaacomo/nifty-patches-selection",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -529,12 +529,12 @@
       "author": "iAmGodKiller",
       "patch_count": 1,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "NOASSERTION",
+      "head_sha": "bfed7fa275d0938eb424702d36bb1ad4c762c265",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T15:34:14Z",
+      "html_url": "https://github.com/iAmGodKiller/M3-Redesign",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -553,12 +553,12 @@
       "versions": [
         "452.1.0.53.64"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "6994cba6bbb2f12d2e772c59324d8630a9826783",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T18:52:35Z",
+      "html_url": "https://github.com/zerobun0/zerobun-morphe-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -577,12 +577,12 @@
       "author": "SatanMerde",
       "patch_count": 0,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "cbb9fb6a4727057ed25ecf01f66fb1eca4694600",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T02:47:07Z",
+      "html_url": "https://github.com/SatanMerde/D-moniakPatches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -599,12 +599,12 @@
       "author": "SysAdminDoc",
       "patch_count": 0,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "39ec39ccfdfe4f2f84b5974624b43f199e5f1bc2",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T01:37:39Z",
+      "html_url": "https://github.com/SysAdminDoc/HushGram",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -623,12 +623,12 @@
       "versions": [
         "355.10 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "d114fb527f06cab3288c9fded97f5fb0bf7a776f",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T10:03:30Z",
+      "html_url": "https://github.com/fyfixCOM/fifix",
       "apps": [
         {
           "package": "com.discord",
@@ -649,12 +649,12 @@
       "versions": [
         "355.10 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "fd11e62745ad1c2fe9c7bcbfd88ac4be45fbd9f6",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T02:22:00Z",
+      "html_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
       "apps": [
         {
           "package": "com.discord",
@@ -675,12 +675,12 @@
       "versions": [
         "351.11 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "365f29c1246becd39e739c7056dceedcf3e1ce17",
+      "default_branch": "main",
+      "pushed_at": "2026-11-29T08:57:25Z",
+      "html_url": "https://github.com/JAPofc/japatch",
       "apps": [
         {
           "package": "com.discord",
@@ -701,12 +701,12 @@
       "versions": [
         "351.11 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "a468e7ef807c1fa5c5351521571961195a1aa423",
+      "default_branch": "main",
+      "pushed_at": "2026-12-03T23:07:28Z",
+      "html_url": "https://github.com/lildanlid1/Cordly",
       "apps": [
         {
           "package": "com.discord",
@@ -727,12 +727,12 @@
       "versions": [
         "351.11 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "987b7a22d96d41a0ba80c060b485291e1c7bcc4b",
+      "default_branch": "main",
+      "pushed_at": "2026-11-05T19:50:38Z",
+      "html_url": "https://github.com/VenusIsJaded/Venus-Patches",
       "apps": [
         {
           "package": "com.discord",
@@ -753,12 +753,12 @@
       "versions": [
         "350.8 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "68d0af9a3d844116678507f7ccf52c7ca84023eb",
+      "default_branch": "main",
+      "pushed_at": "2026-10-31T02:31:01Z",
+      "html_url": "https://github.com/maayan080/Venus-Patches",
       "apps": [
         {
           "package": "com.discord",
@@ -777,12 +777,12 @@
       "author": "jrddupont",
       "patch_count": 3,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "e3b15daa7b16373d265f9fd1bfba97c4779e3b27",
+      "default_branch": "dev",
+      "pushed_at": "2026-12-01T07:34:10Z",
+      "html_url": "https://github.com/jrddupont/discord-patches",
       "apps": [
         {
           "package": "com.discord",
@@ -801,12 +801,12 @@
       "versions": [
         "351.11 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "ae9a623bcb2644001c6b271fcc2808e3552285e5",
+      "default_branch": "main",
+      "pushed_at": "2026-12-04T07:53:19Z",
+      "html_url": "https://github.com/Axandel/amazon-amoled-patches",
       "apps": [
         {
           "package": "com.discord",
@@ -825,12 +825,12 @@
       "author": "ClmentCch",
       "patch_count": 1,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "9324b41b3eba2bef460884f9e79599be01eeac48",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T21:30:24Z",
+      "html_url": "https://github.com/ClmentCch/Richees",
       "apps": [
         {
           "package": "com.discord",
@@ -849,12 +849,12 @@
       "versions": [
         "356.11 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "86091c655ebadc2f89c4dcc311983c0beb21f0fd",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T12:21:46Z",
+      "html_url": "https://github.com/Nich87/nich87-patches",
       "apps": [
         {
           "package": "com.discord",
@@ -875,12 +875,12 @@
       "versions": [
         "356.7"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "NONE",
+      "head_sha": "859ee5d19e93f1054df09a0ef8a1f7ebd48710e8",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T03:08:12Z",
+      "html_url": "https://github.com/Puyodead1/sunbird-morphe",
       "apps": [
         {
           "package": "com.discord",
@@ -901,12 +901,12 @@
       "versions": [
         "577.0.0.50.72"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "e3f2a018fd823ae441f0fa18c8f340407809d58a",
+      "default_branch": "main",
+      "pushed_at": "2026-12-05T11:22:18Z",
+      "html_url": "https://github.com/andrewliang25/morphe-patches",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -927,12 +927,12 @@
       "versions": [
         "580.0.0.51.74"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "2ed98b3ee43265ce12a31e4d25b1c888e6dba956",
+      "default_branch": "main",
+      "pushed_at": "2026-11-29T15:40:11Z",
+      "html_url": "https://github.com/RookieEnough/De-Vanced",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -970,12 +970,12 @@
       "versions": [
         "589.0.0.103.55"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "1e3dba7dcbd3951a4e6d6e254709c9eb9da49af7",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T03:55:19Z",
+      "html_url": "https://github.com/Just-a-lurker/facebook-morphe-patches",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -996,12 +996,12 @@
       "versions": [
         "573.0.0.37.74"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "fcada9f102f7afe9f71989a94411d50f3bf54d81",
+      "default_branch": "main",
+      "pushed_at": "2026-11-01T06:36:57Z",
+      "html_url": "https://github.com/SapitoSucio/FroggoMorphePatches",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -1022,12 +1022,12 @@
       "versions": [
         "582.0.0.50.54"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "cf47231c1b9c00963fcbdbd19e4277a920123d2f",
+      "default_branch": "main",
+      "pushed_at": "2026-10-24T21:51:34Z",
+      "html_url": "https://github.com/MegaTheLEGEND/Facebook-Marketplace",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -1048,12 +1048,12 @@
       "versions": [
         "588.0.0.42.55"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "33a12e2f3160d719f71f90536a7f741135a5f42c",
+      "default_branch": "main",
+      "pushed_at": "2026-12-05T07:48:23Z",
+      "html_url": "https://github.com/Prophet1218/Facebook-patches",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -1080,12 +1080,12 @@
       "author": "SysAdminDoc",
       "patch_count": 0,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "d512a10c493b6c839a2244edf48f14dce5e2c74c",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T00:18:31Z",
+      "html_url": "https://github.com/SysAdminDoc/HushFacebook",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -1104,12 +1104,12 @@
       "versions": [
         "20.0.0"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "15ee9222c3ef582ab20da3af4a249da2c26a7d98",
+      "default_branch": "main",
+      "pushed_at": "2026-11-09T19:03:34Z",
+      "html_url": "https://github.com/durgesh0505/chiggi_morphe_patches",
       "apps": [
         {
           "package": "com.lemon.lvoverseas",
