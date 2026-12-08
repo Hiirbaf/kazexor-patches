@@ -1,3 +1,9 @@
+## [1.65.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.64.0...v1.65.0) (2026-12-08)
+
+### ✨ New Features
+
+* **wave-m:** expand 14-app portfolio by +80 verified superset patches (1,104 -> 1,184) ([078b204](https://github.com/k4z3x0r/kazexor-patches/commit/078b204c019d877c6ef82e0e6720b1d8a9073256))
+
 ## [1.64.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.63.0...v1.64.0) (2026-12-08)
 
 ### ✨ New Features
