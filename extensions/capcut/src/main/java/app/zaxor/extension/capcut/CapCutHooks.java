@@ -19,9 +19,17 @@ public final class CapCutHooks {
         if (host == null || host.isEmpty()) return false;
         if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS)) return false;
         String lower = host.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("mon.") || lower.startsWith("log.") || lower.contains(".applog.")) return false;
         boolean ok = lower.endsWith(".capcutapi.com") || lower.equals("capcutapi.com")
+                || lower.endsWith(".capcut.com") || lower.equals("capcut.com")
+                || lower.endsWith(".capcutstatic.com") || lower.equals("capcutstatic.com")
                 || lower.endsWith(".ibyteimg.com") || lower.equals("ibyteimg.com")
-                || lower.endsWith(".tiktokcdn-us.com") || lower.equals("tiktokcdn-us.com");
+                || lower.endsWith(".ibytedtos.com") || lower.equals("ibytedtos.com")
+                || lower.endsWith(".byteeffecttos-g.com") || lower.equals("byteeffecttos-g.com")
+                || lower.endsWith(".bytegecko-i18n.com") || lower.equals("bytegecko-i18n.com")
+                || lower.endsWith(".tiktokcdn-us.com") || lower.equals("tiktokcdn-us.com")
+                || lower.endsWith(".tiktokcdn.com") || lower.equals("tiktokcdn.com")
+                || lower.endsWith(".tiktokcdn-eu.com") || lower.equals("tiktokcdn-eu.com");
         if (ok) CapCutLogger.recordHit("allow_functional_hosts");
         return ok;
     }
