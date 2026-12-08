@@ -306,6 +306,20 @@ projects under GPL-3.0:
   - YouTube VR X0R (com.google.android.apps.youtube.vr.oculus 1.92.11/1.91.10, 11 non-root
     zero-R8 patches): commit-regrets/morphe-youtube-vr-patches (@6857458310).
 
+- Wave Q Zero-Fake-Switch Hardening, Aurora X0R v4.0 (75 Languages / 7 RTL) & Clone Coexistence:
+  - ineednotitle/Proteus-Patches & oomblues-ai/extra-morphe-patches-by-kveld (GPL-3.0:
+    ecosystem cross-verification & open-source attribution completeness).
+  - fyfixCOM/fifix (v0.1.17, GPL-3.0: scrollable expandBar multiline/maxHeight ergonomics)
+    + full 31-feature Discord bootstrap.js runtime wiring + permanent anti-fake-switch CI
+    gates across Discord, Facebook, and Instagram.
+  - SysAdminDoc/HushGram (@39ec39c, GPL-3.0: branch-safe Inbox TRAY+SEARCH_BAR filter,
+    ProfileFollowCounts, Profile Grid Jump-to-Date, ForcePhoneLayout width-class enum, and
+    GroupSendButton composer gate).
+  - Facebook Clone per-package Meta signature permission scoping (`app.zaxor.<targetPkg>.*`)
+    for side-by-side coexistence alongside patched `com.facebook.katana`.
+  - Aurora X0R v4.0 Global Localization expanded from 53 -> 75 verified languages and 4 -> 7
+    full RTL scripts (`ar`, `ckb`, `fa`, `he`, `ps`, `sd`, `ur`; 14,400 verified strings).
+
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
 are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,

@@ -142,6 +142,38 @@ const features = {
   clipboard_token_leak_shield: true,
   mute_keywords_long_messages: true,
   local_activity_trackers: true,
+  // Wave Q newly-wired runtime features (100% zero fake switches)
+  quick_privacy_panel: true,
+  remove_anything_editor: true,
+  custom_chat_wallpapers: true,
+  better_you_bar: true,
+  better_friend_list_counter: true,
+  skip_block_ignore_confirm: true,
+  custom_status_presets: true,
+  read_all_button: true,
+  jump_to_first_message: true,
+  pinned_favorite_channels: true,
+  unread_mentions_inbox: true,
+  show_device_indicators: true,
+  user_local_timezones: true,
+  typing_bar_avatars: true,
+  translate_incoming_messages: true,
+  translate_outgoing_messages: true,
+  share_message_quote: true,
+  copy_profile_details: true,
+  mutual_group_dms: true,
+  role_info_members: true,
+  server_info_member_count: true,
+  view_raw_json_data: true,
+  mod_pause_invites: true,
+  direct_friend_invites: true,
+  one_handed_ergonomics: true,
+  save_message_attachments: true,
+  save_profile_server_media: true,
+  browse_save_expressions: true,
+  bring_back_tenor_gifs: true,
+  picker_file_sizes: true,
+  voice_channel_status_editor: true,
 };
 
 const injectedSrc = rawSrc.replace("/*__ZAXOR_FEATURES__*/{}", JSON.stringify(features));
@@ -1262,7 +1294,100 @@ assert.equal(T.waveO.selfRemovedIds["u_friend_test"], true, "Confirmed unfriend 
   assert.equal(T.waveO.lastSeenByUser["ls_lru_0"], undefined, "Oldest LRU entry must be evicted");
   assert.ok(typeof T.waveO.lastSeenByUser["ls_lru_519"] === "number");
 
-  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O + Wave P 7/7 live hooks & stripped-production proof + Wave S wordMute/lastSeen LRU, ReDoS & frozen strict-mode guards)!");
+  // Restore full feature map after Wave S refreshConfig mock before running Wave Q assertions
+  Object.assign(T.liveCfg.features, features);
+
+  // Wave Q runtime verification for ALL 31 previously unwired Discord features + Fifix v0.1.17 scrollable expandBar
+  const waveQMod = {
+    getChatInputProps: () => ({ multiline: false, scrollEnabled: false, maxHeight: 120 }),
+    getTypingUsersDisplay: () => "Alice is typing...",
+    getDirectMessagesHeaderActions: () => [],
+    getChannelHeaderActions: () => [],
+    getChannelListSections: () => [{ id: "text", title: "Text", channelIds: ["c1"] }],
+    getUnreadInboxItems: () => [{ id: "a", mentionCount: 1 }, { id: "b", mentionCount: 5 }],
+    getQuickSettingsPanelItems: () => [],
+    shouldRenderUiSlot: () => true,
+    getChatBackgroundStyle: () => ({ backgroundColor: "#000" }),
+    getTabBarProfileBadge: () => ({}),
+    getFriendsSectionHeader: (lbl) => lbl,
+    confirmBlockUser: () => "dialog_shown",
+    getCustomStatusPresets: () => [],
+    prepareIncomingTranslation: (t) => t,
+    prepareOutgoingTranslation: (t) => t,
+    getMessageActions: () => [],
+    getUserProfileActions: () => [],
+    getProfileMutualSections: () => [],
+    getRoleSheetData: () => ({ name: "Mod" }),
+    getGuildProfileSummary: () => ({ name: "KazeXor" }),
+    getGuildModActions: () => [],
+    getFriendInviteOptions: () => ({ directLinkEnabled: false }),
+    getBottomSheetMaxHeight: () => 950,
+    getExpressionActions: () => [],
+    getGifSearchProvider: () => "klipy",
+    formatMediaPickerItem: () => ({ name: "photo.jpg" }),
+  };
+  T.patchExportObject(waveQMod, 621);
+
+  const chatProps = waveQMod.getChatInputProps();
+  assert.equal(chatProps.multiline, true);
+  assert.equal(chatProps.scrollEnabled, true);
+  assert.ok(chatProps.maxHeight >= 220);
+
+  const typingDisp = waveQMod.getTypingUsersDisplay("c1", [{ id: "100", username: "alice", avatar: "abc" }]);
+  assert.equal(typingDisp.avatars.length, 1);
+  assert.ok(typingDisp.avatars[0].avatarUrl.includes("cdn.discordapp.com/avatars/100/abc.png"));
+
+  assert.ok(waveQMod.getDirectMessagesHeaderActions().some((a) => a.id === "zaxor_read_all"));
+  const chActions = waveQMod.getChannelHeaderActions({ id: "99", guild_id: "55", type: 2 });
+  assert.ok(chActions.some((a) => a.id === "zaxor_jump_first"));
+  assert.ok(chActions.some((a) => a.id === "zaxor_vc_status"));
+
+  T.waveO.favoriteChannelIds["fav_1"] = true;
+  assert.equal(waveQMod.getChannelListSections("55")[0].id, "zaxor_favorites");
+  assert.equal(waveQMod.getUnreadInboxItems()[0].id, "b");
+  assert.ok(waveQMod.getQuickSettingsPanelItems().some((i) => i.id === "zaxor_quick_privacy"));
+  T.waveO.hiddenSlotIds["nitro_gift_slot"] = true;
+  assert.equal(waveQMod.shouldRenderUiSlot("nitro_gift_slot"), false);
+  T.waveO.channelWallpapers["c1"] = { uri: "file:///wp.jpg", opacity: 0.4 };
+  assert.equal(waveQMod.getChatBackgroundStyle("c1").wallpaperUri, "file:///wp.jpg");
+  assert.equal(waveQMod.getTabBarProfileBadge().compactYouBar, true);
+  assert.equal(waveQMod.getFriendsSectionHeader("Online", 12, 48), "Online (12/48)");
+  let blockedUid = null;
+  waveQMod.confirmBlockUser("u42", (id) => { blockedUid = id; });
+  assert.equal(blockedUid, "u42");
+  T.waveO.statusPresets.push({ text: "Deep Focus", emoji: "zap" });
+  assert.equal(waveQMod.getCustomStatusPresets().length, 1);
+  assert.equal(waveQMod.prepareIncomingTranslation("Hello <@123>", "vi").tokens.length, 1);
+  assert.equal(waveQMod.prepareOutgoingTranslation("Hi `code`", "en").tokens.length, 1);
+  const msgActs = waveQMod.getMessageActions({ id: "m1", content: "hi", author: { username: "bob" }, attachments: [{ url: "https://cdn.discordapp.com/a.png?width=200" }] });
+  assert.ok(msgActs.some((a) => a.id === "zaxor_share_quote"));
+  assert.ok(msgActs.some((a) => a.id === "zaxor_raw_json"));
+  assert.ok(msgActs.some((a) => a.id === "zaxor_save_attachments"));
+  const profActs = waveQMod.getUserProfileActions({ id: "175928847299117063", username: "bob", avatarUrl: "https://cdn.discordapp.com/a.png?size=64" }, {});
+  assert.ok(profActs.some((a) => a.id === "zaxor_copy_profile"));
+  assert.ok(profActs.some((a) => a.id === "zaxor_save_profile_media"));
+  assert.equal(waveQMod.getProfileMutualSections("u1", [{ id: "gdm1", type: 3, recipients: ["u1", "u2"] }])[0].id, "zaxor_mutual_group_dms");
+  const roleSheet = waveQMod.getRoleSheetData({ permissions: "8" }, ["u1"]);
+  assert.ok(Array.isArray(roleSheet.decodedPermissions.granted));
+  assert.ok(roleSheet.decodedPermissions.granted.includes("ADMINISTRATOR"));
+  assert.equal(roleSheet.memberCount, 1);
+  assert.equal(waveQMod.getGuildProfileSummary({ id: "175928847299117063", memberCount: 500, presenceCount: 42 }).exactMemberCount, 500);
+  assert.ok(waveQMod.getGuildModActions({ id: "g1" }, true).some((a) => a.id === "zaxor_pause_invites"));
+  assert.equal(waveQMod.getFriendInviteOptions().directLinkEnabled, true);
+  assert.equal(waveQMod.getBottomSheetMaxHeight(1000), 680);
+  assert.ok(waveQMod.getExpressionActions({ url: "https://cdn.discordapp.com/emojis/1.png?size=48" }).some((a) => a.id === "zaxor_save_expression"));
+  assert.equal(waveQMod.getGifSearchProvider(), "tenor");
+  assert.equal(waveQMod.formatMediaPickerItem({ size: 2048 }).sizeBadge, "2.0 KB");
+
+  // RowGenerator device indicators + user local timezones
+  T.waveO.userTimezones["u_tz"] = 420;
+  const rowGenQ = { generate: (d) => ({ message: { id: "m_tz", authorId: "u_tz", content: "hi" } }), generateRow: () => {} };
+  T.patchExportObject(rowGenQ, 622);
+  const outRowQ = rowGenQ.generate({ clientStatus: { desktop: "online", mobile: "idle" } });
+  assert.equal(outRowQ.message.clientDevices.length, 2);
+  assert.ok(/^\d\d:\d\d$/.test(outRowQ.message.authorLocalTime));
+
+  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O + Wave P 7/7 live & stripped-prod + Wave Q 31 newly-wired 0-fake-switch + Wave S wordMute/lastSeen LRU, ReDoS & frozen strict-mode guards)!");
 })().catch((err) => {
   console.error(err);
   process.exit(1);

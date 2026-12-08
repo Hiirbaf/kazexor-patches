@@ -514,6 +514,31 @@ val facebookHidePostPromptsPatch = patch(
             boolReturnSig = boolSig,
             nullGateSig = voidSig,
         )
+        // Zero-Redex NTFeedStoryBumperComponent: locate the class whose public 0-arg <init> loads the literal,
+        // then hook its single static 1-arg boolean predicate (`hasBumper`) so every bumper prompt is suppressed.
+        val bumperClasses = mutableSetOf<String>()
+        classDefForEach { cd ->
+            if (isClassDefFromZaxor(cd)) return@classDefForEach
+            val hasCtor = cd.methods.any { m ->
+                m.name == "<init>" &&
+                    AccessFlags.PUBLIC.isSet(m.accessFlags) &&
+                    m.parameterTypes.isEmpty() &&
+                    m.implementation != null &&
+                    methodContainsString(m, "NTFeedStoryBumperComponent")
+            }
+            if (hasCtor) bumperClasses += cd.type
+        }
+        for (cls in bumperClasses) {
+            val hasBumper = mutableClassDefBy(cls).methods.singleOrNull { m ->
+                AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.returnType == "Z" &&
+                    m.parameterTypes.size == 1 &&
+                    m.implementation != null
+            }
+            if (hasBumper != null && fbHookBooleanReturns(hasBumper, boolSig) > 0) {
+                hooked++
+            }
+        }
         val followPlugin = "Lcom/facebook/feedplugins/plugins/header/titletext/publicfiguregraph/PublicFigureFollowOrSubscribeTextPlugin;"
         classDefByOrNull(followPlugin)?.let { cd ->
             for (m in mutableClassDefBy(cd.type).methods) {

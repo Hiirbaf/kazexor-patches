@@ -99,6 +99,7 @@ internal class InstagramRunState {
     var waveOStoryLikeHooked = false
     var waveOBackPressHooked = false
     var waveONotificationHooked = false
+    var inboxSectionsHooked = false
     var appOnCreateMethod: MutableMethod? = null
     val markedFeatures = LinkedHashSet<String>()
     val appliedDefaults = LinkedHashSet<String>()
@@ -3020,6 +3021,70 @@ internal fun ensureWaveOBackPressHook() {
                 """.trimIndent(),
                 ExternalLabel("waveo_back_orig", first),
             )
+        }
+    }
+}
+
+/**
+ * Shared branch-safe hook on Direct Inbox section enum-set construction
+ * (InboxViewModelGenerator.calculateAndApplyDiffUpdate or its 452+ static factory).
+ * Uses igAddInstructionsAtControlFlowLabel so every switch/branch jumping directly to the
+ * section-set construction instruction passes through filterInboxSections (powering both
+ * HIDE_NOTES_TRAY and HIDE_INBOX_SEARCH_AND_COMPOSE).
+ */
+internal fun ensureInboxSectionsFilterHooked() {
+    val state = igRunState()
+    if (state.inboxSectionsHooked) return
+    state.inboxSectionsHooked = true
+
+    val diffMethod = Fingerprint(
+        strings = listOf("InboxViewModelGenerator.calculateAndApplyDiffUpdate"),
+    ).methodOrNull ?: return
+
+    fun tryHookSectionInit(m: MutableMethod): Boolean {
+        val code = m.instructions.toList()
+        val initIdx = code.indices.firstOrNull { i ->
+            val ins = code[i]
+            (ins.opcode == Opcode.INVOKE_DIRECT || ins.opcode == Opcode.INVOKE_DIRECT_RANGE) &&
+                ins.igMethodRef()?.let { r ->
+                    r.name == "<init>" && r.returnType == "V" && r.parameterTypes.size == 1 &&
+                        r.parameterTypes[0].toString().startsWith("[L") &&
+                        classDefByOrNull(r.parameterTypes[0].toString().removePrefix("["))?.let { ec ->
+                            ec.superclass == "Ljava/lang/Enum;" &&
+                                ec.methods.any { cm -> cm.name == "<clinit>" && cm.igLoadsString("TRAY") }
+                        } == true
+                } == true
+        } ?: return false
+        val initInsn = code[initIdx]
+        val arrType = initInsn.igMethodRef()!!.parameterTypes[0].toString()
+        val arrReg = when (initInsn) {
+            is FiveRegisterInstruction -> if (initInsn.registerCount >= 2) initInsn.registerD else -1
+            is RegisterRangeInstruction -> if (initInsn.registerCount >= 2) initInsn.startRegister + 1 else -1
+            else -> -1
+        }
+        if (arrReg < 0) return false
+        m.igAddInstructionsAtControlFlowLabel(
+            initIdx,
+            """
+                invoke-static/range { v$arrReg .. v$arrReg }, $PRIVACY_DM_CLASS->filterInboxSections([Ljava/lang/Object;)[Ljava/lang/Object;
+                move-result-object v$arrReg
+                check-cast v$arrReg, $arrType
+            """.trimIndent(),
+        )
+        return true
+    }
+
+    if (!tryHookSectionInit(diffMethod)) {
+        val staticCalls = diffMethod.instructions.mapNotNull { ins ->
+            if (ins.opcode == Opcode.INVOKE_STATIC || ins.opcode == Opcode.INVOKE_STATIC_RANGE) ins.igMethodRef() else null
+        }
+        for (ref in staticCalls) {
+            val helperCls = mutableClassDefByOrNull(ref.definingClass) ?: continue
+            val helperM = helperCls.methods.firstOrNull {
+                it.name == ref.name && it.parameterTypes.map(Any::toString) == ref.parameterTypes.map(Any::toString) &&
+                    it.returnType == ref.returnType
+            } ?: continue
+            if (tryHookSectionInit(helperM)) break
         }
     }
 }

@@ -186,6 +186,18 @@ public class FacebookExtensionLogicTest {
                 "android.permission.INTERNET",
                 FacebookHooks.renameSharedPermission("android.permission.INTERNET")
         );
+
+        // Clone package must namespace shared Meta permissions per-clone to prevent INSTALL_FAILED_DUPLICATE_PERMISSION beside patched com.facebook.katana
+        FacebookHooks.setRunningPackage("com.facebook.katana.x0r");
+        assertEquals(
+                "app.zaxor.com.facebook.katana.x0r.permission.prod.FB_APP_COMMUNICATION",
+                FacebookHooks.renameSharedPermission("com.facebook.permission.prod.FB_APP_COMMUNICATION")
+        );
+        assertEquals(
+                "app.zaxor.com.facebook.katana.x0r.receiver.permission.ACCESS",
+                FacebookHooks.renameSharedPermission("com.facebook.receiver.permission.ACCESS")
+        );
+        FacebookHooks.setRunningPackage("com.facebook.katana");
     }
 
     @Test
@@ -339,5 +351,30 @@ public class FacebookExtensionLogicTest {
         assertFalse(FacebookTrustedSelf.isTrustedSelf(thirdPartyOnly, null, ownPkgs, family));
         assertFalse(FacebookTrustedSelf.isTrustedSelf(null, perPkg, otherPkgs, family));
         assertFalse(FacebookTrustedSelf.isTrustedSelf(allPkgWithMeta, null, ownPkgs, null));
+    }
+
+    @Test
+    public void testWaveQStoryAutoAdvanceAndPipAndPromptsHooks() {
+        FacebookSettings.markApplied(FacebookPatchFeature.STOP_STORY_AUTO_ADVANCE.id);
+        FacebookSettings.markApplied(FacebookPatchFeature.VIDEO_PICTURE_IN_PICTURE.id);
+        FacebookSettings.markApplied(FacebookPatchFeature.HIDE_POST_PROMPTS.id);
+
+        // forceStoryAutoPlayOff preserves native true and honors stop_story_auto_advance when enabled
+        assertTrue(FacebookWaveOPlayerNavHooks.forceStoryAutoPlayOff(true));
+        FacebookSettings.setBuildDefault("feat_" + FacebookPatchFeature.STOP_STORY_AUTO_ADVANCE.id, "true");
+        assertTrue(FacebookWaveOPlayerNavHooks.forceStoryAutoPlayOff(false));
+        FacebookSettings.setBuildDefault("feat_" + FacebookPatchFeature.STOP_STORY_AUTO_ADVANCE.id, "false");
+        assertFalse(FacebookWaveOPlayerNavHooks.forceStoryAutoPlayOff(false));
+
+        // enablePictureInPicture unlocks Reels/Video PiP surface checks when enabled
+        assertTrue(FacebookWaveOPlayerNavHooks.enablePictureInPicture(true));
+        FacebookSettings.setBuildDefault("feat_" + FacebookPatchFeature.VIDEO_PICTURE_IN_PICTURE.id, "true");
+        assertTrue(FacebookWaveOPlayerNavHooks.enablePictureInPicture(false));
+
+        // hidePostPrompt suppresses NTFeedStoryBumperComponent when enabled
+        FacebookSettings.setBuildDefault("feat_" + FacebookPatchFeature.HIDE_POST_PROMPTS.id, "true");
+        assertFalse(FacebookWaveOFeedMediaHooks.hidePostPrompt(true));
+        FacebookSettings.setBuildDefault("feat_" + FacebookPatchFeature.HIDE_POST_PROMPTS.id, "false");
+        assertTrue(FacebookWaveOFeedMediaHooks.hidePostPrompt(true));
     }
 }

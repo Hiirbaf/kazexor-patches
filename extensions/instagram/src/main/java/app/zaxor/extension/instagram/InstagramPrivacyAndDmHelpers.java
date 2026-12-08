@@ -1239,20 +1239,28 @@ public final class InstagramPrivacyAndDmHelpers {
 
     /**
      * Filters Direct Inbox section enum array inside InboxViewModelGenerator.calculateAndApplyDiffUpdate,
-     * removing the "TRAY" (Notes tray) enum entry cleanly when HIDE_NOTES_TRAY is active.
+     * removing "TRAY" (Notes tray) when HIDE_NOTES_TRAY is active and "SEARCH_BAR" (inbox/Meta AI search)
+     * when HIDE_INBOX_SEARCH_AND_COMPOSE is active.
      */
     public static Object[] filterInboxSections(Object[] sections) {
-        if (sections == null || sections.length == 0
-                || !InstagramSettings.isActive(InstagramPatchFeature.HIDE_NOTES_TRAY)) {
+        if (sections == null || sections.length == 0) {
+            return sections;
+        }
+        boolean hideNotes = InstagramSettings.isActive(InstagramPatchFeature.HIDE_NOTES_TRAY);
+        boolean hideSearch = InstagramSettings.isActive(InstagramPatchFeature.HIDE_INBOX_SEARCH_AND_COMPOSE);
+        if (!hideNotes && !hideSearch) {
             return sections;
         }
         try {
             List<Object> kept = new ArrayList<>(sections.length);
             boolean removed = false;
             for (Object sec : sections) {
-                if (sec instanceof Enum && "TRAY".equals(((Enum<?>) sec).name())) {
-                    removed = true;
-                    continue;
+                if (sec instanceof Enum) {
+                    String name = ((Enum<?>) sec).name();
+                    if ((hideNotes && "TRAY".equals(name)) || (hideSearch && "SEARCH_BAR".equals(name))) {
+                        removed = true;
+                        continue;
+                    }
                 }
                 kept.add(sec);
             }

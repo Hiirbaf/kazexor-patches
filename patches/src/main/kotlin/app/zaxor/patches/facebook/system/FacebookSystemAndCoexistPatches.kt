@@ -575,6 +575,7 @@ val facebookChangePackageNamePatch = patch(
         fun remapName(value: String): String? = when {
             value == PACKAGE_NAME -> targetPkg
             value.startsWith("$PACKAGE_NAME.") -> targetPkg + value.removePrefix(PACKAGE_NAME)
+            value.startsWith(RENAMED_META_PREFIX) -> "app.zaxor.$targetPkg." + value.removePrefix(RENAMED_META_PREFIX)
             else -> null
         }
 

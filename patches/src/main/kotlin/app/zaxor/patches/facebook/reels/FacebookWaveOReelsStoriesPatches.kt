@@ -46,6 +46,7 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private fun hookReelsStoriesStrings(
     needles: List<String>,
@@ -488,14 +489,51 @@ val facebookStopStoryAutoAdvancePatch = patch(
 
     execute {
         val gate = "$WAVE_O_PLAYER_NAV_HOOKS_CLASS->blockStoryAutoAdvance()Z"
-        val hooked = hookReelsStoriesStrings(
-            needles = listOf(
-                "StoryviewerAutoPlayNavigationController.moveToNextBucketOrThread",
-                "StoryViewerNavigationDelegate.moveToNextBucketOrThreadOrExit",
-            ),
-            voidGateSig = gate,
-            boolFalseGateSig = gate,
-        )
+        val autoPlayOffSig = "$WAVE_O_PLAYER_NAV_HOOKS_CLASS->forceStoryAutoPlayOff(Z)Z"
+        var hooked = 0
+
+        // Primary zero-Redex anchor: find StoryviewerAutoPlayNavigationController via its StoryCard method,
+        // then hook its static (Controller)Z predicate that asks EndToEnd.isRunningEndToEndTest.
+        // Returning true from that predicate natively disables auto-advance without affecting manual taps/swipes.
+        val controllers = mutableSetOf<String>()
+        classDefForEach { cd ->
+            if (isClassDefFromZaxor(cd)) return@classDefForEach
+            for (m in cd.methods) {
+                if (m.returnType == "V" &&
+                    m.parameterTypes.map(Any::toString) == listOf("Lcom/facebook/stories/model/StoryCard;") &&
+                    m.implementation != null &&
+                    methodContainsString(m, "StoryviewerAutoPlayNavigationController.moveToNextBucketOrThread")
+                ) {
+                    controllers += cd.type
+                }
+            }
+        }
+        for (controller in controllers) {
+            val isAutoPlayOff = mutableClassDefBy(controller).methods.singleOrNull { method ->
+                AccessFlags.STATIC.isSet(method.accessFlags) &&
+                    method.returnType == "Z" &&
+                    method.parameterTypes.map(Any::toString) == listOf(controller) &&
+                    method.implementation?.instructions?.any { insn ->
+                        insn.opcode == Opcode.INVOKE_STATIC &&
+                            ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.name == "isRunningEndToEndTest"
+                    } == true
+            }
+            if (isAutoPlayOff != null && fbHookBooleanReturns(isAutoPlayOff, autoPlayOffSig) > 0) {
+                hooked++
+            }
+        }
+
+        // Fallback if a future Facebook release removes the EndToEnd auto-play predicate.
+        if (hooked == 0) {
+            hooked = hookReelsStoriesStrings(
+                needles = listOf(
+                    "StoryviewerAutoPlayNavigationController.moveToNextBucketOrThread",
+                    "StoryViewerNavigationDelegate.moveToNextBucketOrThreadOrExit",
+                ),
+                voidGateSig = gate,
+                boolFalseGateSig = gate,
+            )
+        }
         if (hooked == 0) {
             throw PatchException("Facebook Stop Story Auto-Advance: No StoryviewerAutoPlayNavigationController anchors matched.")
         }

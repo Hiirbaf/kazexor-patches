@@ -1,18 +1,20 @@
 {
   "status": "PASS",
-  "aurora_locales": 53,
+  "aurora_locales": 75,
   "aurora_rtl_locales": [
     "ar",
+    "ckb",
     "fa",
     "he",
+    "ps",
+    "sd",
     "ur"
   ],
   "aurora_keys_per_locale": 192,
-  "aurora_total_strings": 10176,
+  "aurora_total_strings": 14400,
   "threads_tsv_files": 11,
   "universal_deliverables": 14,
-  "verified_packs_sha256": 53,
+  "verified_packs_sha256": 75,
   "errors": [],
-  "warnings": [],
-  "generated_at": "2026-12-08T18:01:13Z"
+  "warnings": []
 }

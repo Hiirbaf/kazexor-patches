@@ -818,6 +818,19 @@ class DiscordExtensionSyncTest {
         val markRegex = Regex("""markDiscordFeatureApplied\(DiscordFeatureId\.([A-Z0-9_]+)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
         assertEquals(206, markedConsts.size, "All 206 feature patches must call markDiscordFeatureApplied(...).")
+
+        // Anti-fake-switch CI gate: every non-build-time Discord feature key MUST be wired in bootstrap.js or runtime Java.
+        val bootstrapSrc = File(repoRoot, "patches/src/main/resources/zaxor/discord/bootstrap.js").readText(Charsets.UTF_8)
+        val runtimeJavaSrc = File(repoRoot, "extensions/discord/src/main/java/app/zaxor/extension/discord")
+            .walkTopDown()
+            .filter { it.isFile && it.extension == "java" && it.name != "DiscordPatchFeature.java" && !it.name.contains("SettingsDialog") && !it.name.contains("I18n") }
+            .joinToString("\n") { it.readText(Charsets.UTF_8) }
+        val combinedRuntime = bootstrapSrc + "\n" + runtimeJavaSrc
+        val buildTimeOnlyKeys = setOf("change_package_name", "custom_branding", "screenshare_fgs_compat_fix")
+        val unwired = javaFeatureIds.filter { key ->
+            key !in buildTimeOnlyKeys && !combinedRuntime.contains("\"$key\"") && !combinedRuntime.contains(key.uppercase())
+        }
+        assertTrue(unwired.isEmpty(), "Unwired/fake Discord feature switches detected: $unwired")
     }
 
     @Test

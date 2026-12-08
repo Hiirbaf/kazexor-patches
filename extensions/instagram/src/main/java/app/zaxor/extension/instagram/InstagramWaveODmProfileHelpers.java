@@ -55,6 +55,13 @@ public final class InstagramWaveODmProfileHelpers {
     private static final int TAG_DM_TEMPLATES_BTN = 0x5A584454; // "ZXDT"
     private static final int TAG_SELECT_ALL_BTN = 0x5A585341;   // "ZXSA"
     private static final int TAG_BLOCKED_SEARCH = 0x5A584253;   // "ZXBS"
+    private static final int TAG_PROFILE_JUMP_BTN = 0x5A58504A; // "ZXPJ"
+    private static final int TAG_SAVED_FAST_SCROLL = 0x5A585346; // "ZXSF"
+
+    private static final String FOLLOWERS_BTN_RES = "profile_header_followers_stacked_familiar";
+    private static final String FOLLOWING_BTN_RES = "profile_header_following_stacked_familiar";
+    private static final String FOLLOWERS_VAL_RES = "profile_header_familiar_followers_value";
+    private static final String FOLLOWING_VAL_RES = "profile_header_familiar_following_value";
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
     private static final Object PREF_LOCK = new Object();
@@ -757,6 +764,18 @@ public final class InstagramWaveODmProfileHelpers {
         return isWaveOActive("hide_profile_clutter");
     }
 
+    /** HushGram-style dynamic resource-name check for profile Followers/Following vanity stacks & counts. */
+    public static boolean shouldHideProfileFollowCountView(String entryName) {
+        if (!isWaveOActive("hide_profile_clutter") || entryName == null || entryName.isEmpty()) {
+            return false;
+        }
+        String lower = entryName.toLowerCase(Locale.ROOT);
+        return FOLLOWERS_BTN_RES.equals(lower)
+                || FOLLOWING_BTN_RES.equals(lower)
+                || FOLLOWERS_VAL_RES.equals(lower)
+                || FOLLOWING_VAL_RES.equals(lower);
+    }
+
     public static boolean shouldOpenProfilePostsAsList(boolean isSelfProfile) {
         if (!isWaveOActive("profile_posts_as_list")) return false;
         return !isSelfProfile;
@@ -873,7 +892,11 @@ public final class InstagramWaveODmProfileHelpers {
         boolean needSelectAll = isWaveOActive("activity_select_all");
         boolean needBlockedSearch = isWaveOActive("search_blocked_accounts");
         boolean needDmSaveGuard = isWaveOActive("save_dm_chat_media_guard");
-        if (!needGlass && !needCenterHeader && !needTemplates && !needSelectAll && !needBlockedSearch && !needDmSaveGuard) {
+        boolean needProfileClutter = isWaveOActive("hide_profile_clutter");
+        boolean needProfileJump = isWaveOActive("profile_grid_jump_to_date");
+        boolean needSavedFastScroll = isWaveOActive("saved_tab_and_fast_scroll");
+        if (!needGlass && !needCenterHeader && !needTemplates && !needSelectAll
+                && !needBlockedSearch && !needDmSaveGuard && !needProfileClutter && !needProfileJump && !needSavedFastScroll) {
             return;
         }
         decor.post(new Runnable() {
@@ -881,8 +904,9 @@ public final class InstagramWaveODmProfileHelpers {
             public void run() {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
                 try {
-                    walkDecorForDmAndProfile(activity, (ViewGroup) decor,
-                            needGlass, needCenterHeader, needTemplates, needSelectAll, needDmSaveGuard);
+                    walkDecorForDmAndProfile(activity, (ViewGroup) decor, (ViewGroup) decor,
+                            needGlass, needCenterHeader, needTemplates, needSelectAll,
+                            needDmSaveGuard, needProfileClutter, needProfileJump, needSavedFastScroll);
                 } catch (Throwable ignored) {
                 }
             }
@@ -891,12 +915,16 @@ public final class InstagramWaveODmProfileHelpers {
 
     private static void walkDecorForDmAndProfile(
             final Activity activity,
+            final ViewGroup decorRoot,
             ViewGroup root,
             boolean needGlass,
             boolean needCenterHeader,
             boolean needTemplates,
             boolean needSelectAll,
-            boolean needDmSaveGuard
+            boolean needDmSaveGuard,
+            boolean needProfileClutter,
+            boolean needProfileJump,
+            boolean needSavedFastScroll
     ) {
         Context ctx = activity;
         int count = root.getChildCount();
@@ -904,6 +932,19 @@ public final class InstagramWaveODmProfileHelpers {
             View child = root.getChildAt(i);
             if (child == null) continue;
             String entryName = resolveEntryName(ctx, child.getId());
+            if (needProfileClutter && shouldHideProfileFollowCountView(entryName)) {
+                child.setVisibility(View.GONE);
+            }
+            if (needProfileJump && (entryName.contains("profile_tab_layout") || entryName.contains("profile_tabs"))) {
+                attachProfileJumpButton(activity, decorRoot, child);
+            }
+            if (needSavedFastScroll && (entryName.contains("saved_collection") || entryName.contains("saved_tab"))) {
+                if (child.getTag(TAG_SAVED_FAST_SCROLL) == null) {
+                    child.setTag(TAG_SAVED_FAST_SCROLL, Boolean.TRUE);
+                    child.setVerticalScrollBarEnabled(true);
+                    child.setScrollBarFadeDuration(1200);
+                }
+            }
             if (needGlass
                     && (entryName.contains("thread_header") || entryName.contains("row_thread_composer"))) {
                 try {
@@ -944,10 +985,72 @@ public final class InstagramWaveODmProfileHelpers {
                 }
             }
             if (child instanceof ViewGroup) {
-                walkDecorForDmAndProfile(activity, (ViewGroup) child,
-                        needGlass, needCenterHeader, needTemplates, needSelectAll, needDmSaveGuard);
+                walkDecorForDmAndProfile(activity, decorRoot, (ViewGroup) child,
+                        needGlass, needCenterHeader, needTemplates, needSelectAll,
+                        needDmSaveGuard, needProfileClutter, needProfileJump, needSavedFastScroll);
             }
         }
+    }
+
+    private static void attachProfileJumpButton(final Activity activity, final ViewGroup decorRoot, final View tabBar) {
+        if (!(tabBar.getParent() instanceof ViewGroup)) return;
+        ViewGroup parent = (ViewGroup) tabBar.getParent();
+        if (parent.findViewWithTag(TAG_PROFILE_JUMP_BTN) != null) return;
+        TextView btn = new TextView(activity);
+        btn.setTag(TAG_PROFILE_JUMP_BTN);
+        btn.setText("📅");
+        btn.setTextColor(Color.WHITE);
+        btn.setTextSize(12f);
+        btn.setPadding(12, 4, 12, 4);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0x661F2937);
+        bg.setCornerRadius(18f);
+        btn.setBackground(bg);
+        btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final CharSequence[] stops = new CharSequence[]{
+                        InstagramI18n.t("Mới nhất (Đầu lưới)", "Newest (Top)"),
+                        "25%", "50%", "75%",
+                        InstagramI18n.t("Cũ nhất (Cuối lưới)", "Oldest (Bottom)")
+                };
+                new AlertDialog.Builder(activity)
+                        .setTitle(InstagramI18n.t("Nhảy nhanh lưới bài viết", "Profile Grid Quick Jump"))
+                        .setItems(stops, (d, which) -> scrollProfileGridToRatio(decorRoot, which / 4.0f))
+                        .show();
+            }
+        });
+        if (parent instanceof LinearLayout) {
+            parent.addView(btn);
+        }
+    }
+
+    private static void scrollProfileGridToRatio(ViewGroup root, float ratio) {
+        View rv = findFirstRecyclerView(root);
+        if (rv == null) return;
+        try {
+            Object adapter = rv.getClass().getMethod("getAdapter").invoke(rv);
+            if (adapter == null) return;
+            int count = (Integer) adapter.getClass().getMethod("getItemCount").invoke(adapter);
+            if (count <= 0) return;
+            int target = Math.max(0, Math.min(count - 1, Math.round((count - 1) * ratio)));
+            rv.getClass().getMethod("scrollToPosition", int.class).invoke(rv, target);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static View findFirstRecyclerView(ViewGroup root) {
+        int n = root.getChildCount();
+        for (int i = 0; i < n; i++) {
+            View c = root.getChildAt(i);
+            if (c == null) continue;
+            if (c.getClass().getName().endsWith("RecyclerView")) return c;
+            if (c instanceof ViewGroup) {
+                View nested = findFirstRecyclerView((ViewGroup) c);
+                if (nested != null) return nested;
+            }
+        }
+        return null;
     }
 
     private static void attachQuickTemplateChip(final Activity activity, final EditText composer) {

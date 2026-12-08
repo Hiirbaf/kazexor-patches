@@ -228,6 +228,12 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         return stockHasHinge;
     }
 
+    /** HushGram-style compact width override so tablets/foldables keep bottom tab bar phone layout. */
+    public static int filterPhoneWidthDp(int widthDp) {
+        if (isWaveOActive("force_phone_layout")) return 400;
+        return widthDp;
+    }
+
     // ── 6. Hide Unused Instagram Settings Rows ─────────────────────────────────
 
     public static boolean shouldHideInstagramSettingsRow(String rowLabel) {
@@ -256,6 +262,10 @@ public final class InstagramWaveOSystemInnovationsHelpers {
     }
 
     public static boolean shouldHideShareSheetSearch() {
+        return isWaveOActive("hide_share_sheet_groups_and_clutter");
+    }
+
+    public static boolean shouldHideShareSheetGroupButton() {
         return isWaveOActive("hide_share_sheet_groups_and_clutter");
     }
 
@@ -589,6 +599,10 @@ public final class InstagramWaveOSystemInnovationsHelpers {
     // ── Original Innovation #11: Smart Media Storage Inspector ─────────────────
 
     public static String inspectStorageBreakdown(Context ctx) {
+        if (!isWaveOActive("storage_breakdown_cleaner")) {
+            return InstagramI18n.t("Trình kiểm tra & dọn bộ nhớ tạm đang tắt trong X0R Settings.",
+                    "Storage breakdown & selective cleaner is disabled in X0R Settings.");
+        }
         Context app = ctx != null ? ctx : InstagramRuntime.getAppContext();
         if (app == null) return "";
         File cache = app.getCacheDir();
@@ -609,6 +623,7 @@ public final class InstagramWaveOSystemInnovationsHelpers {
     }
 
     public static long clearStorageBucket(Context ctx, String bucketName) {
+        if (!isWaveOActive("storage_breakdown_cleaner")) return 0L;
         Context app = ctx != null ? ctx : InstagramRuntime.getAppContext();
         if (app == null || bucketName == null || !ALLOWED_STORAGE_BUCKETS.contains(bucketName)) return 0L;
         try {
@@ -706,6 +721,10 @@ public final class InstagramWaveOSystemInnovationsHelpers {
     // ── Original Innovation #14: Local Hook Health Dashboard ───────────────────
 
     public static String buildLocalHookHealthReport() {
+        if (!isWaveOActive("hook_health_telemetry_local")) {
+            return InstagramI18n.t("Bảng chẩn đoán sức khỏe Hook cục bộ đang tắt trong X0R Settings.",
+                    "Local hook-health diagnostic dashboard is disabled in X0R Settings.");
+        }
         int total = InstagramPatchFeature.values().length;
         int applied = InstagramSettings.getAppliedCount();
         int active = 0;

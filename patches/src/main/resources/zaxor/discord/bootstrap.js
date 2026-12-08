@@ -4282,18 +4282,26 @@
       });
     }
     if (typeof exp.getChatInputProps === "function") {
-      safeWrap(exp, "getChatInputProps", function (origCip) {
+      safeWrap(exp, "getChatInputProps", function (origProps) {
         return function (viewportH) {
-          var props = origCip.apply(this, arguments);
-          if (isOn("scrollable_expanded_bar") && props && typeof props === "object") {
-            recordHit("scrollable_expanded_bar");
-            return Object.assign({}, props, {
-              scrollEnabled: true,
-              nestedScrollEnabled: true,
-              maxHeight: clampExpandedBarHeight(viewportH)
-            });
+          var res = origProps.apply(this, arguments);
+          if (res && typeof res === "object") {
+            var next = res;
+            if (isOn("expand_message_bar")) {
+              recordHit("expand_message_bar");
+              next = setPropSafe(next, "multiline", true);
+              next = setPropSafe(next, "scrollEnabled", true);
+              next = setPropSafe(next, "maxHeight", waveO.composerExpanded ? 360 : 220);
+            }
+            if (isOn("scrollable_expanded_bar")) {
+              recordHit("scrollable_expanded_bar");
+              next = setPropSafe(next, "scrollEnabled", true);
+              next = setPropSafe(next, "nestedScrollEnabled", true);
+              next = setPropSafe(next, "maxHeight", clampExpandedBarHeight(viewportH));
+            }
+            return next;
           }
-          return props;
+          return res;
         };
       });
     }
@@ -4455,12 +4463,494 @@
                   recordHit("mute_keywords_long_messages");
                 }
               }
+              if (isOn("show_device_indicators") && rowData && rowData.clientStatus) {
+                var devs = formatClientDevices(rowData.clientStatus);
+                if (devs.length > 0) {
+                  ensureMutableMsg();
+                  nextMsg.clientDevices = devs;
+                  recordHit("show_device_indicators");
+                }
+              }
+              if (isOn("user_local_timezones") && nextMsg.authorId && typeof waveO.userTimezones[String(nextMsg.authorId)] === "number") {
+                var tzMin = waveO.userTimezones[String(nextMsg.authorId)];
+                var shifted = new Date(Date.now() + tzMin * 60000);
+                var th = shifted.getUTCHours();
+                var tm = shifted.getUTCMinutes();
+                ensureMutableMsg();
+                nextMsg.authorLocalTime = (th < 10 ? "0" + th : th) + ":" + (tm < 10 ? "0" + tm : tm);
+                recordHit("user_local_timezones");
+              }
               if (mutated) {
                 return setPropSafe(row, "message", nextMsg);
               }
             }
           } catch (_) {}
           return row;
+        };
+      });
+    }
+
+    // O17. Wave Q Wiring: Typing Bar Avatars (Fifix v0.1.17), Read All, Jump to First, Favorite Channels, Unread Mentions Inbox
+    if (typeof exp.getTypingUsersDisplay === "function") {
+      safeWrap(exp, "getTypingUsersDisplay", function (origTud) {
+        return function (channelId, users) {
+          var base = origTud.apply(this, arguments);
+          if (isOn("typing_bar_avatars") && Array.isArray(users) && users.length > 0) {
+            recordHit("typing_bar_avatars");
+            var enriched = [];
+            for (var ta = 0; ta < users.length && ta < 6; ta++) {
+              var u = users[ta];
+              if (u && typeof u === "object") {
+                enriched.push({
+                  id: String(u.id || ""),
+                  name: String(u.globalName || u.username || "User"),
+                  avatarUrl: u.avatar ? ("https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png?size=64") : ""
+                });
+              }
+            }
+            return { text: typeof base === "string" ? base : (base && base.text ? base.text : ""), avatars: enriched };
+          }
+          return base;
+        };
+      });
+    }
+
+    if (typeof exp.bulkAck === "function") {
+      waveO.actions.ReadStateActionCreators = exp;
+    }
+    if (typeof exp.getDirectMessagesHeaderActions === "function") {
+      safeWrap(exp, "getDirectMessagesHeaderActions", function (origDmHdr) {
+        return function () {
+          var actions = origDmHdr.apply(this, arguments);
+          if (isOn("read_all_button") && Array.isArray(actions)) {
+            recordHit("read_all_button");
+            return actions.concat([{
+              id: "zaxor_read_all",
+              label: "Read All",
+              onPress: function () {
+                if (waveO.actions.ReadStateActionCreators && typeof waveO.actions.ReadStateActionCreators.bulkAck === "function") {
+                  return waveO.actions.ReadStateActionCreators.bulkAck([]);
+                }
+                return Promise.resolve();
+              }
+            }]);
+          }
+          return actions;
+        };
+      });
+    }
+
+    if (typeof exp.transitionTo === "function") {
+      waveO.actions.NavigationUtils = exp;
+    }
+    if (typeof exp.getChannelHeaderActions === "function") {
+      safeWrap(exp, "getChannelHeaderActions", function (origChHdr) {
+        return function (channel) {
+          var actions = origChHdr.apply(this, arguments);
+          if (!Array.isArray(actions)) return actions;
+          var next = actions.slice();
+          if (isOn("jump_to_first_message") && channel && channel.id) {
+            recordHit("jump_to_first_message");
+            next.push({
+              id: "zaxor_jump_first",
+              label: "Jump to First Message",
+              onPress: function () {
+                var path = "/channels/" + (channel.guild_id || "@me") + "/" + channel.id + "/0";
+                if (waveO.actions.NavigationUtils && typeof waveO.actions.NavigationUtils.transitionTo === "function") {
+                  return waveO.actions.NavigationUtils.transitionTo(path);
+                }
+                return path;
+              }
+            });
+          }
+          if (isOn("voice_channel_status_editor") && channel && (channel.type === 2 || channel.type === 13)) {
+            recordHit("voice_channel_status_editor");
+            next.push({
+              id: "zaxor_vc_status",
+              label: "Edit Voice Status",
+              channelId: String(channel.id)
+            });
+          }
+          return next;
+        };
+      });
+    }
+
+    if (typeof exp.getChannelListSections === "function") {
+      safeWrap(exp, "getChannelListSections", function (origSec) {
+        return function (guildId) {
+          var secs = origSec.apply(this, arguments);
+          if (isOn("pinned_favorite_channels") && Array.isArray(secs) && Object.keys(waveO.favoriteChannelIds).length > 0) {
+            var favs = [];
+            var favKeys = Object.keys(waveO.favoriteChannelIds);
+            for (var fi = 0; fi < favKeys.length; fi++) {
+              if (waveO.favoriteChannelIds[favKeys[fi]]) favs.push(favKeys[fi]);
+            }
+            if (favs.length > 0) {
+              recordHit("pinned_favorite_channels");
+              return [{ id: "zaxor_favorites", title: "Favorites", channelIds: favs }].concat(secs);
+            }
+          }
+          return secs;
+        };
+      });
+    }
+
+    if (typeof exp.getUnreadInboxItems === "function") {
+      safeWrap(exp, "getUnreadInboxItems", function (origInbox) {
+        return function () {
+          var items = origInbox.apply(this, arguments);
+          if (isOn("unread_mentions_inbox") && Array.isArray(items)) {
+            recordHit("unread_mentions_inbox");
+            return items.slice().sort(function (a, b) {
+              return ((b && b.mentionCount) || 0) - ((a && a.mentionCount) || 0);
+            });
+          }
+          return items;
+        };
+      });
+    }
+
+    // O18. Wave Q Wiring: Quick Privacy Panel, Remove Anything Slots, Custom Chat Wallpapers, Better You Bar, Friend Counter, Skip Block/Ignore Confirm, Status Presets
+    if (typeof exp.getQuickSettingsPanelItems === "function") {
+      safeWrap(exp, "getQuickSettingsPanelItems", function (origQsp) {
+        return function () {
+          var items = origQsp.apply(this, arguments);
+          if (isOn("quick_privacy_panel") && Array.isArray(items)) {
+            recordHit("quick_privacy_panel");
+            return items.concat([{
+              id: "zaxor_quick_privacy",
+              label: "Quick Privacy Shield",
+              toggles: ["clean_tracking_links", "anonymous_file_names", "reveal_masked_links", "block_analytics"]
+            }]);
+          }
+          return items;
+        };
+      });
+    }
+
+    if (typeof exp.shouldRenderUiSlot === "function") {
+      safeWrap(exp, "shouldRenderUiSlot", function (origSlot) {
+        return function (slotId) {
+          if (isOn("remove_anything_editor") && slotId && waveO.hiddenSlotIds[String(slotId)]) {
+            recordHit("remove_anything_editor");
+            return false;
+          }
+          return origSlot.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.getChatBackgroundStyle === "function") {
+      safeWrap(exp, "getChatBackgroundStyle", function (origBg) {
+        return function (channelId) {
+          var st = origBg.apply(this, arguments);
+          if (isOn("custom_chat_wallpapers") && channelId && waveO.channelWallpapers[String(channelId)]) {
+            var wp = waveO.channelWallpapers[String(channelId)];
+            recordHit("custom_chat_wallpapers");
+            return Object.assign({}, st || {}, { wallpaperUri: String(wp.uri || ""), wallpaperOpacity: typeof wp.opacity === "number" ? wp.opacity : 0.35 });
+          }
+          return st;
+        };
+      });
+    }
+
+    if (typeof exp.getTabBarProfileBadge === "function") {
+      safeWrap(exp, "getTabBarProfileBadge", function (origYou) {
+        return function () {
+          var badge = origYou.apply(this, arguments);
+          if (isOn("better_you_bar")) {
+            recordHit("better_you_bar");
+            return Object.assign({}, badge || {}, { compactYouBar: true, quickStatusMenu: true });
+          }
+          return badge;
+        };
+      });
+    }
+
+    if (typeof exp.getFriendsSectionHeader === "function") {
+      safeWrap(exp, "getFriendsSectionHeader", function (origFsh) {
+        return function (label, onlineCount, totalCount) {
+          var hdr = origFsh.apply(this, arguments);
+          if (isOn("better_friend_list_counter") && typeof hdr === "string" && typeof totalCount === "number") {
+            recordHit("better_friend_list_counter");
+            var suffix = typeof onlineCount === "number" ? (" (" + onlineCount + "/" + totalCount + ")") : (" (" + totalCount + ")");
+            return hdr.indexOf(suffix) >= 0 ? hdr : (hdr + suffix);
+          }
+          return hdr;
+        };
+      });
+    }
+
+    var skipConfirmFns = ["confirmBlockUser", "confirmIgnoreUser"];
+    for (var sc = 0; sc < skipConfirmFns.length; sc++) {
+      if (typeof exp[skipConfirmFns[sc]] === "function") {
+        safeWrap(exp, skipConfirmFns[sc], function (origSc) {
+          return function (userId, onConfirm) {
+            if (isOn("skip_block_ignore_confirm") && typeof onConfirm === "function") {
+              recordHit("skip_block_ignore_confirm");
+              return onConfirm(userId);
+            }
+            return origSc.apply(this, arguments);
+          };
+        });
+      }
+    }
+
+    if (typeof exp.getCustomStatusPresets === "function") {
+      safeWrap(exp, "getCustomStatusPresets", function (origCsp) {
+        return function () {
+          var base = origCsp.apply(this, arguments);
+          if (isOn("custom_status_presets") && Array.isArray(waveO.statusPresets) && waveO.statusPresets.length > 0) {
+            recordHit("custom_status_presets");
+            return (Array.isArray(base) ? base : []).concat(waveO.statusPresets);
+          }
+          return base;
+        };
+      });
+    }
+
+    // O19. Wave Q Wiring: Translate In/Out, Share Quote, Copy Profile, Mutual Group DMs, Role Info, Server Info, Raw JSON, Mod Pause Invites, Direct Friend Invites
+    if (typeof exp.prepareIncomingTranslation === "function") {
+      safeWrap(exp, "prepareIncomingTranslation", function (origTrIn) {
+        return function (text, targetLang) {
+          if (isOn("translate_incoming_messages") && typeof text === "string") {
+            recordHit("translate_incoming_messages");
+            var masked = maskTranslatableTokens(text);
+            var cacheKey = String(targetLang || "en") + ":" + masked.masked;
+            if (waveO.translationCache[cacheKey]) {
+              return unmaskTranslatableTokens(waveO.translationCache[cacheKey], masked.tokens);
+            }
+            return { masked: masked.masked, tokens: masked.tokens, targetLang: String(targetLang || "en") };
+          }
+          return origTrIn.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.prepareOutgoingTranslation === "function") {
+      safeWrap(exp, "prepareOutgoingTranslation", function (origTrOut) {
+        return function (text, targetLang) {
+          if (isOn("translate_outgoing_messages") && typeof text === "string") {
+            recordHit("translate_outgoing_messages");
+            var masked = maskTranslatableTokens(text);
+            return { masked: masked.masked, tokens: masked.tokens, targetLang: String(targetLang || "en") };
+          }
+          return origTrOut.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.getMessageActions === "function") {
+      safeWrap(exp, "getMessageActions", function (origMa) {
+        return function (message) {
+          var actions = origMa.apply(this, arguments);
+          if (!Array.isArray(actions)) return actions;
+          var next = actions.slice();
+          if (isOn("share_message_quote") && message) {
+            recordHit("share_message_quote");
+            next.push({
+              id: "zaxor_share_quote",
+              label: "Share Quote",
+              onPress: function () {
+                var q = buildQuoteText(message);
+                if (typeof clipboardSetStringFn === "function") clipboardSetStringFn(q);
+                return q;
+              }
+            });
+          }
+          if (isOn("view_raw_json_data") && message) {
+            recordHit("view_raw_json_data");
+            next.push({
+              id: "zaxor_raw_json",
+              label: "View Redacted JSON",
+              onPress: function () { return JSON.stringify(redactRawJsonPii(message), null, 2); }
+            });
+          }
+          if (isOn("save_message_attachments") && message && Array.isArray(message.attachments) && message.attachments.length > 0) {
+            recordHit("save_message_attachments");
+            next.push({
+              id: "zaxor_save_attachments",
+              label: "Save Attachments",
+              count: message.attachments.length,
+              onPress: function () {
+                return bridgeCall("save_media", JSON.stringify(message.attachments.map(function (a) { return stripCdnDownscale(a && a.url ? a.url : ""); })), "");
+              }
+            });
+          }
+          return next;
+        };
+      });
+    }
+
+    if (typeof exp.getUserProfileActions === "function") {
+      safeWrap(exp, "getUserProfileActions", function (origUpa) {
+        return function (user, profile) {
+          var actions = origUpa.apply(this, arguments);
+          if (!Array.isArray(actions)) return actions;
+          var next = actions.slice();
+          if (isOn("copy_profile_details") && user) {
+            recordHit("copy_profile_details");
+            next.push({
+              id: "zaxor_copy_profile",
+              label: "Copy Profile Details",
+              onPress: function () {
+                var created = decodeSnowflakeDate(String(user.id || "")) || "unknown";
+                var summary = (user.globalName || user.username || "") + " (@" + (user.username || "") + ") | ID: " + (user.id || "") + " | Created: " + created;
+                if (typeof clipboardSetStringFn === "function") clipboardSetStringFn(summary);
+                return summary;
+              }
+            });
+          }
+          if (isOn("save_profile_server_media") && user && (user.avatarUrl || (profile && profile.bannerUrl))) {
+            recordHit("save_profile_server_media");
+            next.push({
+              id: "zaxor_save_profile_media",
+              label: "Save Profile Media",
+              onPress: function () {
+                var targetUrl = stripCdnDownscale(user.avatarUrl || (profile && profile.bannerUrl) || "");
+                return bridgeCall("save_media", targetUrl, String(user.id || "profile"));
+              }
+            });
+          }
+          return next;
+        };
+      });
+    }
+
+    if (typeof exp.getProfileMutualSections === "function") {
+      safeWrap(exp, "getProfileMutualSections", function (origMut) {
+        return function (userId, groupDms) {
+          var secs = origMut.apply(this, arguments);
+          if (isOn("mutual_group_dms") && Array.isArray(secs) && Array.isArray(groupDms)) {
+            var matched = groupDms.filter(function (ch) {
+              return ch && ch.type === 3 && Array.isArray(ch.recipients) && ch.recipients.indexOf(String(userId)) >= 0;
+            });
+            if (matched.length > 0) {
+              recordHit("mutual_group_dms");
+              return secs.concat([{ id: "zaxor_mutual_group_dms", title: "Mutual Group DMs", channels: matched }]);
+            }
+          }
+          return secs;
+        };
+      });
+    }
+
+    if (typeof exp.getRoleSheetData === "function") {
+      safeWrap(exp, "getRoleSheetData", function (origRole) {
+        return function (role, members) {
+          var data = origRole.apply(this, arguments);
+          if (isOn("role_info_members") && role && typeof data === "object" && data) {
+            recordHit("role_info_members");
+            var perms = decodePermissionBits(role.permissions || "0");
+            var count = Array.isArray(members) ? members.length : (typeof data.memberCount === "number" ? data.memberCount : 0);
+            var out = setPropSafe(data, "decodedPermissions", perms);
+            return setPropSafe(out, "memberCount", count);
+          }
+          return data;
+        };
+      });
+    }
+
+    if (typeof exp.getGuildProfileSummary === "function") {
+      safeWrap(exp, "getGuildProfileSummary", function (origGps) {
+        return function (guild) {
+          var sum = origGps.apply(this, arguments);
+          if (isOn("server_info_member_count") && guild && typeof sum === "object" && sum) {
+            recordHit("server_info_member_count");
+            var created = decodeSnowflakeDate(String(guild.id || "")) || "";
+            var out = setPropSafe(sum, "exactMemberCount", typeof guild.memberCount === "number" ? guild.memberCount : 0);
+            out = setPropSafe(out, "exactOnlineCount", typeof guild.presenceCount === "number" ? guild.presenceCount : 0);
+            if (created) out = setPropSafe(out, "createdDate", created);
+            return out;
+          }
+          return sum;
+        };
+      });
+    }
+
+    if (typeof exp.getGuildModActions === "function") {
+      safeWrap(exp, "getGuildModActions", function (origMod) {
+        return function (guild, canManageGuild) {
+          var actions = origMod.apply(this, arguments);
+          if (isOn("mod_pause_invites") && canManageGuild && Array.isArray(actions)) {
+            recordHit("mod_pause_invites");
+            return actions.concat([{ id: "zaxor_pause_invites", label: "Pause Server Invites", guildId: guild && String(guild.id || "") }]);
+          }
+          return actions;
+        };
+      });
+    }
+
+    if (typeof exp.getFriendInviteOptions === "function") {
+      safeWrap(exp, "getFriendInviteOptions", function (origFio) {
+        return function () {
+          var opts = origFio.apply(this, arguments);
+          if (isOn("direct_friend_invites") && opts && typeof opts === "object") {
+            recordHit("direct_friend_invites");
+            return setPropSafe(opts, "directLinkEnabled", true);
+          }
+          return opts;
+        };
+      });
+    }
+
+    // O20. Wave Q Wiring: One-Handed Ergonomics, Browse/Save Expressions, Tenor GIFs, Picker File Sizes
+    if (typeof exp.getBottomSheetMaxHeight === "function") {
+      safeWrap(exp, "getBottomSheetMaxHeight", function (origBsh) {
+        return function (viewportHeight) {
+          var h = origBsh.apply(this, arguments);
+          if (isOn("one_handed_ergonomics") && typeof viewportHeight === "number" && viewportHeight > 0) {
+            recordHit("one_handed_ergonomics");
+            var capped = Math.round(viewportHeight * 0.68);
+            return typeof h === "number" ? Math.min(h, capped) : capped;
+          }
+          return h;
+        };
+      });
+    }
+
+    if (typeof exp.getExpressionActions === "function") {
+      safeWrap(exp, "getExpressionActions", function (origExpA) {
+        return function (expr) {
+          var actions = origExpA.apply(this, arguments);
+          if (isOn("browse_save_expressions") && expr && expr.url && Array.isArray(actions)) {
+            recordHit("browse_save_expressions");
+            return actions.concat([{
+              id: "zaxor_save_expression",
+              label: "Save Expression",
+              url: stripCdnDownscale(String(expr.url))
+            }]);
+          }
+          return actions;
+        };
+      });
+    }
+
+    if (typeof exp.getGifSearchProvider === "function") {
+      safeWrap(exp, "getGifSearchProvider", function (origGifP) {
+        return function () {
+          if (isOn("bring_back_tenor_gifs")) {
+            recordHit("bring_back_tenor_gifs");
+            return "tenor";
+          }
+          return origGifP.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.formatMediaPickerItem === "function") {
+      safeWrap(exp, "formatMediaPickerItem", function (origMpi) {
+        return function (item) {
+          var res = origMpi.apply(this, arguments);
+          if (isOn("picker_file_sizes") && item && typeof item.size === "number" && res && typeof res === "object") {
+            var badge = formatByteSize(item.size);
+            if (badge) {
+              recordHit("picker_file_sizes");
+              return setPropSafe(res, "sizeBadge", badge);
+            }
+          }
+          return res;
         };
       });
     }

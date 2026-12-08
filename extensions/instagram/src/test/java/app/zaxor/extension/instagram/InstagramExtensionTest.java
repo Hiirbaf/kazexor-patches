@@ -1000,5 +1000,37 @@ public class InstagramExtensionTest {
         InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SEARCH_DATE_FILTER_BUTTON, true);
         assertTrue(InstagramWaveOSystemInnovationsHelpers.matchesDateFilterRange(1700000500L, 1700000000L, 1700001000L));
         assertFalse(InstagramWaveOSystemInnovationsHelpers.matchesDateFilterRange(1600000000L, 1700000000L, 1700001000L));
+
+        // 6) Wave Q upgrades: SEARCH_BAR inbox section removal, ProfileFollowCounts, PhoneWidthDp, Reels Share UFI, storage & health toggles
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_NOTES_TRAY, false);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_INBOX_SEARCH_AND_COMPOSE, true);
+        Object[] searchFiltered = InstagramPrivacyAndDmHelpers.filterInboxSections(
+                new FakeInboxSectionQ[]{FakeInboxSectionQ.HEADER, FakeInboxSectionQ.SEARCH_BAR, FakeInboxSectionQ.TRAY, FakeInboxSectionQ.THREADS});
+        assertEquals(3, searchFiltered.length);
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_PROFILE_CLUTTER, true);
+        assertTrue(InstagramWaveODmProfileHelpers.shouldHideProfileFollowCountView("profile_header_followers_stacked_familiar"));
+        assertTrue(InstagramWaveODmProfileHelpers.shouldHideProfileFollowCountView("profile_header_familiar_following_value"));
+        assertFalse(InstagramWaveODmProfileHelpers.shouldHideProfileFollowCountView("profile_header_posts"));
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.FORCE_PHONE_LAYOUT, true);
+        assertEquals(400, InstagramWaveOSystemInnovationsHelpers.filterPhoneWidthDp(860));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.FORCE_PHONE_LAYOUT, false);
+        assertEquals(860, InstagramWaveOSystemInnovationsHelpers.filterPhoneWidthDp(860));
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.GRANULAR_UFI_BUTTON_HIDER, true);
+        assertTrue(InstagramWaveOFeedCommentsHelpers.shouldHideReelsShareButton());
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.GRANULAR_UFI_BUTTON_HIDER, false);
+        assertFalse(InstagramWaveOFeedCommentsHelpers.shouldHideReelsShareButton());
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HOOK_HEALTH_TELEMETRY_LOCAL, false);
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.buildLocalHookHealthReport().toLowerCase(Locale.US).contains("disabled"));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HOOK_HEALTH_TELEMETRY_LOCAL, true);
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.STORAGE_BREAKDOWN_CLEANER, false);
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.inspectStorageBreakdown(null).toLowerCase(Locale.US).contains("disabled"));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.STORAGE_BREAKDOWN_CLEANER, true);
     }
+
+    private enum FakeInboxSectionQ { HEADER, SEARCH_BAR, TRAY, THREADS }
 }

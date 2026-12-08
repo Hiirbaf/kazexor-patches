@@ -412,4 +412,27 @@ class FacebookExtensionSyncTest {
             }
         }
     }
+
+    @Test
+    fun `Every non-buildTimeOnly FacebookPatchFeature is genuinely wired in runtime Java extension code`() {
+        val root = locateRepoRoot()
+        val enumFile = File(root, "extensions/facebook/src/main/java/app/zaxor/extension/facebook/FacebookPatchFeature.java")
+        val entryRegex = Regex("""([A-Z0-9_]+)\("([a-z0-9_]+)",\s*Section\.[A-Z0-9_]+,\s*(true|false),\s*(true|false),""")
+        val runtimeFeatures = entryRegex.findAll(enumFile.readText())
+            .filter { it.groupValues[4] == "false" } // exclude buildTimeOnly
+            .map { it.groupValues[1] to it.groupValues[2] }
+            .toList()
+        val javaCorpus = File(root, "extensions/facebook/src/main/java")
+            .walkTopDown()
+            .filter { it.isFile && it.extension == "java" && it.name != "FacebookPatchFeature.java" && it.name != "FacebookSettings.java" }
+            .joinToString("\n") { it.readText() }
+        val settingsText = File(root, "extensions/facebook/src/main/java/app/zaxor/extension/facebook/FacebookSettings.java").readText()
+        val settingsRuntimeSection = settingsText.substringAfter("public static boolean isFeatureActive(", "")
+        val unwired = runtimeFeatures.filter { (enumName, id) ->
+            !javaCorpus.contains("\"$id\"") &&
+                !javaCorpus.contains("FacebookPatchFeature.$enumName") &&
+                !settingsRuntimeSection.contains("FacebookPatchFeature.$enumName")
+        }
+        assertTrue(unwired.isEmpty(), "Unwired Facebook runtime feature switches detected: $unwired")
+    }
 }

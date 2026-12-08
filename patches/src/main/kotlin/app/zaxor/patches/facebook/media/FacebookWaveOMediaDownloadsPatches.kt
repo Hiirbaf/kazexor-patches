@@ -37,7 +37,11 @@ import app.zaxor.patches.facebook.shared.isClassDefFromZaxor
 import app.zaxor.patches.facebook.shared.markFacebookFeatureApplied
 import app.zaxor.patches.facebook.shared.methodContainsString
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 
 private fun hookMediaByStrings(
@@ -261,16 +265,118 @@ val facebookVideoPictureInPicturePatch = patch(
 
     execute {
         ensureFacebookGrootPlayerHooked()
+        val pipSig = "$WAVE_O_PLAYER_NAV_HOOKS_CLASS->enablePictureInPicture(Z)Z"
         var hooked = hookMediaByStrings(
             needles = listOf("fb_shorts_viewer_pip", "reels_pip_container"),
-            boolReturnSig = "$WAVE_O_PLAYER_NAV_HOOKS_CLASS->enablePictureInPicture(Z)Z",
+            boolReturnSig = pipSig,
         )
         val cfgDesc = "Lcom/facebook/video/reels/pip/ui/ReelsPipViewerConfig;"
         classDefByOrNull(cfgDesc)?.let { cd ->
             for (m in mutableClassDefBy(cd.type).methods) {
                 if (m.name == "<init>" || m.name == "<clinit>" || m.implementation == null) continue
-                if (m.returnType == "Z" && fbHookBooleanReturns(m, "$WAVE_O_PLAYER_NAV_HOOKS_CLASS->enablePictureInPicture(Z)Z") > 0) {
+                if (m.returnType == "Z" && fbHookBooleanReturns(m, pipSig) > 0) {
                     hooked++
+                }
+            }
+        }
+
+        // Android 12+ Reels PiP surface-check arming gates (zero-Redex discovery via android.software.picture_in_picture).
+        val fn0Desc = "Lkotlin/jvm/functions/Function0;"
+        fun Method.methodCalls(): List<Pair<Int, MethodReference>> =
+            implementation?.instructions?.mapIndexedNotNull { idx, insn ->
+                ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.let { idx to it }
+            } ?: emptyList()
+
+        fun MethodReference.isPipSurfaceCheck(): Boolean =
+            returnType == "Z" &&
+                parameterTypes.size == 3 &&
+                parameterTypes[1].toString() == fn0Desc &&
+                parameterTypes[2].toString() == fn0Desc
+
+        fun wrapPipSurfaceCheck(method: Method, callIndex: Int): Boolean {
+            val mut = findMutableFbMethod(method)
+            val insns = mut.implementation?.instructions?.toList() ?: return false
+            if (callIndex + 1 >= insns.size || insns[callIndex + 1].opcode != Opcode.MOVE_RESULT) return false
+            val reg = (insns[callIndex + 1] as OneRegisterInstruction).registerA
+            mut.addInstructions(
+                callIndex + 2,
+                """
+                    invoke-static/range { v$reg .. v$reg }, $pipSig
+                    move-result v$reg
+                """.trimIndent(),
+            )
+            return true
+        }
+
+        val deviceChecks = mutableListOf<Method>()
+        val reelsTabArms = mutableListOf<Method>()
+        val reelPlayArms = mutableListOf<Method>()
+        classDefForEach { cd ->
+            if (isClassDefFromZaxor(cd)) return@classDefForEach
+            for (m in cd.methods) {
+                if (m.implementation == null) continue
+                if (m.returnType == "Z" &&
+                    m.parameterTypes.map(Any::toString) == listOf("Landroid/app/Activity;") &&
+                    methodContainsString(m, "android.software.picture_in_picture")
+                ) {
+                    deviceChecks += m
+                } else if (m.returnType == "V" &&
+                    methodContainsString(m, "ai_styles_drafts") &&
+                    methodContainsString(m, "ai_styles_receiver") &&
+                    methodContainsString(m, "fb_shorts_viewer")
+                ) {
+                    reelsTabArms += m
+                } else if (m.returnType == "V" &&
+                    methodContainsString(m, "VideoHomeDataControllerImpl.onLeaveFbShortsAdsView") &&
+                    methodContainsString(m, "UNIFIED_PLAYER_VDD_IN_WARION")
+                ) {
+                    reelPlayArms += m
+                }
+            }
+        }
+        val deviceCheck = deviceChecks.singleOrNull()
+        if (deviceCheck != null) {
+            val dcSig = deviceCheck.parameterTypes.joinToString("")
+            fun Method.deviceCheckIndexOrNull(): Int? =
+                methodCalls().singleOrNull { (_, ref) ->
+                    ref.definingClass == deviceCheck.definingClass &&
+                        ref.name == deviceCheck.name &&
+                        ref.parameterTypes.joinToString("") == dcSig
+                }?.first
+
+            reelsTabArms.singleOrNull()?.let { arm ->
+                val dcIdx = arm.deviceCheckIndexOrNull()
+                if (dcIdx != null) {
+                    val helperRef = arm.methodCalls().lastOrNull { (idx, ref) ->
+                        idx < dcIdx &&
+                            ref.definingClass == arm.definingClass &&
+                            ref.returnType == "Z" &&
+                            ref.parameterTypes.size == 1
+                    }?.second
+                    if (helperRef != null) {
+                        val helperSig = helperRef.parameterTypes.joinToString("")
+                        val helper = classDefByOrNull(helperRef.definingClass)?.methods?.singleOrNull {
+                            it.name == helperRef.name &&
+                                it.returnType == "Z" &&
+                                it.parameterTypes.joinToString("") == helperSig
+                        }
+                        val checkIdx = helper?.methodCalls()?.lastOrNull { (_, ref) -> ref.isPipSurfaceCheck() }?.first
+                        if (helper != null && checkIdx != null && wrapPipSurfaceCheck(helper, checkIdx)) {
+                            hooked++
+                        }
+                    }
+                }
+            }
+
+            reelPlayArms.singleOrNull()?.let { arm ->
+                val dcIdx = arm.deviceCheckIndexOrNull()
+                if (dcIdx != null) {
+                    val checkIdx = arm.methodCalls().lastOrNull { (idx, ref) ->
+                        idx < dcIdx && ref.isPipSurfaceCheck()
+                    }?.first
+                    if (checkIdx != null && wrapPipSurfaceCheck(arm, checkIdx)) {
+                        hooked++
+                    }
                 }
             }
         }
