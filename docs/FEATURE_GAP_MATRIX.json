@@ -5,7 +5,7 @@
   "repositories_probed": 332,
   "active_external_providers": 147,
   "portfolio_apps_count": 22,
-  "total_live_kazexor_patches": 1724,
+  "total_live_kazexor_patches": 1780,
   "total_unique_external_candidates": 1871,
   "global_status_counts": {
     "ALREADY_IMPLEMENTED": 947,
@@ -905,7 +905,7 @@
     "com.discord": {
       "app_name": "Discord",
       "package_name": "com.discord",
-      "our_patch_count": 200,
+      "our_patch_count": 207,
       "external_providers_count": 10,
       "external_providers": [
         {
@@ -5928,7 +5928,7 @@
     "com.facebook.katana": {
       "app_name": "Facebook",
       "package_name": "com.facebook.katana",
-      "our_patch_count": 152,
+      "our_patch_count": 159,
       "external_providers_count": 9,
       "external_providers": [
         {
@@ -11619,7 +11619,7 @@
     "com.instagram.android": {
       "app_name": "Instagram",
       "package_name": "com.instagram.android",
-      "our_patch_count": 240,
+      "our_patch_count": 248,
       "external_providers_count": 27,
       "external_providers": [
         {
@@ -30176,7 +30176,7 @@
     "com.lemon.lvoverseas": {
       "app_name": "CapCut",
       "package_name": "com.lemon.lvoverseas",
-      "our_patch_count": 58,
+      "our_patch_count": 67,
       "external_providers_count": 2,
       "external_providers": [
         {
