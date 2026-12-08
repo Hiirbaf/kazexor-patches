@@ -1,3 +1,9 @@
+## [1.71.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.70.0...v1.71.0) (2026-12-08)
+
+### ✨ New Features
+
+* **wave-q:** Aurora v4.0 (75 locales / 7 RTL), 0 fake switches across Discord/FB/IG & FB clone per-package Meta perms ([e932082](https://github.com/k4z3x0r/kazexor-patches/commit/e93208232eb31aeb42a1d555cbc3abbbd0ec6d5a))
+
 ## [1.70.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.69.0...v1.70.0) (2026-12-08)
 
 ### ✨ New Features
