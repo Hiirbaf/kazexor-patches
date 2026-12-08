@@ -105,11 +105,15 @@ public final class DiscordSettings {
         }
     }
 
+    private static volatile Context appContext;
+
     public static void init(Context context) {
-        if (context == null || prefs != null) return;
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        appContext = app != null ? app : context;
+        if (prefs != null) return;
         try {
-            Context app = context.getApplicationContext();
-            prefs = (app != null ? app : context).getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         } catch (Throwable ignored) {
         }
     }
@@ -519,10 +523,13 @@ public final class DiscordSettings {
                         if (v instanceof String) {
                             String sv = (String) v;
                             if (KEY_LANGUAGE.equals(k)) {
-                                String nl = sv.trim().toLowerCase(java.util.Locale.ROOT);
-                                if ("auto".equals(nl) || "vi".equals(nl) || "tr".equals(nl) || "en".equals(nl)) {
+                                if (app.zaxor.aurora.AuroraI18n.isSupportedMode(sv)) {
+                                    String nl = app.zaxor.aurora.AuroraI18n.normalizeMode(sv);
                                     ed.putString(k, nl);
                                     app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(nl);
+                                    if (appContext != null) {
+                                        app.zaxor.aurora.AuroraConfig.setLanguageMode(appContext, nl);
+                                    }
                                 }
                             } else if (KEY_KEYWORD_FILTERS.equals(k) && sv.length() <= 1024) {
                                 ed.putString(k, sv.trim());

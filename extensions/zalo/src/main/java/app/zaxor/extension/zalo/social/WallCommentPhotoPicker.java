@@ -32,6 +32,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -64,7 +65,11 @@ public final class WallCommentPhotoPicker {
     private static final String MORPHE_PHOTOS_PKG = "app.morphe.android.apps.photos";
     private static final String ZALO_MEDIA_ITEM_CLASS = "com.zing.zalo.data.mediapicker.model.MediaItem";
 
-    private static final ExecutorService COPY_EXECUTOR = Executors.newSingleThreadExecutor();
+    private static final ExecutorService COPY_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "zaxor-wall-photo-copy");
+        t.setDaemon(true);
+        return t;
+    });
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     private static final class PendingQuickComment {
@@ -88,6 +93,9 @@ public final class WallCommentPhotoPicker {
      * {@code p0}/{@code p1} registers for unrelated local variables. Reentrant-safe via bounded stack.
      */
     public static void rememberCommentRoot(Object quickCommentView, LinearLayout root) {
+        if (quickCommentView == null || root == null) {
+            return;
+        }
         Deque<PendingQuickComment> stack = PENDING_LAYOUT.get();
         if (stack == null) {
             stack = new ArrayDeque<>(2);
@@ -96,7 +104,6 @@ public final class WallCommentPhotoPicker {
         while (stack.size() >= MAX_PENDING_DEPTH) {
             stack.removeLast();
         }
-        // Always push a frame (even with null refs) so nested rememberCommentRoot/attachPending stay 1:1
         stack.push(new PendingQuickComment(quickCommentView, root));
     }
 
@@ -120,6 +127,11 @@ public final class WallCommentPhotoPicker {
         if (qcv != null && root != null) {
             attachToQuickCommentView(qcv, root);
         }
+    }
+
+    static int pendingRootDepthForTest() {
+        Deque<PendingQuickComment> stack = PENDING_LAYOUT.get();
+        return stack == null ? 0 : stack.size();
     }
 
     /** Replaced at patch time with {@code QuickCommentView}'s presenter field name. */
@@ -286,18 +298,25 @@ public final class WallCommentPhotoPicker {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
 
         activeCommentViewRef = new WeakReference<>(quickCommentView);
+        FragmentManager fm = null;
+        WallCommentPickerFragment frag = null;
         try {
-            FragmentManager fm = activity.getFragmentManager();
+            fm = activity.getFragmentManager();
             Fragment existing = fm.findFragmentByTag(FRAGMENT_TAG);
             if (existing != null) {
                 fm.beginTransaction().remove(existing).commitAllowingStateLoss();
             }
-            WallCommentPickerFragment frag = new WallCommentPickerFragment();
+            frag = new WallCommentPickerFragment();
             fm.beginTransaction().add(frag, FRAGMENT_TAG).commitAllowingStateLoss();
             fm.executePendingTransactions();
             Intent intent = buildPickerIntent(activity, Build.VERSION.SDK_INT);
             frag.startActivityForResult(intent, REQUEST_CODE_PICK_PHOTO);
         } catch (Throwable error) {
+            if (fm != null && frag != null) {
+                try {
+                    fm.beginTransaction().remove(frag).commitAllowingStateLoss();
+                } catch (Throwable ignored) { }
+            }
             ZaxorLog.w(Patch.WALL_COMMENT_GOOGLE_PHOTOS_PICKER, TAG, "launchPicker failed", error);
             boolean vi = ZaloEnv.isVietnamese(Patch.WALL_COMMENT_GOOGLE_PHOTOS_PICKER, activity);
             Toast.makeText(activity,
@@ -317,7 +336,47 @@ public final class WallCommentPhotoPicker {
     }
 
     static boolean isAllowedContentUri(Uri uri) {
-        return uri != null && "content".equalsIgnoreCase(uri.getScheme());
+        if (uri == null || !"content".equalsIgnoreCase(uri.getScheme())) return false;
+        String auth = uri.getAuthority();
+        return auth != null && !auth.trim().isEmpty();
+    }
+
+    static boolean isOwnAuthority(String authority, String ownPackage) {
+        if (authority == null || authority.trim().isEmpty()) return true;
+        if (ownPackage == null || ownPackage.isEmpty()) return false;
+        String lowAuth = authority.trim().toLowerCase(Locale.ROOT);
+        String lowPkg = ownPackage.trim().toLowerCase(Locale.ROOT);
+        return lowAuth.equals(lowPkg) || lowAuth.startsWith(lowPkg + ".");
+    }
+
+    private static boolean isExternalAllowedContentUri(Context appContext, Uri uri) {
+        if (appContext == null || !isAllowedContentUri(uri)) return false;
+        String auth = uri.getAuthority();
+        if (isOwnAuthority(auth, appContext.getPackageName())) return false;
+        try {
+            ProviderInfo pi = appContext.getPackageManager().resolveContentProvider(auth, 0);
+            if (pi != null && pi.applicationInfo != null && pi.applicationInfo.uid == Process.myUid()) {
+                return false;
+            }
+        } catch (Throwable ignored) { }
+        return true;
+    }
+
+    static boolean hasAllowedImageMagicBytes(byte[] head, int len) {
+        if (head == null || len < 4) return false;
+        // JPEG: FF D8 FF
+        if ((head[0] & 0xFF) == 0xFF && (head[1] & 0xFF) == 0xD8 && (head[2] & 0xFF) == 0xFF) return true;
+        // PNG: 89 50 4E 47
+        if ((head[0] & 0xFF) == 0x89 && head[1] == 0x50 && head[2] == 0x4E && head[3] == 0x47) return true;
+        // GIF87a / GIF89a
+        if (len >= 6 && head[0] == 'G' && head[1] == 'I' && head[2] == 'F' && head[3] == '8'
+                && (head[4] == '7' || head[4] == '9') && head[5] == 'a') return true;
+        // WebP: RIFF....WEBP
+        if (len >= 12 && head[0] == 'R' && head[1] == 'I' && head[2] == 'F' && head[3] == 'F'
+                && head[8] == 'W' && head[9] == 'E' && head[10] == 'B' && head[11] == 'P') return true;
+        // ISO BMFF (HEIC/HEIF/AVIF): ....ftyp
+        if (len >= 12 && head[4] == 'f' && head[5] == 't' && head[6] == 'y' && head[7] == 'p') return true;
+        return false;
     }
 
     /**
@@ -425,8 +484,11 @@ public final class WallCommentPhotoPicker {
         File[] files = cacheDir.listFiles();
         if (files == null) return;
         for (File f : files) {
-            if (f.isFile() && f.getName().startsWith(TEMP_PREFIX)
-                    && (nowMs - f.lastModified()) > STALE_TEMP_AGE_MS) {
+            if (f == null || !f.getName().startsWith(TEMP_PREFIX)) continue;
+            try {
+                if (Files.isSymbolicLink(f.toPath())) continue;
+            } catch (Throwable ignored) { continue; }
+            if (f.isFile() && (nowMs - f.lastModified()) > STALE_TEMP_AGE_MS) {
                 //noinspection ResultOfMethodCallIgnored
                 f.delete();
             }
@@ -454,7 +516,13 @@ public final class WallCommentPhotoPicker {
                         "Rejected non-image MIME type from photo picker");
                 return;
             }
-            File outFile = new File(cacheDir, TEMP_PREFIX + System.currentTimeMillis() + resolveExtension(mime));
+            File outFile;
+            try {
+                outFile = File.createTempFile(TEMP_PREFIX, resolveExtension(mime), cacheDir);
+            } catch (Throwable error) {
+                ZaxorLog.w(Patch.WALL_COMMENT_GOOGLE_PHOTOS_PICKER, TAG, "Failed to allocate temp photo file", error);
+                return;
+            }
 
             long total = 0;
             byte[] header = new byte[16];
@@ -480,7 +548,7 @@ public final class WallCommentPhotoPicker {
                     }
                     out.write(buf, 0, n);
                 }
-                if (!isValidImageHeader(header, headerLen)) {
+                if (total <= 0 || !isValidImageHeader(header, headerLen)) {
                     throw new IllegalStateException("Selected file failed image magic-byte validation");
                 }
                 out.flush();

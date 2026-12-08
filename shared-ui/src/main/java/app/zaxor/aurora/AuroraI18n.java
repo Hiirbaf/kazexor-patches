@@ -44,6 +44,14 @@ public final class AuroraI18n {
         return canon != null ? canon : LANG_AUTO;
     }
 
+    /** Returns true when {@code raw} is {@code "auto"} or any verified Aurora locale code/alias. */
+    public static boolean isSupportedMode(String raw) {
+        if (raw == null) return false;
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()) return false;
+        return LANG_AUTO.equalsIgnoreCase(trimmed) || AuroraGlobalStrings.canonicalize(trimmed) != null;
+    }
+
     /** Records the host app's active language mode so shared Aurora modals follow it automatically. */
     public static void syncActiveLanguageMode(String mode) {
         activeLanguageMode = normalizeMode(mode);
@@ -149,6 +157,11 @@ public final class AuroraI18n {
     public static boolean isRtl(String mode) {
         String eff = resolveEffective(mode);
         return AuroraGlobalStrings.isRtlCode(eff) || AuroraLocaleRegistry.isRtlLocale(eff);
+    }
+
+    /** Wraps mixed-direction text (URLs, brand names, version tags) in Unicode FSI/PDI isolation. */
+    public static String bidiIsolate(String text) {
+        return bidiIsolate(text, true);
     }
 
     /** Wraps mixed-direction text (URLs, brand names, version tags) in Unicode FSI/PDI isolation. */
@@ -365,12 +378,20 @@ public final class AuroraI18n {
                     pre.append('\u0627'); // ا
                     break;
                 case '\u0649': // ى
+                case '\u06cc': // ی (Persian/Kurdish/Urdu/Pashto Yeh)
+                case '\u06d2': // ے (Urdu Barree Yeh)
+                case '\u06cd': // ۍ (Pashto Yeh)
                     pre.append('\u064a'); // ي
+                    break;
+                case '\u06a9': // ک (Persian/Kurdish/Urdu/Pashto Kaf)
+                case '\u06aa': // ڪ (Sindhi Swash Kaf)
+                    pre.append('\u0643'); // ك
                     break;
                 case '\u0629': // ة
                     pre.append('\u0647'); // ه
                     break;
                 case '\u0640': // tatweel
+                case '\u200c': // ZWNJ
                     break;
                 default:
                     pre.append(c);

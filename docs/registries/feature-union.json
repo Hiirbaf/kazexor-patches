@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T16:37:13Z",
+  "generated_at": "2026-12-08T18:13:20Z",
   "applications": {
     "com.instagram.android": {
       "app_name": "Instagram",
@@ -4878,7 +4878,7 @@
               "source": "github",
               "patch_name": "Saved tab on tab bar",
               "license": "NOASSERTION",
-              "head_sha": "bfed7fa275d0938eb424702d36bb1ad4c762c265",
+              "head_sha": "0b7b3994f1394c90723ac3d29e314b267cff912c",
               "accessible": true
             }
           ],
@@ -15936,7 +15936,7 @@
     },
     "com.lemon.lvoverseas": {
       "app_name": "CapCut",
-      "kazexor_live_patch_count": 44,
+      "kazexor_live_patch_count": 58,
       "unique_external_count": 28,
       "features": [
         {
@@ -30732,7 +30732,7 @@
     },
     "com.netflix.mediaclient": {
       "app_name": "Netflix",
-      "kazexor_live_patch_count": 68,
+      "kazexor_live_patch_count": 71,
       "unique_external_count": 12,
       "features": [
         {
@@ -31027,7 +31027,7 @@
     },
     "com.spotify.music": {
       "app_name": "Spotify",
-      "kazexor_live_patch_count": 59,
+      "kazexor_live_patch_count": 63,
       "unique_external_count": 35,
       "features": [
         {
@@ -32014,7 +32014,7 @@
     },
     "com.chess": {
       "app_name": "Chess.com",
-      "kazexor_live_patch_count": 52,
+      "kazexor_live_patch_count": 56,
       "unique_external_count": 36,
       "features": [
         {
@@ -33697,7 +33697,7 @@
     },
     "com.tinder": {
       "app_name": "Tinder",
-      "kazexor_live_patch_count": 40,
+      "kazexor_live_patch_count": 52,
       "unique_external_count": 28,
       "features": [
         {
@@ -34320,7 +34320,7 @@
     },
     "com.google.android.apps.photos": {
       "app_name": "Google Photos",
-      "kazexor_live_patch_count": 40,
+      "kazexor_live_patch_count": 55,
       "unique_external_count": 27,
       "features": [
         {

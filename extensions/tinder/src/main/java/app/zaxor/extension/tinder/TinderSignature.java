@@ -43,8 +43,10 @@ public final class TinderSignature {
             "609823baed399d9a97138d636550ebe82014cf2e";
 
     private static volatile String ownPackageName = null;
+    private static volatile Context appContextRef = null;
     private static volatile String gmscoreVendorGroupId = "app.revanced";
     private static volatile boolean gmscoreBundled = false;
+    private static volatile boolean gmscoreInstalled = true;
     private static volatile Signature cachedOfficialSignature;
     private static final Set<SigningInfo> OWN_SIGNING_INFOS =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
@@ -54,9 +56,25 @@ public final class TinderSignature {
 
     public static void init(Context context) {
         if (context == null) return;
+        Context app = context.getApplicationContext();
+        appContextRef = app != null ? app : context;
         String pkg = context.getPackageName();
         if (pkg != null && !pkg.isEmpty()) {
             ownPackageName = pkg;
+        }
+        refreshGmscoreInstalledState();
+    }
+
+    private static void refreshGmscoreInstalledState() {
+        Context ctx = appContextRef;
+        if (ctx == null) return;
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            if (pm != null) {
+                gmscoreInstalled = pm.getPackageInfo(gmscoreVendorGroupId + ".android.gms", 0) != null;
+            }
+        } catch (Throwable ignored) {
+            gmscoreInstalled = false;
         }
     }
 
@@ -73,6 +91,7 @@ public final class TinderSignature {
     public static void setGmscoreVendor(String vendor) {
         if (vendor != null && !vendor.trim().isEmpty()) {
             gmscoreVendorGroupId = vendor.trim();
+            refreshGmscoreInstalledState();
         }
     }
 
@@ -82,18 +101,25 @@ public final class TinderSignature {
 
     public static void setGmscoreBundled(boolean bundled) {
         gmscoreBundled = bundled;
+        if (bundled) {
+            refreshGmscoreInstalledState();
+        }
     }
 
     public static boolean isGmscoreBundled() {
         return gmscoreBundled;
     }
 
+    public static boolean isGmscoreInstalled() {
+        return gmscoreInstalled;
+    }
+
     /**
-     * When GmsCore / MicroG-RE support is bundled at patch time, normalizes Play Services
+     * When GmsCore / MicroG-RE support is bundled at patch time and installed, normalizes Play Services
      * availability checks to ConnectionResult.SUCCESS (0) so Google Sign-In & FCM route cleanly.
      */
     public static int gmsAvailability(int originalResult) {
-        if (gmscoreBundled) {
+        if (gmscoreBundled && gmscoreInstalled) {
             TinderHooks.recordHit(TinderPatchFeature.GMSCORE_SUPPORT.featureId);
             return 0;
         }
@@ -101,11 +127,11 @@ public final class TinderSignature {
     }
 
     /**
-     * When GmsCore / MicroG-RE support is bundled at patch time, disables Android 14+ platform
+     * When GmsCore / MicroG-RE support is bundled at patch time and installed, disables Android 14+ platform
      * CredentialManager shortcut so Google Sign-In falls back to the GmsCore OAuth client.
      */
     public static boolean shouldBypassPlatformCredentialManager(boolean originalAvailable) {
-        if (gmscoreBundled) {
+        if (gmscoreBundled && gmscoreInstalled) {
             TinderHooks.recordHit(TinderPatchFeature.GMSCORE_SUPPORT.featureId);
             return false;
         }
@@ -114,8 +140,10 @@ public final class TinderSignature {
 
     static void setOwnPackageNameForTests(String pkg) {
         ownPackageName = pkg;
+        appContextRef = null;
         gmscoreVendorGroupId = "app.revanced";
         gmscoreBundled = false;
+        gmscoreInstalled = true;
     }
 
     public static boolean isOwnPackageInfo(PackageInfo info) {

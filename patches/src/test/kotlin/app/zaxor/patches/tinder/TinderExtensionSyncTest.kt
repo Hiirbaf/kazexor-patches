@@ -31,6 +31,9 @@ import app.zaxor.patches.tinder.swipe.grayscaleMindfulModePatch
 import app.zaxor.patches.tinder.swipe.icebreakerTemplatesPatch
 import app.zaxor.patches.tinder.swipe.matchNotesVaultPatch
 import app.zaxor.patches.tinder.swipe.outdoorCardBrightnessPatch
+import app.zaxor.patches.tinder.swipe.passUnmatchConfirmGuardPatch
+import app.zaxor.patches.tinder.swipe.profileBioCopyShortcutPatch
+import app.zaxor.patches.tinder.swipe.swipeSessionBreakTimerPatch
 import app.zaxor.patches.tinder.swipe.swipeStatsPatch
 import app.zaxor.patches.tinder.swipe.tinderCustomFontScalePatch
 import app.zaxor.patches.tinder.swipe.tinderPerAppProxyRouterPatch
@@ -43,11 +46,14 @@ import app.zaxor.patches.tinder.system.customTinderAppNamePatch
 import app.zaxor.patches.tinder.system.disableHapticsPatch
 import app.zaxor.patches.tinder.system.fixWebViewPreconnectPatch
 import app.zaxor.patches.tinder.system.floatingSettingsPillPatch
+import app.zaxor.patches.tinder.system.headphoneAutopausePatch
 import app.zaxor.patches.tinder.system.highRefreshRatePatch
 import app.zaxor.patches.tinder.system.keepScreenOnPatch
+import app.zaxor.patches.tinder.system.loginCompatibilityHelperPatch
 import app.zaxor.patches.tinder.system.orientationLockPatch
 import app.zaxor.patches.tinder.system.screenComfortDimmerPatch
 import app.zaxor.patches.tinder.system.spoofSignaturePatch
+import app.zaxor.patches.tinder.system.thermalBatteryGovernorPatch
 import app.zaxor.patches.tinder.system.tinderChangePackageNamePatch
 import app.zaxor.patches.tinder.system.tinderDisablePlayAutoUpdatesPatch
 import app.zaxor.patches.tinder.system.tinderGmsCoreSupportPatch
@@ -73,6 +79,9 @@ class TinderExtensionSyncTest {
         dailySwipeGuardPatch,
         matchNotesVaultPatch,
         icebreakerTemplatesPatch,
+        passUnmatchConfirmGuardPatch,
+        swipeSessionBreakTimerPatch,
+        profileBioCopyShortcutPatch,
         // Ads & Upsells (10)
         removeSwipeAdsPatch,
         removeSponsoredMessagesPatch,
@@ -93,10 +102,13 @@ class TinderExtensionSyncTest {
         privacyRecentsShieldPatch,
         doubleBackExitPatch,
         tinderPerAppProxyRouterPatch,
-        // Interface & System (18)
+        // Interface & System (21)
         fixWebViewPreconnectPatch,
         spoofSignaturePatch,
         tinderGmsCoreSupportPatch,
+        loginCompatibilityHelperPatch,
+        headphoneAutopausePatch,
+        thermalBatteryGovernorPatch,
         floatingSettingsPillPatch,
         amoledThemePatch,
         screenComfortDimmerPatch,
@@ -117,6 +129,8 @@ class TinderExtensionSyncTest {
     private val optInPatches = setOf(
         confirmSuperLikePatch,
         dailySwipeGuardPatch,
+        passUnmatchConfirmGuardPatch,
+        swipeSessionBreakTimerPatch,
         disablePaywallFlowPatch,
         disableDynamicPaywallPatch,
         disableConsentPromptPatch,
@@ -129,10 +143,10 @@ class TinderExtensionSyncTest {
         customTinderAppNamePatch,
         tinderChangePackageNamePatch,
         tinderDisablePlayAutoUpdatesPatch,
+        tinderGmsCoreSupportPatch,
         grayscaleMindfulModePatch,
         outdoorCardBrightnessPatch,
         tinderCustomFontScalePatch,
-        tinderGmsCoreSupportPatch,
     )
 
     private fun locateRepoRoot(): File? {
@@ -155,8 +169,8 @@ class TinderExtensionSyncTest {
             TinderConstants.CATEGORY_PRIVACY,
             TinderConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(46, allPatches.size, "Expected 46 Tinder patches (1 base + 45 features).")
-        assertEquals(46, allPatches.mapNotNull { it.name }.toSet().size, "All Tinder patch names must be unique.")
+        assertEquals(52, allPatches.size, "Expected 52 Tinder patches (1 base + 51 features).")
+        assertEquals(52, allPatches.mapNotNull { it.name }.toSet().size, "All Tinder patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -192,7 +206,7 @@ class TinderExtensionSyncTest {
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(45, javaFeatureIds.size, "Expected 45 enum entries in TinderPatchFeature.java.")
+        assertEquals(51, javaFeatureIds.size, "Expected 51 enum entries in TinderPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             TinderFeatureId.UNLIMITED_REWIND,
@@ -204,6 +218,9 @@ class TinderExtensionSyncTest {
             TinderFeatureId.DAILY_SWIPE_GUARD,
             TinderFeatureId.MATCH_NOTES_VAULT,
             TinderFeatureId.ICEBREAKER_TEMPLATES,
+            TinderFeatureId.PASS_UNMATCH_CONFIRM_GUARD,
+            TinderFeatureId.SWIPE_SESSION_BREAK_TIMER,
+            TinderFeatureId.PROFILE_BIO_COPY_SHORTCUT,
             TinderFeatureId.REMOVE_SWIPE_ADS,
             TinderFeatureId.REMOVE_SPONSORED_MESSAGES,
             TinderFeatureId.REMOVE_OFFER_PILL,
@@ -225,6 +242,9 @@ class TinderExtensionSyncTest {
             TinderFeatureId.FIX_WEBVIEW_PRECONNECT,
             TinderFeatureId.SPOOF_SIGNATURE,
             TinderFeatureId.GMSCORE_SUPPORT,
+            TinderFeatureId.LOGIN_COMPATIBILITY_HELPER,
+            TinderFeatureId.HEADPHONE_AUTOPAUSE,
+            TinderFeatureId.THERMAL_BATTERY_GOVERNOR,
             TinderFeatureId.FLOATING_SETTINGS_PILL,
             TinderFeatureId.AMOLED_THEME,
             TinderFeatureId.SCREEN_COMFORT_DIMMER,
@@ -248,7 +268,7 @@ class TinderExtensionSyncTest {
             .joinToString("\n") { it.readText() }
         val markRegex = Regex("""markTinderFeatureApplied\(TinderFeatureId\.([A-Z0-9_]+)\)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(45, markedConsts.size, "All 45 feature patches must call markTinderFeatureApplied(...).")
+        assertEquals(51, markedConsts.size, "All 51 feature patches must call markTinderFeatureApplied(...).")
     }
 
     @Test

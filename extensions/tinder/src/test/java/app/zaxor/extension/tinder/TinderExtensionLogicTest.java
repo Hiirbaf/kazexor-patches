@@ -127,9 +127,9 @@ public class TinderExtensionLogicTest {
     }
 
     @Test
-    public void patchFeatureEnumHas45UniqueIdsAndPrefKeys() {
+    public void patchFeatureEnumHas51UniqueIdsAndPrefKeys() {
         TinderPatchFeature[] all = TinderPatchFeature.values();
-        assertEquals(45, all.length);
+        assertEquals(51, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         for (TinderPatchFeature f : all) {
@@ -524,6 +524,39 @@ public class TinderExtensionLogicTest {
         // Out-of-range values clamp cleanly
         assertTrue(TinderSettings.importJson("{\"schema\":\"zaxor-tinder-settings-v1\",\"tinder_orientation_mode\":99}"));
         assertEquals(TinderSettings.ORIENT_FULL_SENSOR, TinderSettings.getOrientationMode());
+    }
+
+    @Test
+    public void wavePFeaturesSessionTimerAndGlobalLocaleImportWork() {
+        FakeSharedPreferences prefs = new FakeSharedPreferences();
+        TinderSettings.initForTests(prefs);
+
+        // Session break timer threshold clamping & evaluation
+        TinderSettings.setSessionTimerMinutes(5);
+        assertEquals(10, TinderSettings.getSessionTimerMinutes());
+        TinderSettings.setSessionTimerMinutes(240);
+        assertEquals(120, TinderSettings.getSessionTimerMinutes());
+        TinderSettings.setSessionTimerMinutes(30);
+        assertFalse(TinderWindowController.shouldTriggerSessionBreak(29 * 60_000L, 30));
+        assertTrue(TinderWindowController.shouldTriggerSessionBreak(30 * 60_000L, 30));
+
+        // JSON backup preserves session timer & global Aurora locale codes while rejecting junk
+        String json = "{\"schema\":\"zaxor-tinder-settings-v1\",\"tinder_language\":\"ja\",\"tinder_session_timer_min\":45}";
+        assertTrue(TinderSettings.importJson(json));
+        assertEquals("ja", TinderSettings.getLanguage());
+        assertEquals(45, TinderSettings.getSessionTimerMinutes());
+
+        assertTrue(TinderSettings.importJson("{\"schema\":\"zaxor-tinder-settings-v1\",\"tinder_language\":\"invalid_xyz\"}"));
+        assertEquals("ja", TinderSettings.getLanguage());
+
+        // GmsCore / MicroG-RE helpers stay no-op unless bundled at patch time
+        assertEquals(2, TinderSignature.gmsAvailability(2));
+        assertTrue(TinderSignature.shouldBypassPlatformCredentialManager(true));
+        TinderSignature.setGmscoreVendor("app.revanced");
+        TinderSignature.setGmscoreBundled(true);
+        assertEquals(0, TinderSignature.gmsAvailability(2));
+        assertFalse(TinderSignature.shouldBypassPlatformCredentialManager(true));
+        assertTrue(TinderSignature.isGmscoreBundled());
     }
 
     @Test

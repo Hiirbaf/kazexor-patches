@@ -1,18 +1,20 @@
 {
-  "schema_version": 1,
-  "wave": "Wave R",
-  "generated_at": "2026-12-08T18:01:13Z",
-  "status": "PASS",
-  "aurora_redactor_patterns_verified": 16,
-  "support_apps_verified": 15,
-  "developer_email": "nguyenngocanhtuwork@gmail.com",
-  "github_issues_url": "https://github.com/k4z3x0r/kazexor-patches/issues",
-  "telegram_truthful_unconfigured": true,
-  "api33_sensitive_clipboard_flag": true,
-  "zero_root_logcat_subprocess": true,
-  "portfolio_gate_prod_files": 2116,
-  "portfolio_gate_secret_files": 2504,
-  "portfolio_gate_blockers": 0,
-  "portfolio_gate_warnings": 0,
-  "elf_16kb_compliant": true
+  "generated_at": "2026-12-09T01:30:37+07:00",
+  "wave": "Unified Wave P+Q+R+S",
+  "components": [
+    "shared-ui/src/main/java/app/zaxor/aurora/AuroraDiagnosticReport.java",
+    "shared-ui/src/main/java/app/zaxor/aurora/AuroraRedactor.java",
+    "scripts/art_verify_gate.py",
+    "scripts/crash_triage_engine.py",
+    "scripts/portfolio_quality_gate.py"
+  ],
+  "portfolio_quality_gate": {
+    "status": "PASS",
+    "strict_warnings": true,
+    "so_16kb_aligned": "1/1",
+    "blockers": 0,
+    "warnings": 0
+  },
+  "art_verify_gate_enabled": true,
+  "root_free_verified": true
 }

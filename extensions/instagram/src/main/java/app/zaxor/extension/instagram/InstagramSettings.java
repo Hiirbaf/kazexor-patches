@@ -187,14 +187,17 @@ public final class InstagramSettings {
 
     // ── Lifecycle Init ─────────────────────────────────────────────────────────
 
+    private static volatile Context appContext;
+
     public static void init(Context context) {
         if (context == null) {
             return;
         }
+        Context appCtx = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+        appContext = appCtx;
         if (prefs == null) {
             synchronized (InstagramSettings.class) {
                 if (prefs == null) {
-                    Context appCtx = context.getApplicationContext() != null ? context.getApplicationContext() : context;
                     prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
                 }
             }
@@ -1079,7 +1082,12 @@ public final class InstagramSettings {
                 String k = e.getKey();
                 String s = e.getValue();
                 if (KEY_LANGUAGE.equals(k)) {
-                    setLanguage(s);
+                    String nl = app.zaxor.aurora.AuroraI18n.normalizeMode(s);
+                    setLanguage(nl);
+                    app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(nl);
+                    if (appContext != null) {
+                        app.zaxor.aurora.AuroraConfig.setLanguageMode(appContext, nl);
+                    }
                 } else if (KEY_CUSTOM_SHARE_DOMAIN.equals(k)) {
                     setCustomShareDomain(s);
                 } else if (KEY_CUSTOM_HOME_HEADER.equals(k)) {
@@ -1103,8 +1111,7 @@ public final class InstagramSettings {
 
     private static boolean validateImportString(String key, String s) {
         if (KEY_LANGUAGE.equals(key)) {
-            String n = s.trim().toLowerCase(Locale.ROOT);
-            return "vi".equals(n) || "tr".equals(n) || "en".equals(n) || "auto".equals(n);
+            return app.zaxor.aurora.AuroraI18n.isSupportedMode(s);
         }
         if (KEY_CUSTOM_SHARE_DOMAIN.equals(key)) {
             String c = s.trim().toLowerCase(Locale.US);

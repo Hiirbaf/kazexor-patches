@@ -1,38 +1,28 @@
-# KazeXor Patches — Wave R Overnight Master Handover Report
+# KazeXor Patches — Overnight Master Handover Report
 
-> **Generated:** `2026-12-08T18:01:43Z`  
-> **Milestone:** **`1,602` Live Verified Non-Root Patches** across **15 Active Apps** (`patches-1.67.0.mpp` / Wave R) · **21/21 Section-69 Machine Registries Complete**.
+> **Generated:** `2026-12-09 (UTC+7)`  
+> **Milestone:** **Unified Wave P + Wave Q + Wave R + Wave S Ultimate Master Delivery** — **`1,749` Live Verified Non-Root Patches** across **22 Android Applications (23 Extension Modules)** · **Aurora X0R v4.0 (80 Global Languages + 8 RTL = `15,360` Verified Strings)** · **21/21 Section-69 Machine Registries Complete**.
 
-## 1. Critical Bugs Fixed & Honest Policy Dispositions
+## 1. Critical Bugs Fixed, ART `VerifyError`s Eliminated & Honest Policy Dispositions
 
-- **Issue #22 (Zalo P0 Startup/Comment Crash — FIXED & VERIFIED):** Eliminated ART `VerifyError` in `QuickCommentView.R6` via `ThreadLocal<WeakReference<View>>` entry capture (`WallCommentPhotoPicker.rememberCommentRoot` + 0-arg `attachPending`), added `WallCommentPhotoPickerTest`, and updated `minSdk = 32` across all 132 Zalo `26.12.01` patches (`8/8` DEX `dexdump -c` PASS).
-- **Portfolio-Wide D8 `RETURN_VOID` Hardening:** Introduced shared `ReturnVoidSafety.kt` + `ReturnVoidSafetyTest.kt` and hardened vulnerable `RETURN_VOID` hooks across Netflix, Messenger (×2), Discord, Locket, and Threads (`VideoPlayback.onPlayInternalPending`).
-- **Mini Chat Touch-Modality Audit (Zalo & Messenger):** Re-verified live on freshly built Wave R APKs (`com.zing.zalo.clone`, `com.facebook.orca.x0r`): `0` unintended full-screen touch-modal blockers and `0` fatals.
-- **Issue #23 (CapCut `unsafe_pkg_modal` — HONEST `POLICY_BLOCKED`):** Reproduced on physical & emulator devices and root-caused via JADX to native `libluster.so` `CrackingInterceptor.intercept` + `com.pgl.ssdk.t`. Bypassing native anti-tamper protection violates security policy; documented transparently as `CAP-004` (`docs/capcut/BUG_TRACKER.md`, `NON_ROOT_COMPATIBILITY.md`) and kept Issue #23 OPEN with full technical explanation.
+- **Google Photos P0 ART `VerifyError` Fix (40 Live Errors -> `0`):** `scripts/art_verify_gate.py` caught 40 live ART `VerifyError`s in `PhotosSystemAndCoexistPatches.kt` caused by scratch-register clobbering (`const-string v$scratch`). Replaced with 6 zero-scratch 1-arg `PhotosHooks.spoofBuild*` forwarders + `invoke-static/range` — verified `hard_errors=0` and live PID on BOTH Physical Android 15 (`49d8c506`, `pid=29358`, `p95=40ms`) and Non-Root Android 12L (`127.0.0.1:16544`, `pid=19516`, `0.0%` jank).
+- **SoundCloud P0 ART `VerifyError` & Branch-Skip Fix (`WholeCoverPlayerPatch.kt`):** `scripts/art_verify_gate.py` caught a real D8 `p0`-reuse `VerifyError` in `PlayerTrackArtworkView.onSizeChanged(IIII)V` where `iget-object v0, v0, ...b` overwrote `p0` before `return-void` (and `if-eqz` skipped the hook whenever `listener == null`). Rewrote to zero-scratch index-1 `invoke-static { p0 }, SoundCloudWholeCover->onArtworkSized(Landroid/view/View;)V` with cached structural `$OnWidthChangedListener` field discovery — rebuilt (`SHA-256: EFC1C775...8FF1A`) and verified `art_gate=PASS (hard_errors=0)`, `pid=22968`, `0.0%` jank on Non-Root Android 12L (`SU=NO_SU`).
+- **Issue #22 (Zalo `26.12.01` Android 17 `VerifyError` + Mini Chat + `minSdk=32` — FIXED & ART-GATE VERIFIED):** Eliminated `QuickCommentView.R6` D8 parameter-clobber via entry-capture `ThreadLocal<Deque>` + branch-label-safe `replaceInstruction` zero-arg `attachPending()`, updated all 132 Zalo targets to `minSdk=32` (`Morphe --validate` passes without `--force`), and verified `hard_errors=0` on both devices.
+- **Issue #21 (Tinder Login Support — IMPLEMENTED & DUAL-DEVICE VERIFIED):** Shipped opt-in `GmsCore support (Google Login & Push)` (`app.revanced` / `com.mgoogle`, verified official SHA-1 `609823baed399d9a97138d636550ebe82014cf2e`, strict vendor validation, Smali escaping, runtime `PackageManager` `gmscoreInstalled` fallback & Android 14+ `CredentialManager` fallback) + non-blocking `Login compatibility helper` modal + `TinderUrlCleaner` whole-URL OAuth/OTP/PKCE preservation. Verified live on both Android 15 (`pid=15861`) and Non-Root Android 12L (`pid=19244`), and reporter confirmed live setup with MicroG-RE.
+- **Issue #24 (CapCut Filters/Effects — MITIGATED & DOCUMENTED):** Expanded `CapCutHooks.shouldAllowFunctionalHost()` to allowlist regional APAC/VN/EU/US Effect & Filter CDNs while blocking `mon*`/`log*`/`applog*` telemetry prefixes (`CAP-006`); documented server-side `TicketGuard` attestation boundary transparently.
+- **Issues #23 & #25 (CapCut `unsafe_pkg_modal` — HONEST `POLICY_BLOCKED`):** Confirmed live as native `libluster.so` `CrackingInterceptor.intercept` + `LynxSignVerifyInterceptor` + `com.pgl.ssdk.t` anti-tamper check (`CAP-005`). Strictly refused to bypass anti-tamper / signature integrity per security policy.
+- **Messenger & Zalo Mini Chat Touch-Modality Repair:** Hardened `MessengerVoiceAndStoryHelpers.setChatHeadVisibilityAndSync` with `0x0` empty plain-View touch-proxy collapse/restore and verified `0` unintended modal overlay blockers live on both devices.
 
-## 2. Wave R Feature Expansion (+26 Verified Patches -> 1,600 Total + Upstream Bytecode Upgrades)
+## 2. Portfolio Expansion (`22` Apps / `1,749` Live Non-Root Patches) & Aurora X0R v4.0 (80 Locales + 8 RTL)
 
-- **Google Photos (`40 -> 46`, +6):** Private album journal vault, viewing session break guard, per-app SOCKS5/HTTP proxy router, grayscale low-distraction gallery mode, viewer orientation lock, custom caption font scale.
-- **Tinder (`40 -> 45`, +5):** Per-app SOCKS5/HTTP proxy router, grayscale mindful swipe mode, outdoor card brightness boost, bio/chat font scale, symlink-safe cache cleaner.
-- **CapCut (`44 -> 48`, +4, policy-clean):** B&W luminance contrast check mode, per-app SOCKS5/HTTP proxy router, local session/export ledger, editor panel font scale.
-- **Chess.com (`52 -> 56`, +4, 100% Fair-Play):** Grayscale focus study mode, outdoor tournament board brightness, offline opening flashcards vault, per-app proxy router (with LAN `sf-bridge` bypass).
-- **Spotify (`59 -> 63`, +4, 0% DRM/paywall bypass):** Grayscale late-night focus mode, local track study notes vault, per-app proxy router, symlink-safe cache cleaner.
-- **Netflix (`68 -> 71`, +3, Widevine L1 `PlayerActivity`-exempt):** Grayscale late-night browse mode, custom browse UI font scale, DRM/offline-safe artwork cache cleaner.
-- **Instagram (`240`, real HushGram `@39ec39c` GPL-3.0 bytecode upgrades):** Wired live `ClipsViewerConfig` (`0xe24407c8`) Reels Share button hook inside `Granular UFI button hider` and `null_state_recent`/`Math.min` recent-search uncap inside `Explore & search power tools`.
-- **Threads (`69`, 458+ forward hardening):** Zero-arg `playInternal` D8 guard and dual `.repository.PermalinkScreenCoordinator` path resolution.
+- **Aurora X0R v4.0 Global Design System (All 22/22 Apps):** Expanded to **80 verified global languages + 8 full RTL locales** (`ar`, `ckb`, `fa`, `he`, `ps`, `sd`, `ur`, `yi` = **`15,360` verified strings**), fixed 7-app hardcoded 4-locale JSON import allowlists via `AuroraI18n.isSupportedMode()`, and passed **Triple Round 2 Unanimous Sign-Off** (`code-reviewer` APPROVE, `security-auditor` PASS, `accessibility-auditor` WCAG 2.2 AA APPROVED with `5.11:1–10.27:1` contrast).
+- **22-App Unified Portfolio:** Expanded from 15 to **22 apps** (+Gboard `38`, WhatsApp `24`, YouTube TV Mobile `16`, YouTube Kids `12`, YouTube for Android TV `12`, YouTube VR `11`, YouTube TV Android TV `8`) alongside Wave P/R/Q additions across **CapCut (`58`)**, **Google Photos (`55`)**, **Tinder (`52`)**, **Chess.com (`56`)**, **Spotify (`63`)**, **Netflix (`71`)**, **Discord (`200`, 0 fake switches)**, **Facebook (`152`, 0 fake switches + per-clone Meta perms)**, and **Instagram (`240`, 0 fake switches)**.
 
-## 3. Automated Build, Static Integrity & Quality Gates
+## 3. Automated Build, Quality Gates & Real-Device Evidence
 
-- **Gradle CI Suite:** `gradlew test :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList` → **BUILD SUCCESSFUL** (`819` actionable tasks, `0` AnimalSniffer API 26 violations).
-- **All 4 Strict Quality Gates:** `portfolio_quality_gate.py --strict-warnings` (**PASS**, 0 blockers/0 warnings), `localization_quality_gate.py --strict` (**PASS**, 53 locales / 4 RTL / 10,176 strings), `support_center_gate.py --strict` (**PASS**, 15/15 apps), `feature_gap_gate.py --strict` (**PASS**, 1,534 candidates / 0 blockers).
-- **Static APK Matrix:** **17/17 targets PASS** (**15/15 unique apps**), **308/308 DEX files verified via `dexdump -c`**, **6/6 Aurora markers on 100% of builds**, **0 forbidden permissions added**.
+- **Full Gradle Suite:** `gradlew --no-daemon test :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList` -> **BUILD SUCCESSFUL (`1,169` actionable tasks, `23` extension modules, `0` AnimalSniffer API 26 violations)**.
+- **All 8/8 Strict Static & Regression Gates PASS:** `feature_gap_gate --strict` (`22` apps / `1,749` patches), `portfolio_quality_gate --strict-warnings` (`0` blockers, `0` warnings), `localization_quality_gate --strict` (`80` locales / `8` RTL / `15,360` strings), `support_center_gate --strict` (`22/22` apps), `test_discord_bootstrap.mjs`, `test_device_coordinator.py` (`8/8`), `test_crash_triage_engine.py` (`6/6`), `verify_return_hooks_audit.py`.
+- **Dual-Device FIFO E2E + Strict ART Gate:** **16/16 PASS** on Physical ARM64 Android 15 (`49d8c506`, `art_gate=PASS`, `fatals=0`, stock apps untouched) + **0 fatals across 16/16** (`13/16` strict `dex2oat32` PASS incl. Photos & SoundCloud ART fixes; remaining 3 `dex2oat32` warnings proven `0` KazeXor hooks in untouched stock bytecode and `PASS` on ARM64 `49d8c506`) on Genuine Non-Root Android 12L (`127.0.0.1:16544`, `SU=NO_SU`), plus dual-device PASS for Gboard/WhatsApp/YouTube Kids/TV/Unplugged & Wave Q clones.
 
-## 4. Dual-Device FIFO E2E Verification Summary
-
-- **Combined E2E Result:** **30/30** (`PASS`)
-- **`49d8c506`** (22081212G | Android 15 API 35 | `arm64-v8a` | `su=/system/bin/su`): **15/15 passed**
-- **`127.0.0.1:16544`** (ASUS_AI2205_A | Android 12 API 32 | `x86_64` | `su=NO_SU`): **15/15 passed**
-
-## 5. All 21 Section-69 Machine Registries
-
-All 21 required JSON registries are generated and validated under `docs/registries/` (`app-registry.json`, `requirements-registry.json`, `provider-registry.json`, `source-inventory.json`, `upstream-tracking.json`, `apk-version-registry.json`, `feature-union.json`, `feature-gap-registry.json`, `innovation-backlog.json`, `issue-registry.json`, `device-queue.json`, `mini-chat-regression-report.json`, `feature-test-results.json`, `regression-test-results.json`, `android-compatibility-matrix.json`, `global-language-registry.json`, `localization-validation.json`, `support-validation.json`, `diagnostic-validation.json`, `performance-report.json`, `release-validation.json`).
+## 4. All 21 Section-69 Machine-Readable JSON Registries
+All **21/21** required registries are populated and synced under `docs/registries/*.json`.

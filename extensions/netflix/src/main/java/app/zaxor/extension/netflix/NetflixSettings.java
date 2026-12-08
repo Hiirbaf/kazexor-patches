@@ -1464,6 +1464,12 @@ public final class NetflixSettings {
             sb.append(c);
         }
         String clean = sb.toString().trim();
+        if (KEY_LANGUAGE.equals(key)) {
+            if (!app.zaxor.aurora.AuroraI18n.isSupportedMode(clean)) return null;
+            String norm = app.zaxor.aurora.AuroraI18n.normalizeMode(clean);
+            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(norm);
+            return norm;
+        }
         Set<String> allowed = STRING_ENUM_ALLOWLISTS.get(key);
         if (allowed != null) {
             String lower = clean.toLowerCase(Locale.ROOT);

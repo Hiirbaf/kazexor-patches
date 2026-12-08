@@ -88,8 +88,8 @@ public final class CapCutSettingsDialog extends Dialog {
                 ACCENT_AMBER,
                 "https://github.com/k4z3x0r/kazexor-patches",
                 new String[] {
-                        "Aurora X0R v3.5 Engine (Follow System, Global Languages, RTL, Support Center Export & Crash Recovery)",
-                        "53 policy-clean non-root patches for CapCut 20.5.0: Signing Fix (#23/#25), Filters/Effects WAF Fix (#24), Clone Deeplink Scope, Cinema Matte, Drafts Vault, Safe Cleaner, Audio Guard & Privacy",
+                        "Aurora X0R v4.0 Engine (Follow System, 96 Languages, 9 RTL, Support Center Export & Crash Recovery)",
+                        "67 policy-clean non-root patches for CapCut 20.5.0: Signing Fix (#23/#25), Filters/Effects WAF Fix (#24), Clone Deeplink Scope, Cinema Matte & Golden Guides, Draft Health, Auto-Snapshots, Export History, Pinned Vault, Safe Cleaner, Audio Guard & Privacy",
                         "Honest Licensing Boundary: paid Pro/Ultra tiers, paid templates/4K exports, watermarks, and Play Billing remain intact",
                         "GPL-3.0 credits: kveld9/kveld-extra-morphe-patches & durgesh0505/chiggi_morphe_patches"
                 }
@@ -503,11 +503,31 @@ public final class CapCutSettingsDialog extends Dialog {
             CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(appCtx);
             cachedStorageReport = st;
             boolean canPin = CapCutSettings.isFeatureActive(CapCutPatchFeature.PINNED_PROJECTS_LEDGER);
-            String summary = CapCutI18n.t("Free device storage: ", "Bộ nhớ trống: ")
-                    + CapCutDraftManager.formatBytes(st.freeBytes) + "\n"
-                    + CapCutI18n.t("Drafts found: ", "Số dự án cục bộ: ") + list.size()
-                    + " (★ " + pinned.size() + ")"
-                    + (canPin ? (" — " + CapCutI18n.t("Tap any draft to pin/unpin.", "Chạm dự án để ghim/bỏ ghim.")) : "");
+            StringBuilder sb = new StringBuilder();
+            if (CapCutSettings.isFeatureActive(CapCutPatchFeature.PROJECT_STORAGE_BREAKDOWN)) {
+                sb.append(CapCutDraftManager.formatStorageBreakdown(st, list)).append('\n');
+            } else {
+                sb.append(CapCutI18n.t("Free device storage: ", "Bộ nhớ trống: "))
+                        .append(CapCutDraftManager.formatBytes(st.freeBytes)).append('\n');
+            }
+            if (CapCutSettings.isFeatureActive(CapCutPatchFeature.DRAFT_HEALTH_VERIFIER)) {
+                CapCutDraftManager.DraftHealthReport hr = CapCutDraftManager.evaluateDraftHealth(list);
+                sb.append(CapCutI18n.t(
+                        "Draft Health: " + hr.healthyDrafts + "/" + hr.totalDrafts + " intact"
+                                + (hr.missingMetaCount > 0 ? ", " + hr.missingMetaCount + " missing JSON" : "")
+                                + (hr.emptyDraftCount > 0 ? ", " + hr.emptyDraftCount + " empty" : ""),
+                        "Sức khỏe nháp: " + hr.healthyDrafts + "/" + hr.totalDrafts + " toàn vẹn"
+                                + (hr.missingMetaCount > 0 ? ", " + hr.missingMetaCount + " thiếu JSON" : "")
+                                + (hr.emptyDraftCount > 0 ? ", " + hr.emptyDraftCount + " trống" : ""))).append('\n');
+            }
+            sb.append(CapCutI18n.t("Drafts found: ", "Số dự án cục bộ: ")).append(list.size())
+                    .append(" (★ ").append(pinned.size()).append(")")
+                    .append(canPin ? (" — " + CapCutI18n.t("Tap any draft to pin/unpin.", "Chạm dự án để ghim/bỏ ghim.")) : "");
+            String exportHist = CapCutSettings.getExportHistorySummary();
+            if (!exportHist.isEmpty()) {
+                sb.append("\n\n").append(CapCutI18n.t("Recent Exports:\n", "Lịch sử xuất gần đây:\n")).append(exportHist);
+            }
+            final String summary = sb.toString();
             host.runOnUiThread(() -> {
                 if (host.isFinishing() || host.isDestroyed()) return;
                 LinearLayout box = new LinearLayout(host);
@@ -670,12 +690,24 @@ public final class CapCutSettingsDialog extends Dialog {
         box.setOrientation(LinearLayout.VERTICAL);
         addModalHeader(box, CapCutI18n.t("OLED Dimmer, Grid & Orientation", "Lọc đêm, Lưới & Xoay màn hình"));
 
+        TextView dimLabel = new TextView(host);
+        String dimBase = CapCutI18n.t("OLED night dimmer intensity", "Cường độ lọc đêm OLED");
+        dimLabel.setText(dimBase + ": " + CapCutSettings.getDimmerLevel() + "%");
+        dimLabel.setTextColor(aurora.textSecondary);
+        dimLabel.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        box.addView(dimLabel);
+
         AuroraComponents.AuroraSlider dim = new AuroraComponents.AuroraSlider(
                 host, aurora, 0, 65, 5, CapCutSettings.getDimmerLevel());
+        int dimId = View.generateViewId();
+        dim.setId(dimId);
+        dimLabel.setLabelFor(dimId);
         dim.setUnit("%");
+        dim.setContentDescription(dimBase);
         dim.setOnSliderChangeListener((v, fromUser) -> {
             if (fromUser) {
                 CapCutSettings.setDimmerLevel(v);
+                dimLabel.setText(dimBase + ": " + v + "%");
                 CapCutRuntime.refreshActiveWindow();
             }
         });
@@ -714,34 +746,44 @@ public final class CapCutSettingsDialog extends Dialog {
         addModalHeader(box, CapCutI18n.t("Studio Audio Controls", "Điều khiển Âm thanh Dựng phim"));
 
         TextView l1 = new TextView(host);
-        l1.setText(CapCutI18n.t("Ear-health max headphone volume: " + CapCutSettings.getEarSafePct() + "%",
-                "Giới hạn âm lượng tai nghe an toàn: " + CapCutSettings.getEarSafePct() + "%"));
+        String earBase = CapCutI18n.t("Ear-health max headphone volume", "Giới hạn âm lượng tai nghe an toàn");
+        l1.setText(earBase + ": " + CapCutSettings.getEarSafePct() + "%");
         l1.setTextColor(aurora.textSecondary);
+        l1.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         box.addView(l1);
         AuroraComponents.AuroraSlider ear = new AuroraComponents.AuroraSlider(
                 host, aurora, 40, 95, 5, CapCutSettings.getEarSafePct());
+        int earId = View.generateViewId();
+        ear.setId(earId);
+        l1.setLabelFor(earId);
+        ear.setUnit("%");
+        ear.setContentDescription(earBase);
         ear.setOnSliderChangeListener((v, fromUser) -> {
             if (fromUser) {
                 CapCutSettings.setEarSafePct(v);
-                l1.setText(CapCutI18n.t("Ear-health max headphone volume: " + v + "%",
-                        "Giới hạn âm lượng tai nghe an toàn: " + v + "%"));
+                l1.setText(earBase + ": " + v + "%");
             }
         });
         box.addView(ear);
 
         TextView l2 = new TextView(host);
-        l2.setText(CapCutI18n.t("Preview loudness boost: +" + CapCutSettings.getLoudnessMb() + " mB",
-                "Khuếch đại nghe thử: +" + CapCutSettings.getLoudnessMb() + " mB"));
+        String loudBase = CapCutI18n.t("Preview loudness boost", "Khuếch đại nghe thử");
+        l2.setText(loudBase + ": +" + CapCutSettings.getLoudnessMb() + " mB");
         l2.setTextColor(aurora.textSecondary);
+        l2.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         box.addView(l2);
         AuroraComponents.AuroraSlider loud = new AuroraComponents.AuroraSlider(
                 host, aurora, 0, 900, 100, CapCutSettings.getLoudnessMb());
+        int loudId = View.generateViewId();
+        loud.setId(loudId);
+        l2.setLabelFor(loudId);
+        loud.setUnit(" mB");
+        loud.setContentDescription(loudBase);
         loud.setOnSliderChangeListener((v, fromUser) -> {
             if (fromUser) {
                 CapCutSettings.setLoudnessMb(v);
                 CapCutAudioController.syncPreviewLoudness();
-                l2.setText(CapCutI18n.t("Preview loudness boost: +" + v + " mB",
-                        "Khuếch đại nghe thử: +" + v + " mB"));
+                l2.setText(loudBase + ": +" + v + " mB");
             }
         });
         box.addView(loud);

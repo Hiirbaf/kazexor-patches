@@ -1,56 +1,54 @@
 {
-  "schema_version": 1,
-  "wave": "Wave R",
-  "generated_at": "2026-12-08T18:01:13Z",
-  "status": "PASS",
-  "suites": [
+  "generated_at": "2026-12-09T01:30:37+07:00",
+  "wave": "Unified Wave P+Q+R+S",
+  "permanent_regressions": [
     {
-      "id": "REG-ZALO-22",
-      "name": "WallCommentPhotoPickerTest + Zalo 26.12.01 minSdk=32",
+      "id": "REG-ZALO-ISSUE22",
+      "suite": "WallCommentPhotoPickerTest + art_verify_gate.py",
       "status": "PASS",
-      "evidence": "QuickCommentView.R6 ThreadLocal WeakRef capture prevents D8 RETURN_VOID VerifyError; 8/8 DEX dexdump PASS"
+      "scope": "Prevents Android 17 QuickCommentView.R6 D8 VerifyError & enforces Zalo minSdk=32"
     },
     {
-      "id": "REG-D8-RET",
-      "name": "ReturnVoidSafetyTest (Netflix, Messenger x2, Discord, Locket)",
+      "id": "REG-PHOTOS-ART-ZERO-SCRATCH",
+      "suite": "PhotosExtensionSyncTest + art_verify_gate.py",
       "status": "PASS",
-      "evidence": "Shared ReturnVoidSafety.kt guards parameter register clobbering across 5 RETURN_VOID hooks"
+      "scope": "Locks 55 Photos patches & zero-scratch Build.* forwarders (40 live ART VerifyErrors -> 0)"
     },
     {
-      "id": "REG-THR-458",
-      "name": "Threads playInternal D8 Guard + Dual PermalinkScreenCoordinator",
+      "id": "REG-SOUNDCLOUD-WHOLECOVER-ART",
+      "suite": "SoundCloudWholeCover + art_verify_gate.py",
       "status": "PASS",
-      "evidence": "Zero-arg ThreadLocal onPlayInternalPending() + 24/24 DEX verified on Threads 457 ARM64 & x86_64"
+      "scope": "Prevents D8 p0-reuse VerifyError & branch-skip in PlayerTrackArtworkView.onSizeChanged"
     },
     {
-      "id": "REG-MINICHAT",
-      "name": "Zalo & Messenger Mini Chat Touch Modality Audit",
+      "id": "REG-MESSENGER-MINICHAT",
+      "suite": "MessengerExtensionTest",
       "status": "PASS",
-      "evidence": "0 touch_modal_blockers, 0 fatals across Wave R builds"
+      "scope": "Locks setChatHeadVisibilityAndSync + empty plain-View touch-proxy 0x0 collapse/restore"
     },
     {
-      "id": "REG-CAPCUT-POL",
-      "name": "CapCutExtensionSyncTest Policy & Zero-Entitlement Gate",
+      "id": "REG-TINDER-ISSUE21",
+      "suite": "TinderExtensionSyncTest + TinderExtensionLogicTest",
       "status": "PASS",
-      "evidence": "Strictly forbids anti-tamper/PGL/VIP bypass tokens; 50/50 DEX verified"
+      "scope": "Locks 52 Tinder patches incl. opt-in GmsCore support, Login compatibility helper & OAuth URL preservation"
     },
     {
-      "id": "REG-NETFLIX-L1",
-      "name": "NetflixWaveRStudioTest Widevine L1 PlayerActivity Isolation",
+      "id": "REG-CAPCUT-ISSUE24-POLICY",
+      "suite": "CapCutExtensionSyncTest + CapCutExtensionLogicTest",
       "status": "PASS",
-      "evidence": "Grayscale & font scale strictly disabled on PlayerActivity; DRM/offline cache paths protected"
+      "scope": "Locks 58 CapCut patches, Issue #24 regional CDN allowlist & forbidden anti-tamper token policy"
     },
     {
-      "id": "REG-CHESS-FP",
-      "name": "ChessWaveRStudioTest + ChessExtensionSyncTest Fair-Play Gate",
+      "id": "REG-GLOBAL-80-LOCALE-IMPORT",
+      "suite": "AuroraDesignSystemTest + 22-App Settings",
       "status": "PASS",
-      "evidence": "Zero online-game assist; LAN sf-bridge localhost/RFC1918 proxy bypass preserved"
+      "scope": "Locks 80 locales / 8 RTL (15,360 strings) & AuroraI18n.isSupportedMode JSON backup validation"
     },
     {
-      "id": "REG-SPOTIFY-DRM",
-      "name": "SpotifyWaveRStudioTest + SpotifyExtensionSyncTest Zero-DRM Gate",
+      "id": "REG-WAVE-Q-NO-FAKE-SWITCHES",
+      "suite": "Discord/Facebook/Instagram Extension & Sync Tests",
       "status": "PASS",
-      "evidence": "65 kt files 1:1 synced; zero DRM/paywall/ad-bypass"
+      "scope": "Locks 0 fake switches across Discord/FB/IG & per-clone Meta permissions"
     }
   ]
 }

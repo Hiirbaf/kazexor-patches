@@ -1022,7 +1022,8 @@ public final class AuroraGlobalStrings {
     public static String canonicalize(String raw) {
         if (raw == null) return null;
         String s = raw.trim().replace('_', '-').toLowerCase(Locale.ROOT);
-        if (s.isEmpty() || "auto".equals(s)) return null;
+        if (s.isEmpty() || "auto".equals(s) || s.length() > 35) return null;
+        if (!s.matches("^[a-z]{2,3}(-[a-z0-9]{2,8}){0,3}$")) return null;
         String exact = ALIAS_TO_CODE.get(s);
         if (exact != null) return exact;
         int dash = s.indexOf('-');

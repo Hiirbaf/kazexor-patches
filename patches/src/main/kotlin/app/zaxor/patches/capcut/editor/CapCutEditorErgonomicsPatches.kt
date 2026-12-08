@@ -268,3 +268,55 @@ val capcutWhiteBalanceRefPillPatch = patch(
     extendWith(EXTENSION_FILE)
     execute { markCapCutFeatureApplied(CapCutFeatureId.WHITE_BALANCE_REF_PILL) }
 }
+
+@Suppress("unused")
+val capcutCinemaMatteGuidesPatch = patch(
+    name = "Cinema 2.39:1 & 4:5 aspect matte guides",
+    description = "Touch-passthrough preview-only cinema letterbox and 4:5 framing bars inside Editor (never baked into exports).",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_EDITOR)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markCapCutFeatureApplied(CapCutFeatureId.CINEMA_MATTE_GUIDES) }
+}
+
+@Suppress("unused")
+val capcutGoldenRatioOverlayPatch = patch(
+    name = "Golden ratio & center crosshair overlay",
+    description = "Touch-passthrough preview-only Fibonacci golden-ratio grid and center crosshair guide inside Editor.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_EDITOR)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markCapCutFeatureApplied(CapCutFeatureId.GOLDEN_RATIO_OVERLAY) }
+}
+
+@Suppress("unused")
+val capcutWorkspaceQuickPresetsPatch = patch(
+    name = "Workspace quick presets (Creator / Color / Battery)",
+    description = "Enables 1-tap studio workspace preset switching with atomic undo inside CapCut X0R.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_EDITOR)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markCapCutFeatureApplied(CapCutFeatureId.WORKSPACE_QUICK_PRESETS) }
+}
+
+@Suppress("unused")
+val capcutOfflineEditingBannerPatch = patch(
+    name = "Offline editing status badge",
+    description = "Shows a non-blocking corner badge inside Editor when editing offline so you know local saves remain intact.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_EDITOR)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markCapCutFeatureApplied(CapCutFeatureId.OFFLINE_EDITING_BANNER) }
+}

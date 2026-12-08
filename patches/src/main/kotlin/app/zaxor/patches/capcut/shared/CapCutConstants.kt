@@ -39,7 +39,7 @@ internal object CapCutConstants {
     val COMPATIBILITY_CAPCUT = Compatibility(
         name = "CapCut",
         packageName = PACKAGE_NAME,
-        description = "Customize CapCut with CapCut X0R (57 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (96 languages + 9 RTL), pure non-root signing certificate restoration (fixes Security Notice #23/#25), Effects & Filters WAF loading fix (#24), clone deeplink scoping, 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, monochrome luma check & custom UI font scale, cinema aspect-ratio matte & 18% gray reference bar, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector, Render Session Ledger, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, ear-health & loudness audio monitor, sensitive clipboard guard + auto-clear, per-app proxy router, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+        description = "Customize CapCut with CapCut X0R (67 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), pure non-root signing certificate restoration (fixes Security Notice #23/#25), Effects & Filters WAF loading fix (#24), clone deeplink scoping, 120Hz timeline, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema aspect-ratio matte & 2.39:1 matte guides, Golden Ratio overlay, 18% gray & D65 reference bar, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, ear-health & loudness audio monitor, sensitive clipboard guard + auto-clear, per-app proxy router, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x00E5FF,
         formFactor = FormFactor.MOBILE,
@@ -85,10 +85,14 @@ internal object CapCutFeatureId {
     const val CLEAN_HOME_BADGES = "clean_home_badges"
     const val ASPECT_RATIO_CINEMA_MATTE = "aspect_ratio_cinema_matte"
     const val WHITE_BALANCE_REF_PILL = "white_balance_ref_pill"
+    const val CINEMA_MATTE_GUIDES = "cinema_matte_guides"
+    const val GOLDEN_RATIO_OVERLAY = "golden_ratio_overlay"
+    const val WORKSPACE_QUICK_PRESETS = "workspace_quick_presets"
+    const val OFFLINE_EDITING_BANNER = "offline_editing_banner"
     const val MONOCHROME_LUMA_CHECK = "monochrome_luma_check"
     const val CUSTOM_UI_FONT_SCALE = "custom_ui_font_scale"
 
-    // Drafts, Projects & Storage (14)
+    // Drafts, Projects & Storage (20)
     const val PROJECT_NOTES_VAULT = "project_notes_vault"
     const val DRAFT_METADATA_INSPECTOR = "draft_metadata_inspector"
     const val SAFE_DRAFT_BACKUP_EXPORT = "safe_draft_backup_export"
@@ -102,6 +106,12 @@ internal object CapCutFeatureId {
     const val EXPORT_BATTERY_GUARD = "export_battery_guard"
     const val AUTO_TRIM_CACHE_ON_BG = "auto_trim_cache_on_bg"
     const val PINNED_PROJECTS_LEDGER = "pinned_projects_ledger"
+    const val DRAFT_HEALTH_VERIFIER = "draft_health_verifier"
+    const val AUTO_SNAPSHOT_DRAFTS = "auto_snapshot_drafts"
+    const val PROJECT_STORAGE_BREAKDOWN = "project_storage_breakdown"
+    const val PRE_EXPORT_CHECKLIST = "pre_export_checklist"
+    const val EXPORT_HISTORY_LOG = "export_history_log"
+    const val LOW_BATTERY_EXPORT_WARNING = "low_battery_export_warning"
     const val RENDER_SESSION_LEDGER = "render_session_ledger"
 
     // Audio, Playback & Monitoring (5)
@@ -151,6 +161,10 @@ internal object CapCutFeatureId {
         CLEAN_HOME_BADGES,
         ASPECT_RATIO_CINEMA_MATTE,
         WHITE_BALANCE_REF_PILL,
+        CINEMA_MATTE_GUIDES,
+        GOLDEN_RATIO_OVERLAY,
+        WORKSPACE_QUICK_PRESETS,
+        OFFLINE_EDITING_BANNER,
         PROJECT_NOTES_VAULT,
         DRAFT_METADATA_INSPECTOR,
         SAFE_DRAFT_BACKUP_EXPORT,
@@ -164,6 +178,12 @@ internal object CapCutFeatureId {
         EXPORT_BATTERY_GUARD,
         AUTO_TRIM_CACHE_ON_BG,
         PINNED_PROJECTS_LEDGER,
+        DRAFT_HEALTH_VERIFIER,
+        AUTO_SNAPSHOT_DRAFTS,
+        PROJECT_STORAGE_BREAKDOWN,
+        PRE_EXPORT_CHECKLIST,
+        EXPORT_HISTORY_LOG,
+        LOW_BATTERY_EXPORT_WARNING,
         HEADPHONE_DISCONNECT_AUTOPAUSE,
         EAR_HEALTH_VOLUME_GUARD,
         PREVIEW_LOUDNESS_MONITOR,

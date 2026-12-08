@@ -35,7 +35,7 @@ public class PhotosExtensionLogicTest {
 
     @Test
     public void testFeatureCountAndUniqueIds() {
-        assertEquals(45, PhotosPatchFeature.values().length);
+        assertEquals(54, PhotosPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         for (PhotosPatchFeature f : PhotosPatchFeature.values()) {
             assertTrue("Duplicate id: " + f.id, ids.add(f.id));
@@ -382,6 +382,33 @@ public class PhotosExtensionLogicTest {
         PhotosSettings.setSpoofProfile("pixel_9_pro_xl");
         assertEquals("Pixel 9 Pro XL", PhotosHooks.spoofBuildField("MODEL", "Galaxy S24"));
         assertEquals(Boolean.TRUE, PhotosHooks.checkSpoofedSystemFeature("com.google.android.apps.photos.PIXEL_2024_EXPERIENCE"));
+    }
+
+    @Test
+    public void testWavePNotesVaultSessionTimerAndGlobalLocaleImport() {
+        assertFalse(PhotosNotesVault.addNote("   ", "empty title"));
+        assertTrue(PhotosNotesVault.addNote("Kyoto\u202ETrip\u0007", "Golden pavilion\u2066 sunset"));
+        assertEquals(1, PhotosNotesVault.listNotes().size());
+        assertEquals("KyotoTrip", PhotosNotesVault.listNotes().get(0).title);
+        assertEquals("Golden pavilion sunset", PhotosNotesVault.listNotes().get(0).body);
+        assertTrue(PhotosNotesVault.exportJson().contains("KyotoTrip"));
+        assertTrue(PhotosNotesVault.deleteNote(PhotosNotesVault.listNotes().get(0).id));
+        assertTrue(PhotosNotesVault.listNotes().isEmpty());
+
+        PhotosSettings.setViewerOrientationMode(99);
+        assertEquals(3, PhotosSettings.getViewerOrientationMode());
+        PhotosSettings.setVideoLoudnessMb(1200);
+        assertEquals(800, PhotosSettings.getVideoLoudnessMb());
+        PhotosSettings.setSessionReminderMinutes(5);
+        assertEquals(15, PhotosSettings.getSessionReminderMinutes());
+        assertFalse(PhotosWindowController.shouldTriggerViewingSessionBreak(14 * 60_000L, 15));
+        assertTrue(PhotosWindowController.shouldTriggerViewingSessionBreak(15 * 60_000L, 15));
+
+        String backup = "{\"schema\":\"kazexor-photos-x0r-v1\",\"integers\":{\"photos_video_loudness_mb\":500,\"photos_viewer_orientation\":2},\"strings\":{\"photos_language\":\"ckb\"}}";
+        assertTrue(PhotosSettings.importJson(backup));
+        assertEquals("ckb", PhotosSettings.getLanguage());
+        assertEquals(500, PhotosSettings.getVideoLoudnessMb());
+        assertEquals(2, PhotosSettings.getViewerOrientationMode());
     }
 
     @Test

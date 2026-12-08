@@ -93,6 +93,30 @@ public enum CapCutPatchFeature {
             "Compact non-interactive neutral black / 18% middle-gray / D65 white swatch tucked at top of Editor for mobile color grading.",
             "Thanh mẫu chuẩn đen / xám 18% / trắng D65 gọn gàng ở mép trên trình dựng để căn cân bằng trắng khi chỉnh màu."
     ),
+    CINEMA_MATTE_GUIDES(
+            "cinema_matte_guides", Section.EDITOR, false, false,
+            "Cinema 2.39:1 & 4:5 aspect matte guides", "Khung viền tỷ lệ điện ảnh 2.39:1",
+            "Touch-passthrough preview-only 2.39:1 anamorphic framing lines inside Editor (never baked into exports).",
+            "Hiển thị khung căn bố cục điện ảnh 2.39:1 trong khung xem trước (không dính vào video xuất)."
+    ),
+    GOLDEN_RATIO_OVERLAY(
+            "golden_ratio_overlay", Section.EDITOR, false, false,
+            "Golden ratio & center crosshair overlay", "Lưới tỷ lệ vàng & tâm căn chỉnh",
+            "Touch-passthrough preview-only Fibonacci golden-ratio grid and center crosshair guide inside Editor.",
+            "Hiển thị lưới tỷ lệ vàng Fibonacci và tâm căn chỉnh trực tiếp trong khung dựng phim."
+    ),
+    WORKSPACE_QUICK_PRESETS(
+            "workspace_quick_presets", Section.EDITOR, true, false,
+            "Workspace quick presets", "Chế độ không gian dựng phim nhanh",
+            "Enables 1-tap studio workspace preset switching (Creator, Color-Safe, Privacy, Battery) with Undo.",
+            "Chuyển nhanh bộ cấu hình dựng phim (Sáng tạo, Chỉnh màu, Riêng tư, Tiết kiệm pin) kèm Hoàn tác."
+    ),
+    OFFLINE_EDITING_BANNER(
+            "offline_editing_banner", Section.EDITOR, true, false,
+            "Offline editing status badge", "Huy hiệu trạng thái dựng phim offline",
+            "Shows a subtle non-blocking corner badge inside Editor when editing without network connection.",
+            "Hiển thị huy hiệu góc gọn nhẹ trong trình dựng khi thiết bị đang ngoại tuyến."
+    ),
 
     // --- Drafts, Projects & Storage (13) ---
     PROJECT_NOTES_VAULT(
@@ -172,6 +196,42 @@ public enum CapCutPatchFeature {
             "Pinned projects & tag ledger", "Ghim & phân loại dự án ưu tiên",
             "Lets you pin favorite local CapCut drafts to the top of Draft Inspector with persistent JSON backup support.",
             "Cho phép ghim các dự án CapCut đang làm dở lên đầu bảng Soi dự án và sao lưu cùng JSON."
+    ),
+    DRAFT_HEALTH_VERIFIER(
+            "draft_health_verifier", Section.DRAFTS, true, false,
+            "Local draft health verifier", "Kiểm tra sức khỏe dự án nháp cục bộ",
+            "Verifies local Projects/ folders read-only for intact metadata JSON files and flags empty/broken drafts.",
+            "Kiểm tra an toàn thư mục dự án nháp cục bộ để phát hiện sớm tệp metadata bị thiếu hoặc hỏng."
+    ),
+    AUTO_SNAPSHOT_DRAFTS(
+            "auto_snapshot_drafts", Section.DRAFTS, false, false,
+            "Auto-snapshot draft metadata backups", "Tự sao lưu snapshot metadata dự án",
+            "Creates rolling (max 5) metadata ZIP backups on editor close (every 30 min) in private app storage.",
+            "Tự động tạo tối đa 5 bản sao lưu ZIP metadata nháp mỗi 30 phút khi đóng trình dựng."
+    ),
+    PROJECT_STORAGE_BREAKDOWN(
+            "project_storage_breakdown", Section.DRAFTS, true, false,
+            "Project & cache storage breakdown", "Phân tích tỷ trọng bộ nhớ dự án",
+            "Computes ranked project sizes, cache ratio, and remaining free space inside Draft Inspector.",
+            "Thống kê chi tiết tỷ trọng dung lượng từng dự án nháp, bộ nhớ đệm và dung lượng trống."
+    ),
+    PRE_EXPORT_CHECKLIST(
+            "pre_export_checklist", Section.DRAFTS, false, false,
+            "Pre-export readiness checklist summary", "Tóm tắt kiểm tra nhanh trước khi xuất",
+            "Displays storage, thermal, and battery readiness summary upon entering Export screens.",
+            "Hiển thị nhanh tình trạng bộ nhớ, nhiệt độ và pin ngay khi vào màn hình xuất video."
+    ),
+    EXPORT_HISTORY_LOG(
+            "export_history_log", Section.DRAFTS, true, false,
+            "Local export render history log", "Nhật ký lịch sử thời gian xuất video",
+            "Records local export durations and timestamps (zero PII or paths) inside CapCut X0R.",
+            "Lưu lịch sử thời lượng xuất video hoàn toàn cục bộ ngay trong CapCut X0R."
+    ),
+    LOW_BATTERY_EXPORT_WARNING(
+            "low_battery_export_warning", Section.DRAFTS, true, false,
+            "Low-battery export safety warning", "Cảnh báo pin yếu trước khi xuất video",
+            "Warns before starting heavy renders if battery is at or below 20% and not charging.",
+            "Cảnh báo sớm khi pin dưới 20% chưa cắm sạc để tránh sập nguồn giữa chừng lúc xuất."
     ),
 
     // --- Audio, Playback & Monitoring (5) ---

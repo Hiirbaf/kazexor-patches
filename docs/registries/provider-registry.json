@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T16:37:13Z",
+  "generated_at": "2026-12-08T18:13:20Z",
   "providers": {
     "github:xboyrex/rex-ig-lite": {
       "source": "github",
@@ -531,9 +531,9 @@
       "versions": [],
       "accessible": true,
       "license": "NOASSERTION",
-      "head_sha": "bfed7fa275d0938eb424702d36bb1ad4c762c265",
+      "head_sha": "0b7b3994f1394c90723ac3d29e314b267cff912c",
       "default_branch": "main",
-      "pushed_at": "2026-12-08T15:34:14Z",
+      "pushed_at": "2026-12-08T18:09:49Z",
       "html_url": "https://github.com/iAmGodKiller/M3-Redesign",
       "apps": [
         {
@@ -1685,7 +1685,7 @@
       "license": "GPL-3.0",
       "head_sha": "76867c4dbee76c5c6433d74da1d977a1676e292c",
       "default_branch": "main",
-      "pushed_at": "2026-12-08T16:26:32Z",
+      "pushed_at": "2026-12-08T16:53:40Z",
       "html_url": "https://github.com/fangkampanat/google-maps-automotive-patches",
       "apps": [
         {

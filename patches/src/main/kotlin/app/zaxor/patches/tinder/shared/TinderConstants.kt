@@ -42,7 +42,7 @@ internal object TinderConstants {
     val COMPATIBILITY_TINDER = Compatibility(
         name = "Tinder",
         packageName = PACKAGE_NAME,
-        description = "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+        description = "Customize Tinder with Tinder X0R (47 non-root patches): Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, Pass Confirm Guard, Mindful Session Break Timer, Profile Bio Copy, GmsCore/MicroG-RE Google Sign-In & Login Compatibility Guide, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, Headphone Auto-Pause, Thermal/Battery Governor, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0xFE3C72,
         formFactor = FormFactor.MOBILE,
@@ -68,7 +68,7 @@ internal object TinderConstants {
 }
 
 internal object TinderFeatureId {
-    // Swipe & Discovery (9)
+    // Swipe & Discovery (12)
     const val UNLIMITED_REWIND = "unlimited_rewind"
     const val DISTANCE_FIRST = "distance_first"
     const val BLOCK_USER_BUTTON = "block_user_button"
@@ -78,6 +78,9 @@ internal object TinderFeatureId {
     const val DAILY_SWIPE_GUARD = "daily_swipe_guard"
     const val MATCH_NOTES_VAULT = "match_notes_vault"
     const val ICEBREAKER_TEMPLATES = "icebreaker_templates"
+    const val PASS_UNMATCH_CONFIRM_GUARD = "pass_unmatch_confirm_guard"
+    const val SWIPE_SESSION_BREAK_TIMER = "swipe_session_break_timer"
+    const val PROFILE_BIO_COPY_SHORTCUT = "profile_bio_copy_shortcut"
 
     // Ads & Upsells (10)
     const val REMOVE_SWIPE_ADS = "remove_swipe_ads"
@@ -101,10 +104,13 @@ internal object TinderFeatureId {
     const val DOUBLE_BACK_EXIT = "double_back_exit"
     const val PER_APP_PROXY_ROUTER = "per_app_proxy_router"
 
-    // Interface & System (18)
+    // Interface & System (21)
     const val FIX_WEBVIEW_PRECONNECT = "fix_webview_preconnect"
     const val SPOOF_SIGNATURE = "spoof_signature"
     const val GMSCORE_SUPPORT = "gmscore_support"
+    const val LOGIN_COMPATIBILITY_HELPER = "login_compatibility_helper"
+    const val HEADPHONE_AUTOPAUSE = "headphone_autopause"
+    const val THERMAL_BATTERY_GOVERNOR = "thermal_battery_governor"
     const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
     const val AMOLED_THEME = "amoled_theme"
     const val SCREEN_COMFORT_DIMMER = "screen_comfort_dimmer"

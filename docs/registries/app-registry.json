@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T18:37:01Z",
+  "generated_at": "2026-12-08T18:43:41Z",
   "applications": [
     {
       "package": "com.instagram.android",
@@ -221,7 +221,7 @@
       "package": "com.lemon.lvoverseas",
       "app_name": "CapCut",
       "priority": true,
-      "kazexor_live_patch_count": 57,
+      "kazexor_live_patch_count": 67,
       "morphe_total_collections": 3,
       "morphe_external_collections": 2,
       "morphe_total_external_patch_defs": 36,
@@ -239,7 +239,7 @@
       "package": "com.google.android.apps.photos",
       "app_name": "Google Photos",
       "priority": false,
-      "kazexor_live_patch_count": 46,
+      "kazexor_live_patch_count": 55,
       "morphe_total_collections": 9,
       "morphe_external_collections": 8,
       "morphe_total_external_patch_defs": 45,
@@ -257,7 +257,7 @@
       "package": "com.tinder",
       "app_name": "Tinder",
       "priority": false,
-      "kazexor_live_patch_count": 46,
+      "kazexor_live_patch_count": 52,
       "morphe_total_collections": 3,
       "morphe_external_collections": 2,
       "morphe_total_external_patch_defs": 28,
@@ -381,6 +381,6 @@
       "status": "EXPLICITLY_EXCLUDED_BY_OWNER"
     }
   ],
-  "total_patches": 1755,
+  "total_patches": 1780,
   "total_apps": 22
 }

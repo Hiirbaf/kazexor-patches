@@ -1086,5 +1086,22 @@ public class MessengerExtensionTest {
         assertEquals(0, flags[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_FOCUSABLE);
         assertTrue((flags[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL) != 0);
         assertEquals(1.0f, alpha[0], 0.001f);
+
+        // Plain-View passthrough touch proxy collapses to 0x0 / 0.0f alpha and restores saved dimensions on re-show
+        Object proxyToken = new Object();
+        int[] proxyFwh = { MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL, 720, 960 };
+        float[] proxyAlpha = { 1.0f };
+        MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(proxyToken, 35, 0.8f, false, true, proxyFwh, proxyAlpha);
+        assertEquals(0, proxyFwh[1]);
+        assertEquals(0, proxyFwh[2]);
+        assertEquals(0.0f, proxyAlpha[0], 0.001f);
+
+        MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(proxyToken, 35, 0.8f, true, true, proxyFwh, proxyAlpha);
+        assertEquals(720, proxyFwh[1]);
+        assertEquals(960, proxyFwh[2]);
+        assertEquals(1.0f, proxyAlpha[0], 0.001f);
+        assertTrue((proxyFwh[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL) != 0);
+
+        MessengerVoiceAndStoryHelpers.clearSavedChatHeadState(proxyToken);
     }
 }
