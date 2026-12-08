@@ -1,3 +1,9 @@
+## [1.69.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.68.0...v1.69.0) (2026-12-08)
+
+### ✨ New Features
+
+* **wave-r:** reach 1,602 verified patches across 15 apps (+26 Wave R innovations, IG HushGram hooks, D8 ReturnVoidSafety, Zalo minSdk=32, 30/30 dual-device E2E & 21/21 registries) ([b6d5863](https://github.com/k4z3x0r/kazexor-patches/commit/b6d5863bb33f5899eb04d0f8cbf9951bb6869302))
+
 ## [1.68.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.67.0...v1.68.0) (2026-12-08)
 
 ### ✨ New Features
