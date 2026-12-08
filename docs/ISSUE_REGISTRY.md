@@ -1,7 +1,7 @@
 # KazeXor Patches — Verified GitHub Issue Registry (`ISSUE_REGISTRY.md`)
 
 > **Updated:** `2026-12-09` (**Wave P + Q + R + S Unified Superset · 22 Apps / 1,780 Patches / 96 Global Locales**) · **Tracker:** https://github.com/k4z3x0r/kazexor-patches/issues  
-> **Audited:** `18` issues (`15` OPEN / `3` CLOSED)
+> **Audited:** `18` issues (`12` OPEN / `6` CLOSED)
 
 | # | State | Title | Unified Status | Confirmed Cause & Verification |
 | :---: | :---: | :--- | :--- | :--- |
@@ -13,12 +13,12 @@
 | [#20](https://github.com/k4z3x0r/kazexor-patches/issues/20) | `OPEN` | feat: Thêm tùy chọn mở Google Photos bên cạnh thư viện mặc định khi bình luận bài viết trên tường nhà Zalo | `FIXED_AND_HARDENED_WAVE_S_R` | Feature implemented in Wave O (`8477dfd`); Wave S/R fixed the D8 `p0`/`p1` `VerifyError` in `QuickCommentView.R6` via entry-capture `ThreadLocal` + zero-arg `attachPending()` + URI reflection & magic-byte validation. |
 | [#19](https://github.com/k4z3x0r/kazexor-patches/issues/19) | `OPEN` | bug: App nhận diện đúng tên nhạc nhưng play sai bài nhạc, một số bài nhạc không hỗ trợ xem nhanh trên locket | `FIXED_AND_VERIFIED_V1660` | `LocketLiveMusicReader` accepted artist-only iTunes matches and queried US storefront only; fixed with strict title-required + artist-verified matching and VN/local storefront fallback. |
 | [#18](https://github.com/k4z3x0r/kazexor-patches/issues/18) | `OPEN` | [Crash]  during lichess analysis | `VERIFIED_FIXED_SINCE_V1471` | `NoSuchMethodError: ArrowsBar.readState()` from pre-`v1.47.1` APK; auto-clustered with `#7` and `#8` by `crash_triage_engine.py` (`fp 98da0829dbb300e7`). |
-| [#16](https://github.com/k4z3x0r/kazexor-patches/issues/16) | `OPEN` | bug: messenger bug | `FIXED_AND_VERIFIED_REPORTER_CONFIRMED` | Local read-state default & bytecode liveness + Mini Chat touch-blocking overlay lifecycle; reporter confirmed solved. |
+| [#16](https://github.com/k4z3x0r/kazexor-patches/issues/16) | `CLOSED` | bug: messenger bug | `CLOSED_VERIFIED_REPORTER_CONFIRMED` | Local read-state default & bytecode liveness + Mini Chat touch-blocking overlay lifecycle; reporter confirmed solved and closed. |
 | [#15](https://github.com/k4z3x0r/kazexor-patches/issues/15) | `CLOSED` | bug: InstaX0R (v457.0.0.55.73) crashes immediately on startup | `CLOSED_VERIFIED` | `VerifyError` in `LX/02AQ;.unsafeParseFromJson` + `WaitingForStringsActivity` `labelRes=0` on non-English locales. |
 | [#14](https://github.com/k4z3x0r/kazexor-patches/issues/14) | `CLOSED` | Turkish language support | `CLOSED_VERIFIED` | Feature request for native Turkish UI (expanded to 96 global languages + 9 RTL). |
-| [#12](https://github.com/k4z3x0r/kazexor-patches/issues/12) | `OPEN` | Bug: app respond slow and not get music from yt music | `FIXED_REPORTER_CONFIRMED_V1531` | `CopyTextPatch` hooked `DynamicAnimatedText` + missing live `MediaSession` listener. |
+| [#12](https://github.com/k4z3x0r/kazexor-patches/issues/12) | `CLOSED` | Bug: app respond slow and not get music from yt music | `CLOSED_REPORTER_CONFIRMED_V1531` | `CopyTextPatch` hooked `DynamicAnimatedText` + missing live `MediaSession` listener. |
 | [#11](https://github.com/k4z3x0r/kazexor-patches/issues/11) | `CLOSED` | bug: Error on patch with one ui 9 | `CLOSED_VERIFIED` | Android 17 / One UI 9 compatibility. |
-| [#9](https://github.com/k4z3x0r/kazexor-patches/issues/9) | `OPEN` | bug: Google map không load dữ liệu | `FIXED_REPORTER_CONFIRMED_MICROG_RE` | MicroG-RE 7.5 account privacy permission toggle. |
+| [#9](https://github.com/k4z3x0r/kazexor-patches/issues/9) | `CLOSED` | bug: Google map không load dữ liệu | `CLOSED_REPORTER_CONFIRMED_MICROG_RE` | MicroG-RE 7.5 account privacy permission toggle. |
 | [#8](https://github.com/k4z3x0r/kazexor-patches/issues/8) | `OPEN` | [Crash]  | `VERIFIED_FIXED_SINCE_V1471_CLUSTERED_WITH_18` | Exact duplicate `NoSuchMethodError ArrowsBar.readState()` (`fp 98da0829dbb300e7`). |
 | [#7](https://github.com/k4z3x0r/kazexor-patches/issues/7) | `OPEN` | [Crash]  | `VERIFIED_FIXED_SINCE_V1471_CLUSTERED_WITH_18` | Exact duplicate `NoSuchMethodError ArrowsBar.readState()` (`fp 98da0829dbb300e7`). |
 | [#6](https://github.com/k4z3x0r/kazexor-patches/issues/6) | `OPEN` | bug: Call recording caused random forced close | `FIXED_AND_LOCKED_BY_SYNC_TEST` | Legacy native/audio capture path instability. |

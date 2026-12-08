@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.71.0** (`main`) · **1724 patches** across **22 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.72.0** (`main`) · **1749 patches** across **22 apps** · back to [README](README.md)
 
 ---
 
@@ -18,11 +18,13 @@
 | **Allow functional network hosts** | Allowlists official capcutapi.com, ibyteimg.com, and tiktokcdn-us.com domains inside Helios ValidDomainManager to prevent false HTTP 410 drops (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches). |
 | **Audio preview loudness monitor** | Applies session-local Android LoudnessEnhancer (0 to +900 mB) for monitoring quiet speech without modifying exported audio gain. |
 | **Auto-pause preview on app background** | Dispatches clean media pause and releases loudness boost when switching away from CapCut. |
+| **Auto-snapshot draft metadata backups** | Creates rolling (max 5) non-root metadata ZIP snapshots on editor exit (throttled every 30 min) so draft manifests stay recoverable. |
 | **B&amp;W luminance contrast check mode** | Applies a hardware-accelerated grayscale filter inside Editor and Preview screens to inspect exposure balance and luminance contrast (never baked into exports). |
 | **Biometric &amp; PBKDF2 PIN App Lock** | Protects private CapCut drafts with Android BiometricPrompt + salted 100k PBKDF2-HMAC-SHA256 PIN and exponential lockout. |
 | **Block telemetry &amp; trackers** | Strips ad/attribution permissions, disables ad/tracking components (strictly preserving TicketGuardProvider, BDInstallProvider, push &amp; widgets), and runtime-toggleably neutralizes AppMeasurement, AppsFlyer, AppLog, APM/Slardar, Reporter, TempStatics, Gecko, Pitaya (onEvent only), BDTuring, and UserGrowth (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches &amp; kveld9/kveld-extra-morphe-patches). |
 | **Bluetooth A2DP latency awareness badge** | Detects active Bluetooth A2DP headphones when entering Editor and alerts about ~100-250ms audio sync latency. |
 | **Change package name (Side-by-side install)** | Renames CapCut's package ID, custom permissions, and ContentProvider authorities so CapCut X0R installs cleanly alongside stock CapCut (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches).<br><sub>Options: Package name, App name</sub> |
+| **Cinema 2.39:1 &amp; 4:5 aspect matte guides** | Touch-passthrough preview-only cinema letterbox and 4:5 framing bars inside Editor (never baked into exports). |
 | **Clean Home badges &amp; red dots** | Reduces distracting unread red dots and promotional badge counters on home navigation tabs. |
 | **Color-grading safe OLED night dimmer** | Adjustable 0-65% warm/pure dim screen filter that automatically pauses inside Editor/Preview so color grading remains accurate. |
 | **Custom UI font scale for dense timelines** | Scales CapCut interface typography between 85% and 125% for cleaner multi-track labels on compact screens without changing system font settings. |
@@ -37,18 +39,25 @@
 | **Floating X0R quick-access pill** | Displays a draggable Cyan-Obsidian X0R pill with saved position and edge-snap (zero overlay permission, auto-hides inside Editor/Export). |
 | **Framing &amp; social safe-zone grid overlay** | Touch-passthrough preview-only Rule of Thirds (3x3), Golden Ratio, and 9:16 TikTok/Reels/Shorts HUD safe-zone guide (never baked into exports). |
 | **Global crash handler &amp; redacted logs** | Installs non-root CrashGuard UncaughtExceptionHandler + API 30+ ApplicationExitInfo recovery with automatic Safe Mode. |
+| **Golden ratio &amp; center crosshair overlay** | Touch-passthrough preview-only Fibonacci golden-ratio grid and center crosshair guide inside Editor. |
 | **Granular storage &amp; cache cleaner** | Symlink-safe cache analyzer and cleaner that strictly whitelists and protects Projects/ user drafts. |
 | **Headphone disconnect auto-pause** | Listens to ACTION_AUDIO_BECOMING_NOISY (API 33+ RECEIVER_NOT_EXPORTED) and pauses playback immediately if headphones unplug. |
 | **Hide startup splash ads** | Skips non-reward hot-start splash ad screen while strictly preserving all rewarded-ad callbacks, paid tiers, and licensing. |
 | **Keep screen on in editor** | Holds per-window tracked FLAG_KEEP_SCREEN_ON inside Editor, Timeline, Preview, and Export screens so sessions never sleep. |
+| **Local draft health verifier** | Scans local Projects/ folders read-only to verify valid draft metadata JSON presence and flag empty or damaged drafts. |
+| **Local export render history log** | Logs local export completion durations and timestamps (zero PII or paths) inside CapCut X0R Draft Inspector. |
 | **Local project notes &amp; shot-list vault** | Adds an offline per-project script, teleprompter cue, timecode marker, and shot-checklist studio with JSON import/export. |
+| **Low-battery export safety warning** | Warns before starting heavy video renders when device battery is at or below 20% and not charging. |
 | **Offline editing &amp; render session ledger** | Tracks daily offline editing sessions, cumulative timeline minutes, and completed export timings locally inside CapCut X0R with zero telemetry. |
+| **Offline editing status badge** | Shows a non-blocking corner badge inside Editor when editing offline so you know local saves remain intact. |
 | **On-device draft metadata inspector** | Provides a read-only symlink-safe scanner of local Projects/ displaying project disk footprint and file counts. |
 | **Outdoor preview brightness boost** | Raises window brightness (50-100%) inside Editor/Preview screens for sunny conditions and restores system brightness on exit. |
 | **Per-app HTTP &amp; SOCKS5 proxy router** | Routes in-app Java HTTP/HTTPS/SOCKS5 requests through a custom proxy host and port while bypassing localhost cleanly without root. |
 | **Pre-export low-storage safety guard** | Checks free storage via StatFs before rendering and warns early when available space falls below 1.5 GB. |
+| **Pre-export readiness checklist summary** | Surfaces a quick non-blocking readiness check (free storage, thermal status, battery level) when entering Export. |
 | **Prevent Gallery temp-cache pollution (.nomedia)** | Maintains .nomedia markers inside CapCut external temporary cache directories so preview frames never flood Gallery. |
 | **Privacy Recents shield (FLAG_SECURE)** | Applies per-window FLAG_SECURE to hide unreleased video edits in Android Recents and prevent unauthorized screenshots. |
+| **Project &amp; cache storage breakdown** | Displays ranked per-project disk footprint, cache share, and free storage ratios inside Draft Inspector. |
 | **Remove extra language assets** | Strips unselected assets/locales/*.json bundles from CapCut to reduce APK footprint while preserving English and chosen locales (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches &amp; durgesh0505/chiggi_morphe_patches).<br><sub>Options: Asset locales to keep</sub> |
 | **Remove unused native ad crash library** | Zeroes unused ad-SDK native crash reporter (libapplovin-native-crash-reporter.so) to reduce binary bloat (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches).<br><sub>Options: Also trim speech engines (breaks TTS / auto-captions)</sub> |
 | **Safe local draft backup &amp; export** | Exports local draft metadata JSON files and project notes as a timestamped ZIP archive using non-root private storage. |
@@ -60,6 +69,7 @@
 | **Thermal throttling monitor during export** | Monitors Android API 29+ PowerManager thermal status during export flows to warn before thermal throttling. |
 | **Use alternate API endpoints (v2-boot)** | Routes CapCut's 4 official functional hosts (editor/feed/commerce/passport-api.capcutapi.com) to -v2-boot.capcutapi.com for congested networks while excluding all telemetry hosts (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches &amp; durgesh0505/chiggi_morphe_patches). |
 | **VPN &amp; proxy compatibility** | Suppresses false VPN and HTTP proxy warnings (isWifiProxy, checkIsVpnOn, and NetworkCapabilities VPN probe) while leaving real network routing intact (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches &amp; durgesh0505/chiggi_morphe_patches). |
+| **Workspace quick presets (Creator / Color / Battery)** | Enables 1-tap studio workspace preset switching with atomic undo inside CapCut X0R. |
 
 ---
 
@@ -695,6 +705,7 @@
 | **GmsCore / MicroG-RE support** | Routes Google Play Services bindings, permissions, push actions, and certificate verification through MicroG-RE (app.revanced.android.gms) for non-root installs (adapted from bearinmindcat &amp; ReVanced GPL-3.0). |
 | **Google Photos toolkit** | Enables the Native Media Toolkit, local WebView Toolkit bridge, and resumable Batch Export Queue inside Photos X0R. |
 | **Grayscale monochrome viewing mode** | Applies a hardware-accelerated B&amp;W grayscale layer across Google Photos for tonal composition checks and eye comfort (live toggleable in Photos X0R). |
+| **Headphone disconnect auto-pause** | Listens for ACTION_AUDIO_BECOMING_NOISY (API 33+ RECEIVER_NOT_EXPORTED) and pauses video playback cleanly when headphones disconnect. |
 | **Hide AI &amp; Gemini tools** | Hides Ask Photos, Gemini, Help me edit, Magic Editor, Remix, Photo-to-Video and generative Create tools (toggleable in Photos X0R; adapted from bearinmindcat GPL-3.0). |
 | **Hide Google One &amp; storage promos** | Hides Google One upgrade offers, backup nags, winback banners, and the account menu storage upsell card (toggleable live in Photos X0R). |
 | **Hide Memories &amp; Creations nags** | Suppresses 'Try this' launch promos, Create tab stamps, and intrusive memory feature tooltips while preserving legal and storage-full alerts. |
@@ -703,11 +714,14 @@
 | **Install beside stock Photos (Clone)** | Renames package name, all provider authorities (including Samsung media-sync and Locked Folder), permissions, task affinities, and internal DEX literals so Photos X0R installs side-by-side with system Google Photos.<br><sub>Options: Clone package name</sub> |
 | **Keep screen on in viewer** | Keeps the display awake with owned FLAG_KEEP_SCREEN_ON while inspecting full-screen photos and videos. |
 | **Lift 200 MiB local file cap** | Raises legacy 200 MiB (209,715,200 B) client-side file size limits to 10 GiB for large high-bitrate local videos (adapted from hmy0901 GPL-3.0). |
+| **Metered cellular backup reminder** | Detects active metered cellular connections on startup and surfaces a once-per-session reminder so large video backups never unexpectedly burn mobile data. |
 | **OLED night comfort dimmer** | Adds an adjustable (0-65%) warm-amber or pure-dim touch-passthrough night filter with optional 20:00-06:00 dusk-to-dawn scheduling. |
+| **Offline photo &amp; album notes vault** | Adds a 100% offline, sanitized private caption &amp; trip notes vault inside Photos X0R with zero cloud upload. |
 | **Offline photo journal &amp; album notes** | Adds a private 100% offline photo journal &amp; caption notes vault (up to 100 entries with search &amp; plain-text export) inside Photos X0R with zero cloud upload. |
 | **Only DCIM/Camera counts as Camera** | Only DCIM/Camera is treated as Camera roll so screenshots and third-party DCIM subfolders can be backed up selectively (toggleable live in Photos X0R; adapted from lokesh-sparrow GPL-3.0). |
 | **Per-app HTTP &amp; SOCKS5 proxy router** | Routes in-app Java HTTP/HTTPS/SOCKS5 network requests through your configured proxy endpoint while bypassing localhost cleanly without root. |
 | **Phenotype flag manager** | Enables the in-app Phenotype Flag Manager, curated feature flag presets (Ultra Pixel, Modern UI, Editor), and automatic curated flag overrides on startup.<br><sub>Options: Initial Phenotype preset</sub> |
+| **Prevent temp cache gallery pollution (.nomedia)** | Maintains .nomedia markers inside Photos X0R external cache directories so temporary scrubbed thumbnails never duplicate in Gallery. |
 | **Privacy recents shield** | Blanks Google Photos thumbnails in Android Recents and prevents unauthorized captures using owned per-window FLAG_SECURE. |
 | **Remove telemetry &amp; analytics** | Deregisters Clearcut/Primes/Surveys Phenotype libraries, disables Cronet &amp; Firebase Analytics, removes AD_ID permission, redirects HaTS survey hosts to .invalid, and blocks GrowthKit promo startup (adapted from bearinmindcat GPL-3.0). |
 | **Restore Made for You &amp; creation downloads** | Restores the Made for You carousel in the Create tab and enables local saving of Creations and Stories without cloud upload. |
@@ -716,10 +730,15 @@
 | **Spoof features** | Spoofs a Pixel XL / Pixel 5 / Auto device identity and system features for unlimited Google Photos backup, working standalone with Auto profile selection.<br><sub>Options: Pixel spoof profile</sub> |
 | **Storage &amp; cache cleaner** | Adds an NIO symlink-safe cache analyzer and cleaner inside Photos X0R that clears temporary cache without ever touching user photos. |
 | **Story fonts &amp; Memory carousel** | Preloads Google Sans story fonts for Skottie rendering and enables the organic scrapbook Memory carousel styling and typography. |
+| **Thermal &amp; low-battery refresh governor** | Automatically steps down 120Hz display negotiation to system default when thermal status reaches moderate+ (API 29+) or unplugged battery drops to 15%. |
 | **Timeline folder filter** | Adds per-folder allowlist / blocklist filtering in Photos X0R to customize which local device folders appear in the main Photos timeline. |
 | **Upload photos only** | Adds the 'Upload photos only' toggle inside Photos X0R to skip video uploads during cloud backup while keeping photo backup active. |
+| **Video playback loudness normalizer** | Applies session-local LoudnessEnhancer (+0 to +800 mB) during full-screen video playback so quiet home clips stay audible without modifying source files. |
+| **Viewer EXIF &amp; display HUD badge** | Shows a compact non-blocking corner HUD badge in full-screen viewer with display Hz, brightness level, and 1-tap access to EXIF Privacy Lab. |
 | **Viewer brightness boost** | Automatically boosts screen brightness (configurable 40-100%) inside Google Photos full-screen photo/video viewer and restores system brightness on exit. |
+| **Viewer double-back exit guard** | Prevents accidental edge-swipe exits while inspecting full-screen photos and videos by requiring two back gestures within 2 seconds. |
 | **Viewer orientation lock** | Locks full-screen photo and video viewer screens to Portrait, Landscape, or Sensor Landscape and restores system orientation automatically on exit. |
+| **Viewing session eye-rest timer** | Tracks active gallery viewing time locally and surfaces a gentle eye-rest reminder after your chosen interval (15–180 min). |
 
 ---
 
@@ -1636,6 +1655,7 @@
 | **Block screenshot &amp; screen-recording detection** | Prevents Tinder from registering Android 14+ ScreenCaptureCallback and Android 15+ ScreenRecordingCallback while keeping live ON/OFF toggling crash-free. |
 | **Block user button on swipe deck** | Repurposes the First Impression button on the swipe deck to open Tinder's native block-user flow. Toggleable live in Tinder X0R. |
 | **Change package name (Side-by-side install)** | Renames Tinder's package ID, custom permissions (e.g. MAPS_RECEIVE), and ContentProvider authorities (e.g. FileProvider) so Tinder X0R coexists cleanly alongside stock Tinder.<br><sub>Options: Package name, App name</sub> |
+| **Confirm before Pass tap** | Prompts a quick confirmation before dispatching a Pass button tap on the swipe deck to prevent accidental left-swipes. |
 | **Confirm before Super Like** | Displays a quick confirmation prompt when tapping the Super Like button to prevent accidental taps. |
 | **Custom UI font scale** | Scales Tinder bio and chat typography between 85% and 130% without modifying Android system-wide font size. |
 | **Custom launcher app name** | Renames Tinder's launcher display label (e.g. 'Tinder X0R').<br><sub>Options: Launcher app name</sub> |
@@ -1655,12 +1675,15 @@
 | **Global crash handler &amp; redacted logs** | Installs CrashGuard UncaughtExceptionHandler capturing secret-redacted crash traces and enabling Safe Mode after repeated startup crashes. |
 | **GmsCore support (Google Login &amp; Push)** | Redirects Google Play Services, Google Sign-In, Android 14+ CredentialManager, and C2DM push to MicroG-RE / ReVanced GmsCore so Continue with Google works on non-root re-signed Tinder builds (Issue #21). [Opt-in]<br><sub>Options: GmsCore vendor group ID</sub> |
 | **Grayscale mindful swipe mode** | Applies a GPU hardware B&amp;W grayscale layer across Tinder screens to encourage mindful browsing and reduce late-night glare. |
+| **Headphone disconnect auto-pause** | Listens for ACTION_AUDIO_BECOMING_NOISY (API 33+ RECEIVER_NOT_EXPORTED) and pauses profile videos/audio when headphones disconnect. |
 | **Hide app in Recents (FLAG_SECURE)** | Applies per-window tracked FLAG_SECURE across Tinder activities to hide thumbnails in Recents and prevent screenshots. |
 | **Icebreaker &amp; opener studio** | Provides bilingual curated and custom conversation openers with 1-tap clipboard copy inside Tinder X0R. |
 | **Keep screen on** | Keeps the screen awake while browsing Tinder profiles and chats using per-window tracked FLAG_KEEP_SCREEN_ON. |
+| **Login compatibility helper (Phone / Email OTP)** | Adds a non-blocking Auth screen Login Guide &amp; live diagnostics modal explaining reliable Phone/Email OTP sign-in on non-root re-signed builds while strictly preserving Google OAuth and Play Integrity. |
 | **Match &amp; profile notes vault** | Stores up to 100 private tagged offline reminders per match inside Tinder X0R with zero cloud upload. |
 | **Outdoor swipe card brightness boost** | Boosts window screen brightness (50-100%) on active swipe screens for bright daylight viewing and restores system brightness cleanly on exit. |
 | **Per-app HTTP &amp; SOCKS5 proxy router** | Routes in-app Java HTTP/HTTPS/SOCKS5 network traffic through your configured proxy endpoint while bypassing localhost cleanly without root. |
+| **Profile bio &amp; prompt copy shortcut** | Adds a 1-tap Profile Bio Copy tool in Tinder X0R to extract visible profile card bio text cleanly to your clipboard without private APIs. |
 | **Remove offer notification pill** | Prevents floating promo discount pills (OfferNotificationPill) from appearing on the swipe deck and match list. |
 | **Remove plan banners &amp; upgrade cards** | Removes Gold/Platinum/Plus promo banners and cards across Profile, Settings, Discovery Preferences, and the Likes tab CTA. |
 | **Remove sponsored chat messages** | Suppresses sponsored ad messages (/7214/mat.tinder) in the chat tab without disrupting unrelated merged observers. |
@@ -1672,7 +1695,9 @@
 | **Settings menu** | Adds the bilingual (Vietnamese/English) 'Tinder X0R' Obsidian-Flame control hub accessible via Settings &gt; Legal &gt; Tinder X0R, floating X0R pill, launcher shortcut, and zaxor-tinder://settings deep link with live ON/OFF switches, search, Quick Profiles, Swipe Stats, Diagnostics, Cache Cleaner, and JSON Backup.<br><sub>Options: Default settings language</sub> |
 | **Spoof signature (Fix push notifications)** | Answers Tinder's verified official signing certificate on in-app own-package PackageInfo &amp; SigningInfo reads so Firebase Cloud Messaging push notifications work on non-root builds without hidden API hacks. |
 | **Storage &amp; media cache cleaner** | Measures and safely clears Tinder temporary photo, WebView, and media disk caches asynchronously without touching login or matches. |
+| **Swipe session break timer** | Tracks active browsing time locally and surfaces a gentle eye-rest &amp; mindful break reminder after your chosen interval (10–120 min). |
 | **Swipe session stats &amp; counter** | Tracks local offline Likes, Passes, Super Likes, Rewinds, right-swipe rate, and blocked ads/upsells inside Tinder X0R. |
+| **Thermal &amp; low-battery refresh governor** | Automatically steps down 120Hz display negotiation to system default when the device reaches moderate thermal status (API 29+) or battery drops below 15% unplugged. |
 | **Unlimited Rewind** | Allows rewinding the last swipe on free accounts without paywall or rewarded-video gates. Toggleable live in Tinder X0R. |
 | **Version badge watermark** | Appends a subtle '· Tinder X0R' badge to the App Info version line in Tinder Settings. |
 

@@ -1,3 +1,9 @@
+## [1.72.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.71.0...v1.72.0) (2026-12-08)
+
+### ✨ New Features
+
+* **wave-p:** unify 1,749 non-root patches across 22 apps, Aurora v4.0 (80 locales + 8 RTL), Photos & SoundCloud ART fixes, Tinder [#21](https://github.com/k4z3x0r/kazexor-patches/issues/21) login suite & strict ART gate ([a2004b7](https://github.com/k4z3x0r/kazexor-patches/commit/a2004b72db76a8e213e3154c9eec919ef98995cb))
+
 ## [1.71.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.70.0...v1.71.0) (2026-12-08)
 
 ### ✨ New Features
