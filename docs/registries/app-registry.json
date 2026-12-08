@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T15:35:52Z",
+  "generated_at": "2026-12-08T16:37:13Z",
   "applications": [
     {
       "package": "com.instagram.android",
@@ -23,7 +23,7 @@
       "package": "com.discord",
       "app_name": "Discord",
       "priority": true,
-      "kazexor_live_patch_count": 199,
+      "kazexor_live_patch_count": 200,
       "morphe_total_collections": 12,
       "morphe_external_collections": 11,
       "morphe_total_external_patch_defs": 685,
@@ -41,7 +41,7 @@
       "package": "com.facebook.katana",
       "app_name": "Facebook",
       "priority": true,
-      "kazexor_live_patch_count": 151,
+      "kazexor_live_patch_count": 152,
       "morphe_total_collections": 8,
       "morphe_external_collections": 7,
       "morphe_total_external_patch_defs": 63,
@@ -60,7 +60,7 @@
       "app_name": "CapCut",
       "priority": true,
       "kazexor_live_patch_count": 44,
-      "morphe_total_collections": 2,
+      "morphe_total_collections": 3,
       "morphe_external_collections": 2,
       "morphe_total_external_patch_defs": 36,
       "morphe_unique_external_names": 28,

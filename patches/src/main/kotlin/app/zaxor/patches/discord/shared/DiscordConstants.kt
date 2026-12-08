@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/discord/shared/DiscordConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Discord X0R constants & 198 Feature IDs (Wave O)
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Discord X0R constants & 199 Feature IDs (Wave S)
 
 package app.zaxor.patches.discord.shared
 
@@ -50,7 +50,7 @@ internal object DiscordConstants {
     val COMPATIBILITY_DISCORD = Compatibility(
         name = "Discord",
         packageName = PACKAGE_NAME,
-        description = "Customize Discord with Discord X0R Wave O Superset (199 patches, Aurora X0R v2): Native & JS Privacy/Telemetry/Sentry/JankStats/TTI/Ads/AppsFlyer blocking, Clean UI & Custom Theming (Material You, Custom JSON Themes, System Font/Emoji, Highlight Gutter, Remove Anything, Wallpapers, Icon Packs, Dyslexia Bionic Mode, Focus Workspaces), Chat & Navigation Productivity (Read All, Pin DMs, Favorites, MRU Switcher, Ctrl+K Omni-Switcher, Offline Digest, Offline Cached Exporter, Expandable Bar, Char Counter, Translate, Code/Embed Copy, Reminders, Staff/Timeout/Device/Pronoun/Timezone tags), Voice & Media (Bluetooth A2DP Call Clarity, Video PiP, Android 14-17 Screenshare FGS Fix, Auto-Compress, Audio-to-Voice-Message, Volume Boost, Krisp Fullband, Call Wellness, Voice Mono/Spike Guard, Volume-Key Push-to-Mute, Metered Data Saver, Thermal Governor), and System (AMOLED Pure Black, OLED Burn-In Guard, Biometric/PIN App Lock, Encrypted Local Vault, Built-in Hermes Bundle Pinning, Passkey Re-sign Hint, Side-by-Side Clone). 100% non-root, zero paid-Nitro bypasses, zero Account-Risk ToS exploits.",
+        description = "Customize Discord with Discord X0R Wave O Superset (200 patches, Aurora X0R v2): Native & JS Privacy/Telemetry/Sentry/JankStats/TTI/Ads/AppsFlyer blocking, Clean UI & Custom Theming (Material You, Custom JSON Themes, System Font/Emoji, Highlight Gutter, Remove Anything, Wallpapers, Icon Packs, Dyslexia Bionic Mode, Focus Workspaces, Mute Keywords & Long Messages), Chat & Navigation Productivity (Read All, Pin DMs, Favorites, MRU Switcher, Ctrl+K Omni-Switcher, Offline Digest, Offline Cached Exporter, Expandable Bar, Char Counter, Translate, Code/Embed Copy, Reminders, Staff/Timeout/Device/Pronoun/Timezone tags), Voice & Media (Bluetooth A2DP Call Clarity, Video PiP, Android 14-17 Screenshare FGS Fix, Auto-Compress, Audio-to-Voice-Message, Volume Boost, Krisp Fullband, Call Wellness, Voice Mono/Spike Guard, Volume-Key Push-to-Mute, Metered Data Saver, Thermal Governor), and System (AMOLED Pure Black, OLED Burn-In Guard, Biometric/PIN App Lock, Encrypted Local Vault, Built-in Hermes Bundle Pinning, Passkey Re-sign Hint, Side-by-Side Clone). 100% non-root, zero paid-Nitro bypasses, zero Account-Risk ToS exploits.",
         apkFileType = ApkFileType.XAPK,
         appIconColor = 0x5865F2,
         formFactor = FormFactor.MOBILE,
@@ -136,6 +136,7 @@ internal object DiscordFeatureId {
     const val DYSLEXIA_READING_MODE = "dyslexia_reading_mode"
     const val FOCUS_WORKSPACE_MODE = "focus_workspace_mode"
     const val PER_CHANNEL_DENSITY = "per_channel_density"
+    const val MUTE_KEYWORDS_LONG_MESSAGES = "mute_keywords_long_messages"
 
     // 3. Chat & Productivity (Baseline 19 + Wave O 55 = 74)
     const val FIX_SOCIAL_EMBEDS = "fix_social_embeds"

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "generated_at": "2026-12-08T17:48:39Z",
+  "gate": "scripts/support_center_gate.py --root . --strict",
+  "status": "PASS",
+  "apps_covered": 15,
+  "errors": 0,
+  "warnings": 0,
+  "verified_channels": {
+    "github_issues": "https://github.com/k4z3x0r/kazexor-patches/issues",
+    "developer_email": "mailto:nguyenngocanhtuwork@gmail.com",
+    "telegram_support_url": "",
+    "telegram_truthful_unconfigured": true
+  },
+  "privacy_and_diagnostics": {
+    "redactor": "AuroraRedactor O(N) linear secret/PII redaction",
+    "clipboard_sensitivity": "Android 13+ EXTRA_IS_SENSITIVE",
+    "api30_exit_info": true,
+    "export_formats": [
+      "TXT",
+      "JSON",
+      "ZIP"
+    ],
+    "safe_recovery_supported": true,
+    "no_root_no_logcat_subprocess": true
+  }
+}

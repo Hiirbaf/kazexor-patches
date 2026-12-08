@@ -1,5 +1,5 @@
 // extensions/facebook/src/main/java/app/zaxor/extension/facebook/FacebookPatchFeature.java
-// Java / Android API 26+ / Canonical 150-Feature Zero-Stub Registry for Facebook X0R Wave O Superset (100% Non-Root, 589.0.0.103.55)
+// Java / Android API 26+ / Canonical 151-Feature Zero-Stub Registry for Facebook X0R Wave S Superset (100% Non-Root, 589.0.0.103.55)
 
 package app.zaxor.extension.facebook;
 
@@ -558,6 +558,10 @@ public enum FacebookPatchFeature {
             "Cài chung hệ sinh thái Meta & Sửa chữ ký", "Coexist with Meta apps & restore trust",
             "Đổi quyền FB_APP_COMMUNICATION/ACCESS cài cùng Messenger/Lite, khôi phục tự tin cậy ký lại & hỗ trợ x86 (vá tĩnh).",
             "Renames shared Meta permissions for Messenger/Lite coexistence, restores self-trust & fixes x86 start (build-time)."),
+    FIX_INTERNAL_LINKS("fix_internal_links", Section.SYSTEM, true, false,
+            "Sửa liên kết nội bộ Bloks & Marketplace đã lưu", "Fix internal links after re-signing",
+            "Cho phép TrustedApp tin cậy chính tiến trình bản Facebook X0R đã ký lại (chỉ cùng UID) để mở mượt link Bloks và mục Marketplace đã lưu.",
+            "Lets Meta TrustedApp family checks accept this re-signed app itself (strictly Process.myUid()) so internal Bloks and saved Marketplace links open cleanly."),
     CHANGE_PACKAGE_NAME("change_package_name", Section.SYSTEM, false, true,
             "Cài song song Facebook gốc (Clone)", "Install beside stock Facebook (Clone)",
             "Đổi gói thành com.facebook.katana.x0r, 5 quyền & 31 authority để cài cùng Facebook hệ thống (vá tĩnh).",

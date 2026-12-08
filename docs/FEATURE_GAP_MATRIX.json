@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "wave": "Wave O",
-  "generated_at": "2026-12-08T19:13:09+07:00",
+  "wave": "Wave S",
+  "generated_at": "2026-12-08T23:38:00+07:00",
   "repositories_probed": 332,
   "active_external_providers": 107,
   "portfolio_apps_count": 15,
-  "total_live_kazexor_patches": 1574,
+  "total_live_kazexor_patches": 1576,
   "total_unique_external_candidates": 1534,
   "global_status_counts": {
     "ALREADY_IMPLEMENTED": 913,
@@ -904,7 +904,7 @@
     "com.discord": {
       "app_name": "Discord",
       "package_name": "com.discord",
-      "our_patch_count": 199,
+      "our_patch_count": 200,
       "external_providers_count": 10,
       "external_providers": [
         {
@@ -5927,7 +5927,7 @@
     "com.facebook.katana": {
       "app_name": "Facebook",
       "package_name": "com.facebook.katana",
-      "our_patch_count": 151,
+      "our_patch_count": 152,
       "external_providers_count": 9,
       "external_providers": [
         {
@@ -7156,7 +7156,7 @@
           "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "Just-a-lurker/facebook-morphe-patches",
           "primary_provider_url": "https://github.com/Just-a-lurker/facebook-morphe-patches",
-          "primary_commit_sha": "1e3dba7dcbd3",
+          "primary_commit_sha": "603ab8d5",
           "license": "GPL-3.0",
           "all_providers": [
             "Just-a-lurker/facebook-morphe-patches"
@@ -7165,9 +7165,10 @@
             "589.0.0.103.55"
           ],
           "kazexor_patch_names": [
+            "Fix internal links after re-signing",
             "Coexist with Meta apps & restore trust"
           ],
-          "rationale": "Equivalent re-signed internal trust restoration already implemented"
+          "rationale": "Dedicated live-toggleable own-UID TrustedApp self-trust patch ported from Just-a-lurker@603ab8d5 alongside Meta coexistence"
         },
         {
           "external_patch_name": "Fold long text",

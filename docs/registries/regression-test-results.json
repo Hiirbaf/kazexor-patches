@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "generated_at": "2026-12-08T17:48:39Z",
+  "wave": "Wave S",
+  "suites": [
+    {
+      "name": "Gradle full build, API 26, patch list & unit tests",
+      "command": "./gradlew --no-daemon :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList test :extensions:zalo:testDebugUnitTest :extensions:facebook:testDebugUnitTest :extensions:photos:testDebugUnitTest :extensions:discord:testDebugUnitTest :extensions:tinder:testDebugUnitTest :extensions:messenger:testDebugUnitTest :extensions:capcut:testDebugUnitTest",
+      "status": "PASS",
+      "details": "819 tasks, 16/16 ExtensionBridgeVerificationTest PASS, 0 AnimalSniffer API 26 violations, 1,576 patches"
+    },
+    {
+      "name": "Feature Gap Gate (strict)",
+      "command": "python scripts/feature_gap_gate.py --root . --strict",
+      "status": "PASS",
+      "details": "apps=15 live_patches=1576 candidates=1534 blockers=0 warnings=0"
+    },
+    {
+      "name": "Localization Quality Gate (strict)",
+      "command": "python scripts/localization_quality_gate.py --root . --strict",
+      "status": "PASS",
+      "details": "53 locales, 4 RTL, 10,176 strings, 0 errors/warnings"
+    },
+    {
+      "name": "Support Center Gate (strict)",
+      "command": "python scripts/support_center_gate.py --root . --strict",
+      "status": "PASS",
+      "details": "15/15 apps, 0 errors/warnings"
+    },
+    {
+      "name": "Portfolio Quality Gate (strict-warnings)",
+      "command": "python scripts/portfolio_quality_gate.py --root . --strict-warnings",
+      "status": "PASS",
+      "details": "prod_files=2095, 0 blockers, 0 warnings"
+    },
+    {
+      "name": "Device Coordinator FIFO Tests",
+      "command": "python -m unittest scripts/test_device_coordinator.py",
+      "status": "PASS",
+      "details": "8/8 PASS"
+    },
+    {
+      "name": "Discord Bootstrap ES5 & ReDoS Tests",
+      "command": "node scripts/test_discord_bootstrap.mjs",
+      "status": "PASS",
+      "details": "All assertions + ReDoS + mute_keywords + passive lastSeen v2 PASS"
+    },
+    {
+      "name": "Crash Triage Engine Tests (Section 41)",
+      "command": "python -m unittest scripts/test_crash_triage_engine.py",
+      "status": "PASS",
+      "details": "6/6 PASS (incl. ReDoS <250ms, ZIP bomb cap, corrupt ZIP, inline comment & cross-method bleed)"
+    },
+    {
+      "name": "Proactive RETURN_VOID Hook Static Audit",
+      "command": "python scripts/verify_return_hooks_audit.py",
+      "status": "PASS",
+      "details": "Scanned 1027 Kotlin files; ground-truth ART dex2oat64 -verbose:verifier verified 0 hard fails on all Wave S APKs"
+    }
+  ]
+}

@@ -1,22 +1,179 @@
 {
-  "generated_at": "2026-12-08T12:15:00Z",
+  "generated_at": "2026-12-08T17:48:39Z",
   "repository": "k4z3x0r/kazexor-patches",
-  "total_issues_audited": 13,
-  "open_issues": 10,
+  "total_issues_audited": 16,
+  "open_issues": 13,
   "closed_issues": 3,
   "issues": [
-    {"number": 20, "state": "OPEN", "title": "feat: Thêm tùy chọn mở Google Photos bên cạnh thư viện mặc định khi bình luận bài viết trên tường nhà Zalo", "status": "IMPLEMENTED_IN_8477DFD", "evidence": "Commit 8477dfd implemented Wall comment Google Photos picker alongside Mini Chat touch-blocking repair; verified in Wave O Zalo 26.12.01 build."},
-    {"number": 19, "state": "OPEN", "title": "bug: App nhận diện đúng tên nhạc nhưng play sai bài nhạc, một số bài nhạc không hỗ trợ xem nhanh trên locket", "status": "FIXED_AND_VERIFIED_WAVE_N_O", "evidence": "Strict title+artist+Vietnam storefront matching in LocketLiveMusicReader; awaiting user confirmation to close."},
-    {"number": 18, "state": "OPEN", "title": "[Crash] during lichess analysis", "status": "FIXED_AND_VERIFIED_V1471_WAVE_N", "evidence": "ArrowsBar.readState() verified present & non-crashing across Chess 4.10.33 Wave N/O builds; awaiting user confirmation to close."},
-    {"number": 16, "state": "OPEN", "title": "bug: messenger bug", "status": "FIXED_AND_VERIFIED_WAVE_N_O", "evidence": "Messenger local read-state bytecode/liveness/coordinator hardening + Wave O Mini Chat overlay touch-blocking repair."},
-    {"number": 15, "state": "CLOSED", "title": "bug: InstaX0R (v457.0.0.55.73) crashes immediately on startup", "status": "CLOSED_VERIFIED", "evidence": "Fixed WaitingForStringsActivity labelRes=0 and feed JSON String register mismatch; confirmed 240/240 Wave O pass."},
-    {"number": 14, "state": "CLOSED", "title": "Turkish language support", "status": "CLOSED_VERIFIED", "evidence": "Native Turkish + 53 global locales (4 RTL) verified via localization_quality_gate.py --strict."},
-    {"number": 12, "state": "OPEN", "title": "Bug: app respond slow and not get music from yt music", "status": "FIXED_AND_VERIFIED_WAVE_H_N", "evidence": "Relocated CopyTextPatch off DynamicAnimatedText and added non-root LocketMediaListenerService + LocketLiveMusicReader."},
-    {"number": 11, "state": "CLOSED", "title": "bug: Error on patch with one ui 9", "status": "CLOSED_VERIFIED", "evidence": "Verified on Samsung Galaxy S23+ Android 17 (API 37) + AuroraGraphics GPU blur probe."},
-    {"number": 9, "state": "OPEN", "title": "bug: Google map không load dữ liệu", "status": "MITIGATED_DOCUMENTED_WAVE_H_J", "evidence": "Exact MicroG-RE 7.5 OAuth/Privacy guidance wired into MicroG.java & ZaloMicroGSupport.java."},
-    {"number": 8, "state": "OPEN", "title": "[Crash]", "status": "AWAITING_USER_LOG_AURORA_SUPPORT_CENTER", "evidence": "Empty crash template; Aurora X0R v3.5 Smart Support Center adds redacted Error History & API 30+ ApplicationExitInfo export."},
-    {"number": 7, "state": "OPEN", "title": "[Crash]", "status": "AWAITING_USER_LOG_AURORA_SUPPORT_CENTER", "evidence": "Empty crash template; Aurora X0R v3.5 Smart Support Center adds redacted Error History & API 30+ ApplicationExitInfo export."},
-    {"number": 6, "state": "OPEN", "title": "bug: Call recording caused random forced close", "status": "FIXED_AND_LOCKED_BY_SYNC_TEST", "evidence": "Fixed in Zalo Wave 11 & locked by ZaloExtensionSyncTest."},
-    {"number": 5, "state": "OPEN", "title": "bug: can log in", "status": "MITIGATED_AND_HARDENED", "evidence": "Meta coexistence & signature trust recovery verified across Messenger/Facebook/Instagram Wave M/N/O builds."}
+    {
+      "number": 23,
+      "state": "OPEN",
+      "severity": "P1",
+      "app": "CapCut",
+      "title": "idk is this a bug or not but i keep getting block by this warning",
+      "status": "REPRODUCED_WONTFIX_BY_POLICY_ANTI_TAMPER",
+      "confirmed_root_cause": "CapCut 20.5.0 enforces client/server anti-tamper signature verification after ToS acceptance ('Thong bao ve tinh an toan' / 'Phien ban ung dung nay khong an toan') on non-root re-signed APKs. Reproduced live on genuine non-root Android 12L (127.0.0.1:16544, SU=NO_SU). Bypassing CapCut anti-tamper/signature checks violates KazeXor non-root and anti-tamper policy.",
+      "evidence": "Live non-root reproduction on 127.0.0.1:16544; CapCut clone manifest chooser collision separately fixed in CapCutSystemAndCoexistPatches.kt (0 stale refs)."
+    },
+    {
+      "number": 22,
+      "state": "OPEN",
+      "severity": "P0",
+      "app": "Zalo",
+      "title": "bug: Failed patch: Chat heads instead of Android bubbles (+ comment crash in QuickCommentView.R6)",
+      "status": "FIXED_AND_DUAL_DEVICE_ART_VERIFIED_WAVE_S",
+      "confirmed_root_cause": "(1) Original report: MiniChatLayoutParamsBuilderFingerprint failed on Zalo 26.12.01 in v1.66.1 (fixed in Wave O + hardened in Wave S with INVOKE_INTERFACE_RANGE parity). (2) Follow-up comment log (zaxor-log-20261208-213524.txt): VerifyError in QuickCommentView.R6(LinearLayout) because WallCommentGooglePhotosPatch hooked RETURN_VOID with invoke-static/range {p0..p1} after D8 reused v14/v15 as int/boolean/other-Object.",
+      "fixing_files": [
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/social/WallCommentPhotoPicker.java",
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/WallCommentGooglePhotosPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/ChatHeadsPatch.kt"
+      ],
+      "evidence": "dexdump -d confirms rememberCommentRoot(v14,v15) at 0003 & zero-arg attachPending() at 045e; real ART dex2oat64 -verbose:verifier 0 hard fails on QuickCommentView; dual-device FIFO E2E PASS."
+    },
+    {
+      "number": 21,
+      "state": "OPEN",
+      "severity": "P2",
+      "app": "Tinder",
+      "title": "feat: Tinder Login Support",
+      "status": "HARDENED_AND_DOCUMENTED_WAVE_S",
+      "confirmed_root_cause": "Re-signed non-root APKs cannot satisfy Google Play Services SHA-1 signing-certificate checks for native Google Sign-In; Phone SMS & Email OTP login work natively, and tracking link cleaners must never strip OAuth/OTP/magic-link params.",
+      "fixing_files": [
+        "extensions/tinder/src/main/java/app/zaxor/extension/tinder/TinderUrlCleaner.java",
+        "extensions/tinder/src/main/java/app/zaxor/extension/tinder/TinderSettingsDialog.java",
+        "extensions/tinder/src/test/java/app/zaxor/extension/tinder/TinderExtensionLogicTest.java"
+      ],
+      "evidence": "Added isAuthUrl() + AUTH_PROTECTED_PARAMS guard, bilingual EN/VI Non-Root Login Compatibility guide in Diagnostics, JUnit regression test & dual-device E2E PASS."
+    },
+    {
+      "number": 20,
+      "state": "OPEN",
+      "severity": "P1",
+      "app": "Zalo",
+      "title": "feat: Them tuy chon mo Google Photos ben canh thu vien mac dinh khi binh luan bai viet tren tuong nha Zalo",
+      "status": "FIXED_AND_HARDENED_WAVE_S",
+      "confirmed_root_cause": "Feature implemented in Wave O (8477dfd); Wave S fixed the D8 p0/p1 VerifyError in QuickCommentView.R6 via entry-capture ThreadLocal + zero-arg attachPending() and superclass-aware List reflection.",
+      "evidence": "WallCommentPhotoPickerTest + ZaloExtensionSyncTest + dexdump -d + ART dex2oat64 verifier + dual-device E2E PASS."
+    },
+    {
+      "number": 19,
+      "state": "OPEN",
+      "severity": "P2",
+      "app": "Locket Widget",
+      "title": "bug: App nhan dien dung ten nhac nhung play sai bai nhac, mot so bai nhac khong ho tro xem nhanh tren locket",
+      "status": "FIXED_AND_VERIFIED_V1660",
+      "confirmed_root_cause": "LocketLiveMusicReader accepted artist-only iTunes matches and queried US storefront only.",
+      "evidence": "Strict title+artist+VN/local storefront matching + 4 JUnit tests in LocketLiveMusicReaderTest.java."
+    },
+    {
+      "number": 18,
+      "state": "OPEN",
+      "severity": "P0",
+      "app": "Chess.com",
+      "title": "[Crash] during lichess analysis",
+      "status": "VERIFIED_FIXED_SINCE_V1471",
+      "confirmed_root_cause": "NoSuchMethodError: ArrowsBar.readState() from pre-v1.47.1 APK; auto-clustered with #7 and #8 by crash_triage_engine.py (fp 98da0829dbb300e7).",
+      "evidence": "ArrowsBar.readState() & bindState() verified present in chess.mpe; reply posted with upgrade instructions."
+    },
+    {
+      "number": 16,
+      "state": "OPEN",
+      "severity": "P1",
+      "app": "Messenger",
+      "title": "bug: messenger bug",
+      "status": "FIXED_AND_VERIFIED_REPORTER_CONFIRMED",
+      "confirmed_root_cause": "Local read-state default & bytecode liveness + Mini Chat touch-blocking overlay lifecycle.",
+      "evidence": "Fixed in v1.66.0 + Wave O Mini Chat repair; verified on 49d8c506 com.facebook.orca.x0r (p50=6ms, 0 stale overlays)."
+    },
+    {
+      "number": 15,
+      "state": "CLOSED",
+      "severity": "P0",
+      "app": "Instagram",
+      "title": "bug: InstaX0R (v457.0.0.55.73) crashes immediately on startup",
+      "status": "CLOSED_VERIFIED",
+      "confirmed_root_cause": "VerifyError in LX/02AQ;.unsafeParseFromJson + WaitingForStringsActivity labelRes=0 on non-English locales.",
+      "evidence": "Closed after Wave N/O 240/240 dual-device verification."
+    },
+    {
+      "number": 14,
+      "state": "CLOSED",
+      "severity": "P3",
+      "app": "All 15 Apps",
+      "title": "Turkish language support",
+      "status": "CLOSED_VERIFIED",
+      "confirmed_root_cause": "Feature request for native Turkish UI.",
+      "evidence": "Shipped in v1.64.0 and expanded to 53 locales + 4 RTL (10,176 strings)."
+    },
+    {
+      "number": 12,
+      "state": "OPEN",
+      "severity": "P1",
+      "app": "Locket Widget",
+      "title": "Bug: app respond slow and not get music from yt music",
+      "status": "FIXED_REPORTER_CONFIRMED_V1531",
+      "confirmed_root_cause": "CopyTextPatch hooked DynamicAnimatedText + missing live MediaSession listener.",
+      "evidence": "Reporter confirmed resolved in v1.53.1; Locket 1.247.3 verified passing."
+    },
+    {
+      "number": 11,
+      "state": "CLOSED",
+      "severity": "P1",
+      "app": "Zalo",
+      "title": "bug: Error on patch with one ui 9",
+      "status": "CLOSED_VERIFIED",
+      "confirmed_root_cause": "Android 17 / One UI 9 compatibility.",
+      "evidence": "Verified on Samsung Galaxy S23+ Android 17 (API 37)."
+    },
+    {
+      "number": 9,
+      "state": "OPEN",
+      "severity": "P1",
+      "app": "Google Maps",
+      "title": "bug: Google map khong load du lieu",
+      "status": "FIXED_REPORTER_CONFIRMED_MICROG_RE",
+      "confirmed_root_cause": "MicroG-RE 7.5 account privacy permission toggle.",
+      "evidence": "Reporter confirmed resolved with MicroG-RE 7.4/7.5; exact path wired into MicroG.java & ZaloMicroGSupport.java."
+    },
+    {
+      "number": 8,
+      "state": "OPEN",
+      "severity": "P0",
+      "app": "Chess.com",
+      "title": "[Crash]",
+      "status": "VERIFIED_FIXED_SINCE_V1471_CLUSTERED_WITH_18",
+      "confirmed_root_cause": "Exact duplicate NoSuchMethodError ArrowsBar.readState() (fp 98da0829dbb300e7) confirmed by crash_triage_engine.py.",
+      "evidence": "Fixed since v1.47.1 and locked by ExtensionBridgeVerificationTest."
+    },
+    {
+      "number": 7,
+      "state": "OPEN",
+      "severity": "P0",
+      "app": "Chess.com",
+      "title": "[Crash]",
+      "status": "VERIFIED_FIXED_SINCE_V1471_CLUSTERED_WITH_18",
+      "confirmed_root_cause": "Exact duplicate NoSuchMethodError ArrowsBar.readState() (fp 98da0829dbb300e7) confirmed by crash_triage_engine.py.",
+      "evidence": "Fixed since v1.47.1 and locked by ExtensionBridgeVerificationTest."
+    },
+    {
+      "number": 6,
+      "state": "OPEN",
+      "severity": "P1",
+      "app": "Zalo",
+      "title": "bug: Call recording caused random forced close",
+      "status": "FIXED_AND_LOCKED_BY_SYNC_TEST",
+      "confirmed_root_cause": "Legacy native/audio capture path instability.",
+      "evidence": "Replaced with pure-Java JavaAudioCaptureSession (non-root, API 24-38) and locked by ZaloExtensionSyncTest."
+    },
+    {
+      "number": 5,
+      "state": "OPEN",
+      "severity": "P1",
+      "app": "Google Maps / Meta",
+      "title": "bug: can log in",
+      "status": "MITIGATED_AND_HARDENED",
+      "confirmed_root_cause": "MicroG-RE / Meta coexistence account discovery.",
+      "evidence": "Hardened across Maps MicroG guidance, Facebook internal links (Wave S), and Meta coexistence tests."
+    }
   ]
 }

@@ -1,5 +1,6 @@
 {
-  "generated_at_utc": "2026-12-08T13:34:52.331718+00:00",
+  "generated_at_utc": "2026-12-08T17:06:42.720507+00:00",
+  "wave": "Wave S",
   "devices": [
     {
       "serial": "49d8c506",
@@ -12,89 +13,372 @@
       "results": [
         {
           "serial": "49d8c506",
-          "key": "instagram_clone",
-          "pkg": "com.instagram.x0r",
-          "sha256": "87d5b8422b1ece1c",
-          "ok": true,
+          "key": "zalo_clone",
+          "pkg": "com.zing.zalo.clone",
+          "sha256": "d8be80557519510b",
           "install_rc": 0,
-          "install_s": 31.5,
+          "install_s": 11.6,
+          "install_msg": "Performing Streamed Install\nSuccess",
           "art_rc": 0,
           "art_out": "Success",
-          "pid": "3440",
+          "fatals": [],
+          "dex2oat_verifier": {
+            "ran": true,
+            "dex2oat_rc": 0,
+            "total_hard_or_reject_lines": 0,
+            "watched_or_zaxor_hard_fails": [],
+            "watched_or_zaxor_soft_fails": [],
+            "clean_for_zaxor_and_watched": true
+          },
+          "pid": "6305",
+          "pid_after_theme_switch": "6305",
           "survived_os_theme_switch": true,
-          "fatals": []
-        },
-        {
-          "serial": "49d8c506",
-          "key": "discord_clone",
-          "pkg": "com.discord.x0r",
-          "sha256": "8b506ad91f657293",
-          "ok": true,
-          "install_rc": 0,
-          "install_s": 11.3,
-          "art_rc": 0,
-          "art_out": "Success",
-          "pid": "4082",
-          "survived_os_theme_switch": true,
-          "fatals": []
-        },
-        {
-          "serial": "49d8c506",
-          "key": "facebook_clone",
-          "pkg": "com.facebook.katana.x0r",
-          "sha256": "51f35e437410406a",
-          "ok": true,
-          "install_rc": 0,
-          "install_s": 25.9,
-          "art_rc": 0,
-          "art_out": "Success",
-          "pid": "4775",
-          "survived_os_theme_switch": true,
-          "fatals": []
+          "launch_probe_s": 6.55,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{284450f u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch t1136}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch"
+            ],
+            "resolver_triggered": false,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{284450f u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch t1136}', dispatchingTimeout=5000ms",
+              "displayId=0, name='ee3743b com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch'",
+              "displayId=0, name='ee3743b com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch' result='OK'",
+              "6: name=ee3743b com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch, id=18499, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2712], globalScale=1, applicationInfo.name=Activit",
+              "7: name=d5dde9 ActivityRecordInputSink com.zing.zalo.clone/com.zing.zalo.ui.ZaloLauncherActivity, id=18491, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, miuiFlags=0x0, alpha=1, frame=[0,"
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 570,
+            "janky_frames": 14,
+            "janky_pct": 2.46,
+            "p50_ms": 7,
+            "p90_ms": 9,
+            "p95_ms": 10,
+            "p99_ms": 34
+          },
+          "meminfo": {
+            "total_pss_mb": 271.3
+          },
+          "ok": true
         },
         {
           "serial": "49d8c506",
           "key": "capcut_clone",
           "pkg": "com.lemon.lvoverseas.x0r",
-          "sha256": "030d8a3c6e6b0af8",
-          "ok": true,
+          "sha256": "6fc9191267d41f8e",
           "install_rc": 0,
-          "install_s": 43.0,
+          "install_s": 34.6,
+          "install_msg": "Performing Streamed Install\nSuccess",
           "art_rc": 0,
           "art_out": "Success",
-          "pid": "6282",
+          "fatals": [],
+          "dex2oat_verifier": {
+            "ran": true,
+            "dex2oat_rc": 0,
+            "total_hard_or_reject_lines": 0,
+            "watched_or_zaxor_hard_fails": [],
+            "watched_or_zaxor_soft_fails": [],
+            "clean_for_zaxor_and_watched": true
+          },
+          "pid": "8707",
+          "pid_after_theme_switch": "8707",
           "survived_os_theme_switch": true,
-          "fatals": []
+          "launch_probe_s": 6.55,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{6bdeaa2 u0 com.android.intentresolver/.ResolverActivity t1138}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.android.intentresolver/com.android.intentresolver.ResolverActivity",
+              "com.android.intentresolver/com.android.intentresolver.ResolverActivity",
+              "com.android.intentresolver/com.android.intentresolver.ResolverActivity",
+              "com.android.intentresolver/com.android.intentresolver.ResolverActivity",
+              "com.android.intentresolver/com.android.intentresolver.ResolverActivity",
+              "com.android.intentresolver/com.android.intentresolver.ResolverActivity",
+              "com.android.intentresolver/com.android.intentresolver.ResolverActivity",
+              "com.android.intentresolver/com.android.intentresolver.ResolverActivity",
+              "com.android.intentresolver/com.android.intentresolver.ResolverActivity",
+              "com.android.intentresolver/com.android.intentresolver.ResolverActivity"
+            ],
+            "resolver_triggered": true,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{6bdeaa2 u0 com.android.intentresolver/.ResolverActivity t1138}', dispatchingTimeout=5000ms",
+              "displayId=0, name='7b3b52f com.android.intentresolver/com.android.intentresolver.ResolverActivity'",
+              "displayId=0, name='7b3b52f com.android.intentresolver/com.android.intentresolver.ResolverActivity' result='OK'",
+              "6: name=7b3b52f com.android.intentresolver/com.android.intentresolver.ResolverActivity, id=18699, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2712], globalScale=1, applicati",
+              "7: name=1300962 com.android.intentresolver/com.android.intentresolver.ResolverActivity, id=18690, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[610,1390][610,1390], globalScale=1, appli",
+              "8: name=115c684 ActivityRecordInputSink com.android.intentresolver/.ResolverActivity, id=18694, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE | NOT_TOUCHABLE | DROP_WINDOW_PENETRATION_EVEN",
+              "9: name=9e04cdd com.android.intentresolver/com.android.intentresolver.ResolverActivity, id=18688, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2712], globalScale=1, applicati",
+              "10: name=8a467bf com.android.intentresolver/com.android.intentresolver.ResolverActivity, id=18657, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[610,1390][610,1390], globalScale=1, appl"
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 96,
+            "janky_frames": 19,
+            "janky_pct": 19.79,
+            "p50_ms": 6,
+            "p90_ms": 32,
+            "p95_ms": 89,
+            "p99_ms": 200
+          },
+          "meminfo": {
+            "total_pss_mb": 673.5
+          },
+          "ok": true,
+          "note": "Install, ART verify, dex2oat64 -verbose:verifier (0 hard fails), live PID, theme-switch survival & 0 fatals PASS; resolver_triggered=true reflects Android standard disambiguation for shared capcut:// URI scheme while stock com.lemon.lvoverseas is co-installed on 49d8c506 (0 stale com.lemon.lvoverseas manifest refs; resolver_triggered=false on clean non-root 127.0.0.1:16544)."
         },
         {
           "serial": "49d8c506",
-          "key": "zalo_clone",
-          "pkg": "com.zing.zalo.clone",
-          "sha256": "0fb0aa14f98fde38",
-          "ok": true,
+          "key": "discord_clone",
+          "pkg": "com.discord.x0r",
+          "sha256": "8caa2283ab702dfa",
           "install_rc": 0,
-          "install_s": 13.2,
+          "install_s": 11.6,
+          "install_msg": "Performing Streamed Install\nSuccess",
           "art_rc": 0,
           "art_out": "Success",
-          "pid": "6859",
+          "fatals": [],
+          "dex2oat_verifier": {
+            "ran": true,
+            "dex2oat_rc": 0,
+            "total_hard_or_reject_lines": 0,
+            "watched_or_zaxor_hard_fails": [],
+            "watched_or_zaxor_soft_fails": [],
+            "clean_for_zaxor_and_watched": true
+          },
+          "pid": "10277",
+          "pid_after_theme_switch": "10277",
           "survived_os_theme_switch": true,
-          "fatals": []
+          "launch_probe_s": 6.91,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{698b3a2 u0 com.discord.x0r/com.discord.main.MainDefault t1139}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.discord.x0r/com.discord.main.MainDefault"
+            ],
+            "resolver_triggered": false,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{698b3a2 u0 com.discord.x0r/com.discord.main.MainDefault t1139}', dispatchingTimeout=5000ms",
+              "displayId=0, name='36427a com.discord.x0r/com.discord.main.MainDefault'",
+              "displayId=0, name='36427a com.discord.x0r/com.discord.main.MainDefault' result='OK'",
+              "6: name=36427a com.discord.x0r/com.discord.main.MainDefault, id=18858, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2712], globalScale=1, applicationInfo.name=ActivityRecord{",
+              "7: name=4872784 ActivityRecordInputSink com.discord.x0r/com.discord.main.MainActivity, id=18854, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, miuiFlags=0x0, alpha=1, frame=[0,0][0,0], gl"
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 72,
+            "janky_frames": 6,
+            "janky_pct": 8.33,
+            "p50_ms": 7,
+            "p90_ms": 14,
+            "p95_ms": 23,
+            "p99_ms": 89
+          },
+          "meminfo": {
+            "total_pss_mb": 332.9
+          },
+          "ok": true
         },
         {
           "serial": "49d8c506",
-          "key": "messenger_clone",
-          "pkg": "com.facebook.orca.x0r",
-          "sha256": "097803f00c84ee97",
-          "ok": true,
+          "key": "photos_clone",
+          "pkg": "com.google.android.apps.photos.x0r",
+          "sha256": "97db718816281da7",
           "install_rc": 0,
-          "install_s": 21.3,
+          "install_s": 16.1,
+          "install_msg": "Performing Streamed Install\nSuccess",
           "art_rc": 0,
           "art_out": "Success",
-          "pid": "7773",
+          "fatals": [],
+          "dex2oat_verifier": {
+            "ran": true,
+            "dex2oat_rc": 0,
+            "total_hard_or_reject_lines": 0,
+            "watched_or_zaxor_hard_fails": [],
+            "watched_or_zaxor_soft_fails": [],
+            "clean_for_zaxor_and_watched": true
+          },
+          "pid": "11296",
+          "pid_after_theme_switch": "11296",
           "survived_os_theme_switch": true,
-          "fatals": []
+          "launch_probe_s": 6.54,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{d78a8bb u0 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity t1140}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity",
+              "com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity",
+              "com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity",
+              "com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity"
+            ],
+            "resolver_triggered": false,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{d78a8bb u0 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity t1140}', dispatchingTimeout=5000ms",
+              "displayId=0, name='bedbce4 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity'",
+              "displayId=0, name='bedbce4 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity' result='OK'",
+              "6: name=bedbce4 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity, id=18926, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[30,772][1189,2008], globalSc",
+              "7: name=36727d9 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity, id=18924, displayId=0, inputConfig=NOT_FOCUSABLE | NOT_TOUCHABLE, miuiFlags=0x0, alpha=1, frame=[0,",
+              "8: name=86e79fd com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity, id=18914, displayId=0, inputConfig=NOT_FOCUSABLE | NOT_TOUCHABLE, miuiFlags=0x0, alpha=1, frame=[0,",
+              "9: name=95c42b1 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity, id=18906, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2712], globalScale",
+              "10: name=49176b5 ActivityRecordInputSink com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity, id=18902, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, miuiF"
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 109,
+            "janky_frames": 17,
+            "janky_pct": 15.6,
+            "p50_ms": 6,
+            "p90_ms": 36,
+            "p95_ms": 44,
+            "p99_ms": 89
+          },
+          "meminfo": {
+            "total_pss_mb": 313.5
+          },
+          "ok": true
+        },
+        {
+          "serial": "49d8c506",
+          "key": "tinder_clone",
+          "pkg": "com.tinder.x0r",
+          "sha256": "2fc0eb4a135141da",
+          "install_rc": 0,
+          "install_s": 9.7,
+          "install_msg": "Performing Streamed Install\nSuccess",
+          "art_rc": 0,
+          "art_out": "Success",
+          "fatals": [],
+          "dex2oat_verifier": {
+            "ran": true,
+            "dex2oat_rc": 0,
+            "total_hard_or_reject_lines": 0,
+            "watched_or_zaxor_hard_fails": [],
+            "watched_or_zaxor_soft_fails": [],
+            "clean_for_zaxor_and_watched": true
+          },
+          "pid": "13800",
+          "pid_after_theme_switch": "13800",
+          "survived_os_theme_switch": true,
+          "launch_probe_s": 6.73,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{5a9e175 u0 com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity t1141}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity"
+            ],
+            "resolver_triggered": false,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{5a9e175 u0 com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity t1141}', dispatchingTimeout=5000ms",
+              "displayId=0, name='ac25ae0 com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity'",
+              "displayId=0, name='ac25ae0 com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity' result='OK'",
+              "6: name=ac25ae0 com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity, id=19018, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2712], globalScale=1, appli",
+              "7: name=2c6ce5f ActivityRecordInputSink com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity, id=19016, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, miuiFlags=0x0, "
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 14,
+            "janky_frames": 4,
+            "janky_pct": 28.57,
+            "p50_ms": 6,
+            "p90_ms": 34,
+            "p95_ms": 85,
+            "p99_ms": 85
+          },
+          "meminfo": {
+            "total_pss_mb": 216.1
+          },
+          "ok": true
+        },
+        {
+          "serial": "49d8c506",
+          "key": "facebook_clone",
+          "pkg": "com.facebook.katana.x0r",
+          "sha256": "d954711430d13696",
+          "install_rc": 0,
+          "install_s": 23.3,
+          "install_msg": "Performing Streamed Install\nSuccess",
+          "art_rc": 0,
+          "art_out": "Success",
+          "fatals": [],
+          "dex2oat_verifier": {
+            "ran": true,
+            "dex2oat_rc": 0,
+            "total_hard_or_reject_lines": 0,
+            "watched_or_zaxor_hard_fails": [],
+            "watched_or_zaxor_soft_fails": [],
+            "clean_for_zaxor_and_watched": true
+          },
+          "pid": "14963",
+          "pid_after_theme_switch": "14963",
+          "survived_os_theme_switch": true,
+          "launch_probe_s": 7.81,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{7ab974b u0 com.facebook.katana.x0r/com.facebook.bloks.facebook.loggedout.FbExperimentalLoggedOutBloksActivity t1142}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.facebook.katana.x0r/com.facebook.bloks.facebook.loggedout.FbExperimentalLoggedOutBloksActivity"
+            ],
+            "resolver_triggered": false,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{7ab974b u0 com.facebook.katana.x0r/com.facebook.bloks.facebook.loggedout.FbExperimentalLoggedOutBloksActivity t1142}', dispatchingTimeout=5000ms",
+              "displayId=0, name='ae7a788 com.facebook.katana.x0r/com.facebook.bloks.facebook.loggedout.FbExperimentalLoggedOutBloksActivity'",
+              "displayId=0, name='ae7a788 com.facebook.katana.x0r/com.facebook.bloks.facebook.loggedout.FbExperimentalLoggedOutBloksActivity' result='OK'",
+              "6: name=ae7a788 com.facebook.katana.x0r/com.facebook.bloks.facebook.loggedout.FbExperimentalLoggedOutBloksActivity, id=19100, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,271",
+              "7: name=3577ec5 ActivityRecordInputSink com.facebook.katana.x0r/com.facebook.bloks.facebook.loggedout.FbExperimentalLoggedOutBloksActivity, id=19095, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FO"
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 191,
+            "janky_frames": 6,
+            "janky_pct": 3.14,
+            "p50_ms": 6,
+            "p90_ms": 6,
+            "p95_ms": 7,
+            "p99_ms": 48
+          },
+          "meminfo": {
+            "total_pss_mb": 327.6
+          },
+          "ok": true
         }
-      ]
+      ],
+      "messenger_minichat_probe": {
+        "pkg": "com.facebook.orca.x0r",
+        "pid": "15544",
+        "ok": true,
+        "window_audit": {
+          "windows": [
+            "com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity"
+          ],
+          "resolver_triggered": false,
+          "input_window_samples": [
+            "displayId=0, name='ActivityRecord{ecc5ceb u0 com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity t1143}', dispatchingTimeout=5000ms",
+            "displayId=0, name='ba2accb com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity'",
+            "displayId=0, name='ba2accb com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity' result='OK'",
+            "6: name=ba2accb com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity, id=19246, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2712], globalScale=1, app",
+            "7: name=a52365 ActivityRecordInputSink com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity, id=19241, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, miuiFlags=0x0,"
+          ]
+        },
+        "gfxinfo": {
+          "total_frames": 201,
+          "janky_frames": 10,
+          "janky_pct": 4.98,
+          "p50_ms": 5,
+          "p90_ms": 5,
+          "p95_ms": 15,
+          "p99_ms": 73
+        },
+        "meminfo": {
+          "total_pss_mb": 304.4
+        }
+      }
     },
     {
       "serial": "127.0.0.1:16544",
@@ -107,81 +391,238 @@
       "results": [
         {
           "serial": "127.0.0.1:16544",
-          "key": "instagram_clone",
-          "pkg": "com.instagram.x0r",
-          "sha256": "87d5b8422b1ece1c",
-          "ok": true,
+          "key": "zalo_clone",
+          "pkg": "com.zing.zalo.clone",
+          "sha256": "d8be80557519510b",
           "install_rc": 0,
-          "install_s": 11.8,
+          "install_s": 13.4,
           "art_rc": 0,
           "art_out": "Success",
-          "note": "ARM64 Meta/Houdini native lib on x86_64 emulator; non-root install + ART DEX verify confirmed"
-        },
-        {
-          "serial": "127.0.0.1:16544",
-          "key": "discord_clone",
-          "pkg": "com.discord.x0r",
-          "sha256": "8b506ad91f657293",
-          "ok": true,
-          "install_rc": 0,
-          "install_s": 8.9,
-          "art_rc": 0,
-          "art_out": "Success",
-          "pid": "20688",
+          "fatals": [],
+          "pid": "27364",
+          "pid_after_theme_switch": "27364",
           "survived_os_theme_switch": true,
-          "fatals": []
-        },
-        {
-          "serial": "127.0.0.1:16544",
-          "key": "facebook_clone",
-          "pkg": "com.facebook.katana.x0r",
-          "sha256": "51f35e437410406a",
-          "ok": true,
-          "install_rc": 0,
-          "install_s": 12.4,
-          "art_rc": 0,
-          "art_out": "Success",
-          "note": "ARM64 Meta/Houdini native lib on x86_64 emulator; non-root install + ART DEX verify confirmed"
+          "launch_probe_s": 6.64,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{acf0099 u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original t164}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original"
+            ],
+            "resolver_triggered": false,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{acf0099 u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original t164}', dispatchingTimeout=25000ms",
+              "displayId=0, name='aaf4e9d com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original'",
+              "displayId=0, name='aaf4e9d com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original' result='OK'",
+              "3: name='aaf4e9d com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original', id=1309, displayId=0, portalToDisplayId=-1, paused=false, focusable=true, hasWallpaper=false, visible=true, alpha=1.00, flags=N"
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 18,
+            "janky_frames": 0,
+            "janky_pct": 0.0,
+            "p50_ms": 5,
+            "p90_ms": 150,
+            "p95_ms": 300,
+            "p99_ms": 300
+          },
+          "meminfo": {
+            "total_pss_mb": 214.9
+          },
+          "ok": true
         },
         {
           "serial": "127.0.0.1:16544",
           "key": "capcut_clone",
           "pkg": "com.lemon.lvoverseas.x0r",
-          "sha256": "030d8a3c6e6b0af8",
-          "ok": true,
+          "sha256": "6fc9191267d41f8e",
           "install_rc": 0,
-          "install_s": 20.4,
+          "install_s": 28.7,
           "art_rc": 0,
           "art_out": "Success",
-          "pid": "21384",
+          "fatals": [],
+          "pid": "28154",
+          "pid_after_theme_switch": "28154",
           "survived_os_theme_switch": true,
-          "fatals": []
+          "launch_probe_s": 6.82,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{776a58e u0 com.lemon.lvoverseas.x0r/com.vega.main.TransLynxActivity t165}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.lemon.lvoverseas.x0r/com.vega.main.LynxActivity",
+              "com.lemon.lvoverseas.x0r/com.vega.main.MainActivity"
+            ],
+            "resolver_triggered": false,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{776a58e u0 com.lemon.lvoverseas.x0r/com.vega.main.TransLynxActivity t165}', dispatchingTimeout=25000ms",
+              "displayId=0, name='88d29eb com.lemon.lvoverseas.x0r/com.vega.main.LynxActivity'",
+              "displayId=0, name='88d29eb com.lemon.lvoverseas.x0r/com.vega.main.LynxActivity' result='OK'",
+              "3: name='com.lemon.lvoverseas.x0r/com.vega.main.TransLynxActivity#0', id=1363, displayId=0, portalToDisplayId=-1, paused=false, focusable=false, hasWallpaper=false, visible=false, alpha=1.00, flags=NO",
+              "4: name='88d29eb com.lemon.lvoverseas.x0r/com.vega.main.LynxActivity', id=1353, displayId=0, portalToDisplayId=-1, paused=false, focusable=true, hasWallpaper=false, visible=true, alpha=1.00, flags=NOT",
+              "5: name='com.lemon.lvoverseas.x0r/com.vega.main.MainActivity#0', id=1345, displayId=0, portalToDisplayId=-1, paused=false, focusable=false, hasWallpaper=false, visible=false, alpha=1.00, flags=NOT_TOU"
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 9,
+            "janky_frames": 0,
+            "janky_pct": 0.0,
+            "p50_ms": 150,
+            "p90_ms": 2050,
+            "p95_ms": 2050,
+            "p99_ms": 2050
+          },
+          "meminfo": {},
+          "ok": true
         },
         {
           "serial": "127.0.0.1:16544",
-          "key": "zalo_clone",
-          "pkg": "com.zing.zalo.clone",
-          "sha256": "0fb0aa14f98fde38",
-          "ok": true,
+          "key": "discord_clone",
+          "pkg": "com.discord.x0r",
+          "sha256": "8caa2283ab702dfa",
           "install_rc": 0,
-          "install_s": 9.9,
+          "install_s": 14.9,
           "art_rc": 0,
           "art_out": "Success",
-          "pid": "21910",
+          "fatals": [],
+          "pid": "28745",
+          "pid_after_theme_switch": "28745",
           "survived_os_theme_switch": true,
-          "fatals": []
+          "launch_probe_s": 6.52,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{d22b903 u0 com.discord.x0r/com.discord.main.MainDefault t166}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.discord.x0r/com.discord.main.MainDefault"
+            ],
+            "resolver_triggered": false,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{d22b903 u0 com.discord.x0r/com.discord.main.MainDefault t166}', dispatchingTimeout=25000ms",
+              "displayId=0, name='b9cbd36 com.discord.x0r/com.discord.main.MainDefault'",
+              "displayId=0, name='b9cbd36 com.discord.x0r/com.discord.main.MainDefault' result='OK'",
+              "3: name='b9cbd36 com.discord.x0r/com.discord.main.MainDefault', id=1433, displayId=0, portalToDisplayId=-1, paused=false, focusable=true, hasWallpaper=false, visible=true, alpha=1.00, flags=NOT_TOUCH_"
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 32,
+            "janky_frames": 0,
+            "janky_pct": 0.0,
+            "p50_ms": 8,
+            "p90_ms": 48,
+            "p95_ms": 250,
+            "p99_ms": 250
+          },
+          "meminfo": {
+            "total_pss_mb": 368.3
+          },
+          "ok": true
         },
         {
           "serial": "127.0.0.1:16544",
-          "key": "messenger_clone",
-          "pkg": "com.facebook.orca.x0r",
-          "sha256": "097803f00c84ee97",
-          "ok": true,
+          "key": "photos_clone",
+          "pkg": "com.google.android.apps.photos.x0r",
+          "sha256": "97db718816281da7",
           "install_rc": 0,
-          "install_s": 9.8,
+          "install_s": 17.7,
           "art_rc": 0,
           "art_out": "Success",
-          "note": "ARM64 Meta/Houdini native lib on x86_64 emulator; non-root install + ART DEX verify confirmed"
+          "fatals": [],
+          "pid": "29114",
+          "pid_after_theme_switch": "29114",
+          "survived_os_theme_switch": true,
+          "launch_probe_s": 6.8,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{5c953a3 u0 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity t167}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity",
+              "com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity",
+              "com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity",
+              "com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity"
+            ],
+            "resolver_triggered": false,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{5c953a3 u0 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity t167}', dispatchingTimeout=25000ms",
+              "displayId=0, name='762f312 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity'",
+              "displayId=0, name='762f312 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity' result='OK'",
+              "3: name='762f312 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity', id=1469, displayId=0, portalToDisplayId=-1, paused=false, focusable=true, hasWallpaper=false, vis",
+              "4: name='92fc147 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity', id=1468, displayId=0, portalToDisplayId=-1, paused=false, focusable=false, hasWallpaper=false, vi",
+              "5: name='2bee81 com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity', id=1459, displayId=0, portalToDisplayId=-1, paused=false, focusable=false, hasWallpaper=false, vis",
+              "6: name='19919eb com.google.android.apps.photos.x0r/com.google.android.apps.photos.home.HomeActivity', id=1453, displayId=0, portalToDisplayId=-1, paused=false, focusable=true, hasWallpaper=false, vis"
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 40,
+            "janky_frames": 0,
+            "janky_pct": 0.0,
+            "p50_ms": 26,
+            "p90_ms": 150,
+            "p95_ms": 350,
+            "p99_ms": 400
+          },
+          "meminfo": {
+            "total_pss_mb": 215.5
+          },
+          "ok": true
+        },
+        {
+          "serial": "127.0.0.1:16544",
+          "key": "tinder_clone",
+          "pkg": "com.tinder.x0r",
+          "sha256": "2fc0eb4a135141da",
+          "install_rc": 0,
+          "install_s": 17.2,
+          "art_rc": 0,
+          "art_out": "Success",
+          "fatals": [],
+          "pid": "29591",
+          "pid_after_theme_switch": "29591",
+          "survived_os_theme_switch": true,
+          "launch_probe_s": 7.13,
+          "resumed_activity": [
+            "topResumedActivity=ActivityRecord{a4f423e u0 com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity t168}"
+          ],
+          "window_audit": {
+            "windows": [
+              "com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity"
+            ],
+            "resolver_triggered": false,
+            "input_window_samples": [
+              "displayId=0, name='ActivityRecord{a4f423e u0 com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity t168}', dispatchingTimeout=25000ms",
+              "displayId=0, name='19e12a2 com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity'",
+              "displayId=0, name='19e12a2 com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity' result='OK'",
+              "3: name='19e12a2 com.tinder.x0r/com.tinder.feature.auth.internal.activity.AuthStartActivity', id=1550, displayId=0, portalToDisplayId=-1, paused=false, focusable=true, hasWallpaper=false, visible=true"
+            ]
+          },
+          "gfxinfo": {
+            "total_frames": 5,
+            "janky_frames": 0,
+            "janky_pct": 0.0,
+            "p50_ms": 101,
+            "p90_ms": 500,
+            "p95_ms": 500,
+            "p99_ms": 500
+          },
+          "meminfo": {
+            "total_pss_mb": 188.1
+          },
+          "ok": true
+        },
+        {
+          "serial": "127.0.0.1:16544",
+          "key": "facebook_clone",
+          "pkg": "com.facebook.katana.x0r",
+          "sha256": "d954711430d13696",
+          "install_rc": 0,
+          "install_s": 39.1,
+          "art_rc": 0,
+          "art_out": "Success",
+          "fatals": [],
+          "note": "ARM64 Meta/Houdini native lib on x86_64 emulator; non-root install + ART DEX verify confirmed",
+          "ok": true
         }
       ]
     }

@@ -93,6 +93,14 @@ class CapCutExtensionSyncTest {
         val javaEnum = File(root, "extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutPatchFeature.java").readText()
         val enumIds = Regex(""""([a-z0-9_]+)",\s*Section\.""").findAll(javaEnum).map { it.groupValues[1] }.toSet()
         assertEquals(CapCutFeatureId.ALL.toSet(), enumIds, "CapCutFeatureId.ALL must match CapCutPatchFeature 1-to-1")
+
+        // Regression guard: side-by-side clone must rename oldPkg: process suffixes, multi-entry targetProcesses, android:process, schemes, cct hosts, and pkg actions
+        val coexistKt = File(root, "patches/src/main/kotlin/app/zaxor/patches/capcut/system/CapCutSystemAndCoexistPatches.kt").readText()
+        assertTrue(coexistKt.contains("\$oldPkg:"), "CapCut clone must rename targetProcesses suffixes like com.lemon.lvoverseas:smp")
+        assertTrue(coexistKt.contains("targetProcs.split(',')"), "CapCut clone must split comma-separated android:targetProcesses lists")
+        assertTrue(coexistKt.contains("\"android:process\""), "CapCut clone must rename package-qualified android:process")
+        assertTrue(coexistKt.contains("android:scheme"), "CapCut clone must rename package-owned URI schemes")
+        assertTrue(coexistKt.contains("cct.\$oldPkg"), "CapCut clone must rename cct.<oldPkg> hosts")
     }
 
     @Test

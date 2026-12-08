@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "generated_at": "2026-12-08T17:48:39Z",
+  "wave": "Wave S",
+  "total_live_patches": 1576,
+  "total_apps": 15,
+  "extension_modules_verified": 16,
+  "animalsniffer_api26_violations": 0,
+  "wave_s_built_and_verified_apks": [
+    {
+      "key": "zalo_clone",
+      "pkg": "com.zing.zalo",
+      "clone_pkg": "com.zing.zalo.clone",
+      "selected_patches": 130,
+      "total_pkg_patches": 132,
+      "apksigner_rc": 0,
+      "dex_ok": "8/8",
+      "forbidden_added_perms": [],
+      "sha256": "AE8194AF8A744B0D8DC45861D109DA91108C12D092A6E6E5883A4AB6935CB7E2",
+      "special_checks": {
+        "zalo_quickcomment": {
+          "quickcomment_r6_found": true,
+          "has_rememberCommentRoot": true,
+          "has_attachPending": true,
+          "has_old_2arg_attach": false,
+          "r6_excerpt": [
+            "registers     : 16",
+            "ins           : 2",
+            "2909f8: 7100 070a 0000                         |0000: invoke-static {}, Lapp/zaxor/extension/zalo/buglog/Hits;.wallCommentGooglePhotosPicker:()V // method@0a07",
+            "2909fe: 7702 bc0f 0e00                         |0003: invoke-static/range {v14, v15}, Lapp/zaxor/extension/zalo/social/WallCommentPhotoPicker;.rememberCommentRoot:(Ljava/lang/Object;Landroid/widget/LinearLayout;)V // method@0fbc",
+            "2912b4: 7100 ab0f 0000                         |045e: invoke-static {}, Lapp/zaxor/extension/zalo/social/WallCommentPhotoPicker;.attachPending:()V // method@0fab",
+            "2912ba: 0e00                                   |0461: return-void"
+          ]
+        }
+      }
+    },
+    {
+      "key": "capcut_clone",
+      "pkg": "com.lemon.lvoverseas",
+      "clone_pkg": "com.lemon.lvoverseas.x0r",
+      "selected_patches": 44,
+      "total_pkg_patches": 44,
+      "apksigner_rc": 0,
+      "dex_ok": "50/50",
+      "forbidden_added_perms": [],
+      "sha256": "6FC9191267D41F8E790F5FFA34E6E701E3BE22CC1A7E4F1F1DA69664B19AF1F8",
+      "special_checks": {
+        "capcut_manifest": {
+          "stale_old_pkg_manifest_refs": 0,
+          "stale_samples": []
+        }
+      }
+    },
+    {
+      "key": "discord_clone",
+      "pkg": "com.discord",
+      "clone_pkg": "com.discord.x0r",
+      "selected_patches": 200,
+      "total_pkg_patches": 200,
+      "apksigner_rc": 0,
+      "dex_ok": "5/5",
+      "forbidden_added_perms": [],
+      "sha256": "215E92C6DA011770895D1697D246272CC149D25AE89EEA77C008FC142918188F",
+      "special_checks": {
+        "discord_hbc": {
+          "hbc_magic_ok": true,
+          "hbc_version": 98,
+          "hbc_sha1_ok": true,
+          "hbc_size": 47833144,
+          "mute_keywords_present": false,
+          "build_json_features": 0
+        }
+      }
+    },
+    {
+      "key": "photos_clone",
+      "pkg": "com.google.android.apps.photos",
+      "clone_pkg": "com.google.android.apps.photos.x0r",
+      "selected_patches": 25,
+      "total_pkg_patches": 40,
+      "apksigner_rc": 0,
+      "dex_ok": "11/11",
+      "forbidden_added_perms": [],
+      "sha256": "24BAA246840F8EF85D189FE14A0FADE8AD8AE6BBBADB7A22394A3D39AD128514",
+      "special_checks": {
+        "photos_markers": {
+          "PhotosTimelineSqlRewriter": true,
+          "rewriteTimelineSql": true
+        }
+      }
+    },
+    {
+      "key": "tinder_clone",
+      "pkg": "com.tinder",
+      "clone_pkg": "com.tinder.x0r",
+      "selected_patches": 36,
+      "total_pkg_patches": 40,
+      "apksigner_rc": 0,
+      "dex_ok": "11/11",
+      "forbidden_added_perms": [],
+      "sha256": "2359C56238C6216CFFF1F742C2AC6E8AD6BD752619D8597F08288549BCB75FBD",
+      "special_checks": {
+        "tinder_markers": {
+          "isAuthUrl": true,
+          "Login Compatibility (Non-Root)": true
+        }
+      }
+    },
+    {
+      "key": "facebook_clone",
+      "pkg": "com.facebook.katana",
+      "clone_pkg": "com.facebook.katana.x0r",
+      "selected_patches": 152,
+      "total_pkg_patches": 152,
+      "apksigner_rc": 0,
+      "dex_ok": "37/37",
+      "forbidden_added_perms": [],
+      "sha256": "E148B58CFA22E1F78809C4DACC239DE03D943B2E42E8ABE1A127F5782E45DFFD",
+      "special_checks": {
+        "facebook_markers": {
+          "FacebookTrustedSelf": true,
+          "isTrustedSelfInternalLink": false
+        }
+      }
+    }
+  ]
+}

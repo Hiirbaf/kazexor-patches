@@ -1138,6 +1138,14 @@ public final class TinderSettingsDialog extends Dialog {
         sb.append("Applied patches: ").append(TinderSettings.getAppliedCount()).append('\n');
         sb.append("Active features: ").append(TinderSettings.getActiveFeatureCount()).append('\n');
         sb.append("Safe Mode: ").append(TinderLogger.isSafeModeActive()).append('\n');
+        sb.append("\n--- ").append(TinderI18n.t("Login Compatibility (Non-Root)", "Hướng dẫn Đăng nhập (Không Root)")).append(" ---\n");
+        sb.append(TinderI18n.t(
+                "• Use Phone Number (SMS OTP) or Email OTP/Magic Link to sign in on non-root re-signed builds.\n"
+                        + "• Google Sign-In is certificate-bound by Play Services and rejects re-signed APKs without root.\n"
+                        + "• OAuth/OTP callback URLs are automatically excluded from link sanitization.\n",
+                "• Hãy dùng Số điện thoại (SMS OTP) hoặc Email OTP/Magic Link để đăng nhập trên bản ký lại không root.\n"
+                        + "• Đăng nhập Google bị Google Play Services khóa chặt theo chứng chỉ chữ ký gốc nên sẽ từ chối bản đã vá.\n"
+                        + "• Mọi đường dẫn OAuth/OTP được tự động bảo vệ khỏi bộ lọc làm sạch liên kết.\n"));
         sb.append("\n--- Hook Hits ---\n");
         Map<String, Integer> hits = TinderHooks.snapshotHitCounts();
         if (hits.isEmpty()) {

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T11:23:00Z",
+  "generated_at": "2026-12-08T17:48:39Z",
   "supported_android_range": "Android 7.0 (API 24) - Android 18 Beta 1 (API 38)",
   "animalsniffer_target_api": 26,
   "animalsniffer_violations": 0,
@@ -26,20 +26,81 @@
     }
   ],
   "api_levels": [
-    {"android": "7.0", "api": 24, "status": "STATICALLY_SDK_JUNIT_VERIFIED"},
-    {"android": "7.1", "api": 25, "status": "STATICALLY_SDK_JUNIT_VERIFIED"},
-    {"android": "8.0", "api": 26, "status": "ANIMALSNIFFER_JUNIT_VERIFIED"},
-    {"android": "8.1", "api": 27, "status": "ANIMALSNIFFER_JUNIT_VERIFIED"},
-    {"android": "9", "api": 28, "status": "STATICALLY_JUNIT_VERIFIED"},
-    {"android": "10", "api": 29, "status": "STATICALLY_JUNIT_VERIFIED"},
-    {"android": "11", "api": 30, "status": "STATICALLY_JUNIT_VERIFIED"},
-    {"android": "12", "api": 31, "status": "STATICALLY_JUNIT_VERIFIED"},
-    {"android": "12L", "api": 32, "status": "VERIFIED_GENUINE_NON_ROOT_EMULATOR"},
-    {"android": "13", "api": 33, "status": "STATICALLY_GATE_JUNIT_VERIFIED"},
-    {"android": "14", "api": 34, "status": "STATICALLY_GATE_JUNIT_VERIFIED"},
-    {"android": "15", "api": 35, "status": "VERIFIED_PHYSICAL_ARM64_HARDWARE"},
-    {"android": "16", "api": 36, "status": "STATICALLY_SDK_JUNIT_VERIFIED"},
-    {"android": "17", "api": 37, "status": "STATICALLY_SDK_JUNIT_VERIFIED"},
-    {"android": "18 Beta 1", "api": 38, "status": "STATICALLY_SDK_JUNIT_VERIFIED"}
-  ]
+    {
+      "android": "7.0",
+      "api": 24,
+      "status": "STATICALLY_SDK_JUNIT_VERIFIED"
+    },
+    {
+      "android": "7.1",
+      "api": 25,
+      "status": "STATICALLY_SDK_JUNIT_VERIFIED"
+    },
+    {
+      "android": "8.0",
+      "api": 26,
+      "status": "ANIMALSNIFFER_JUNIT_VERIFIED"
+    },
+    {
+      "android": "8.1",
+      "api": 27,
+      "status": "ANIMALSNIFFER_JUNIT_VERIFIED"
+    },
+    {
+      "android": "9",
+      "api": 28,
+      "status": "STATICALLY_JUNIT_VERIFIED"
+    },
+    {
+      "android": "10",
+      "api": 29,
+      "status": "STATICALLY_JUNIT_VERIFIED"
+    },
+    {
+      "android": "11",
+      "api": 30,
+      "status": "STATICALLY_JUNIT_VERIFIED"
+    },
+    {
+      "android": "12",
+      "api": 31,
+      "status": "STATICALLY_JUNIT_VERIFIED"
+    },
+    {
+      "android": "12L",
+      "api": 32,
+      "status": "VERIFIED_GENUINE_NON_ROOT_EMULATOR"
+    },
+    {
+      "android": "13",
+      "api": 33,
+      "status": "STATICALLY_GATE_JUNIT_VERIFIED"
+    },
+    {
+      "android": "14",
+      "api": 34,
+      "status": "STATICALLY_GATE_JUNIT_VERIFIED"
+    },
+    {
+      "android": "15",
+      "api": 35,
+      "status": "VERIFIED_PHYSICAL_ARM64_HARDWARE"
+    },
+    {
+      "android": "16",
+      "api": 36,
+      "status": "STATICALLY_SDK_JUNIT_VERIFIED"
+    },
+    {
+      "android": "17",
+      "api": 37,
+      "status": "STATICALLY_SDK_JUNIT_VERIFIED"
+    },
+    {
+      "android": "18 Beta 1",
+      "api": 38,
+      "status": "STATICALLY_SDK_JUNIT_VERIFIED"
+    }
+  ],
+  "latest_verified_wave": "Wave S"
 }

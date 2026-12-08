@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "generated_at": "2026-12-08T17:48:39Z",
+  "wave": "Wave S",
+  "measurements": [
+    {
+      "device": "49d8c506",
+      "device_model": "22081212G",
+      "android": "Android 15 (API 35)",
+      "is_non_root": false,
+      "key": "zalo_clone",
+      "pkg": "com.zing.zalo.clone",
+      "install_s": 11.6,
+      "launch_probe_s": 6.55,
+      "gfxinfo": {
+        "total_frames": 570,
+        "janky_frames": 14,
+        "janky_pct": 2.46,
+        "p50_ms": 7,
+        "p90_ms": 9,
+        "p95_ms": 10,
+        "p99_ms": 34
+      },
+      "meminfo": {
+        "total_pss_mb": 271.3
+      },
+      "dex2oat_verifier_clean": true,
+      "ok": true
+    },
+    {
+      "device": "49d8c506",
+      "device_model": "22081212G",
+      "android": "Android 15 (API 35)",
+      "is_non_root": false,
+      "key": "capcut_clone",
+      "pkg": "com.lemon.lvoverseas.x0r",
+      "install_s": 34.6,
+      "launch_probe_s": 6.55,
+      "gfxinfo": {
+        "total_frames": 96,
+        "janky_frames": 19,
+        "janky_pct": 19.79,
+        "p50_ms": 6,
+        "p90_ms": 32,
+        "p95_ms": 89,
+        "p99_ms": 200
+      },
+      "meminfo": {
+        "total_pss_mb": 673.5
+      },
+      "dex2oat_verifier_clean": true,
+      "ok": true
+    },
+    {
+      "device": "49d8c506",
+      "device_model": "22081212G",
+      "android": "Android 15 (API 35)",
+      "is_non_root": false,
+      "key": "discord_clone",
+      "pkg": "com.discord.x0r",
+      "install_s": 11.6,
+      "launch_probe_s": 6.91,
+      "gfxinfo": {
+        "total_frames": 72,
+        "janky_frames": 6,
+        "janky_pct": 8.33,
+        "p50_ms": 7,
+        "p90_ms": 14,
+        "p95_ms": 23,
+        "p99_ms": 89
+      },
+      "meminfo": {
+        "total_pss_mb": 332.9
+      },
+      "dex2oat_verifier_clean": true,
+      "ok": true
+    },
+    {
+      "device": "49d8c506",
+      "device_model": "22081212G",
+      "android": "Android 15 (API 35)",
+      "is_non_root": false,
+      "key": "photos_clone",
+      "pkg": "com.google.android.apps.photos.x0r",
+      "install_s": 16.1,
+      "launch_probe_s": 6.54,
+      "gfxinfo": {
+        "total_frames": 109,
+        "janky_frames": 17,
+        "janky_pct": 15.6,
+        "p50_ms": 6,
+        "p90_ms": 36,
+        "p95_ms": 44,
+        "p99_ms": 89
+      },
+      "meminfo": {
+        "total_pss_mb": 313.5
+      },
+      "dex2oat_verifier_clean": true,
+      "ok": true
+    },
+    {
+      "device": "49d8c506",
+      "device_model": "22081212G",
+      "android": "Android 15 (API 35)",
+      "is_non_root": false,
+      "key": "tinder_clone",
+      "pkg": "com.tinder.x0r",
+      "install_s": 9.7,
+      "launch_probe_s": 6.73,
+      "gfxinfo": {
+        "total_frames": 14,
+        "janky_frames": 4,
+        "janky_pct": 28.57,
+        "p50_ms": 6,
+        "p90_ms": 34,
+        "p95_ms": 85,
+        "p99_ms": 85
+      },
+      "meminfo": {
+        "total_pss_mb": 216.1
+      },
+      "dex2oat_verifier_clean": true,
+      "ok": true
+    },
+    {
+      "device": "49d8c506",
+      "device_model": "22081212G",
+      "android": "Android 15 (API 35)",
+      "is_non_root": false,
+      "key": "facebook_clone",
+      "pkg": "com.facebook.katana.x0r",
+      "install_s": 23.3,
+      "launch_probe_s": 7.81,
+      "gfxinfo": {
+        "total_frames": 191,
+        "janky_frames": 6,
+        "janky_pct": 3.14,
+        "p50_ms": 6,
+        "p90_ms": 6,
+        "p95_ms": 7,
+        "p99_ms": 48
+      },
+      "meminfo": {
+        "total_pss_mb": 327.6
+      },
+      "dex2oat_verifier_clean": true,
+      "ok": true
+    },
+    {
+      "device": "49d8c506",
+      "device_model": "22081212G",
+      "android": "Android 15 (API 35)",
+      "is_non_root": false,
+      "key": "messenger_clone",
+      "pkg": "com.facebook.orca.x0r",
+      "gfxinfo": {
+        "total_frames": 201,
+        "janky_frames": 10,
+        "janky_pct": 4.98,
+        "p50_ms": 5,
+        "p90_ms": 5,
+        "p95_ms": 15,
+        "p99_ms": 73
+      },
+      "meminfo": {
+        "total_pss_mb": 304.4
+      },
+      "ok": true
+    },
+    {
+      "device": "127.0.0.1:16544",
+      "device_model": "ASUS_AI2205_A",
+      "android": "Android 12 (API 32)",
+      "is_non_root": true,
+      "key": "zalo_clone",
+      "pkg": "com.zing.zalo.clone",
+      "install_s": 13.4,
+      "launch_probe_s": 6.64,
+      "gfxinfo": {
+        "total_frames": 18,
+        "janky_frames": 0,
+        "janky_pct": 0.0,
+        "p50_ms": 5,
+        "p90_ms": 150,
+        "p95_ms": 300,
+        "p99_ms": 300
+      },
+      "meminfo": {
+        "total_pss_mb": 214.9
+      },
+      "dex2oat_verifier_clean": null,
+      "ok": true
+    },
+    {
+      "device": "127.0.0.1:16544",
+      "device_model": "ASUS_AI2205_A",
+      "android": "Android 12 (API 32)",
+      "is_non_root": true,
+      "key": "capcut_clone",
+      "pkg": "com.lemon.lvoverseas.x0r",
+      "install_s": 28.7,
+      "launch_probe_s": 6.82,
+      "gfxinfo": {
+        "total_frames": 9,
+        "janky_frames": 0,
+        "janky_pct": 0.0,
+        "p50_ms": 150,
+        "p90_ms": 2050,
+        "p95_ms": 2050,
+        "p99_ms": 2050
+      },
+      "meminfo": {},
+      "dex2oat_verifier_clean": null,
+      "ok": true
+    },
+    {
+      "device": "127.0.0.1:16544",
+      "device_model": "ASUS_AI2205_A",
+      "android": "Android 12 (API 32)",
+      "is_non_root": true,
+      "key": "discord_clone",
+      "pkg": "com.discord.x0r",
+      "install_s": 14.9,
+      "launch_probe_s": 6.52,
+      "gfxinfo": {
+        "total_frames": 32,
+        "janky_frames": 0,
+        "janky_pct": 0.0,
+        "p50_ms": 8,
+        "p90_ms": 48,
+        "p95_ms": 250,
+        "p99_ms": 250
+      },
+      "meminfo": {
+        "total_pss_mb": 368.3
+      },
+      "dex2oat_verifier_clean": null,
+      "ok": true
+    },
+    {
+      "device": "127.0.0.1:16544",
+      "device_model": "ASUS_AI2205_A",
+      "android": "Android 12 (API 32)",
+      "is_non_root": true,
+      "key": "photos_clone",
+      "pkg": "com.google.android.apps.photos.x0r",
+      "install_s": 17.7,
+      "launch_probe_s": 6.8,
+      "gfxinfo": {
+        "total_frames": 40,
+        "janky_frames": 0,
+        "janky_pct": 0.0,
+        "p50_ms": 26,
+        "p90_ms": 150,
+        "p95_ms": 350,
+        "p99_ms": 400
+      },
+      "meminfo": {
+        "total_pss_mb": 215.5
+      },
+      "dex2oat_verifier_clean": null,
+      "ok": true
+    },
+    {
+      "device": "127.0.0.1:16544",
+      "device_model": "ASUS_AI2205_A",
+      "android": "Android 12 (API 32)",
+      "is_non_root": true,
+      "key": "tinder_clone",
+      "pkg": "com.tinder.x0r",
+      "install_s": 17.2,
+      "launch_probe_s": 7.13,
+      "gfxinfo": {
+        "total_frames": 5,
+        "janky_frames": 0,
+        "janky_pct": 0.0,
+        "p50_ms": 101,
+        "p90_ms": 500,
+        "p95_ms": 500,
+        "p99_ms": 500
+      },
+      "meminfo": {
+        "total_pss_mb": 188.1
+      },
+      "dex2oat_verifier_clean": null,
+      "ok": true
+    },
+    {
+      "device": "127.0.0.1:16544",
+      "device_model": "ASUS_AI2205_A",
+      "android": "Android 12 (API 32)",
+      "is_non_root": true,
+      "key": "facebook_clone",
+      "pkg": "com.facebook.katana.x0r",
+      "install_s": 39.1,
+      "launch_probe_s": null,
+      "gfxinfo": {},
+      "meminfo": {},
+      "dex2oat_verifier_clean": null,
+      "ok": true
+    }
+  ]
+}

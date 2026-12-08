@@ -95,6 +95,25 @@ class ZaloExtensionSyncTest {
         assertTrue(seenMask2.size >= 20, "Expected >= 20 FEATURE2_* bitmask constants, found ${seenMask2.size}")
     }
 
+    @Test
+    fun `WallCommentGooglePhotosPatch never passes clobbered p0 or p1 at RETURN_VOID`() {
+        val repoRoot = checkNotNull(locateRepoRoot())
+        val patchFile = File(repoRoot, "patches/src/main/kotlin/app/zaxor/patches/zalo/WallCommentGooglePhotosPatch.kt")
+        val src = patchFile.readText()
+        assertTrue(
+            src.contains("->rememberCommentRoot("),
+            "WallCommentGooglePhotosPatch must capture (p0, p1) at entry via rememberCommentRoot",
+        )
+        assertTrue(
+            src.contains("invoke-static {}, \$WALL_COMMENT_PHOTO_PICKER->attachPending()V"),
+            "WallCommentGooglePhotosPatch must invoke 0-arg attachPending() at RETURN_VOID to prevent D8 p0/p1 VerifyError (Issue #22)",
+        )
+        assertFalse(
+            src.contains("attachToQuickCommentView("),
+            "WallCommentGooglePhotosPatch must not call attachToQuickCommentView(p0, p1) directly at RETURN_VOID",
+        )
+    }
+
     private fun locateRepoRoot(): File? {
         var dir: File? = File(System.getProperty("user.dir")).absoluteFile
         while (dir != null) {

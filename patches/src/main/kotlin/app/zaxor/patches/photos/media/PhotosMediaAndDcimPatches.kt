@@ -3,6 +3,8 @@
 
 package app.zaxor.patches.photos.media
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
@@ -30,8 +32,12 @@ import app.zaxor.patches.photos.shared.photosMutable
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction51l
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val LEGACY_200MB_BYTES = 209_715_200L
 private const val RAISED_10GB_BYTES = 10_737_418_240L
@@ -326,6 +332,74 @@ val photosTimelineFolderFilterPatch = patch(
                 """.trimIndent(),
                 ExternalLabel("zaxor_photos_allow_timeline_folder", orig),
             )
+        }
+
+        // Google Photos v8.3 SQL timeline query rewriter hook at the final assembled SQLiteDatabase boundary
+        // (zero extra locals, branch-label-safe, overload-preserving, fail-fast on 0 matches).
+        val rawQueryTargets = setOf(
+            "Landroid/database/sqlite/SQLiteDatabase;->rawQuery(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "Landroid/database/sqlite/SQLiteDatabase;->rawQuery(Ljava/lang/String;[Ljava/lang/String;Landroid/os/CancellationSignal;)Landroid/database/Cursor;",
+            "Landroid/database/sqlite/SQLiteDatabase;->rawQueryWithFactory(Landroid/database/sqlite/SQLiteDatabase\$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+            "Landroid/database/sqlite/SQLiteDatabase;->rawQueryWithFactory(Landroid/database/sqlite/SQLiteDatabase\$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Landroid/os/CancellationSignal;)Landroid/database/Cursor;",
+        )
+        val sqlCallClassTypes = mutableListOf<String>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Landroidx/")) return@classDefForEach
+            val hasCall = cls.methods.any { m ->
+                m.implementation?.instructions?.any { insn ->
+                    (insn.opcode == Opcode.INVOKE_VIRTUAL || insn.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                        ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.toString() in rawQueryTargets
+                } == true
+            }
+            if (hasCall) sqlCallClassTypes += cls.type
+        }
+        var sqlHooked = 0
+        for (clsType in sqlCallClassTypes) {
+            val mutCls = mutableClassDefBy(clsType)
+            for (mut in mutCls.methods) {
+                val insns = mut.implementation?.instructions?.toList() ?: continue
+                for (idx in insns.indices.reversed()) {
+                    val insn = insns[idx]
+                    if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
+                    val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                    val sig = ref.toString()
+                    if (sig !in rawQueryTargets) continue
+                    val sqlArgOffset = if (ref.name == "rawQueryWithFactory") 2 else 1
+                    val argsList: List<Int>
+                    val origInvoke: String
+                    if (insn.opcode == Opcode.INVOKE_VIRTUAL && insn is FiveRegisterInstruction) {
+                        argsList = listOf(insn.registerC, insn.registerD, insn.registerE, insn.registerF, insn.registerG)
+                            .take(insn.registerCount)
+                        origInvoke = "invoke-virtual { ${argsList.joinToString(", ") { "v$it" }} }, $sig"
+                    } else if (insn.opcode == Opcode.INVOKE_VIRTUAL_RANGE && insn is RegisterRangeInstruction) {
+                        argsList = (insn.startRegister until insn.startRegister + insn.registerCount).toList()
+                        origInvoke = "invoke-virtual/range { v${insn.startRegister} .. v${insn.startRegister + insn.registerCount - 1} }, $sig"
+                    } else {
+                        continue
+                    }
+                    if (sqlArgOffset >= argsList.size) continue
+                    val sqlReg = argsList[sqlArgOffset]
+                    if (sqlReg > 255) continue
+                    // Skip if sqlReg aliases any other argument register in the same call
+                    if (argsList.withIndex().any { (i, r) -> i != sqlArgOffset && r == sqlReg }) continue
+
+                    mut.replaceInstruction(
+                        idx,
+                        "invoke-static/range { v$sqlReg .. v$sqlReg }, $HOOKS_CLASS->rewriteTimelineSql(Ljava/lang/String;)Ljava/lang/String;",
+                    )
+                    mut.addInstructions(
+                        idx + 1,
+                        """
+                            move-result-object v$sqlReg
+                            $origInvoke
+                        """.trimIndent(),
+                    )
+                    sqlHooked++
+                }
+            }
+        }
+        if (sqlHooked == 0) {
+            throw PatchException("Photos: Could not locate any SQLiteDatabase rawQuery/rawQueryWithFactory call site for timeline SQL rewriter.")
         }
     }
 }

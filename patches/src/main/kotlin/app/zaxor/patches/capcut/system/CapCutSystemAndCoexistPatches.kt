@@ -269,7 +269,7 @@ private val capcutClonePkgOption = stringOption(
     description = "Target Android package ID so CapCut X0R installs side-by-side next to stock CapCut.",
     required = true,
 ) {
-    it != null && PKG_REGEX.matches(it) &&
+    it != null && it.length <= 150 && PKG_REGEX.matches(it) &&
         !it.startsWith("android.") &&
         !it.startsWith("com.android.") &&
         !it.startsWith("com.google.android.")
@@ -319,6 +319,7 @@ val capcutChangePackageNamePatch = patch(
             fun renamed(value: String): String = when {
                 value == oldPkg -> newPkg
                 value.startsWith("$oldPkg.") -> newPkg + value.removePrefix(oldPkg)
+                value.startsWith("$oldPkg:") -> newPkg + value.removePrefix(oldPkg)
                 else -> value
             }
 
@@ -403,20 +404,50 @@ val capcutChangePackageNamePatch = patch(
                 "android:name", "android:permission", "android:permissionGroup",
                 "android:readPermission", "android:writePermission",
             )
-            val pkgAttrs = listOf("android:taskAffinity", "android:targetPackage", "android:targetProcesses")
+            val pkgAttrs = listOf("android:taskAffinity", "android:targetPackage", "android:process")
             val allEls = manifest.getElementsByTagName("*")
             for (i in 0 until allEls.length) {
                 val el = allEls.item(i) as? Element ?: continue
                 for (attr in permAttrs) {
                     val v = el.getAttribute(attr)
-                    if (v in declaredPerms || (el.tagName == "uses-permission" && attr == "android:name" && v.startsWith("$oldPkg."))) {
+                    val isUsesPerm = (el.tagName == "uses-permission" || el.tagName == "uses-permission-sdk-23") && attr == "android:name"
+                    if (v in declaredPerms || (isUsesPerm && v.startsWith("$oldPkg."))) {
                         el.setAttribute(attr, renamedAuthority(v))
                     }
                 }
                 for (attr in pkgAttrs) {
                     val v = el.getAttribute(attr)
-                    if (v == oldPkg || v.startsWith("$oldPkg.")) {
+                    if (v == oldPkg || v.startsWith("$oldPkg.") || v.startsWith("$oldPkg:")) {
                         el.setAttribute(attr, renamed(v))
+                    }
+                }
+                val targetProcs = el.getAttribute("android:targetProcesses")
+                if (targetProcs.isNotEmpty() && targetProcs.contains(oldPkg)) {
+                    val rewrittenProcs = targetProcs.split(',').joinToString(",") { tok -> renamed(tok.trim()) }
+                    if (rewrittenProcs != targetProcs) {
+                        el.setAttribute("android:targetProcesses", rewrittenProcs)
+                    }
+                }
+                if (el.tagName == "action") {
+                    val act = el.getAttribute("android:name")
+                    if (act.startsWith("$oldPkg.")) {
+                        el.setAttribute("android:name", renamed(act))
+                    }
+                }
+                if (el.tagName == "category") {
+                    val cat = el.getAttribute("android:name")
+                    if (cat == oldPkg || cat.startsWith("$oldPkg.")) {
+                        el.setAttribute("android:name", renamed(cat))
+                    }
+                }
+                if (el.tagName == "data") {
+                    val scheme = el.getAttribute("android:scheme")
+                    if (scheme == oldPkg) {
+                        el.setAttribute("android:scheme", newPkg)
+                    }
+                    val host = el.getAttribute("android:host")
+                    if (host == "cct.$oldPkg") {
+                        el.setAttribute("android:host", "cct.$newPkg")
                     }
                 }
             }

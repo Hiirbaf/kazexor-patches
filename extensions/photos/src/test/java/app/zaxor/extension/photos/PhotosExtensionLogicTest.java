@@ -266,6 +266,66 @@ public class PhotosExtensionLogicTest {
     }
 
     @Test
+    public void testTimelineSqlRewriterV83Hardening() {
+        // 1. Folder, item, memory, and upload-queue queries must NEVER be rewritten
+        String folderSql = "SELECT * FROM media JOIN local_media ON media.dedup_key = local_media.dedup_key WHERE local_media.bucket_id = 12345";
+        assertTrue(PhotosTimelineSqlRewriter.isFolderQuery(folderSql));
+        assertEquals(folderSql, PhotosTimelineSqlRewriter.rewriteTimelineSqlQuery(folderSql, java.util.Collections.singleton("999")));
+        assertTrue(PhotosTimelineSqlRewriter.isFolderQuery("SELECT * FROM memories WHERE state = 0"));
+        assertTrue(PhotosTimelineSqlRewriter.isFolderQuery("SELECT * FROM edits WHERE status = 1"));
+
+        // 2. Google Photos v8.3 qualified media.owner_package_name IN(...) neutralized while NOT owner_package_name IN(...) stays intact
+        String v83Timeline = "SELECT * FROM media WHERE media.is_deleted = 0 AND burst_media.bucket_id IS NULL "
+                + "AND (media.owner_package_name IN('com.android.systemui') OR media.has_local = 1) "
+                + "AND NOT owner_package_name IN('com.hidden.app') AND local_media.in_camera_folder = 1";
+        Set<String> customOnly = new HashSet<>(java.util.Arrays.asList("123456"));
+        String rewritten = PhotosTimelineSqlRewriter.rewriteTimelineSqlQuery(v83Timeline, customOnly);
+        assertTrue(rewritten.contains("0=1 AND media.owner_package_name IN("));
+        assertTrue(rewritten.contains("NOT owner_package_name IN("));
+        assertFalse(rewritten.contains(" OR media.has_local = 1"));
+        assertTrue(rewritten.contains("local_media.bucket_id IN (123456)"));
+        // Pure cloud-only syncing media (media.has_local = 0) preserved
+        assertTrue(rewritten.contains("media.has_local = 0"));
+
+        // 3. Rejects SQL-injection tokens in bucket IDs & verifies AOSP MediaStore bucket ID formula
+        assertFalse(PhotosTimelineSqlRewriter.isSafeBucketId("123; DROP TABLE media"));
+        assertTrue(PhotosTimelineSqlRewriter.isSafeBucketId("-1739773001"));
+        assertEquals(
+                PhotosTimelineSqlRewriter.DEFAULT_CAMERA_BUCKET_ID,
+                PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/DCIM/Camera")
+        );
+
+        // 4. Review regressions: NOT (owner_package_name IN(...)), unspaced in_camera_folder=1,
+        //    +local_in_camera_folder = 1, unspaced bucket_id=, and outer media.is_deleted = 0 anchoring
+        assertTrue(PhotosTimelineSqlRewriter.isFolderQuery("SELECT * FROM media WHERE bucket_id=99"));
+        assertTrue(PhotosTimelineSqlRewriter.isFolderQuery("SELECT * FROM media WHERE local_media.bucket_id IN(1,2)"));
+        String notParenSql = "SELECT * FROM media WHERE media.is_deleted = 0 AND is_hidden = 0 "
+                + "AND NOT (media.owner_package_name IN('com.hidden')) "
+                + "AND local_media.in_camera_folder=1 AND +local_in_camera_folder = 1";
+        String notParenOut = PhotosTimelineSqlRewriter.rewriteTimelineSqlQuery(notParenSql, customOnly);
+        assertTrue("NOT (owner_package_name IN(...)) must NOT be inverted",
+                notParenOut.contains("NOT (media.owner_package_name IN('com.hidden'))"));
+        assertTrue("Unspaced local_media.in_camera_folder=1 must rewrite to custom buckets",
+                notParenOut.contains("local_media.bucket_id IN (123456)"));
+        assertTrue("+local_in_camera_folder = 1 must rewrite when camera is hidden",
+                notParenOut.contains("+local_in_camera_folder = -1"));
+        // Verify outer WHERE anchor ran before nested customMatch insertion
+        int firstDeletedIdx = notParenOut.indexOf("media.is_deleted = 0");
+        assertTrue(firstDeletedIdx >= 0 && notParenOut.substring(firstDeletedIdx).startsWith("media.is_deleted = 0 AND ((((media.canonical_media_key"));
+
+        // 5. End-to-end live hook via PhotosHooks.rewriteTimelineSql (both numeric IDs and named UI folders)
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.TIMELINE_FOLDER_FILTER, true);
+        PhotosTimelineFilter.setMode(PhotosTimelineFilter.MODE_ALLOWLIST);
+        PhotosTimelineFilter.setConfiguredFolders(customOnly);
+        String hookOut = PhotosHooks.rewriteTimelineSql(v83Timeline);
+        assertTrue(hookOut.contains("local_media.bucket_id IN (123456)"));
+        PhotosTimelineFilter.setConfiguredFolders(java.util.Collections.singleton("Screenshots"));
+        String namedHookOut = PhotosHooks.rewriteTimelineSql(v83Timeline);
+        assertTrue("Named UI folder allowlist must bridge to MediaStore bucket IDs",
+                namedHookOut.contains("local_media.bucket_id IN ("));
+    }
+
+    @Test
     public void testToolkitQueueAndHooks() {
         PhotosToolkit.ExportItem item = PhotosToolkit.enqueueExport("content://media/1", "photo.jpg", 4096L);
         assertNotNull(item);

@@ -1,0 +1,448 @@
+{
+  "schemaVersion": 2,
+  "generated_at": "2026-12-08T17:48:39Z",
+  "full_registry_path": "docs/l10n/global-language-registry.json",
+  "sourceRevisions": {
+    "iana": "2026-11-30",
+    "cldr": "main",
+    "iso639_3": "sil-latest"
+  },
+  "totalLanguages": 8278,
+  "statusCounts": {
+    "DISCOVERED": 6972,
+    "UNSUPPORTED": 237,
+    "BLOCKED": 817,
+    "TRANSLATION_PENDING": 199,
+    "VERIFIED": 53
+  },
+  "verifiedLocaleCount": 53,
+  "rtlLocaleCount": 4,
+  "keysPerLocale": 192,
+  "totalVerifiedStrings": 10176,
+  "verifiedLocales": [
+    {
+      "code": "am",
+      "canonicalId": "am",
+      "englishName": "Amharic",
+      "nativeName": "አማርኛ",
+      "script": "Ethi",
+      "rtl": false
+    },
+    {
+      "code": "ar",
+      "canonicalId": "ar",
+      "englishName": "Arabic",
+      "nativeName": "العربية",
+      "script": "Arab",
+      "rtl": true
+    },
+    {
+      "code": "bg",
+      "canonicalId": "bg",
+      "englishName": "Bulgarian",
+      "nativeName": "Български",
+      "script": "Cyrl",
+      "rtl": false
+    },
+    {
+      "code": "bn",
+      "canonicalId": "bn",
+      "englishName": "Bangla",
+      "nativeName": "বাংলা",
+      "script": "Beng",
+      "rtl": false
+    },
+    {
+      "code": "cs",
+      "canonicalId": "cs",
+      "englishName": "Czech",
+      "nativeName": "Čeština",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "da",
+      "canonicalId": "da",
+      "englishName": "Danish",
+      "nativeName": "Dansk",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "de",
+      "canonicalId": "de",
+      "englishName": "German",
+      "nativeName": "Deutsch",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "el",
+      "canonicalId": "el",
+      "englishName": "Greek",
+      "nativeName": "Ελληνικά",
+      "script": "Grek",
+      "rtl": false
+    },
+    {
+      "code": "en",
+      "canonicalId": "en",
+      "englishName": "English",
+      "nativeName": "English",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "es",
+      "canonicalId": "es",
+      "englishName": "Spanish",
+      "nativeName": "Español",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "fa",
+      "canonicalId": "fa",
+      "englishName": "Persian",
+      "nativeName": "فارسی",
+      "script": "Arab",
+      "rtl": true
+    },
+    {
+      "code": "fi",
+      "canonicalId": "fi",
+      "englishName": "Finnish",
+      "nativeName": "Suomi",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "fil",
+      "canonicalId": "fil",
+      "englishName": "Filipino",
+      "nativeName": "Filipino",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "fr",
+      "canonicalId": "fr",
+      "englishName": "French",
+      "nativeName": "Français",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "gu",
+      "canonicalId": "gu",
+      "englishName": "Gujarati",
+      "nativeName": "ગુજરાતી",
+      "script": "Gujr",
+      "rtl": false
+    },
+    {
+      "code": "he",
+      "canonicalId": "he",
+      "englishName": "Hebrew",
+      "nativeName": "עברית",
+      "script": "Hebr",
+      "rtl": true
+    },
+    {
+      "code": "hi",
+      "canonicalId": "hi",
+      "englishName": "Hindi",
+      "nativeName": "हिन्दी",
+      "script": "Deva",
+      "rtl": false
+    },
+    {
+      "code": "hr",
+      "canonicalId": "hr",
+      "englishName": "Croatian",
+      "nativeName": "Hrvatski",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "hu",
+      "canonicalId": "hu",
+      "englishName": "Hungarian",
+      "nativeName": "Magyar",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "id",
+      "canonicalId": "id",
+      "englishName": "Indonesian",
+      "nativeName": "Bahasa Indonesia",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "it",
+      "canonicalId": "it",
+      "englishName": "Italian",
+      "nativeName": "Italiano",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "ja",
+      "canonicalId": "ja",
+      "englishName": "Japanese",
+      "nativeName": "日本語",
+      "script": "Jpan",
+      "rtl": false
+    },
+    {
+      "code": "km",
+      "canonicalId": "km",
+      "englishName": "Khmer",
+      "nativeName": "ភាសាខ្មែរ",
+      "script": "Khmr",
+      "rtl": false
+    },
+    {
+      "code": "kn",
+      "canonicalId": "kn",
+      "englishName": "Kannada",
+      "nativeName": "ಕನ್ನಡ",
+      "script": "Knda",
+      "rtl": false
+    },
+    {
+      "code": "ko",
+      "canonicalId": "ko",
+      "englishName": "Korean",
+      "nativeName": "한국어",
+      "script": "Kore",
+      "rtl": false
+    },
+    {
+      "code": "lo",
+      "canonicalId": "lo",
+      "englishName": "Lao",
+      "nativeName": "ພາສາລາວ",
+      "script": "Laoo",
+      "rtl": false
+    },
+    {
+      "code": "ml",
+      "canonicalId": "ml",
+      "englishName": "Malayalam",
+      "nativeName": "മലയാളം",
+      "script": "Mlym",
+      "rtl": false
+    },
+    {
+      "code": "mr",
+      "canonicalId": "mr",
+      "englishName": "Marathi",
+      "nativeName": "मराठी",
+      "script": "Deva",
+      "rtl": false
+    },
+    {
+      "code": "ms",
+      "canonicalId": "ms",
+      "englishName": "Malay",
+      "nativeName": "Bahasa Melayu",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "my",
+      "canonicalId": "my",
+      "englishName": "Burmese",
+      "nativeName": "မြန်မာဘာသာ",
+      "script": "Mymr",
+      "rtl": false
+    },
+    {
+      "code": "nb",
+      "canonicalId": "nb",
+      "englishName": "Norwegian Bokmål",
+      "nativeName": "Norsk bokmål",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "ne",
+      "canonicalId": "ne",
+      "englishName": "Nepali",
+      "nativeName": "नेपाली",
+      "script": "Deva",
+      "rtl": false
+    },
+    {
+      "code": "nl",
+      "canonicalId": "nl",
+      "englishName": "Dutch",
+      "nativeName": "Nederlands",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "nb",
+      "canonicalId": "no",
+      "englishName": "Norwegian",
+      "nativeName": "Norsk bokmål",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "pa",
+      "canonicalId": "pa",
+      "englishName": "Punjabi",
+      "nativeName": "ਪੰਜਾਬੀ",
+      "script": "Guru",
+      "rtl": false
+    },
+    {
+      "code": "pl",
+      "canonicalId": "pl",
+      "englishName": "Polish",
+      "nativeName": "Polski",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "pt-BR",
+      "canonicalId": "pt",
+      "englishName": "Portuguese",
+      "nativeName": "Português (Brasil)",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "ro",
+      "canonicalId": "ro",
+      "englishName": "Romanian",
+      "nativeName": "Română",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "ru",
+      "canonicalId": "ru",
+      "englishName": "Russian",
+      "nativeName": "Русский",
+      "script": "Cyrl",
+      "rtl": false
+    },
+    {
+      "code": "si",
+      "canonicalId": "si",
+      "englishName": "Sinhala",
+      "nativeName": "සිංහල",
+      "script": "Sinh",
+      "rtl": false
+    },
+    {
+      "code": "sk",
+      "canonicalId": "sk",
+      "englishName": "Slovak",
+      "nativeName": "Slovenčina",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "sr",
+      "canonicalId": "sr",
+      "englishName": "Serbian",
+      "nativeName": "Српски",
+      "script": "Cyrl",
+      "rtl": false
+    },
+    {
+      "code": "sv",
+      "canonicalId": "sv",
+      "englishName": "Swedish",
+      "nativeName": "Svenska",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "sw",
+      "canonicalId": "sw",
+      "englishName": "Swahili",
+      "nativeName": "Kiswahili",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "ta",
+      "canonicalId": "ta",
+      "englishName": "Tamil",
+      "nativeName": "தமிழ்",
+      "script": "Taml",
+      "rtl": false
+    },
+    {
+      "code": "te",
+      "canonicalId": "te",
+      "englishName": "Telugu",
+      "nativeName": "తెలుగు",
+      "script": "Telu",
+      "rtl": false
+    },
+    {
+      "code": "th",
+      "canonicalId": "th",
+      "englishName": "Thai",
+      "nativeName": "ไทย",
+      "script": "Thai",
+      "rtl": false
+    },
+    {
+      "code": "fil",
+      "canonicalId": "tl",
+      "englishName": "Tagalog",
+      "nativeName": "Filipino",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "tr",
+      "canonicalId": "tr",
+      "englishName": "Turkish",
+      "nativeName": "Türkçe",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "uk",
+      "canonicalId": "uk",
+      "englishName": "Ukrainian",
+      "nativeName": "Українська",
+      "script": "Cyrl",
+      "rtl": false
+    },
+    {
+      "code": "ur",
+      "canonicalId": "ur",
+      "englishName": "Urdu",
+      "nativeName": "اردو",
+      "script": "Arab",
+      "rtl": true
+    },
+    {
+      "code": "vi",
+      "canonicalId": "vi",
+      "englishName": "Vietnamese",
+      "nativeName": "Tiếng Việt",
+      "script": "Latn",
+      "rtl": false
+    },
+    {
+      "code": "zh-CN",
+      "canonicalId": "zh",
+      "englishName": "Chinese",
+      "nativeName": "简体中文",
+      "script": "Hans",
+      "rtl": false
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "schema": "kazexor-crash-triage-v1",
+  "generated_at": "2026-12-08T17:30:58.451046+00:00",
+  "total_events": 19,
+  "unique_fingerprints": 16,
+  "p0_clusters": 4,
+  "p1_clusters": 7,
+  "clusters": [
+    {
+      "fingerprint": "98da0829dbb300e7",
+      "count": 3,
+      "app": "Chess.com",
+      "severity": "P0",
+      "category": "dex_bridge_mismatch",
+      "exception": "java.lang.NoSuchMethodError",
+      "verify_target": "",
+      "message": "No static method readState()Ljava/lang/Object; in class Lapp/zaxor/extension/chess/arrows/ArrowsBar; or its super classes (declaration of 'app.zaxor.extension.chess.arrows.ArrowsBa",
+      "top_frames": [
+        "com.chess.gamereview.ui.reviewing.c.b(SourceFile:*)",
+        "com.chess.features.play.gameover.compose.base.i.invoke(SourceFile:*)",
+        "androidx.compose.runtime.internal.ComposableLambdaImpl.f(SourceFile:*)",
+        "androidx.compose.runtime.internal.ComposableLambdaImpl.invoke(SourceFile:*)",
+        "androidx.compose.animation.AnimatedContentKt$AnimatedContent$6$1$5.invoke(SourceFile:*)",
+        "androidx.compose.runtime.internal.ComposableLambdaImpl.c(SourceFile:*)"
+      ],
+      "sources": [
+        "issue#18",
+        "issue#7",
+        "issue#8"
+      ]
+    },
+    {
+      "fingerprint": "eb59ff977e015d7d",
+      "count": 2,
+      "app": "Zalo",
+      "severity": "P1",
+      "category": "runtime_exception",
+      "exception": "app.morphe.patcher.patch.PatchException",
+      "verify_target": "",
+      "message": "Failed to match the fingerprint: app.zaxor.patches.zalo.MiniChatLayoutParamsBuilderFingerprint0x*",
+      "top_frames": [
+        "app.morphe.patcher.Fingerprint.patchException(Fingerprint.kt:*)",
+        "app.morphe.patcher.Fingerprint.checkMatchesRange(Fingerprint.kt:*)",
+        "app.morphe.patcher.Fingerprint.matchAll(Fingerprint.kt:*)",
+        "app.zaxor.patches.zalo.ChatHeadsPatchKt.chatHeadsPatch$lambda$0$0(ChatHeadsPatch.kt:*)",
+        "app.morphe.patcher.patch.ContextFreeBlock.invoke(Patch.kt:*)",
+        "app.morphe.patcher.patch.ContextFreeBlock.invoke(Patch.kt:*)"
+      ],
+      "sources": [
+        "issue#20",
+        "issue#22"
+      ]
+    },
+    {
+      "fingerprint": "615787f1def2b3ad",
+      "count": 1,
+      "app": "Instagram",
+      "severity": "P0",
+      "category": "verify_error",
+      "exception": "",
+      "verify_target": "",
+      "message": "bug: InstaX0R (v457.0.0.55.73) crashes immediately on startup",
+      "top_frames": [],
+      "sources": [
+        "issue#15"
+      ]
+    },
+    {
+      "fingerprint": "a1a98f0cf773391b",
+      "count": 1,
+      "app": "Zalo",
+      "severity": "P0",
+      "category": "verify_error",
+      "exception": "java.lang.VerifyError",
+      "verify_target": "com.zing.zalo.social.features.feed_interaction.quick_comment.QuickCommentView.com.zing.zalo.social.features.feed_interaction.quick_comment.QuickCommentView.R6(android.widget.LinearLayout)",
+      "message": "Verifier rejected class com.zing.zalo.social.features.feed_interaction.quick_comment.QuickCommentView: void com.zing.zalo.social.features.feed_interaction.quick_comment.QuickCommen",
+      "top_frames": [
+        "com.zing.zalo.ui.zviews.FrameLayoutKeepBtmSheetZaloView.f5(SourceFile:*)",
+        "com.zing.zalo.zview.b.n0(SourceFile:*)",
+        "com.zing.zalo.zview.b.T0(SourceFile:*)",
+        "r86.handleMessage(SourceFile:*)",
+        "android.os.Handler.dispatchMessageImpl(Handler.java:*)",
+        "android.os.Handler.dispatchMessage(Handler.java:*)"
+      ],
+      "sources": [
+        "issue22_log.txt"
+      ]
+    },
+    {
+      "fingerprint": "aca31bdb91e63f78",
+      "count": 1,
+      "app": "Zalo",
+      "severity": "P0",
+      "category": "native_sigsegv",
+      "exception": "SIGSEGV",
+      "verify_target": "",
+      "message": "SIGSEGV` (văng app ngẫu nhiên khi đang ghi âm).",
+      "top_frames": [],
+      "sources": [
+        "issue#6"
+      ]
+    },
+    {
+      "fingerprint": "176ec83ebe60e5d3",
+      "count": 1,
+      "app": "Locket Widget",
+      "severity": "P1",
+      "category": "runtime_exception",
+      "exception": "java.lang.IndexOutOfBoundsException",
+      "verify_target": "",
+      "message": "Index 0 out of bounds for length 0",
+      "top_frames": [
+        "java.base/jdk.internal.util.Preconditions.outOfBounds(Unknown Source)",
+        "java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Unknown Source)",
+        "java.base/jdk.internal.util.Preconditions.checkIndex(Unknown Source)",
+        "java.base/java.util.Objects.checkIndex(Unknown Source)",
+        "java.base/java.util.ArrayList.get(Unknown Source)",
+        "app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels(InstructionExtensions.kt:*)"
+      ],
+      "sources": [
+        "issue#11"
+      ]
+    },
+    {
+      "fingerprint": "25e5fa7fab4e1ef2",
+      "count": 1,
+      "app": "Tinder",
+      "severity": "P1",
+      "category": "compat_login",
+      "exception": "",
+      "verify_target": "",
+      "message": "feat: Tinder Login Support",
+      "top_frames": [],
+      "sources": [
+        "issue#21"
+      ]
+    },
+    {
+      "fingerprint": "26b7f36283be3bd9",
+      "count": 1,
+      "app": "Google Maps",
+      "severity": "P1",
+      "category": "compat_login",
+      "exception": "",
+      "verify_target": "",
+      "message": "bug: Google map không load dữ liệu",
+      "top_frames": [],
+      "sources": [
+        "issue#9"
+      ]
+    },
+    {
+      "fingerprint": "93bb238164f6cb69",
+      "count": 1,
+      "app": "Locket Widget",
+      "severity": "P1",
+      "category": "runtime_exception",
+      "exception": "app.morphe.patcher.patch.PatchException",
+      "verify_target": "",
+      "message": "Index 0 out of bounds for length 0",
+      "top_frames": [],
+      "sources": [
+        "issue#11"
+      ]
+    },
+    {
+      "fingerprint": "e46388dadd40147a",
+      "count": 1,
+      "app": "Zalo",
+      "severity": "P1",
+      "category": "compat_login",
+      "exception": "",
+      "verify_target": "",
+      "message": "bug: can log in",
+      "top_frames": [],
+      "sources": [
+        "issue#5"
+      ]
+    },
+    {
+      "fingerprint": "f669ff615d70373f",
+      "count": 1,
+      "app": "Locket Widget",
+      "severity": "P1",
+      "category": "runtime_exception",
+      "exception": "app.morphe.patcher.patch.PatchException",
+      "verify_target": "",
+      "message": "The patch \"35mm Half-Frame Diptych camera\" depends on \"Live camera filters (iOS & Film)\", which raised an exception",
+      "top_frames": [],
+      "sources": [
+        "issue#11"
+      ]
+    },
+    {
+      "fingerprint": "0356b1e40a134360",
+      "count": 1,
+      "app": "Spotify",
+      "severity": "P2",
+      "category": "feature_or_report",
+      "exception": "",
+      "verify_target": "",
+      "message": "Bug: app respond slow and not get music from yt music",
+      "top_frames": [],
+      "sources": [
+        "issue#12"
+      ]
+    },
+    {
+      "fingerprint": "252c57709bbd1159",
+      "count": 1,
+      "app": "Unknown",
+      "severity": "P2",
+      "category": "feature_or_report",
+      "exception": "",
+      "verify_target": "",
+      "message": "bug: App nhận diện đúng tên nhạc nhưng play sai bài nhạc, một số bài nhạc không hỗ trợ xem nhanh trên locket",
+      "top_frames": [],
+      "sources": [
+        "issue#19"
+      ]
+    },
+    {
+      "fingerprint": "52d17a834ddec8dc",
+      "count": 1,
+      "app": "Unknown",
+      "severity": "P2",
+      "category": "feature_or_report",
+      "exception": "",
+      "verify_target": "",
+      "message": "Turkish language support",
+      "top_frames": [],
+      "sources": [
+        "issue#14"
+      ]
+    },
+    {
+      "fingerprint": "7656a1c7538ad92c",
+      "count": 1,
+      "app": "Messenger",
+      "severity": "P2",
+      "category": "feature_or_report",
+      "exception": "",
+      "verify_target": "",
+      "message": "bug: messenger bug",
+      "top_frames": [],
+      "sources": [
+        "issue#16"
+      ]
+    },
+    {
+      "fingerprint": "ec50d17464b39e5b",
+      "count": 1,
+      "app": "Unknown",
+      "severity": "P2",
+      "category": "feature_or_report",
+      "exception": "",
+      "verify_target": "",
+      "message": "idk is this a bug or not but i keep getting block by this warning",
+      "top_frames": [],
+      "sources": [
+        "issue#23"
+      ]
+    }
+  ]
+}

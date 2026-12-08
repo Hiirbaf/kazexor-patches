@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "generated_at": "2026-12-08T17:48:39Z",
+  "coordinator_script": "scripts/device_coordinator.py",
+  "unit_tests": "scripts/test_device_coordinator.py (8/8 PASS)",
+  "policy": "Strict per-device FIFO locking across shared physical ARM64 Android 15 and genuine non-root Android 12L emulator; zero lock leaks",
+  "devices": [
+    {
+      "serial": "49d8c506",
+      "active": {
+        "job_id": "zaxor-patches-wave-p-346f5e72c9",
+        "serial": "49d8c506",
+        "project": "zaxor-patches-wave-p",
+        "package": "all-15-wave-p",
+        "artifact_sha256": "wave-p-1796751735",
+        "owner": "zaxor-wave-p-21460",
+        "host": "DESKTOP-4EG6MO7",
+        "pid": 21460,
+        "status": "ACTIVE",
+        "enqueued_at": 1796751735.4169765,
+        "acquired_at": 1796751843.5278068,
+        "heartbeat_at": 1796752102.203871,
+        "token": "<redacted>"
+      },
+      "queue_length": 2,
+      "queue": [
+        {
+          "job_id": "kazexor-wave-q-50f8483b67",
+          "serial": "49d8c506",
+          "project": "kazexor-wave-q",
+          "package": "wave-q-5clones",
+          "artifact_sha256": "32f1b11965e77e97",
+          "owner": "wave-q-e2e-17212",
+          "host": "DESKTOP-4EG6MO7",
+          "pid": 17212,
+          "status": "QUEUED",
+          "enqueued_at": 1796751840.9902894,
+          "acquired_at": null,
+          "heartbeat_at": null,
+          "token": null
+        },
+        {
+          "job_id": "kazexor-patches-d9a0850def",
+          "serial": "49d8c506",
+          "project": "kazexor-patches",
+          "package": "wave-p-e2e-suite",
+          "artifact_sha256": "wave-p-22apps",
+          "owner": "kazexor-wave-p-26348",
+          "host": "DESKTOP-4EG6MO7",
+          "pid": 26348,
+          "status": "QUEUED",
+          "enqueued_at": 1796751908.613902,
+          "acquired_at": null,
+          "heartbeat_at": null,
+          "token": null
+        }
+      ],
+      "history_count": 50,
+      "updated_at": 1796752102.2039282
+    },
+    {
+      "serial": "127.0.0.1:16544",
+      "active": {
+        "job_id": "kazexor-patches-bc085c8f8c",
+        "serial": "127.0.0.1:16544",
+        "project": "kazexor-patches",
+        "package": "wavep-127.0.0.1_16544-1796751496",
+        "artifact_sha256": "WAVE_P_E2E_SUITE",
+        "owner": "wave_p_dual_e2e",
+        "host": "DESKTOP-4EG6MO7",
+        "pid": 9848,
+        "status": "ACTIVE",
+        "enqueued_at": 1796751496.2120936,
+        "acquired_at": 1796751918.1540983,
+        "heartbeat_at": 1796752106.1606808,
+        "token": "<redacted>"
+      },
+      "queue_length": 2,
+      "queue": [
+        {
+          "job_id": "kazexor-patches-8043eb9ce9",
+          "serial": "127.0.0.1:16544",
+          "project": "kazexor-patches",
+          "package": "wave-r-emu-5clones-reverify",
+          "artifact_sha256": "WAVE_R_EMU_5CLONES",
+          "owner": "wave-r-overnight-e2e",
+          "host": "DESKTOP-4EG6MO7",
+          "pid": 2356,
+          "status": "QUEUED",
+          "enqueued_at": 1796751885.4798965,
+          "acquired_at": null,
+          "heartbeat_at": null,
+          "token": null
+        },
+        {
+          "job_id": "kazexor-wave-t-8405d39d2e",
+          "serial": "127.0.0.1:16544",
+          "project": "kazexor-wave-t",
+          "package": "wave-t-6clones",
+          "artifact_sha256": "69e23d110db0618d",
+          "owner": "wave-t-fifo-21788",
+          "host": "DESKTOP-4EG6MO7",
+          "pid": 21788,
+          "status": "QUEUED",
+          "enqueued_at": 1796752110.3668616,
+          "acquired_at": null,
+          "heartbeat_at": null,
+          "token": null
+        }
+      ],
+      "history_count": 50,
+      "updated_at": 1796752110.366928
+    }
+  ]
+}

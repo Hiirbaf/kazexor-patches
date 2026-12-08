@@ -258,6 +258,16 @@ projects under GPL-3.0:
     Facebook X0R Wave O zero-Redex feed, media, privacy, reels, stories, groups/marketplace,
     and UI customization superset expansion).
 
+- Wave S Overnight Upstream Sync & Hardening (GPL-3.0 attributions):
+  - Just-a-lurker/facebook-morphe-patches (@603ab8d5, GPL-3.0: Facebook Fix internal links
+    after re-signing via own-UID Process.myUid() TrustedApp self-trust check).
+  - Akash-Sriram/morphe-google-photos (@bed01b4c, GPL-3.0: Google Photos v8.3
+    TimelineSqlRewriter hardening for qualified media.owner_package_name IN(...) and
+    cloud-only timeline query preservation).
+  - fyfixCOM/fifix (@2d810923, GPL-3.0: Discord Mute keywords & long messages with
+    ReDoS-safe rule compilation and RowGenerator non-mutating collapse, plus passive
+    500-entry LRU last-seen tracker across PRESENCE_UPDATES and VOICE_STATE_UPDATES).
+
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
 are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,

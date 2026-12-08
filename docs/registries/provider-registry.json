@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T15:35:52Z",
+  "generated_at": "2026-12-08T16:37:13Z",
   "providers": {
     "github:xboyrex/rex-ig-lite": {
       "source": "github",
@@ -15,12 +15,12 @@
         "454.0.0.54.77",
         "455.0.0.51.72"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "0daa11744532df050f93f3cf0e5621b807a4bb7b",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T20:00:33Z",
+      "html_url": "https://github.com/xboyrex/rex-ig-lite",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -46,12 +46,12 @@
       "versions": [
         "456.0.0.53.78"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "c63d25adfc810fa63ef9164e6e9385d3e70ba6ae",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T11:20:47Z",
+      "html_url": "https://github.com/Sayan201/jellyfinsta-morphe",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -72,12 +72,12 @@
       "versions": [
         "456.0.0.53.78"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "969c49f4e2b5d5e78e5ff8cf449299c40b620652",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T12:07:26Z",
+      "html_url": "https://github.com/crimera/piko",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -98,12 +98,12 @@
       "versions": [
         "439.0.0.37.89"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "9d5c9a1bd4704ffaf77ed48f59775e44ed4b9651",
+      "default_branch": "main",
+      "pushed_at": "2026-11-25T05:11:39Z",
+      "html_url": "https://github.com/ineednotitle/Proteus-Patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -132,12 +132,12 @@
       "versions": [
         "456.1.0.56.78"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "af5f94b4e25d673f07acfaefc050760628235c92",
+      "default_branch": "main",
+      "pushed_at": "2026-12-04T21:30:12Z",
+      "html_url": "https://github.com/aic0d3r/oxbow",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -158,12 +158,12 @@
       "versions": [
         "439.0.0.37.89"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "de158a4ebfc5376a71058b2c012a9895e46cdb14",
+      "default_branch": "main",
+      "pushed_at": "2026-11-01T14:23:49Z",
+      "html_url": "https://github.com/brosssh/morphe-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -184,12 +184,12 @@
       "versions": [
         "457.0.0.55.73"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "b5de90d960cf7bad0ee802950fa60186eb003a7c",
+      "default_branch": "main",
+      "pushed_at": "2026-12-06T14:34:45Z",
+      "html_url": "https://github.com/southstar21dev/southstar21-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -208,12 +208,12 @@
       "author": "hemk651",
       "patch_count": 9,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "NONE",
+      "head_sha": "7a761eb3341ee9dd384b816aec6385f630f6fd6f",
+      "default_branch": "main",
+      "pushed_at": "2026-11-27T17:12:16Z",
+      "html_url": "https://github.com/hemk651/meta-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -232,12 +232,12 @@
       "versions": [
         "453.0.0.57.79"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "a19bd8ae2c0a1212dc14c2ccbea02883e71ad5a7",
+      "default_branch": "main",
+      "pushed_at": "2026-12-05T22:32:46Z",
+      "html_url": "https://github.com/crimera/piko-ig-lite",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -258,12 +258,12 @@
       "versions": [
         "456.0.0.53.78"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T04:41:11+01:00",
+      "html_url": "https://codeberg.org/kveld9/kveld-extra-morphe-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -293,12 +293,12 @@
         "439.0.0.37.89",
         "452.1.0.53.64"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "e5dd64e6e795eb4dcd9d4360881f7fbbff87a5f9",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T03:41:18Z",
+      "html_url": "https://github.com/WaggBR/Wagg13Patch_Morphe",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -330,12 +330,12 @@
         "456.0.0.53.78",
         "457.0.0.55.73"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "35e5927cc36b2726306112c0d69958e10660ecb1",
+      "default_branch": "main",
+      "pushed_at": "2026-12-02T21:45:50Z",
+      "html_url": "https://github.com/brandonp2412/instagram-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -358,12 +358,12 @@
       "versions": [
         "447.0.0.55.81"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "9872b76af6df4a307165cae052311c37453b6530",
+      "default_branch": "main",
+      "pushed_at": "2026-12-04T09:03:57Z",
+      "html_url": "https://github.com/FoxxoOwO/foxxo-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -384,12 +384,12 @@
       "versions": [
         "457.0.0.55.73"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "dd6584fd503e83ecd20b608b100d80e7c0c7de34",
+      "default_branch": "main",
+      "pushed_at": "2026-12-04T17:01:29Z",
+      "html_url": "https://github.com/prophet1218/iris-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -412,12 +412,12 @@
         "447.0.0.55.81",
         "452.1.0.53.64"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "bab2004949c7584ab209e8ae84961546782b90c3",
+      "default_branch": "main",
+      "pushed_at": "2026-11-02T19:43:30Z",
+      "html_url": "https://github.com/warleysr/instagram-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -441,12 +441,12 @@
         "447.0.0.55.81",
         "452.1.0.53.64"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "f4d7833a7f33fb83bb44d568e7f58268b5bfcc96",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T02:18:13Z",
+      "html_url": "https://github.com/Dan1elTheMan1el/Morphe-Patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -478,12 +478,12 @@
         "439.0.0.37.89",
         "447.0.0.55.81"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "05f0a83c511fcbe99c8e0cf0d6a2a777f45ed25a",
+      "default_branch": "main",
+      "pushed_at": "2026-11-06T15:46:43Z",
+      "html_url": "https://github.com/dawidd612/dudeks-morphe-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -505,12 +505,12 @@
       "versions": [
         "426.0.0.37.68"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "0e0f42f0977611cfb372100fd8d94994d26f8285",
+      "default_branch": "main",
+      "pushed_at": "2026-11-29T10:52:57Z",
+      "html_url": "https://github.com/giaaaacomo/nifty-patches-selection",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -529,12 +529,12 @@
       "author": "iAmGodKiller",
       "patch_count": 1,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "NOASSERTION",
+      "head_sha": "bfed7fa275d0938eb424702d36bb1ad4c762c265",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T15:34:14Z",
+      "html_url": "https://github.com/iAmGodKiller/M3-Redesign",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -553,12 +553,12 @@
       "versions": [
         "452.1.0.53.64"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "6994cba6bbb2f12d2e772c59324d8630a9826783",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T18:52:35Z",
+      "html_url": "https://github.com/zerobun0/zerobun-morphe-patches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -577,12 +577,12 @@
       "author": "SatanMerde",
       "patch_count": 0,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "cbb9fb6a4727057ed25ecf01f66fb1eca4694600",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T02:47:07Z",
+      "html_url": "https://github.com/SatanMerde/D-moniakPatches",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -599,12 +599,12 @@
       "author": "SysAdminDoc",
       "patch_count": 0,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "39ec39ccfdfe4f2f84b5974624b43f199e5f1bc2",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T01:37:39Z",
+      "html_url": "https://github.com/SysAdminDoc/HushGram",
       "apps": [
         {
           "package": "com.instagram.android",
@@ -623,12 +623,12 @@
       "versions": [
         "355.10 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "d114fb527f06cab3288c9fded97f5fb0bf7a776f",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T10:03:30Z",
+      "html_url": "https://github.com/fyfixCOM/fifix",
       "apps": [
         {
           "package": "com.discord",
@@ -649,12 +649,12 @@
       "versions": [
         "355.10 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "fd11e62745ad1c2fe9c7bcbfd88ac4be45fbd9f6",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T02:22:00Z",
+      "html_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
       "apps": [
         {
           "package": "com.discord",
@@ -675,12 +675,12 @@
       "versions": [
         "351.11 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "365f29c1246becd39e739c7056dceedcf3e1ce17",
+      "default_branch": "main",
+      "pushed_at": "2026-11-29T08:57:25Z",
+      "html_url": "https://github.com/JAPofc/japatch",
       "apps": [
         {
           "package": "com.discord",
@@ -701,12 +701,12 @@
       "versions": [
         "351.11 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "a468e7ef807c1fa5c5351521571961195a1aa423",
+      "default_branch": "main",
+      "pushed_at": "2026-12-03T23:07:28Z",
+      "html_url": "https://github.com/lildanlid1/Cordly",
       "apps": [
         {
           "package": "com.discord",
@@ -727,12 +727,12 @@
       "versions": [
         "351.11 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "987b7a22d96d41a0ba80c060b485291e1c7bcc4b",
+      "default_branch": "main",
+      "pushed_at": "2026-11-05T19:50:38Z",
+      "html_url": "https://github.com/VenusIsJaded/Venus-Patches",
       "apps": [
         {
           "package": "com.discord",
@@ -753,12 +753,12 @@
       "versions": [
         "350.8 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "68d0af9a3d844116678507f7ccf52c7ca84023eb",
+      "default_branch": "main",
+      "pushed_at": "2026-10-31T02:31:01Z",
+      "html_url": "https://github.com/maayan080/Venus-Patches",
       "apps": [
         {
           "package": "com.discord",
@@ -777,12 +777,12 @@
       "author": "jrddupont",
       "patch_count": 3,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "e3b15daa7b16373d265f9fd1bfba97c4779e3b27",
+      "default_branch": "dev",
+      "pushed_at": "2026-12-01T07:34:10Z",
+      "html_url": "https://github.com/jrddupont/discord-patches",
       "apps": [
         {
           "package": "com.discord",
@@ -801,12 +801,12 @@
       "versions": [
         "351.11 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "ae9a623bcb2644001c6b271fcc2808e3552285e5",
+      "default_branch": "main",
+      "pushed_at": "2026-12-04T07:53:19Z",
+      "html_url": "https://github.com/Axandel/amazon-amoled-patches",
       "apps": [
         {
           "package": "com.discord",
@@ -825,12 +825,12 @@
       "author": "ClmentCch",
       "patch_count": 1,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "9324b41b3eba2bef460884f9e79599be01eeac48",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T21:30:24Z",
+      "html_url": "https://github.com/ClmentCch/Richees",
       "apps": [
         {
           "package": "com.discord",
@@ -849,12 +849,12 @@
       "versions": [
         "356.11 - Stable"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "86091c655ebadc2f89c4dcc311983c0beb21f0fd",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T12:21:46Z",
+      "html_url": "https://github.com/Nich87/nich87-patches",
       "apps": [
         {
           "package": "com.discord",
@@ -866,21 +866,21 @@
         }
       ]
     },
-    "github:Puyodead1/sunbird-morphe": {
+    "github:sunbird-tools/morphe-patches": {
       "source": "github",
-      "repo": "Puyodead1/sunbird-morphe",
-      "bundle_name": "Puyodead1",
-      "author": "Puyodead1",
+      "repo": "sunbird-tools/morphe-patches",
+      "bundle_name": "Sunbird-Tools",
+      "author": "sunbird-tools",
       "patch_count": 1,
       "versions": [
         "356.7"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "c185fda74214aaff5e9cd74fd7c2ec110fbc2040",
+      "default_branch": "main",
+      "pushed_at": "2026-12-06T16:19:17Z",
+      "html_url": "https://github.com/sunbird-tools/morphe-patches",
       "apps": [
         {
           "package": "com.discord",
@@ -901,12 +901,12 @@
       "versions": [
         "577.0.0.50.72"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "e3f2a018fd823ae441f0fa18c8f340407809d58a",
+      "default_branch": "main",
+      "pushed_at": "2026-12-05T11:22:18Z",
+      "html_url": "https://github.com/andrewliang25/morphe-patches",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -927,12 +927,12 @@
       "versions": [
         "580.0.0.51.74"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "2ed98b3ee43265ce12a31e4d25b1c888e6dba956",
+      "default_branch": "main",
+      "pushed_at": "2026-11-29T15:40:11Z",
+      "html_url": "https://github.com/RookieEnough/De-Vanced",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -970,12 +970,12 @@
       "versions": [
         "589.0.0.103.55"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "1e3dba7dcbd3951a4e6d6e254709c9eb9da49af7",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T03:55:19Z",
+      "html_url": "https://github.com/Just-a-lurker/facebook-morphe-patches",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -996,12 +996,12 @@
       "versions": [
         "573.0.0.37.74"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "fcada9f102f7afe9f71989a94411d50f3bf54d81",
+      "default_branch": "main",
+      "pushed_at": "2026-11-01T06:36:57Z",
+      "html_url": "https://github.com/SapitoSucio/FroggoMorphePatches",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -1022,12 +1022,12 @@
       "versions": [
         "582.0.0.50.54"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "cf47231c1b9c00963fcbdbd19e4277a920123d2f",
+      "default_branch": "main",
+      "pushed_at": "2026-10-24T21:51:34Z",
+      "html_url": "https://github.com/MegaTheLEGEND/Facebook-Marketplace",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -1048,12 +1048,12 @@
       "versions": [
         "588.0.0.42.55"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "33a12e2f3160d719f71f90536a7f741135a5f42c",
+      "default_branch": "main",
+      "pushed_at": "2026-12-05T07:48:23Z",
+      "html_url": "https://github.com/Prophet1218/Facebook-patches",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -1080,12 +1080,12 @@
       "author": "SysAdminDoc",
       "patch_count": 0,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "d512a10c493b6c839a2244edf48f14dce5e2c74c",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T00:18:31Z",
+      "html_url": "https://github.com/SysAdminDoc/HushFacebook",
       "apps": [
         {
           "package": "com.facebook.katana",
@@ -1104,12 +1104,12 @@
       "versions": [
         "20.0.0"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "15ee9222c3ef582ab20da3af4a249da2c26a7d98",
+      "default_branch": "main",
+      "pushed_at": "2026-11-09T19:03:34Z",
+      "html_url": "https://github.com/durgesh0505/chiggi_morphe_patches",
       "apps": [
         {
           "package": "com.lemon.lvoverseas",
@@ -1138,12 +1138,12 @@
       "versions": [
         "588.1.0.66.98"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "6681080275aa5a22f69d344d9bcd5d190b6f549b",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T21:38:32Z",
+      "html_url": "https://github.com/SysAdminDoc/HushMessenger",
       "apps": [
         {
           "package": "com.facebook.orca",
@@ -1164,12 +1164,12 @@
       "versions": [
         "576.0.0.47.92"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "13b8a3d714ab048101da69a358f42ac7932c34e9",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T13:47:27Z",
+      "html_url": "https://github.com/rushiforai/morphe-patches",
       "apps": [
         {
           "package": "com.facebook.orca",
@@ -1198,12 +1198,12 @@
       "versions": [
         "589.0.0.118.98"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "289b05d3b9827a06618991919ba4eec5e14d1bce",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T13:00:39Z",
+      "html_url": "https://github.com/Just-a-lurker/messenger-morphe-patches",
       "apps": [
         {
           "package": "com.facebook.orca",
@@ -1224,12 +1224,12 @@
       "versions": [
         "575.0.0.0.1"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "596c0b30ec08223b4d445ecedfc8e18e080c95a2",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T07:27:04Z",
+      "html_url": "https://github.com/mnhqngl/quang-patches",
       "apps": [
         {
           "package": "com.facebook.orca",
@@ -1260,12 +1260,12 @@
         "1.247.2",
         "1.247.3"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "e762ee87818d59140d19b7f5a937e77cff271840",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T13:36:39Z",
+      "html_url": "https://github.com/RyuuseiAkira/locket-patches",
       "apps": [
         {
           "package": "com.locket.Locket",
@@ -1288,12 +1288,12 @@
       "versions": [
         "1.247.3"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "f3b88ecb92e0b827e53cab7685e79d3d18142ec8",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T14:41:45Z",
+      "html_url": "https://github.com/toidicakhia/morphe-app-patches",
       "apps": [
         {
           "package": "com.locket.Locket",
@@ -1314,12 +1314,12 @@
       "versions": [
         "26.12.01"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "63a0401ff842345b4d52ae9a7aae852eb86526b0",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T14:17:41Z",
+      "html_url": "https://github.com/MrZen287/zensetting-patches",
       "apps": [
         {
           "package": "com.zing.zalo",
@@ -1340,12 +1340,12 @@
       "versions": [
         "26.11.01"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "5fc1714d8945b690ff565cb811f1626589556cdb",
+      "default_branch": "dev",
+      "pushed_at": "2026-12-07T15:53:31Z",
+      "html_url": "https://github.com/Nezumi-2711/morphe-patches",
       "apps": [
         {
           "package": "com.zing.zalo",
@@ -1368,12 +1368,12 @@
         "26.10.02",
         "26.11.01"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "7503e6fe0ae1147cbefa50466392f2f57f3c4a87",
+      "default_branch": "main",
+      "pushed_at": "2026-11-21T11:03:15Z",
+      "html_url": "https://github.com/zeldrisho/morphe-patches",
       "apps": [
         {
           "package": "com.zing.zalo",
@@ -1412,12 +1412,12 @@
         "26.11.02",
         "26.12.01"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "c30a474bc9e8aa95386844b72c221685970b2eec",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T18:26:38Z",
+      "html_url": "https://github.com/ElectroHeavenVN/morphe-patches",
       "apps": [
         {
           "package": "com.zing.zalo",
@@ -1443,12 +1443,12 @@
       "versions": [
         "26.11.01"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "c9e25bd65853b792a614f4c35b3167b5b0a131a4",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T17:50:54Z",
+      "html_url": "https://github.com/rustybrozen/anhpan-patches",
       "apps": [
         {
           "package": "com.zing.zalo",
@@ -1470,12 +1470,12 @@
         "26.11.01",
         "26.11.02"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "d5fe76a101842cd8ddd8d66768a1b0900783e5a0",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T18:19:26Z",
+      "html_url": "https://github.com/segfawlt/morphe-patches-zalo",
       "apps": [
         {
           "package": "com.zing.zalo",
@@ -1497,12 +1497,12 @@
       "versions": [
         "26.36.04.973607363"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "f0de6dfd62be0441e06d55dd59b8fc405e3f1553",
+      "default_branch": "main",
+      "pushed_at": "2026-12-05T19:53:41Z",
+      "html_url": "https://github.com/v1rtu0s/morphe-googlemaps-blitzer",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1523,12 +1523,12 @@
       "versions": [
         "26.44.06.1006895251"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "3048979858531dd662506982dfe0a441fce189ce",
+      "default_branch": "main",
+      "pushed_at": "2026-11-30T16:51:26Z",
+      "html_url": "https://github.com/bearinmindcat/morphe-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1558,12 +1558,12 @@
         "26.43.05.1002020710",
         "26.44.06.1006895251"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "24931a60a0eaa0be4d6e4cbe606bb86e4c743880",
+      "default_branch": "main",
+      "pushed_at": "2026-11-23T05:32:17Z",
+      "html_url": "https://github.com/kennyric/byd-maps-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1587,12 +1587,12 @@
         "26.44.06.1006895251",
         "26.47.00.1022347503"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0+",
+      "head_sha": "d1942d5fbec55bbe56649a5f2591a592ca8412a3",
+      "default_branch": "main",
+      "pushed_at": "2026-12-02T15:21:44.620Z",
+      "html_url": "https://gitlab.com/johninnld/nl-morphe-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1631,12 +1631,12 @@
       "versions": [
         "26.44.06.1006895251"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T10:44:03Z",
+      "html_url": "https://github.com/ShindouAris/morphe-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1657,12 +1657,12 @@
       "versions": [
         "26.36.04.973607363"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "7dc772ffd678baa3bc65f3dd653d80f0d50ee618",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T16:45:28Z",
+      "html_url": "https://github.com/bartlomiejfornalczyk/morphe-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1681,12 +1681,12 @@
       "author": "fangkampanat",
       "patch_count": 14,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "76867c4dbee76c5c6433d74da1d977a1676e292c",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T16:26:32Z",
+      "html_url": "https://github.com/fangkampanat/google-maps-automotive-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1705,12 +1705,12 @@
       "versions": [
         "26.44.06.1006895251"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "651d55d32124d57f68e069f3b4407694098446e7",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T05:59:08Z",
+      "html_url": "https://github.com/shuili1013/Maps-AA-AnyMode-Morphe",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1729,12 +1729,12 @@
       "author": "fangkampanat",
       "patch_count": 5,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "0f388183f3317ed996dd4f842028718c5de9a620",
+      "default_branch": "main",
+      "pushed_at": "2026-11-02T13:53:38Z",
+      "html_url": "https://github.com/fangkampanat/gmaps-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1751,12 +1751,12 @@
       "author": "darkfakinaway69",
       "patch_count": 3,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "6d332524ef0ad2ef0b97fc4e3ff8a2d0b03d029e",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T16:24:41Z",
+      "html_url": "https://github.com/darkfakinaway69/byd-app-morphe-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1773,12 +1773,12 @@
       "author": "rhubarbshoelaces",
       "patch_count": 2,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "e2a89cc887aa253dd70771c41fde5fa24be98609",
+      "default_branch": "main",
+      "pushed_at": "2026-11-20T11:14:20Z",
+      "html_url": "https://github.com/rhubarbshoelaces/morphe-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1797,12 +1797,12 @@
       "versions": [
         "26.44.06.1006895251"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "4162c765686d9dd9e306efa18ac12e677c211ca3",
+      "default_branch": "main",
+      "pushed_at": "2026-12-05T06:50:58Z",
+      "html_url": "https://github.com/selim-durmus/ungoogled-maps-local-enhancements",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1823,12 +1823,12 @@
       "versions": [
         "26.42.02.997557324"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "0ec5f8f0f03139ebd9a29c3d0b1bf22ff890a709",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T15:57:52Z",
+      "html_url": "https://github.com/hyperstown/maps-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1849,12 +1849,12 @@
       "versions": [
         "26.47.00.1022347503"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "469b86cb6d0040dc1abfcf266c3994565babbc4d",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T09:09:39Z",
+      "html_url": "https://github.com/Johnnycyan/waze-morphe-patches",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1875,12 +1875,12 @@
       "versions": [
         "26.44.06.1006895251"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "2f77d95b802b95a0efe89a06c9f9c737e7057fd3",
+      "default_branch": "main",
+      "pushed_at": "2026-12-06T08:36:45Z",
+      "html_url": "https://github.com/richomeless/x-swipe-patch",
       "apps": [
         {
           "package": "com.google.android.apps.maps",
@@ -1901,12 +1901,12 @@
       "versions": [
         "2026.12.03-release"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "29c032363557e609f7c7e2f627d3c4eeb91c89e6",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T10:58:40Z",
+      "html_url": "https://github.com/2kshoka/morphe-patches",
       "apps": [
         {
           "package": "com.soundcloud.android",
@@ -1927,12 +1927,12 @@
       "versions": [
         "2026.12.03-release"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "e9eb959c1a233a0a07f7198166aad5cacf02ae90",
+      "default_branch": "main",
+      "pushed_at": "2026-12-04T17:12:45Z",
+      "html_url": "https://github.com/longthree1/morphe-patches",
       "apps": [
         {
           "package": "com.soundcloud.android",
@@ -1956,12 +1956,12 @@
         "2026.11.02-release",
         "2026.11.20-release"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "3bd3315a441c337b6924ce49eaf7699107ad3ca1",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T04:33:45Z",
+      "html_url": "https://github.com/V4n1X/morphe-patches",
       "apps": [
         {
           "package": "com.soundcloud.android",
@@ -1985,12 +1985,12 @@
       "versions": [
         "2026.08.26-release"
       ],
-      "accessible": null,
+      "accessible": true,
       "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "head_sha": "a30d071c813f2b5dd719861804f13752630e2c9d",
+      "default_branch": "main",
+      "pushed_at": "2026-12-02T02:44:53+01:00",
+      "html_url": "https://codeberg.org/hoodles/morphe-patches",
       "apps": [
         {
           "package": "com.soundcloud.android",
@@ -2011,12 +2011,12 @@
       "versions": [
         "2026.09.09-release"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "1a944efed0266ebb45f9681de4b1607545a6111a",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T10:02:35Z",
+      "html_url": "https://github.com/kondratjev/morphe-patches",
       "apps": [
         {
           "package": "com.soundcloud.android",
@@ -2037,12 +2037,12 @@
       "versions": [
         "2026.12.03-release"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "62e8df6c045f2e4a56077d1e9699f4b6682dbda1",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T06:25:42Z",
+      "html_url": "https://github.com/sqzass/lustx-patches",
       "apps": [
         {
           "package": "com.soundcloud.android",
@@ -2061,12 +2061,12 @@
       "author": "SysAdminDoc",
       "patch_count": 0,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "c031846d6105bf292783a2136ddd801050231273",
+      "default_branch": "main",
+      "pushed_at": "2026-12-06T09:15:59Z",
+      "html_url": "https://github.com/SysAdminDoc/HushThreads",
       "apps": [
         {
           "package": "com.instagram.barcelona",
@@ -2087,12 +2087,12 @@
         "9.93.0 build 8 74808",
         "9.94.0 build 2 74816"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T11:26:43Z",
+      "html_url": "https://github.com/semicoloncolonel/mobile-morphe-patches",
       "apps": [
         {
           "package": "com.netflix.mediaclient",
@@ -2115,12 +2115,12 @@
       "versions": [
         "9.1.94.1929"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "7c67ff8d15a1d41ad040026aed96149115690721",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T01:58:49Z",
+      "html_url": "https://github.com/pablobaro/pablobaro-morphe-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2139,12 +2139,12 @@
       "author": "2eno",
       "patch_count": 10,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "5b8fa634557c4fb79b9ea9de955853f1833f108f",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T02:47:59Z",
+      "html_url": "https://github.com/2eno/morphe-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2163,12 +2163,12 @@
       "versions": [
         "9.2.4.2644"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "b139a8b04f1d5f33d95632814f07d9a082ad4313",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T14:01:45Z",
+      "html_url": "https://github.com/DesmondNdunda/Nightwave",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2189,12 +2189,12 @@
       "versions": [
         "9.2.4.2644"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "225132f8c5ca45036601d27384c0af28c0a62c51",
+      "default_branch": "main",
+      "pushed_at": "2026-12-05T11:57:07Z",
+      "html_url": "https://github.com/jaydenluuuu-sys/line-font-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2215,12 +2215,12 @@
       "versions": [
         "9.2.4.2644"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "a4741a4f71a01f35c1b99d6a29db5ed12269d05e",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T16:08:59Z",
+      "html_url": "https://github.com/spicetify/morphe-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2241,12 +2241,12 @@
       "versions": [
         "9.1.90.2270"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "f419de56016295da9adab0b6c1a3d9bc6efb0e44",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T00:43:43Z",
+      "html_url": "https://github.com/dunecache/oyasumi-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2270,12 +2270,12 @@
         "9.2.4.2659",
         "9.2.8.2978"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "0b8cb33936de7accc8970cc039889431d006fb84",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T17:18:06Z",
+      "html_url": "https://github.com/sircoderin/morphe-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2299,12 +2299,12 @@
       "versions": [
         "9.1.88.2204"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "d3af0d9b13bc10fcbb1830f2276b7b45d3a026c5",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T14:14:17Z",
+      "html_url": "https://github.com/aioue/morphe-spotify-capture-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2327,12 +2327,12 @@
         "9.2.0.2053",
         "9.2.4.2644"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "5954f28a20cf7e5bff5292ab1a6e4399e75cd3a7",
+      "default_branch": "main",
+      "pushed_at": "2026-11-24T14:53:20Z",
+      "html_url": "https://github.com/farbener/shuffle-plus-spotify",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2355,12 +2355,12 @@
       "versions": [
         "9.2.4.2644"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "NONE",
+      "head_sha": "5f5a3f71f7ad01ab916ec91bd346b9a5ae1590a4",
+      "default_branch": "main",
+      "pushed_at": "2026-11-29T07:06:52Z",
+      "html_url": "https://github.com/GiulioFreitaS/aura-vinland-mobile",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2379,12 +2379,12 @@
       "author": "menipdf-svg",
       "patch_count": 1,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "a606a15cba5833122dae769b652f2040e19a092c",
+      "default_branch": "main",
+      "pushed_at": "2026-11-29T10:59:21Z",
+      "html_url": "https://github.com/menipdf-svg/Spotify-patch",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2404,12 +2404,12 @@
         "9.2.2.2593",
         "9.2.4.2659"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "ea14ee7913936483e521b64c9f220446de697038",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T23:00:10Z",
+      "html_url": "https://github.com/miercolesv/miercolesv-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2429,12 +2429,12 @@
       "author": "mormislaw",
       "patch_count": 1,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "18b7b5d3fd349c20a291248bd23264ff76475e9c",
+      "default_branch": "main",
+      "pushed_at": "2026-10-28T09:30:57Z",
+      "html_url": "https://github.com/mormislaw/zeekr-adapt-morphe-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2451,12 +2451,12 @@
       "author": "sujaan13",
       "patch_count": 1,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "6a1dc18f628f65f0f2190ca67566166e683338bb",
+      "default_branch": "main",
+      "pushed_at": "2026-11-21T02:12:29Z",
+      "html_url": "https://github.com/sujaan13/spotify-scroll-lock-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2473,12 +2473,12 @@
       "author": "tomi38",
       "patch_count": 1,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "115190aa1157335f1beae04ed1b06beec7f6083d",
+      "default_branch": "main",
+      "pushed_at": "2026-11-18T13:10:26Z",
+      "html_url": "https://github.com/tomi38/quackify-morphe-patches",
       "apps": [
         {
           "package": "com.spotify.music",
@@ -2501,12 +2501,12 @@
         "4.10.31-googleplay",
         "4.10.33-googleplay"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "b80a3248e6f2a9f7941a32ad6a1f165ccc2c2a35",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T20:53:37Z",
+      "html_url": "https://github.com/quwi26/Quwis-Patches",
       "apps": [
         {
           "package": "com.chess",
@@ -2531,12 +2531,12 @@
       "versions": [
         "4.10.29-googleplay"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "d4b122bcaa8e4cf4459e663481c1c528d87d6e93",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T10:24:40Z",
+      "html_url": "https://github.com/PrathxmOp/Prathxm-Patches",
       "apps": [
         {
           "package": "com.chess",
@@ -2559,12 +2559,12 @@
         "4.10.23-googleplay",
         "4.10.27-googleplay"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "8fb1c04bc12e374077afc4a9b63c2037501fb848",
+      "default_branch": "main",
+      "pushed_at": "2026-11-17T19:52:54Z",
+      "html_url": "https://github.com/salmanbappi/Quwis-Patches",
       "apps": [
         {
           "package": "com.chess",
@@ -2587,12 +2587,12 @@
       "versions": [
         "4.10.33-googleplay"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "4aad84ef4adbc7f879df91098a6a7c696d91f131",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T04:08:52Z",
+      "html_url": "https://github.com/hyzor/hyzor-morphe-patches",
       "apps": [
         {
           "package": "com.chess",
@@ -2613,12 +2613,12 @@
       "versions": [
         "4.10.29-googleplay"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "5803bc4222192ff3b075be368c3b7238f2621e5c",
+      "default_branch": "main",
+      "pushed_at": "2026-12-03T13:05:04Z",
+      "html_url": "https://github.com/ImNoammm/Noams-Morphe-Patches",
       "apps": [
         {
           "package": "com.chess",
@@ -2640,12 +2640,12 @@
         "4.10.17",
         "4.10.17-googleplay"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "bf1d3096cde8a5ca784be58ec8a22e3e204f01b7",
+      "default_branch": "main",
+      "pushed_at": "2026-09-28T16:50:25Z",
+      "html_url": "https://github.com/VenusIsJaded/Prathxm-Patches",
       "apps": [
         {
           "package": "com.chess",
@@ -2667,12 +2667,12 @@
       "versions": [
         "17.15.0"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "3d21cee7c6430cb3b4c85cac0ae7844980a19465",
+      "default_branch": "main",
+      "pushed_at": "2026-11-25T22:05:40Z",
+      "html_url": "https://github.com/Kirby1997/morphe-patches",
       "apps": [
         {
           "package": "com.tinder",
@@ -2702,12 +2702,12 @@
         "8.3.0.1034681970",
         "8.3.0.1035852144"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "NONE",
+      "head_sha": "fa0eaec45cc85f9448d1557614b04fbb0bc1aa06",
+      "default_branch": "main",
+      "pushed_at": "2026-12-06T15:05:38Z",
+      "html_url": "https://github.com/Akash-Sriram/morphe-google-photos",
       "apps": [
         {
           "package": "com.google.android.apps.photos",
@@ -2738,12 +2738,12 @@
         "8.2.1.1030128190",
         "8.2.1.1030356022"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "1499deadeebb8d4c45a4e6f74f5fc5e8915e0921",
+      "default_branch": "main",
+      "pushed_at": "2026-12-06T12:01:27Z",
+      "html_url": "https://github.com/lokesh-sparrow/loki-patches",
       "apps": [
         {
           "package": "com.google.android.apps.photos",
@@ -2772,12 +2772,12 @@
         "8.2.1.1030301731",
         "8.3.0.1032258758"
       ],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "5f6204dbf888a6439553ee1a93e51e74d2bb442b",
+      "default_branch": "main",
+      "pushed_at": "2026-12-07T20:57:52Z",
+      "html_url": "https://github.com/mjyoke1111/gphotos-ultimate",
       "apps": [
         {
           "package": "com.google.android.apps.photos",
@@ -2803,12 +2803,12 @@
       "author": "hmy0901",
       "patch_count": 1,
       "versions": [],
-      "accessible": null,
-      "license": "UNKNOWN",
-      "head_sha": "",
-      "default_branch": "",
-      "pushed_at": "",
-      "html_url": "",
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "c9f55703968215392cdecc3d7f0db23ab73c8c8c",
+      "default_branch": "main",
+      "pushed_at": "2026-12-03T15:06:28Z",
+      "html_url": "https://github.com/hmy0901/GPhotos-MediaScanner",
       "apps": [
         {
           "package": "com.google.android.apps.photos",

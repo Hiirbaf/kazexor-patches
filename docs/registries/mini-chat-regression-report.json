@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "generated_at": "2026-12-08T17:48:39Z",
+  "wave": "Wave S",
+  "cross_app_overlay_audit": {
+    "apps_using_type_application_overlay_or_not_touch_modal": [
+      "com.zing.zalo",
+      "com.facebook.orca"
+    ],
+    "other_13_apps_use_fullscreen_overlay_windows": false
+  },
+  "zalo": {
+    "patch_files": [
+      "patches/src/main/kotlin/app/zaxor/patches/zalo/ChatHeadsPatch.kt"
+    ],
+    "extension_files": [
+      "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/ChatHeadAction.java"
+    ],
+    "regression_tests": [
+      "extensions/zalo/src/test/java/app/zaxor/extension/zalo/chat/ChatHeadActionTest.java",
+      "patches/src/test/kotlin/app/zaxor/patches/zalo/ZaloExtensionSyncTest.kt"
+    ],
+    "wave_s_hardening": "Hooked both INVOKE_INTERFACE and INVOKE_INTERFACE_RANGE on WindowManager.addView/updateViewLayout (matching Messenger parity), retaining WeakReference context capture, 1-arg sanitizeInitialOverlayParams, Android 12+ maxObscuringOpacity compliance, and Hide->Show WeakHashMap restoration.",
+    "live_physical_probe": {
+      "pkg": "com.zing.zalo.clone",
+      "pid": "6305",
+      "window_audit": {
+        "windows": [
+          "com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch"
+        ],
+        "resolver_triggered": false,
+        "input_window_samples": [
+          "displayId=0, name='ActivityRecord{284450f u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch t1136}', dispatchingTimeout=5000ms",
+          "displayId=0, name='ee3743b com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch'",
+          "displayId=0, name='ee3743b com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch' result='OK'",
+          "6: name=ee3743b com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Glitch, id=18499, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2712], globalScale=1, applicationInfo.name=Activit",
+          "7: name=d5dde9 ActivityRecordInputSink com.zing.zalo.clone/com.zing.zalo.ui.ZaloLauncherActivity, id=18491, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, miuiFlags=0x0, alpha=1, frame=[0,"
+        ]
+      },
+      "dex2oat_clean": true
+    },
+    "live_non_root_probe": {
+      "pkg": "com.zing.zalo.clone",
+      "pid": "27364",
+      "window_audit": {
+        "windows": [
+          "com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original"
+        ],
+        "resolver_triggered": false,
+        "input_window_samples": [
+          "displayId=0, name='ActivityRecord{acf0099 u0 com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original t164}', dispatchingTimeout=25000ms",
+          "displayId=0, name='aaf4e9d com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original'",
+          "displayId=0, name='aaf4e9d com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original' result='OK'",
+          "3: name='aaf4e9d com.zing.zalo.clone/com.zing.zalo.zaxor.icon.Original', id=1309, displayId=0, portalToDisplayId=-1, paused=false, focusable=true, hasWallpaper=false, visible=true, alpha=1.00, flags=N"
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  "messenger": {
+    "patch_files": [
+      "patches/src/main/kotlin/app/zaxor/patches/messenger/EnableChatHeadsAndSplitScreenPatch.kt"
+    ],
+    "regression_tests": [
+      "extensions/messenger/src/test/java/app/zaxor/extension/messenger/MessengerExtensionTest.java",
+      "patches/src/test/kotlin/app/zaxor/patches/messenger/MessengerExtensionSyncTest.kt"
+    ],
+    "live_physical_probe": {
+      "pkg": "com.facebook.orca.x0r",
+      "pid": "15544",
+      "ok": true,
+      "window_audit": {
+        "windows": [
+          "com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity"
+        ],
+        "resolver_triggered": false,
+        "input_window_samples": [
+          "displayId=0, name='ActivityRecord{ecc5ceb u0 com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity t1143}', dispatchingTimeout=5000ms",
+          "displayId=0, name='ba2accb com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity'",
+          "displayId=0, name='ba2accb com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity' result='OK'",
+          "6: name=ba2accb com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity, id=19246, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2712], globalScale=1, app",
+          "7: name=a52365 ActivityRecordInputSink com.facebook.orca.x0r/com.facebook.bloks.messenger.activity.MSGBloksActivity, id=19241, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, miuiFlags=0x0,"
+        ]
+      },
+      "gfxinfo": {
+        "total_frames": 201,
+        "janky_frames": 10,
+        "janky_pct": 4.98,
+        "p50_ms": 5,
+        "p90_ms": 5,
+        "p95_ms": 15,
+        "p99_ms": 73
+      },
+      "meminfo": {
+        "total_pss_mb": 304.4
+      }
+    },
+    "status": "PASS"
+  }
+}
