@@ -1,3 +1,18 @@
+## [1.73.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.72.0...v1.73.0) (2026-12-08)
+
+### ✨ New Features
+
+* **capcut:** fix Security Notice [#23](https://github.com/k4z3x0r/kazexor-patches/issues/23), scope clone deep links & expand to 52 patches (Wave P) ([3f77ce7](https://github.com/k4z3x0r/kazexor-patches/commit/3f77ce781f247395dc4090a71b5b69901476b00a))
+* **l10n:** expand Aurora X0R to 96 verified global locales & 9 RTL scripts (18,432 strings) ([5d8503b](https://github.com/k4z3x0r/kazexor-patches/commit/5d8503b7f1677e1dd22e8883f6416829195f17ba))
+* **wave-p:** sync IG (+8), FB (+7), Discord (+7) upstreams & harden Threads 457/458 (1,604 total patches) ([cedb911](https://github.com/k4z3x0r/kazexor-patches/commit/cedb911b5cfaab6e88cd8d25fab09b55cc1cfec7))
+* **wave-p:** unify 1,780 verified non-root patches across 22 apps, Aurora v4.0 (96 locales + 9 RTL), CapCut [#23](https://github.com/k4z3x0r/kazexor-patches/issues/23)-[#25](https://github.com/k4z3x0r/kazexor-patches/issues/25) & R3 zero-defect hardening ([dd7047a](https://github.com/k4z3x0r/kazexor-patches/commit/dd7047a7d25465f887fdff8d81fb14733fe0ac50))
+
+### 🐛 Bug Fixes
+
+* **capcut:** resolve Issue [#24](https://github.com/k4z3x0r/kazexor-patches/issues/24) Filters/Effects Shark WAF block & hook ValidDomainManager.d (53 patches, 1,605 total) ([e9f72e1](https://github.com/k4z3x0r/kazexor-patches/commit/e9f72e1c83cebf67d70b912bcb5901cebba6c89e))
+* **wave-p:** complete R3 zero-defect polish (IG replay/fail-closed DM/Reels guard, FB reel-page/URI/order, Discord /x0r-mute/CSV/hashed token, CapCut backup/clipboard/hosts) ([e9e8121](https://github.com/k4z3x0r/kazexor-patches/commit/e9e812174607bd23ef92ec093f416315f52d5966))
+* **wave-p:** remediate all R1 security & code-review findings (live wire IG/FB/Discord, harden CapCut/Threads) ([8031a2a](https://github.com/k4z3x0r/kazexor-patches/commit/8031a2a39da9438ebbbbd341cd0ff98d54ca8a9e))
+
 ## [1.72.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.71.0...v1.72.0) (2026-12-08)
 
 ### ✨ New Features
