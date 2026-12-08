@@ -218,6 +218,8 @@ public enum Patch {
         "extras.ZaxorExtras#isTopBarPlusHidden",
         "extras.ZaxorExtras#bakedTopBarQrFields",
         "extras.ZaxorExtras#bakedTopBarPlusFields",
+        "extras.ZaxorExtras#rememberMinimalTopBarTarget",
+        "extras.ZaxorExtras#applyMinimalTopBarPending",
         "extras.ZaxorExtras#applyMinimalTopBar"),
     BIOMETRIC_APP_LOCK("biometric-app-lock",
         "passcode.BiometricLock"),

@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-08T18:01:13Z",
+  "generated_at": "2026-12-08T21:02:37Z",
   "source_file": "docs/FEATURE_GAP_MATRIX.json",
   "schema_version": "1.0.0",
-  "wave": "Wave R",
+  "wave": "Wave V",
   "repositories_probed": 332,
   "active_external_providers": 107,
   "portfolio_apps_count": 15,
@@ -30482,5 +30482,17 @@
         }
       ]
     }
-  }
+  },
+  "total_live_patches": 1949,
+  "total_apps": 22,
+  "status_breakdown": {
+    "ALREADY_IMPLEMENTED": 957,
+    "DUPLICATE": 121,
+    "EXCLUDED": 102,
+    "INCOMPATIBLE": 56,
+    "INTEGRATED": 26,
+    "LICENSE_RESTRICTED": 36,
+    "VERIFIED": 573
+  },
+  "wave_v_reclaimed_count": 132
 }

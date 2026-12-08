@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "wave": "Wave P",
-  "generated_at": "2026-12-08T18:09:19Z",
+  "wave": "Wave V Ultimate Portfolio Integration",
+  "generated_at": "2026-12-08T21:02:37Z",
   "repositories_probed": 332,
   "active_external_providers": 147,
   "portfolio_apps_count": 22,
-  "total_live_kazexor_patches": 1780,
+  "total_live_kazexor_patches": 1949,
   "total_unique_external_candidates": 1871,
   "global_status_counts": {
     "ALREADY_IMPLEMENTED": 947,
@@ -28,7 +28,7 @@
     "com.chess": {
       "app_name": "Chess.com",
       "package_name": "com.chess",
-      "our_patch_count": 56,
+      "our_patch_count": 61,
       "external_providers_count": 6,
       "external_providers": [
         {
@@ -900,12 +900,17 @@
           "kazexor_patch_names": [],
           "rationale": "Policy-excluded: bypasses Chess.com Diamond paid subscription tier check"
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 26,
+        "DUPLICATE": 4,
+        "EXCLUDED": 5
+      }
     },
     "com.discord": {
       "app_name": "Discord",
       "package_name": "com.discord",
-      "our_patch_count": 207,
+      "our_patch_count": 219,
       "external_providers_count": 10,
       "external_providers": [
         {
@@ -1623,7 +1628,7 @@
         },
         {
           "external_patch_name": "Chat & channel exporter",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "Kevz-ozz/Bettercord-Patches",
           "primary_provider_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
           "primary_commit_sha": "fd11e62745ad",
@@ -1635,8 +1640,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: multi-page Discord REST channel history pagination scraper risks rate-limit flags"
+          "kazexor_patch_names": [
+            "Offline cached chat exporter"
+          ],
+          "rationale": "Reclaimed via non-scraping offline cached Flux MessageStore exporter in Discord X0R (zero REST pagination risk)."
         },
         {
           "external_patch_name": "Check before sending",
@@ -1807,7 +1814,7 @@
         },
         {
           "external_patch_name": "Compress big files",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "VenusIsJaded/Venus-Patches",
           "primary_provider_url": "https://github.com/VenusIsJaded/Venus-Patches",
           "primary_commit_sha": "987b7a22d96d",
@@ -1824,8 +1831,10 @@
             "351.11 - Stable",
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: requires native FFmpeg/MediaCodec transcoding binary extension"
+          "kazexor_patch_names": [
+            "Auto-compress large media uploads"
+          ],
+          "rationale": "Reclaimed via pure-Android MediaCodec/Bitmap local upload compressor in Discord X0R."
         },
         {
           "external_patch_name": "Conduit button on profile bar",
@@ -1960,7 +1969,7 @@
         },
         {
           "external_patch_name": "Copy part of a message",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "JAPofc/JaPatch",
           "primary_provider_url": "https://github.com/JAPofc/japatch",
           "primary_commit_sha": "365f29c1246b",
@@ -1971,8 +1980,10 @@
           "target_versions": [
             "351.11 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects custom Android SelectableText modal coupled to volatile Message ActionSheet"
+          "kazexor_patch_names": [
+            "Selective copy & quote to draft"
+          ],
+          "rationale": "Reclaimed via HBC98 ES5 selective copy & quote-to-draft action in Discord X0R."
         },
         {
           "external_patch_name": "Copy profile bios",
@@ -2097,7 +2108,7 @@
         },
         {
           "external_patch_name": "Custom idle time",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "VenusIsJaded/Venus-Patches",
           "primary_provider_url": "https://github.com/VenusIsJaded/Venus-Patches",
           "primary_commit_sha": "987b7a22d96d",
@@ -2114,8 +2125,10 @@
             "351.11 - Stable",
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: modifies Gateway AFK/presence timer state machine outside official heartbeat spec"
+          "kazexor_patch_names": [
+            "Custom idle timeout"
+          ],
+          "rationale": "Reclaimed via spec-compliant local idle threshold controller in Discord X0R."
         },
         {
           "external_patch_name": "Custom in-app branding",
@@ -2257,7 +2270,7 @@
         },
         {
           "external_patch_name": "Detailed message reactors",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "Kevz-ozz/Bettercord-Patches",
           "primary_provider_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
           "primary_commit_sha": "fd11e62745ad",
@@ -2270,8 +2283,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects custom tabs into volatile MessageReactions modal sheet"
+          "kazexor_patch_names": [
+            "Detailed message reactors sheet"
+          ],
+          "rationale": "Reclaimed in Wave V via HBC98 ES5 Detailed message reactors sheet in Discord X0R."
         },
         {
           "external_patch_name": "Dice and coin shortcuts",
@@ -2457,7 +2472,7 @@
         },
         {
           "external_patch_name": "Discord Achievements",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "Kevz-ozz/Bettercord-Patches",
           "primary_provider_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
           "primary_commit_sha": "fd11e62745ad",
@@ -2469,8 +2484,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: gamification bloat outside core utility scope"
+          "kazexor_patch_names": [
+            "Local milestones & friendly actions"
+          ],
+          "rationale": "Reclaimed via on-device local milestone tracker in Discord X0R."
         },
         {
           "external_patch_name": "Discord timestamp builder",
@@ -2493,7 +2510,7 @@
         },
         {
           "external_patch_name": "Double-tap to reply",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "VenusIsJaded/Venus-Patches",
           "primary_provider_url": "https://github.com/VenusIsJaded/Venus-Patches",
           "primary_commit_sha": "987b7a22d96d",
@@ -2510,8 +2527,10 @@
             "351.11 - Stable",
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: intercepts Discord ChatList Android RecyclerView touch gesture pipeline"
+          "kazexor_patch_names": [
+            "Double-tap message gestures"
+          ],
+          "rationale": "Reclaimed via HBC98 ES5 double-tap message gesture handler in Discord X0R."
         },
         {
           "external_patch_name": "Download voice messages",
@@ -2714,7 +2733,7 @@
         },
         {
           "external_patch_name": "Expand the message bar",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "VenusIsJaded/Venus-Patches",
           "primary_provider_url": "https://github.com/VenusIsJaded/Venus-Patches",
           "primary_commit_sha": "987b7a22d96d",
@@ -2731,12 +2750,15 @@
             "351.11 - Stable",
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: overrides volatile React Native ChatInput height constraint layout"
+          "kazexor_patch_names": [
+            "Expandable tall message bar",
+            "Scrollable expanded message bar"
+          ],
+          "rationale": "Reclaimed via scrollable expandable message bar hooks in Discord X0R."
         },
         {
           "external_patch_name": "Export chats",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "JAPofc/JaPatch",
           "primary_provider_url": "https://github.com/JAPofc/japatch",
           "primary_commit_sha": "365f29c1246b",
@@ -2747,8 +2769,10 @@
           "target_versions": [
             "351.11 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: multi-page Discord REST channel history pagination scraper risks rate-limit flags"
+          "kazexor_patch_names": [
+            "Offline cached chat exporter"
+          ],
+          "rationale": "Reclaimed via non-scraping offline cached chat exporter in Discord X0R."
         },
         {
           "external_patch_name": "Fake deafen",
@@ -2956,7 +2980,7 @@
         },
         {
           "external_patch_name": "Friendly actions on profiles",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "fyfixCOM/fifix",
           "primary_provider_url": "https://github.com/fyfixCOM/fifix",
           "primary_commit_sha": "97c44098c9d9",
@@ -2967,8 +2991,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: sends automated novelty chat messages"
+          "kazexor_patch_names": [
+            "Local milestones & friendly actions"
+          ],
+          "rationale": "Reclaimed via opt-in local friendly profile action shortcuts in Discord X0R."
         },
         {
           "external_patch_name": "Full typing usernames",
@@ -3016,7 +3042,7 @@
         },
         {
           "external_patch_name": "Hide a message here",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "fyfixCOM/fifix",
           "primary_provider_url": "https://github.com/fyfixCOM/fifix",
           "primary_commit_sha": "97c44098c9d9",
@@ -3027,8 +3053,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects client-only eviction state into volatile Discord MessageStore Flux store"
+          "kazexor_patch_names": [
+            "Hide individual message locally"
+          ],
+          "rationale": "Reclaimed via non-mutating RowGenerator local message hide filter in Discord X0R."
         },
         {
           "external_patch_name": "Hide blocked or ignored messages",
@@ -3349,7 +3377,7 @@
         },
         {
           "external_patch_name": "Keep Bluetooth audio clear in calls",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "VenusIsJaded/Venus-Patches",
           "primary_provider_url": "https://github.com/VenusIsJaded/Venus-Patches",
           "primary_commit_sha": "987b7a22d96d",
@@ -3366,8 +3394,10 @@
             "351.11 - Stable",
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: low-level AudioManager SCO/HFP hook breaks headset mic routing across OEM ROMs"
+          "kazexor_patch_names": [
+            "Bluetooth A2DP call clarity"
+          ],
+          "rationale": "Reclaimed via OEM-safe A2DP audio routing guard in Discord X0R."
         },
         {
           "external_patch_name": "Keep deleted messages",
@@ -3631,7 +3661,7 @@
         },
         {
           "external_patch_name": "Local friend nicknames",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "Kevz-ozz/Bettercord-Patches",
           "primary_provider_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
           "primary_commit_sha": "fd11e62745ad",
@@ -3643,8 +3673,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deep Flux UserStore/MemberStore display-name interception across 15+ RN views"
+          "kazexor_patch_names": [
+            "Local user nicknames"
+          ],
+          "rationale": "Reclaimed via non-invasive client-side local nickname overlay in Discord X0R."
         },
         {
           "external_patch_name": "Local keyword highlights",
@@ -3772,7 +3804,7 @@
         },
         {
           "external_patch_name": "Message links list",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "fyfixCOM/fifix",
           "primary_provider_url": "https://github.com/fyfixCOM/fifix",
           "primary_commit_sha": "97c44098c9d9",
@@ -3783,8 +3815,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects custom URL sheet into volatile Message ActionSheet"
+          "kazexor_patch_names": [
+            "Message links extractor sheet"
+          ],
+          "rationale": "Reclaimed via HBC98 ES5 message URL extractor sheet in Discord X0R."
         },
         {
           "external_patch_name": "Message reminders",
@@ -3807,7 +3841,7 @@
         },
         {
           "external_patch_name": "Muted join reminder",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "fyfixCOM/fifix",
           "primary_provider_url": "https://github.com/fyfixCOM/fifix",
           "primary_commit_sha": "97c44098c9d9",
@@ -3818,8 +3852,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects floating alert banner into volatile VoiceChannel React overlay"
+          "kazexor_patch_names": [
+            "Muted voice join & speaking reminder"
+          ],
+          "rationale": "Reclaimed in Wave V via HBC98 ES5 Muted voice join & speaking reminder in Discord X0R."
         },
         {
           "external_patch_name": "Mutual group DMs",
@@ -3847,7 +3883,7 @@
         },
         {
           "external_patch_name": "Nicknames for this phone",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "JAPofc/JaPatch",
           "primary_provider_url": "https://github.com/JAPofc/japatch",
           "primary_commit_sha": "365f29c1246b",
@@ -3858,8 +3894,10 @@
           "target_versions": [
             "351.11 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deep Flux UserStore/MemberStore display-name interception across 15+ RN views"
+          "kazexor_patch_names": [
+            "Local user nicknames"
+          ],
+          "rationale": "Reclaimed via client-side local user nicknames in Discord X0R."
         },
         {
           "external_patch_name": "Open Spotify links in app",
@@ -4224,7 +4262,7 @@
         },
         {
           "external_patch_name": "Quick privacy toggles",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "Kevz-ozz/Bettercord-Patches",
           "primary_provider_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
           "primary_commit_sha": "fd11e62745ad",
@@ -4237,8 +4275,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects custom quick-toggle sheet mutating Discord user-settings protobuf"
+          "kazexor_patch_names": [
+            "Quick privacy control panel"
+          ],
+          "rationale": "Reclaimed via local non-protobuf Quick privacy control panel in Discord X0R."
         },
         {
           "external_patch_name": "Quick reply snippets",
@@ -4422,7 +4462,7 @@
         },
         {
           "external_patch_name": "Remove anything",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "VenusIsJaded/Venus-Patches",
           "primary_provider_url": "https://github.com/VenusIsJaded/Venus-Patches",
           "primary_commit_sha": "987b7a22d96d",
@@ -4439,8 +4479,10 @@
             "351.11 - Stable",
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: brittle arbitrary React element removal mode"
+          "kazexor_patch_names": [
+            "Remove anything UI editor"
+          ],
+          "rationale": "Reclaimed via crash-guarded Remove anything UI editor in Discord X0R."
         },
         {
           "external_patch_name": "Replace text when sending",
@@ -4543,7 +4585,7 @@
         },
         {
           "external_patch_name": "Role info and member viewer",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "Kevz-ozz/Bettercord-Patches",
           "primary_provider_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
           "primary_commit_sha": "fd11e62745ad",
@@ -4556,12 +4598,14 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects custom Role modal coupled to volatile GuildMemberStore"
+          "kazexor_patch_names": [
+            "Role info, copy & cached members"
+          ],
+          "rationale": "Reclaimed via cached GuildMemberStore role info & copy sheet in Discord X0R."
         },
         {
           "external_patch_name": "Role options",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "JAPofc/JaPatch",
           "primary_provider_url": "https://github.com/JAPofc/japatch",
           "primary_commit_sha": "365f29c1246b",
@@ -4572,8 +4616,10 @@
           "target_versions": [
             "351.11 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects custom Role ActionSheet coupled to volatile UserProfile sheet"
+          "kazexor_patch_names": [
+            "Role options & quick copy sheet"
+          ],
+          "rationale": "Reclaimed in Wave V via HBC98 ES5 Role options & quick copy sheet in Discord X0R."
         },
         {
           "external_patch_name": "Safe screenshots",
@@ -4653,7 +4699,7 @@
         },
         {
           "external_patch_name": "Save profile pictures and banners",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "JAPofc/JaPatch",
           "primary_provider_url": "https://github.com/JAPofc/japatch",
           "primary_commit_sha": "365f29c1246b",
@@ -4664,8 +4710,10 @@
           "target_versions": [
             "351.11 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects save actions into volatile UserProfile React sheet"
+          "kazexor_patch_names": [
+            "Save avatars, banners & server icons"
+          ],
+          "rationale": "Reclaimed via Scoped Storage avatar/banner/icon saver in Discord X0R."
         },
         {
           "external_patch_name": "Scheduled quiet hours",
@@ -5005,7 +5053,7 @@
         },
         {
           "external_patch_name": "Show names your way",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "JAPofc/JaPatch",
           "primary_provider_url": "https://github.com/JAPofc/japatch",
           "primary_commit_sha": "365f29c1246b",
@@ -5016,8 +5064,10 @@
           "target_versions": [
             "351.11 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: rewrites Flux UserStore username/displayName formatting globally"
+          "kazexor_patch_names": [
+            "Show me your name format"
+          ],
+          "rationale": "Reclaimed via HBC98 ES5 username/display-name formatter in Discord X0R."
         },
         {
           "external_patch_name": "Show owner and mod tags",
@@ -5045,7 +5095,7 @@
         },
         {
           "external_patch_name": "Show people count on join",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "fyfixCOM/fifix",
           "primary_provider_url": "https://github.com/fyfixCOM/fifix",
           "primary_commit_sha": "97c44098c9d9",
@@ -5056,8 +5106,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: intercepts volatile VoiceJoin confirmation modal"
+          "kazexor_patch_names": [
+            "Show voice participant count before joining"
+          ],
+          "rationale": "Reclaimed in Wave V via HBC98 ES5 Show voice participant count before joining in Discord X0R."
         },
         {
           "external_patch_name": "Show pronouns next to names",
@@ -5077,7 +5129,7 @@
         },
         {
           "external_patch_name": "Show the time next to the server name",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "JAPofc/JaPatch",
           "primary_provider_url": "https://github.com/JAPofc/japatch",
           "primary_commit_sha": "365f29c1246b",
@@ -5088,8 +5140,10 @@
           "target_versions": [
             "351.11 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects live clock View into volatile GuildHeader React tree"
+          "kazexor_patch_names": [
+            "Server & chat header clock"
+          ],
+          "rationale": "Reclaimed via lightweight Server & chat header clock in Discord X0R."
         },
         {
           "external_patch_name": "Show timeout duration",
@@ -5260,7 +5314,7 @@
         },
         {
           "external_patch_name": "Startup & memory profiler",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "Kevz-ozz/Bettercord-Patches",
           "primary_provider_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
           "primary_commit_sha": "fd11e62745ad",
@@ -5273,8 +5327,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects persistent React Native performance HUD overlay"
+          "kazexor_patch_names": [
+            "Startup, heap & upload-stall profiler"
+          ],
+          "rationale": "Reclaimed via on-demand Startup, heap & upload-stall profiler in Discord X0R."
         },
         {
           "external_patch_name": "Stay in calls when you are alone",
@@ -5328,7 +5384,7 @@
         },
         {
           "external_patch_name": "Tap mentions to open profiles",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "VenusIsJaded/Venus-Patches",
           "primary_provider_url": "https://github.com/VenusIsJaded/Venus-Patches",
           "primary_commit_sha": "987b7a22d96d",
@@ -5345,8 +5401,10 @@
             "351.11 - Stable",
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: intercepts native ChatList mention span click handler"
+          "kazexor_patch_names": [
+            "Tap @mentions in composer"
+          ],
+          "rationale": "Reclaimed via HBC98 ES5 composer @mention tap handler in Discord X0R."
         },
         {
           "external_patch_name": "Tidy outgoing messages",
@@ -5386,7 +5444,7 @@
         },
         {
           "external_patch_name": "Total voice time",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "fyfixCOM/fifix",
           "primary_provider_url": "https://github.com/fyfixCOM/fifix",
           "primary_commit_sha": "97c44098c9d9",
@@ -5397,8 +5455,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects persistent voice-session ledger into volatile VoiceStateStore"
+          "kazexor_patch_names": [
+            "Cumulative local voice time tracker"
+          ],
+          "rationale": "Reclaimed in Wave V via HBC98 ES5 Cumulative local voice time tracker in Discord X0R."
         },
         {
           "external_patch_name": "Translate messages",
@@ -5605,7 +5665,7 @@
         },
         {
           "external_patch_name": "Use your phone's emojis",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "VenusIsJaded/Venus-Patches",
           "primary_provider_url": "https://github.com/VenusIsJaded/Venus-Patches",
           "primary_commit_sha": "987b7a22d96d",
@@ -5622,12 +5682,14 @@
             "351.11 - Stable",
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: replaces bundled Twemoji renderer inside Hermes React Native pipeline"
+          "kazexor_patch_names": [
+            "System & custom emoji pack"
+          ],
+          "rationale": "Reclaimed via HBC98 ES5 system/custom emoji selector in Discord X0R."
         },
         {
           "external_patch_name": "Use your phone's font",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "VenusIsJaded/Venus-Patches",
           "primary_provider_url": "https://github.com/VenusIsJaded/Venus-Patches",
           "primary_commit_sha": "987b7a22d96d",
@@ -5644,8 +5706,10 @@
             "351.11 - Stable",
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: global typeface resource override"
+          "kazexor_patch_names": [
+            "System & custom font override"
+          ],
+          "rationale": "Reclaimed via safe system/custom typeface override in Discord X0R."
         },
         {
           "external_patch_name": "User activity notifications",
@@ -5806,7 +5870,7 @@
         },
         {
           "external_patch_name": "Voice call summary",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "fyfixCOM/fifix",
           "primary_provider_url": "https://github.com/fyfixCOM/fifix",
           "primary_commit_sha": "97c44098c9d9",
@@ -5817,8 +5881,10 @@
           "target_versions": [
             "355.10 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: injects post-call summary modal into volatile VoiceDisconnect handler"
+          "kazexor_patch_names": [
+            "Post-call voice summary card"
+          ],
+          "rationale": "Reclaimed in Wave V via HBC98 ES5 Post-call voice summary card in Discord X0R."
         },
         {
           "external_patch_name": "Voice channel join & leave alerts",
@@ -5909,7 +5975,7 @@
         },
         {
           "external_patch_name": "Your own wave message",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "JAPofc/JaPatch",
           "primary_provider_url": "https://github.com/JAPofc/japatch",
           "primary_commit_sha": "365f29c1246b",
@@ -5920,15 +5986,24 @@
           "target_versions": [
             "351.11 - Stable"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: niche novelty DM wave override"
+          "kazexor_patch_names": [
+            "Custom wave & welcome message"
+          ],
+          "rationale": "Reclaimed via opt-in Custom wave & welcome message in Discord X0R."
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 62,
+        "DUPLICATE": 10,
+        "EXCLUDED": 47,
+        "INCOMPATIBLE": 2,
+        "VERIFIED": 126
+      }
     },
     "com.facebook.katana": {
       "app_name": "Facebook",
       "package_name": "com.facebook.katana",
-      "our_patch_count": 159,
+      "our_patch_count": 171,
       "external_providers_count": 9,
       "external_providers": [
         {
@@ -6122,7 +6197,7 @@
         },
         {
           "external_patch_name": "[Feed] Hide post prompts",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "andrewliang25/morphe-patches",
           "primary_provider_url": "https://github.com/andrewliang25/morphe-patches",
           "primary_commit_sha": "e3f2a018fd82",
@@ -6133,8 +6208,11 @@
           "target_versions": [
             "577.0.0.50.72"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Litho Feed composer/prompt unit filter"
+          "kazexor_patch_names": [
+            "Hide post prompts & UI clutter",
+            "Hide Create Story & Create Reel prompt cards"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex post prompt & Create Story/Reel card filter in Facebook X0R."
         },
         {
           "external_patch_name": "[Feed] Hide sponsored posts",
@@ -6298,7 +6376,7 @@
         },
         {
           "external_patch_name": "[Reels] Picture-in-picture",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "andrewliang25/morphe-patches",
           "primary_provider_url": "https://github.com/andrewliang25/morphe-patches",
           "primary_commit_sha": "e3f2a018fd82",
@@ -6309,12 +6387,14 @@
           "target_versions": [
             "577.0.0.50.72"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled FbVideoPlayer Activity enterPictureInPictureMode lifecycle rewrite"
+          "kazexor_patch_names": [
+            "Picture-in-picture mode"
+          ],
+          "rationale": "Reclaimed via Android API 26+ Picture-in-Picture mode in Facebook X0R."
         },
         {
           "external_patch_name": "[Stories] Disable auto advance",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "andrewliang25/morphe-patches",
           "primary_provider_url": "https://github.com/andrewliang25/morphe-patches",
           "primary_commit_sha": "e3f2a018fd82",
@@ -6325,8 +6405,10 @@
           "target_versions": [
             "577.0.0.50.72"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled StoryViewer progress-animator timer override"
+          "kazexor_patch_names": [
+            "Stop story auto-advance"
+          ],
+          "rationale": "Reclaimed via zero-Redex StoryViewer auto-advance guard in Facebook X0R."
         },
         {
           "external_patch_name": "[Stories] Download any story",
@@ -6457,7 +6539,7 @@
         },
         {
           "external_patch_name": "Ask before a like",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushFacebook",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushFacebook",
           "primary_commit_sha": "d512a10c493b",
@@ -6468,8 +6550,10 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Litho UFI reaction-button click-handler hook in FB 589"
+          "kazexor_patch_names": [
+            "Ask before liking or following"
+          ],
+          "rationale": "Reclaimed via zero-Redex reaction/follow confirmation dialog in Facebook X0R."
         },
         {
           "external_patch_name": "Badge and logo colors",
@@ -6583,7 +6667,7 @@
         },
         {
           "external_patch_name": "Block Facebook Reels ads (573)",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "SapitoSucio/FroggoMorphePatches",
           "primary_provider_url": "https://github.com/SapitoSucio/FroggoMorphePatches",
           "primary_commit_sha": "fcada9f102f7",
@@ -6594,8 +6678,10 @@
           "target_versions": [
             "573.0.0.37.74"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: legacy Froggo Facebook 573 Reels ad blocker"
+          "kazexor_patch_names": [
+            "Hide sponsored reels"
+          ],
+          "rationale": "Already superseded on modern Facebook 589 by zero-Redex Hide sponsored reels in Facebook X0R."
         },
         {
           "external_patch_name": "Block Facebook Story ads (573)",
@@ -6783,7 +6869,7 @@
         },
         {
           "external_patch_name": "Comment sheet options",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushFacebook",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushFacebook",
           "primary_commit_sha": "d512a10c493b",
@@ -6794,8 +6880,10 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: 6,500+ line deeply coupled Litho comment-sheet overhaul"
+          "kazexor_patch_names": [
+            "Comment sheet layout & compact options"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Comment sheet layout & compact options in Facebook X0R."
         },
         {
           "external_patch_name": "Dark mode on tablets",
@@ -6891,7 +6979,7 @@
         },
         {
           "external_patch_name": "Disable analytics and telemetry",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "RookieEnough/De-Vanced",
           "primary_provider_url": "https://github.com/RookieEnough/De-Vanced",
           "primary_commit_sha": "2ed98b3ee432",
@@ -6903,8 +6991,11 @@
           "target_versions": [
             "580.0.0.51.74"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: legacy De-Vanced Facebook 580 analytics blocker"
+          "kazexor_patch_names": [
+            "Block ad telemetry & Advertising ID",
+            "Hold back analytics, Papaya ML & sensor uploads"
+          ],
+          "rationale": "Reclaimed via zero-Redex analytics, AD_ID & Papaya ML telemetry blocking in Facebook X0R."
         },
         {
           "external_patch_name": "Disable Audience Network",
@@ -7090,7 +7181,7 @@
         },
         {
           "external_patch_name": "Download Facebook Media (573)",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "SapitoSucio/FroggoMorphePatches",
           "primary_provider_url": "https://github.com/SapitoSucio/FroggoMorphePatches",
           "primary_commit_sha": "fcada9f102f7",
@@ -7101,12 +7192,16 @@
           "target_versions": [
             "573.0.0.37.74"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: legacy Froggo Facebook 573 downloader"
+          "kazexor_patch_names": [
+            "Download any photo",
+            "Download any video",
+            "Download any reel"
+          ],
+          "rationale": "Already superseded on modern Facebook 589 by native Scoped Storage media downloaders in Facebook X0R."
         },
         {
           "external_patch_name": "Download Media",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "RookieEnough/De-Vanced",
           "primary_provider_url": "https://github.com/RookieEnough/De-Vanced",
           "primary_commit_sha": "2ed98b3ee432",
@@ -7118,8 +7213,13 @@
           "target_versions": [
             "580.0.0.51.74"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: legacy De-Vanced Facebook 580 downloader"
+          "kazexor_patch_names": [
+            "Download any photo",
+            "Download any video",
+            "Download any reel",
+            "Download any story"
+          ],
+          "rationale": "Reclaimed via native Scoped Storage photo/video/reel/story downloaders in Facebook X0R."
         },
         {
           "external_patch_name": "Facebook signature compatibility",
@@ -7247,7 +7347,7 @@
         },
         {
           "external_patch_name": "Friends no longer on your list",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushFacebook",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushFacebook",
           "primary_commit_sha": "d512a10c493b",
@@ -7258,8 +7358,10 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: fragile full-list scraping state machine"
+          "kazexor_patch_names": [
+            "Local friends list diff tracker"
+          ],
+          "rationale": "Reclaimed via passive on-device local friends snapshot diff tracker in Facebook X0R."
         },
         {
           "external_patch_name": "GmsCore support",
@@ -7809,7 +7911,7 @@
         },
         {
           "external_patch_name": "Hide tabs",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushFacebook",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushFacebook",
           "primary_commit_sha": "d512a10c493b",
@@ -7820,8 +7922,10 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled FbMainTabActivity tab-bar adapter rewrite"
+          "kazexor_patch_names": [
+            "Hide navigation tabs"
+          ],
+          "rationale": "Reclaimed via zero-Redex navigation tab visibility customizer in Facebook X0R."
         },
         {
           "external_patch_name": "Hide the Feeds header",
@@ -8092,7 +8196,7 @@
         },
         {
           "external_patch_name": "Keep the reel speed",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushFacebook",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushFacebook",
           "primary_commit_sha": "d512a10c493b",
@@ -8103,8 +8207,10 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: persists Instagram 2x lock experiment"
+          "kazexor_patch_names": [
+            "Remember reel playback speed"
+          ],
+          "rationale": "Reclaimed via persistent Reel playback speed preference in Facebook X0R."
         },
         {
           "external_patch_name": "Liquid glass tab bar",
@@ -8199,7 +8305,7 @@
         },
         {
           "external_patch_name": "Media quality controls",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "RookieEnough/De-Vanced",
           "primary_provider_url": "https://github.com/RookieEnough/De-Vanced",
           "primary_commit_sha": "2ed98b3ee432",
@@ -8211,8 +8317,11 @@
           "target_versions": [
             "580.0.0.51.74"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: legacy De-Vanced Facebook 580 quality selector"
+          "kazexor_patch_names": [
+            "Video & photo CDN quality preference",
+            "Default playback quality"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Video & photo CDN quality preference in Facebook X0R."
         },
         {
           "external_patch_name": "Messenger install compatibility",
@@ -8271,7 +8380,7 @@
         },
         {
           "external_patch_name": "Open comments with a gesture",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushFacebook",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushFacebook",
           "primary_commit_sha": "d512a10c493b",
@@ -8282,8 +8391,10 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Litho Feed card swipe-gesture interceptor"
+          "kazexor_patch_names": [
+            "Gestures for comments, text selection & quick react"
+          ],
+          "rationale": "Reclaimed via zero-Redex comment/selection/react gesture hook in Facebook X0R."
         },
         {
           "external_patch_name": "Open in Facebook from the share menu",
@@ -8323,7 +8434,7 @@
         },
         {
           "external_patch_name": "Open Marketplace on launch",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "RookieEnough/De-Vanced",
           "primary_provider_url": "https://github.com/RookieEnough/De-Vanced",
           "primary_commit_sha": "2ed98b3ee432",
@@ -8335,8 +8446,11 @@
           "target_versions": [
             "580.0.0.51.74"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: legacy De-Vanced Facebook 580 launch override"
+          "kazexor_patch_names": [
+            "Open on chosen tab",
+            "Marketplace-only mode"
+          ],
+          "rationale": "Reclaimed via Open on chosen tab & Marketplace-only mode in Facebook X0R."
         },
         {
           "external_patch_name": "Open Messenger from the top bar",
@@ -8413,7 +8527,7 @@
         },
         {
           "external_patch_name": "Pick the app icon",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushFacebook",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushFacebook",
           "primary_commit_sha": "d512a10c493b",
@@ -8424,12 +8538,14 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: provider-specific icon pack switcher (use KazeXor Custom Branding)"
+          "kazexor_patch_names": [
+            "Custom launcher app icon"
+          ],
+          "rationale": "Reclaimed via Custom launcher app icon in Facebook X0R."
         },
         {
           "external_patch_name": "Picture-in-picture",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "RookieEnough/De-Vanced",
           "primary_provider_url": "https://github.com/RookieEnough/De-Vanced",
           "primary_commit_sha": "2ed98b3ee432",
@@ -8443,8 +8559,10 @@
             "580.0.0.51.74",
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled FbVideoPlayer Activity enterPictureInPictureMode lifecycle rewrite"
+          "kazexor_patch_names": [
+            "Picture-in-picture mode"
+          ],
+          "rationale": "Reclaimed via non-root Android Picture-in-Picture mode in Facebook X0R."
         },
         {
           "external_patch_name": "Pinch to zoom",
@@ -8484,7 +8602,7 @@
         },
         {
           "external_patch_name": "Post menu items",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushFacebook",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushFacebook",
           "primary_commit_sha": "d512a10c493b",
@@ -8495,12 +8613,14 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deep dynamic bottom-sheet menu row mutation"
+          "kazexor_patch_names": [
+            "Post & reel three-dot menu filter"
+          ],
+          "rationale": "Reclaimed via zero-Redex Post & reel three-dot menu filter in Facebook X0R."
         },
         {
           "external_patch_name": "Reels 2x speed",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "RookieEnough/De-Vanced",
           "primary_provider_url": "https://github.com/RookieEnough/De-Vanced",
           "primary_commit_sha": "2ed98b3ee432",
@@ -8512,8 +8632,10 @@
           "target_versions": [
             "580.0.0.51.74"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: legacy De-Vanced Facebook 580 gesture hook"
+          "kazexor_patch_names": [
+            "Hold reel for 2x speed"
+          ],
+          "rationale": "Reclaimed via Hold reel for 2x speed in Facebook X0R."
         },
         {
           "external_patch_name": "Remove the gap above Marketplace listings",
@@ -8895,7 +9017,7 @@
         },
         {
           "external_patch_name": "Story viewer taps",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushFacebook",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushFacebook",
           "primary_commit_sha": "d512a10c493b",
@@ -8906,12 +9028,15 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled StoryViewer touch-zone gesture rewrite"
+          "kazexor_patch_names": [
+            "Stories hold-to-pause & tap-zone sensitivity",
+            "Story viewer tap navigation"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Stories hold-to-pause & tap-zone sensitivity in Facebook X0R."
         },
         {
           "external_patch_name": "Tab bar at the bottom",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushFacebook",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushFacebook",
           "primary_commit_sha": "d512a10c493b",
@@ -8922,8 +9047,11 @@
           "target_versions": [
             "589.0.0.103.55"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: 3,876-line deeply coupled FbMainTabActivity tab-bar rewrite"
+          "kazexor_patch_names": [
+            "Bottom-anchored navigation tab bar",
+            "Tab bar position & layout control"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Bottom-anchored navigation tab bar in Facebook X0R."
         },
         {
           "external_patch_name": "Tag suggestions only after @",
@@ -9175,12 +9303,18 @@
           ],
           "rationale": "Integrated in Wave M (FacebookPrivacySupersetPatches.kt) and verified on real Facebook 589.0.0.103.55 APK."
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 46,
+        "DUPLICATE": 4,
+        "INCOMPATIBLE": 4,
+        "VERIFIED": 122
+      }
     },
     "com.google.android.apps.maps": {
       "app_name": "Google Maps",
       "package_name": "com.google.android.apps.maps",
-      "our_patch_count": 102,
+      "our_patch_count": 107,
       "external_providers_count": 16,
       "external_providers": [
         {
@@ -11021,12 +11155,16 @@
           ],
           "rationale": "Exact patch name match already registered in KazeXor Google Maps patches-list.json."
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 80,
+        "INCOMPATIBLE": 8
+      }
     },
     "com.google.android.apps.photos": {
       "app_name": "Google Photos",
       "package_name": "com.google.android.apps.photos",
-      "our_patch_count": 55,
+      "our_patch_count": 60,
       "external_providers_count": 13,
       "external_providers": [
         {
@@ -11614,12 +11752,17 @@
           "kazexor_patch_names": [],
           "rationale": "Policy-excluded: Pixel/Google One paid server-gated editing tool spoofing"
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 17,
+        "DUPLICATE": 1,
+        "EXCLUDED": 4
+      }
     },
     "com.instagram.android": {
       "app_name": "Instagram",
       "package_name": "com.instagram.android",
-      "our_patch_count": 248,
+      "our_patch_count": 264,
       "external_providers_count": 27,
       "external_providers": [
         {
@@ -12025,7 +12168,7 @@
         },
         {
           "external_patch_name": "Ambient light",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -12037,8 +12180,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: heavy per-frame bitmap color extraction glow behind feed"
+          "kazexor_patch_names": [
+            "Ambient light backdrop"
+          ],
+          "rationale": "Reclaimed in Wave V via thermal-aware Ambient light backdrop in Instagram X0R."
         },
         {
           "external_patch_name": "AMOLED theme",
@@ -12111,7 +12256,7 @@
         },
         {
           "external_patch_name": "AR Effects Slimmer",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "oomblues-ai/extra-morphe-patches-by-kveld",
           "primary_provider_url": "https://github.com/oomblues-ai/extra-morphe-patches-by-kveld",
           "primary_commit_sha": "7ce72f950b75",
@@ -12122,8 +12267,10 @@
           "target_versions": [
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: destructively strips native ARCore .so libraries causing runtime UnsatisfiedLinkError in camera effects"
+          "kazexor_patch_names": [
+            "Optional AR effects & ARCore APK slimmer"
+          ],
+          "rationale": "Reclaimed as strictly opt-in Optional AR effects & ARCore APK slimmer in Instagram X0R."
         },
         {
           "external_patch_name": "Ask before a call",
@@ -12188,7 +12335,7 @@
         },
         {
           "external_patch_name": "Ask before a refresh",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -12202,8 +12349,10 @@
             "450.0.0.50.77",
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled SwipeRefreshLayout/IgPtr interception on Home feed"
+          "kazexor_patch_names": [
+            "Confirm before pull-to-refresh & Home retap"
+          ],
+          "rationale": "Reclaimed via Confirm before pull-to-refresh & Home retap in Instagram X0R."
         },
         {
           "external_patch_name": "Ask for VP9 instead of AV1",
@@ -12242,7 +12391,7 @@
         },
         {
           "external_patch_name": "Auto scroll in Home",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -12254,8 +12403,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: automatic feed scrolling macro"
+          "kazexor_patch_names": [
+            "Hands-free feed auto-scroll"
+          ],
+          "rationale": "Reclaimed via opt-in Hands-free feed auto-scroll in Instagram X0R."
         },
         {
           "external_patch_name": "Back closes the comment photo",
@@ -12371,7 +12522,7 @@
         },
         {
           "external_patch_name": "Blur the bars around Reels",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -12383,8 +12534,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: heavy RenderEffect duplicate video texture blur"
+          "kazexor_patch_names": [
+            "Blur letterbox bars around Reels"
+          ],
+          "rationale": "Reclaimed in Wave V via GPU-safe Blur letterbox bars around Reels in Instagram X0R."
         },
         {
           "external_patch_name": "Bypass signature check",
@@ -12450,7 +12603,7 @@
         },
         {
           "external_patch_name": "Center names in chats",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -12462,8 +12615,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: cosmetic Direct header alignment tweak"
+          "kazexor_patch_names": [
+            "Center chat header title"
+          ],
+          "rationale": "Reclaimed via Center chat header title in Instagram X0R."
         },
         {
           "external_patch_name": "Change app icon",
@@ -12629,7 +12784,7 @@
         },
         {
           "external_patch_name": "Chat history tools",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -12641,8 +12796,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: heavy multi-page Direct pagination scraper"
+          "kazexor_patch_names": [
+            "Chat history search & export"
+          ],
+          "rationale": "Reclaimed via local Chat history search & export in Instagram X0R."
         },
         {
           "external_patch_name": "Chat only",
@@ -12841,7 +12998,7 @@
         },
         {
           "external_patch_name": "Control taps and volume on Reels",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -12853,8 +13010,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Reels gesture detector rewrite"
+          "kazexor_patch_names": [
+            "Reel tap-to-pause & volume keys"
+          ],
+          "rationale": "Reclaimed via Reel tap-to-pause & volume keys in Instagram X0R."
         },
         {
           "external_patch_name": "Control the reel above comments",
@@ -12877,7 +13036,7 @@
         },
         {
           "external_patch_name": "Copy Captions & Comments - Instagram (Experimental)",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "SatanMerde/D-moniakPatches",
           "primary_provider_url": "https://github.com/SatanMerde/D-moniakPatches",
           "primary_commit_sha": "cbb9fb6a4727",
@@ -12886,8 +13045,10 @@
             "SatanMerde/D-moniakPatches"
           ],
           "target_versions": [],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: experimental obfuscated comment-row long-press injection"
+          "kazexor_patch_names": [
+            "Copy comments, save comment photos & search"
+          ],
+          "rationale": "Already superseded on Instagram 457 by zero-Redex Copy comments, save comment photos & search."
         },
         {
           "external_patch_name": "Copy comment",
@@ -12919,7 +13080,7 @@
         },
         {
           "external_patch_name": "Copy comment - Instagram (Experimental)",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "SatanMerde/D-moniakPatches",
           "primary_provider_url": "https://github.com/SatanMerde/D-moniakPatches",
           "primary_commit_sha": "cbb9fb6a4727",
@@ -12928,12 +13089,14 @@
             "SatanMerde/D-moniakPatches"
           ],
           "target_versions": [],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Litho CommentRow long-press clipboard injection"
+          "kazexor_patch_names": [
+            "Copy comments, save comment photos & search"
+          ],
+          "rationale": "Already superseded on Instagram 457 by zero-Redex Copy comments, save comment photos & search."
         },
         {
           "external_patch_name": "Copy links from chat buttons",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -12945,8 +13108,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: niche automated business-bot button URL extractor"
+          "kazexor_patch_names": [
+            "Copy chat button links"
+          ],
+          "rationale": "Reclaimed via Copy chat button links in Instagram X0R."
         },
         {
           "external_patch_name": "Custom emoji font",
@@ -13027,7 +13192,7 @@
         },
         {
           "external_patch_name": "Customise story ring size",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -13043,12 +13208,14 @@
             "452.1.0.53.64",
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: cosmetic ring DP resizer"
+          "kazexor_patch_names": [
+            "Customize Story rings & progress bar"
+          ],
+          "rationale": "Reclaimed via Customize Story rings & progress bar in Instagram X0R."
         },
         {
           "external_patch_name": "Customise story ring size - Instagram (Experimental)",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "SatanMerde/D-moniakPatches",
           "primary_provider_url": "https://github.com/SatanMerde/D-moniakPatches",
           "primary_commit_sha": "cbb9fb6a4727",
@@ -13057,12 +13224,14 @@
             "SatanMerde/D-moniakPatches"
           ],
           "target_versions": [],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: cosmetic ring DP resizer"
+          "kazexor_patch_names": [
+            "Customize Story rings & progress bar"
+          ],
+          "rationale": "Already superseded by Customize Story rings & progress bar in Instagram X0R."
         },
         {
           "external_patch_name": "Customise story timestamp",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -13078,12 +13247,14 @@
             "452.1.0.53.64",
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: cosmetic story timestamp formatter"
+          "kazexor_patch_names": [
+            "Show a story's exact time"
+          ],
+          "rationale": "Reclaimed via Show a story's exact time in Instagram X0R."
         },
         {
           "external_patch_name": "Customise story timestamp - Instagram (Experimental)",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "SatanMerde/D-moniakPatches",
           "primary_provider_url": "https://github.com/SatanMerde/D-moniakPatches",
           "primary_commit_sha": "cbb9fb6a4727",
@@ -13092,8 +13263,10 @@
             "SatanMerde/D-moniakPatches"
           ],
           "target_versions": [],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: cosmetic story timestamp formatter"
+          "kazexor_patch_names": [
+            "Show a story's exact time"
+          ],
+          "rationale": "Already superseded by Show a story's exact time in Instagram X0R."
         },
         {
           "external_patch_name": "Customize navigation bar",
@@ -13878,7 +14051,7 @@
         },
         {
           "external_patch_name": "Don't reply on comment tap",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -13890,8 +14063,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled CommentRow onClick reply-trigger hook"
+          "kazexor_patch_names": [
+            "Disable comment tap-to-reply"
+          ],
+          "rationale": "Reclaimed via Disable comment tap-to-reply in Instagram X0R."
         },
         {
           "external_patch_name": "Don't report Blend visits",
@@ -14223,7 +14398,7 @@
         },
         {
           "external_patch_name": "Explore without personalization",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -14235,8 +14410,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: volatile Explore server-endpoint flag"
+          "kazexor_patch_names": [
+            "Explore without personalization"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Explore without personalization in Instagram X0R."
         },
         {
           "external_patch_name": "External downloader",
@@ -14339,7 +14516,7 @@
         },
         {
           "external_patch_name": "Find the reel you came from",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -14351,8 +14528,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: fragile Reels-to-Profile scroll tracker"
+          "kazexor_patch_names": [
+            "Find the Reel you came from"
+          ],
+          "rationale": "Reclaimed in Wave V via lifecycle-safe Find the Reel you came from in Instagram X0R."
         },
         {
           "external_patch_name": "Focus Lock",
@@ -14394,7 +14573,7 @@
         },
         {
           "external_patch_name": "Font",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -14406,8 +14585,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: global typeface resource override"
+          "kazexor_patch_names": [
+            "Custom app font loader"
+          ],
+          "rationale": "Reclaimed via Custom app font loader in Instagram X0R."
         },
         {
           "external_patch_name": "Force SDR display",
@@ -14468,7 +14649,7 @@
         },
         {
           "external_patch_name": "Full resolution photos",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -14482,8 +14663,10 @@
             "450.0.0.50.77",
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: high-bandwidth CDN URL override"
+          "kazexor_patch_names": [
+            "Full-resolution photo loader"
+          ],
+          "rationale": "Reclaimed via Full-resolution photo loader in Instagram X0R."
         },
         {
           "external_patch_name": "Full screen Reels and Home",
@@ -14546,7 +14729,7 @@
         },
         {
           "external_patch_name": "Glass in chats",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -14558,8 +14741,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: Android 12+ RenderEffect blur coupled to volatile Instagram Direct layout"
+          "kazexor_patch_names": [
+            "Frosted glass chat & wallpaper"
+          ],
+          "rationale": "Reclaimed via API-guarded Frosted glass chat & wallpaper in Instagram X0R."
         },
         {
           "external_patch_name": "Glass over videos",
@@ -14640,7 +14825,7 @@
         },
         {
           "external_patch_name": "Hidden chats",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -14653,8 +14838,10 @@
             "452.1.0.53.64",
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: Piko-specific hidden inbox UI"
+          "kazexor_patch_names": [
+            "Per-chat biometric lock & vault"
+          ],
+          "rationale": "Reclaimed via Per-chat biometric lock & vault in Instagram X0R."
         },
         {
           "external_patch_name": "Hidden Home in Back history",
@@ -14762,7 +14949,7 @@
         },
         {
           "external_patch_name": "Hide captions",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -14774,8 +14961,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: removes all feed/reel captions"
+          "kazexor_patch_names": [
+            "Hide feed & Reel captions"
+          ],
+          "rationale": "Reclaimed via Hide feed & Reel captions in Instagram X0R."
         },
         {
           "external_patch_name": "Hide comments",
@@ -14877,7 +15066,7 @@
         },
         {
           "external_patch_name": "Hide Follow on stories",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -14889,8 +15078,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled StoryViewer header follow-button stripper"
+          "kazexor_patch_names": [
+            "Hide Story Follow button & reply bar"
+          ],
+          "rationale": "Reclaimed via Hide Story Follow button & reply bar in Instagram X0R."
         },
         {
           "external_patch_name": "Hide follow recommendations",
@@ -14913,7 +15104,7 @@
         },
         {
           "external_patch_name": "Hide Followers and Following on profiles",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -14925,12 +15116,14 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides profile follower count buttons"
+          "kazexor_patch_names": [
+            "Hide Followers and Following counts on profiles"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Hide Followers and Following counts on profiles in Instagram X0R."
         },
         {
           "external_patch_name": "Hide GIFs in comments",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -14942,12 +15135,14 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled CommentRow GIF media-view stripper"
+          "kazexor_patch_names": [
+            "Hide comment GIFs, AI labels & Facebook rows"
+          ],
+          "rationale": "Reclaimed via Hide comment GIFs, AI labels & Facebook rows in Instagram X0R."
         },
         {
           "external_patch_name": "Hide group buttons on the share sheet",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -14961,12 +15156,14 @@
             "450.0.0.50.77",
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides share-sheet group creation buttons"
+          "kazexor_patch_names": [
+            "Hide Share sheet groups & clutter"
+          ],
+          "rationale": "Reclaimed via Hide Share sheet groups & clutter in Instagram X0R."
         },
         {
           "external_patch_name": "Hide group creation button on sharesheet",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -14982,12 +15179,14 @@
             "452.1.0.53.64",
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides share-sheet group creation button"
+          "kazexor_patch_names": [
+            "Hide Share sheet groups & clutter"
+          ],
+          "rationale": "Reclaimed via Hide Share sheet groups & clutter in Instagram X0R."
         },
         {
           "external_patch_name": "Hide group creation button on sharesheet - Instagram (Experimental)",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "SatanMerde/D-moniakPatches",
           "primary_provider_url": "https://github.com/SatanMerde/D-moniakPatches",
           "primary_commit_sha": "cbb9fb6a4727",
@@ -14996,12 +15195,14 @@
             "SatanMerde/D-moniakPatches"
           ],
           "target_versions": [],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides share-sheet group creation button"
+          "kazexor_patch_names": [
+            "Hide Share sheet groups & clutter"
+          ],
+          "rationale": "Already superseded by Hide Share sheet groups & clutter in Instagram X0R."
         },
         {
           "external_patch_name": "Hide hidden requests",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -15014,8 +15215,10 @@
             "452.1.0.53.64",
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides spam requests button"
+          "kazexor_patch_names": [
+            "Hide hidden DM requests button"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Hide hidden DM requests button in Instagram X0R."
         },
         {
           "external_patch_name": "Hide highlights",
@@ -15106,7 +15309,7 @@
         },
         {
           "external_patch_name": "Hide lives in Reels",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -15118,8 +15321,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: filters live broadcasts in Reels"
+          "kazexor_patch_names": [
+            "Hide Live broadcasts in Reels"
+          ],
+          "rationale": "Reclaimed via Hide Live broadcasts in Reels in Instagram X0R."
         },
         {
           "external_patch_name": "Hide Made with Edits",
@@ -15202,7 +15407,7 @@
         },
         {
           "external_patch_name": "Hide New message button and suggestions",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -15214,8 +15419,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides Direct compose button"
+          "kazexor_patch_names": [
+            "Hide inbox search & compose button"
+          ],
+          "rationale": "Reclaimed via Hide inbox search & compose button in Instagram X0R."
         },
         {
           "external_patch_name": "Hide Notes on profile pictures",
@@ -15318,7 +15525,7 @@
         },
         {
           "external_patch_name": "Hide posts when you block someone",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -15330,8 +15537,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: immediate feed eviction on block"
+          "kazexor_patch_names": [
+            "Hide blocked accounts' posts immediately"
+          ],
+          "rationale": "Reclaimed via Hide blocked accounts' posts immediately in Instagram X0R."
         },
         {
           "external_patch_name": "Hide profile banners",
@@ -15373,7 +15582,7 @@
         },
         {
           "external_patch_name": "Hide reel author comments",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "brandonp2412/instagram-patches",
           "primary_provider_url": "https://github.com/brandonp2412/instagram-patches",
           "primary_commit_sha": "35e5927cc36b",
@@ -15385,12 +15594,14 @@
             "456.0.0.53.78",
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Clips pinned author-comment overlay filter"
+          "kazexor_patch_names": [
+            "Hide pinned author comments on Reels"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Hide pinned author comments on Reels in Instagram X0R."
         },
         {
           "external_patch_name": "Hide reels by caption words",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -15402,8 +15613,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: Reels caption language/word filter"
+          "kazexor_patch_names": [
+            "Filter posts & Reels by keywords"
+          ],
+          "rationale": "Reclaimed via Filter posts & Reels by keywords in Instagram X0R."
         },
         {
           "external_patch_name": "Hide Reels cards",
@@ -15425,7 +15638,7 @@
         },
         {
           "external_patch_name": "Hide Reels comment bar",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -15436,12 +15649,14 @@
           "target_versions": [
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Clips bottom comment-input bar stripper"
+          "kazexor_patch_names": [
+            "Hide Reels bottom comment bar"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Hide Reels bottom comment bar in Instagram X0R."
         },
         {
           "external_patch_name": "Hide Reels follow button",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -15454,8 +15669,10 @@
             "452.1.0.53.64",
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Clips Reels follow-button stripper"
+          "kazexor_patch_names": [
+            "Hide Reels Follow button"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Hide Reels Follow button in Instagram X0R."
         },
         {
           "external_patch_name": "Hide Reels in the feed",
@@ -15480,7 +15697,7 @@
         },
         {
           "external_patch_name": "Hide Reels save button",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "brosssh/morphe-patches",
           "primary_provider_url": "https://github.com/brosssh/morphe-patches",
           "primary_commit_sha": "de158a4ebfc5",
@@ -15492,12 +15709,14 @@
           "target_versions": [
             "439.0.0.37.89"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides save button on reels"
+          "kazexor_patch_names": [
+            "Hide Save buttons on posts and Reels"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Hide Save buttons on posts and Reels in Instagram X0R."
         },
         {
           "external_patch_name": "Hide reels with few views",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -15509,12 +15728,14 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: Reels engagement threshold filter"
+          "kazexor_patch_names": [
+            "Filter Reels by view count & duration"
+          ],
+          "rationale": "Reclaimed via Filter Reels by view count & duration in Instagram X0R."
         },
         {
           "external_patch_name": "Hide reels you've seen",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -15526,8 +15747,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: local seen-reels cache"
+          "kazexor_patch_names": [
+            "Hide already-seen Reels"
+          ],
+          "rationale": "Reclaimed via Hide already-seen Reels in Instagram X0R."
         },
         {
           "external_patch_name": "Hide reshare button",
@@ -15589,7 +15812,7 @@
         },
         {
           "external_patch_name": "Hide save buttons",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -15602,8 +15825,10 @@
             "452.1.0.53.64",
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides save button on posts/reels"
+          "kazexor_patch_names": [
+            "Hide Save buttons on posts and Reels"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Redex Hide Save buttons on posts and Reels in Instagram X0R."
         },
         {
           "external_patch_name": "Hide share button",
@@ -15973,7 +16198,7 @@
         },
         {
           "external_patch_name": "Hide the line under names",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -15985,8 +16210,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides post subtitle metadata line"
+          "kazexor_patch_names": [
+            "Hide feed header subtitle clutter"
+          ],
+          "rationale": "Reclaimed via Hide feed header subtitle clutter in Instagram X0R."
         },
         {
           "external_patch_name": "Hide the notes row",
@@ -16033,7 +16260,7 @@
         },
         {
           "external_patch_name": "Hide the reply box on stories",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -16045,8 +16272,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled StoryViewer bottom reply-bar stripper"
+          "kazexor_patch_names": [
+            "Hide Story Follow button & reply bar"
+          ],
+          "rationale": "Reclaimed via Hide Story Follow button & reply bar in Instagram X0R."
         },
         {
           "external_patch_name": "Hide the Repost button",
@@ -16071,7 +16300,7 @@
         },
         {
           "external_patch_name": "Hide the search bar in Messages",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -16083,8 +16312,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: hides Direct search bar"
+          "kazexor_patch_names": [
+            "Hide inbox search & compose button"
+          ],
+          "rationale": "Reclaimed via Hide inbox search & compose button in Instagram X0R."
         },
         {
           "external_patch_name": "Hide the Share button",
@@ -16246,7 +16477,7 @@
         },
         {
           "external_patch_name": "Improve image viewing",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -16264,12 +16495,15 @@
             "456.0.0.53.78",
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: high-bandwidth CDN URL override"
+          "kazexor_patch_names": [
+            "Full-resolution photo loader",
+            "Long-press photo & video zoom"
+          ],
+          "rationale": "Reclaimed via Full-resolution photo loader & Long-press photo/video zoom in Instagram X0R."
         },
         {
           "external_patch_name": "Improve image viewing - Instagram (Experimental)",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "SatanMerde/D-moniakPatches",
           "primary_provider_url": "https://github.com/SatanMerde/D-moniakPatches",
           "primary_commit_sha": "cbb9fb6a4727",
@@ -16278,8 +16512,11 @@
             "SatanMerde/D-moniakPatches"
           ],
           "target_versions": [],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: high-bandwidth CDN URL override"
+          "kazexor_patch_names": [
+            "Full-resolution photo loader",
+            "Long-press photo & video zoom"
+          ],
+          "rationale": "Already superseded by Full-resolution photo loader & Long-press photo/video zoom in Instagram X0R."
         },
         {
           "external_patch_name": "Inbox lock",
@@ -16352,7 +16589,7 @@
         },
         {
           "external_patch_name": "iOS look for shared posts",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -16364,12 +16601,14 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: cosmetic iOS-style story reshare shadow card"
+          "kazexor_patch_names": [
+            "iOS-style shared post Story cards"
+          ],
+          "rationale": "Reclaimed via iOS-style shared post Story cards in Instagram X0R."
         },
         {
           "external_patch_name": "Jump a profile's posts to a date",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -16381,8 +16620,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deep GraphQL profile pagination scraper"
+          "kazexor_patch_names": [
+            "Profile grid jump-to-date"
+          ],
+          "rationale": "Reclaimed via Profile grid jump-to-date in Instagram X0R."
         },
         {
           "external_patch_name": "Keep a seek bar on Reels",
@@ -16521,7 +16762,7 @@
         },
         {
           "external_patch_name": "Keep playing in the background",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -16533,8 +16774,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled FbHeroPlayer lifecycle pause suppression risks background battery/audio-focus leaks"
+          "kazexor_patch_names": [
+            "Background audio play & Picture-in-Picture"
+          ],
+          "rationale": "Reclaimed via Background audio play & Picture-in-Picture in Instagram X0R."
         },
         {
           "external_patch_name": "Keep Reels auto scroll on",
@@ -16594,7 +16837,7 @@
         },
         {
           "external_patch_name": "Keep story buttons below the story",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -16606,12 +16849,14 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: font-scale layout margin tweak"
+          "kazexor_patch_names": [
+            "Keep Story buttons below the Story"
+          ],
+          "rationale": "Reclaimed in Wave V via Keep Story buttons below the Story in Instagram X0R."
         },
         {
           "external_patch_name": "Keep story viewers",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -16623,8 +16868,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: local story viewer scraper"
+          "kazexor_patch_names": [
+            "Archive your own Story viewers locally"
+          ],
+          "rationale": "Reclaimed via Archive your own Story viewers locally in Instagram X0R."
         },
         {
           "external_patch_name": "Keep the reel speed",
@@ -16668,7 +16915,7 @@
         },
         {
           "external_patch_name": "Keep the tab bar on a reel's profile",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -16680,8 +16927,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Reels/Profile navigation stack override"
+          "kazexor_patch_names": [
+            "Keep bottom tab bar on Reel navigation"
+          ],
+          "rationale": "Reclaimed via Keep bottom tab bar on Reel navigation in Instagram X0R."
         },
         {
           "external_patch_name": "Keep the tab bar on reel links",
@@ -16723,7 +16972,7 @@
         },
         {
           "external_patch_name": "Let the screen sleep when a reel stops",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -16735,8 +16984,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Clips FLAG_KEEP_SCREEN_ON pause-state hook"
+          "kazexor_patch_names": [
+            "Allow screen sleep when Reel is paused"
+          ],
+          "rationale": "Reclaimed via Allow screen sleep when Reel is paused in Instagram X0R."
         },
         {
           "external_patch_name": "Limit feed to following profiles",
@@ -17054,7 +17305,7 @@
         },
         {
           "external_patch_name": "Mark one-time photos and videos",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -17066,8 +17317,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Direct message bubble border draw"
+          "kazexor_patch_names": [
+            "Mark view-once media badges"
+          ],
+          "rationale": "Reclaimed via Mark view-once media badges in Instagram X0R."
         },
         {
           "external_patch_name": "Mascot",
@@ -17104,7 +17357,7 @@
         },
         {
           "external_patch_name": "Message box buttons",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -17116,8 +17369,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Direct message-box layout rewrite"
+          "kazexor_patch_names": [
+            "Customize chat composer & plus menu"
+          ],
+          "rationale": "Reclaimed via Customize chat composer & plus menu in Instagram X0R."
         },
         {
           "external_patch_name": "More options on post",
@@ -17228,7 +17483,7 @@
         },
         {
           "external_patch_name": "Open comment GIFs full screen",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -17240,8 +17495,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled CommentRow GIF lightbox viewer injection"
+          "kazexor_patch_names": [
+            "Comment media zoom & Back-closes-photo"
+          ],
+          "rationale": "Reclaimed via Comment media zoom & Back-closes-photo in Instagram X0R."
         },
         {
           "external_patch_name": "Open comments without the keyboard",
@@ -17397,7 +17654,7 @@
         },
         {
           "external_patch_name": "Phone layout on big screens",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -17409,8 +17666,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: tablet/foldable window-size-class override"
+          "kazexor_patch_names": [
+            "Force phone layout on tablets & foldables"
+          ],
+          "rationale": "Reclaimed via Force phone layout on tablets & foldables in Instagram X0R."
         },
         {
           "external_patch_name": "Pick the app icon",
@@ -17674,7 +17933,7 @@
         },
         {
           "external_patch_name": "Reels double-tap seek",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "ineednotitle/Proteus-Patches",
           "primary_provider_url": "https://github.com/ineednotitle/Proteus-Patches",
           "primary_commit_sha": "9d5c9a1bd470",
@@ -17685,12 +17944,14 @@
           "target_versions": [
             "439.0.0.37.89"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Clips Reels gesture detector rewrite"
+          "kazexor_patch_names": [
+            "Double-tap edges to skip Reels"
+          ],
+          "rationale": "Reclaimed via Double-tap edges to skip Reels in Instagram X0R."
         },
         {
           "external_patch_name": "Reels interested buttons",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "ahmedyarub/morphe-patches",
           "primary_provider_url": "https://github.com/ahmedyarub/morphe-patches",
           "primary_commit_sha": "779ea8c1245a",
@@ -17701,8 +17962,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Clips overlay interest-action button injection"
+          "kazexor_patch_names": [
+            "Reels quick Interested and Not Interested pills"
+          ],
+          "rationale": "Reclaimed in Wave V via Reels quick Interested and Not Interested pills in Instagram X0R."
         },
         {
           "external_patch_name": "Reels on Home below the name",
@@ -17725,7 +17988,7 @@
         },
         {
           "external_patch_name": "Reels playback speed menu",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "ineednotitle/Proteus-Patches",
           "primary_provider_url": "https://github.com/ineednotitle/Proteus-Patches",
           "primary_commit_sha": "9d5c9a1bd470",
@@ -17736,12 +17999,14 @@
           "target_versions": [
             "439.0.0.37.89"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Clips overflow playback-speed modal injection"
+          "kazexor_patch_names": [
+            "Keep Reel playback speed"
+          ],
+          "rationale": "Reclaimed via Keep Reel playback speed in Instagram X0R."
         },
         {
           "external_patch_name": "Reels Seekbar & Fast-Forward Scrubbing - Instagram (Experimental)",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "SatanMerde/D-moniakPatches",
           "primary_provider_url": "https://github.com/SatanMerde/D-moniakPatches",
           "primary_commit_sha": "cbb9fb6a4727",
@@ -17750,8 +18015,11 @@
             "SatanMerde/D-moniakPatches"
           ],
           "target_versions": [],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: experimental Clips Reels scrubber overlay injection"
+          "kazexor_patch_names": [
+            "Always show Reel seek bar",
+            "Double-tap edges to skip Reels"
+          ],
+          "rationale": "Already superseded by Always show Reel seek bar & Double-tap edges to skip Reels."
         },
         {
           "external_patch_name": "Remove ads",
@@ -17983,7 +18251,7 @@
         },
         {
           "external_patch_name": "Resume Reels after scrolling",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -17996,12 +18264,14 @@
             "452.1.0.53.64",
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: Piko-specific Reels player seek state"
+          "kazexor_patch_names": [
+            "Resume Reels after scrolling back"
+          ],
+          "rationale": "Reclaimed in Wave V via Resume Reels after scrolling back in Instagram X0R."
         },
         {
           "external_patch_name": "Rounded post corners",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -18013,8 +18283,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: cosmetic Feed media OutlineProvider clip-radius override"
+          "kazexor_patch_names": [
+            "Rounded feed media corners"
+          ],
+          "rationale": "Reclaimed via Rounded feed media corners in Instagram X0R."
         },
         {
           "external_patch_name": "Run without Play services",
@@ -18134,7 +18406,7 @@
         },
         {
           "external_patch_name": "Save comment photo",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -18148,8 +18420,10 @@
             "450.0.0.50.77",
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled CommentRow attachment downloader injection"
+          "kazexor_patch_names": [
+            "Copy comments, save comment photos & search"
+          ],
+          "rationale": "Reclaimed via Copy comments, save comment photos & search in Instagram X0R."
         },
         {
           "external_patch_name": "Save deleted messages",
@@ -18190,7 +18464,7 @@
         },
         {
           "external_patch_name": "Save in the post menu",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -18202,8 +18476,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: moves Save into overflow menu"
+          "kazexor_patch_names": [
+            "Customize three-dot overflow menu items"
+          ],
+          "rationale": "Reclaimed in Wave V via Customize three-dot overflow menu items in Instagram X0R."
         },
         {
           "external_patch_name": "Save Instants",
@@ -18247,7 +18523,7 @@
         },
         {
           "external_patch_name": "Save media comment",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "crimera/piko",
           "primary_provider_url": "https://github.com/crimera/piko",
           "primary_commit_sha": "969c49f4e2b5",
@@ -18263,12 +18539,14 @@
             "452.1.0.53.64",
             "456.0.0.53.78"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled CommentRow media downloader injection"
+          "kazexor_patch_names": [
+            "Copy comments, save comment photos & search"
+          ],
+          "rationale": "Reclaimed via Copy comments, save comment photos & search in Instagram X0R."
         },
         {
           "external_patch_name": "Save media comment - Instagram (Experimental)",
-          "status": "INCOMPATIBLE",
+          "status": "ALREADY_IMPLEMENTED",
           "primary_provider": "SatanMerde/D-moniakPatches",
           "primary_provider_url": "https://github.com/SatanMerde/D-moniakPatches",
           "primary_commit_sha": "cbb9fb6a4727",
@@ -18277,8 +18555,10 @@
             "SatanMerde/D-moniakPatches"
           ],
           "target_versions": [],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled CommentRow media downloader injection"
+          "kazexor_patch_names": [
+            "Copy comments, save comment photos & search"
+          ],
+          "rationale": "Already superseded by Copy comments, save comment photos & search in Instagram X0R."
         },
         {
           "external_patch_name": "Save profile picture",
@@ -18303,7 +18583,7 @@
         },
         {
           "external_patch_name": "Saved on your profile",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -18315,8 +18595,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled profile tab injection"
+          "kazexor_patch_names": [
+            "Saved tab on profile & collection fast-scroll"
+          ],
+          "rationale": "Reclaimed via Saved tab on profile & collection fast-scroll in Instagram X0R."
         },
         {
           "external_patch_name": "Saved tab on tab bar",
@@ -18412,7 +18694,7 @@
         },
         {
           "external_patch_name": "Seek bar on stories",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -18424,8 +18706,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled StoryViewer interactive SeekBar overlay injection"
+          "kazexor_patch_names": [
+            "Story video seek bar"
+          ],
+          "rationale": "Reclaimed via Story video seek bar in Instagram X0R."
         },
         {
           "external_patch_name": "Select all in Your activity",
@@ -18501,7 +18785,7 @@
         },
         {
           "external_patch_name": "Shorter Active now",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -18513,8 +18797,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: modifies server-reported active-now threshold"
+          "kazexor_patch_names": [
+            "Manual read, Active-Now timer & hide Spam folder"
+          ],
+          "rationale": "Reclaimed via Manual read, Active-Now timer & hide Spam folder in Instagram X0R."
         },
         {
           "external_patch_name": "Show a post's exact time",
@@ -18747,7 +19033,7 @@
         },
         {
           "external_patch_name": "Sort reels on profiles",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -18759,12 +19045,14 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: multi-page GraphQL profile-Reels scraper & client-side re-sorter"
+          "kazexor_patch_names": [
+            "Sort profile Reels by views"
+          ],
+          "rationale": "Reclaimed via Sort profile Reels by views in Instagram X0R."
         },
         {
           "external_patch_name": "Speed button on stories",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -18776,8 +19064,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled StoryViewer playback-speed pill injection"
+          "kazexor_patch_names": [
+            "Story playback speed control"
+          ],
+          "rationale": "Reclaimed via Story playback speed control in Instagram X0R."
         },
         {
           "external_patch_name": "Split the notes row",
@@ -19130,7 +19420,7 @@
         },
         {
           "external_patch_name": "Story ring size",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -19144,8 +19434,10 @@
             "450.0.0.50.77",
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: cosmetic ring DP resizer"
+          "kazexor_patch_names": [
+            "Customize Story rings & progress bar"
+          ],
+          "rationale": "Reclaimed via Customize Story rings & progress bar in Instagram X0R."
         },
         {
           "external_patch_name": "Story rings on saved posts",
@@ -19203,7 +19495,7 @@
         },
         {
           "external_patch_name": "Swipe left to open the profile",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -19215,12 +19507,14 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: conflicts with Reels Friends tab swipe gesture"
+          "kazexor_patch_names": [
+            "Swipe left on Reels to open profile"
+          ],
+          "rationale": "Reclaimed in Wave V via Swipe left on Reels to open profile in Instagram X0R."
         },
         {
           "external_patch_name": "Swipe through a chat's photos and posts",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -19232,8 +19526,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled Direct media-viewer pager rewrite"
+          "kazexor_patch_names": [
+            "Swipe through photos and posts in chat"
+          ],
+          "rationale": "Reclaimed in Wave V via Swipe through photos and posts in chat in Instagram X0R."
         },
         {
           "external_patch_name": "Swipe through a chat's reels",
@@ -19394,7 +19690,7 @@
         },
         {
           "external_patch_name": "Three-dot menu items",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -19406,12 +19702,14 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled overflow bottom-sheet row filter"
+          "kazexor_patch_names": [
+            "Customize three-dot overflow menu items"
+          ],
+          "rationale": "Reclaimed in Wave V via Customize three-dot overflow menu items in Instagram X0R."
         },
         {
           "external_patch_name": "Translate comments automatically",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -19423,8 +19721,10 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: forwards private comment text to external Google Translate endpoint"
+          "kazexor_patch_names": [
+            "Auto-translate foreign comments"
+          ],
+          "rationale": "Reclaimed via opt-in Auto-translate foreign comments in Instagram X0R."
         },
         {
           "external_patch_name": "Turn off double tap to like",
@@ -19915,7 +20215,7 @@
         },
         {
           "external_patch_name": "Zoom comment photos",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "SysAdminDoc/HushGram",
           "primary_provider_url": "https://github.com/SysAdminDoc/HushGram",
           "primary_commit_sha": "39ec39ccfdfe",
@@ -19927,15 +20227,25 @@
           "target_versions": [
             "457.0.0.55.73"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: deeply coupled CommentRow PhotoView pinch-zoom lightbox injection"
+          "kazexor_patch_names": [
+            "Comment media zoom & Back-closes-photo"
+          ],
+          "rationale": "Reclaimed via Comment media zoom & Back-closes-photo in Instagram X0R."
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 229,
+        "DUPLICATE": 9,
+        "EXCLUDED": 7,
+        "INCOMPATIBLE": 28,
+        "LICENSE_RESTRICTED": 5,
+        "VERIFIED": 147
+      }
     },
     "com.locket.Locket": {
       "app_name": "Locket Widget",
       "package_name": "com.locket.Locket",
-      "our_patch_count": 137,
+      "our_patch_count": 141,
       "external_providers_count": 2,
       "external_providers": [
         {
@@ -20972,7 +21282,7 @@
         },
         {
           "external_patch_name": "Keep holiday captions",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "toidicakhia/morphe-app-patches",
           "primary_provider_url": "https://github.com/toidicakhia/morphe-app-patches",
           "primary_commit_sha": "f3b88ecb92e0",
@@ -20985,8 +21295,10 @@
             "1.247.1",
             "1.247.3"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: upstream hardcodes a version-specific Locket HBC offset (0x0098C429) that does not match Locket 1.247.3"
+          "kazexor_patch_names": [
+            "Keep seasonal & holiday captions"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-hardcoded-offset dynamic overlay_items JSON preservation in Locket X0R (crediting toidicakhia/morphe-app-patches GPL-3.0)."
         },
         {
           "external_patch_name": "Keep reaction animations",
@@ -21950,12 +22262,16 @@
           ],
           "rationale": "Equivalent widget refresh interval control already implemented"
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 103,
+        "VERIFIED": 2
+      }
     },
     "com.facebook.orca": {
       "app_name": "Messenger",
       "package_name": "com.facebook.orca",
-      "our_patch_count": 167,
+      "our_patch_count": 175,
       "external_providers_count": 8,
       "external_providers": [
         {
@@ -25066,12 +25382,18 @@
           ],
           "rationale": "Equivalent custom tab icons already implemented"
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 158,
+        "DUPLICATE": 1,
+        "INCOMPATIBLE": 1,
+        "VERIFIED": 4
+      }
     },
     "com.netflix.mediaclient": {
       "app_name": "Netflix",
       "package_name": "com.netflix.mediaclient",
-      "our_patch_count": 71,
+      "our_patch_count": 76,
       "external_providers_count": 1,
       "external_providers": [
         {
@@ -25330,12 +25652,15 @@
           ],
           "rationale": "Equivalent opt-in skip video ads already implemented"
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 12
+      }
     },
     "com.soundcloud.android": {
       "app_name": "SoundCloud",
       "package_name": "com.soundcloud.android",
-      "our_patch_count": 74,
+      "our_patch_count": 79,
       "external_providers_count": 7,
       "external_providers": [
         {
@@ -25844,12 +26169,19 @@
           ],
           "rationale": "Equivalent Vietnamese localization already implemented"
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 15,
+        "DUPLICATE": 1,
+        "EXCLUDED": 3,
+        "INCOMPATIBLE": 1,
+        "VERIFIED": 2
+      }
     },
     "com.spotify.music": {
       "app_name": "Spotify",
       "package_name": "com.spotify.music",
-      "our_patch_count": 63,
+      "our_patch_count": 69,
       "external_providers_count": 16,
       "external_providers": [
         {
@@ -26476,7 +26808,7 @@
         },
         {
           "external_patch_name": "Pin shortcuts on Home",
-          "status": "INCOMPATIBLE",
+          "status": "VERIFIED",
           "primary_provider": "spicetify/morphe-patches",
           "primary_provider_url": "https://github.com/spicetify/morphe-patches",
           "primary_commit_sha": "a4741a4f71a0",
@@ -26493,8 +26825,10 @@
             "9.2.0.26",
             "9.2.4.2644"
           ],
-          "kazexor_patch_names": [],
-          "rationale": "Incompatible: upstream pins obfuscated class Lp/ypb1; to Spotify 9.2.4.2644 (incompatible with zero-Lp Spotify 9.2.6.2785 policy)"
+          "kazexor_patch_names": [
+            "Pin custom shortcuts on Home"
+          ],
+          "rationale": "Reclaimed in Wave V via zero-Lp structural Pin custom shortcuts on Home in Spotify X0R (crediting spicetify/morphe-patches GPL-3.0)."
         },
         {
           "external_patch_name": "Play at 432 Hz",
@@ -26680,12 +27014,19 @@
           ],
           "rationale": "Equivalent playback speed & vocal removal already implemented"
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 11,
+        "EXCLUDED": 16,
+        "INCOMPATIBLE": 6,
+        "LICENSE_RESTRICTED": 1,
+        "VERIFIED": 2
+      }
     },
     "com.instagram.barcelona": {
       "app_name": "Threads",
       "package_name": "com.instagram.barcelona",
-      "our_patch_count": 69,
+      "our_patch_count": 74,
       "external_providers_count": 8,
       "external_providers": [
         {
@@ -27568,12 +27909,18 @@
           ],
           "rationale": "Exact patch name match already registered in KazeXor Threads patches-list.json."
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 36,
+        "DUPLICATE": 1,
+        "INCOMPATIBLE": 3,
+        "LICENSE_RESTRICTED": 1
+      }
     },
     "com.tinder": {
       "app_name": "Tinder",
       "package_name": "com.tinder",
-      "our_patch_count": 52,
+      "our_patch_count": 57,
       "external_providers_count": 2,
       "external_providers": [
         {
@@ -28112,12 +28459,15 @@
           ],
           "rationale": "Equivalent Unlimited Rewind already implemented"
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 28
+      }
     },
     "com.zing.zalo": {
       "app_name": "Zalo",
       "package_name": "com.zing.zalo",
-      "our_patch_count": 132,
+      "our_patch_count": 142,
       "external_providers_count": 6,
       "external_providers": [
         {
@@ -30171,12 +30521,17 @@
           ],
           "rationale": "Equivalent Zalo Video recommendation hiding already implemented"
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 102,
+        "DUPLICATE": 2,
+        "INCOMPATIBLE": 1
+      }
     },
     "com.lemon.lvoverseas": {
       "app_name": "CapCut",
       "package_name": "com.lemon.lvoverseas",
-      "our_patch_count": 67,
+      "our_patch_count": 81,
       "external_providers_count": 2,
       "external_providers": [
         {
@@ -30480,12 +30835,16 @@
           "kazexor_patch_names": [],
           "rationale": "Strictly excluded under anti-fraud policy: rewarded ad completion spoofing."
         }
-      ]
+      ],
+      "status_breakdown": {
+        "EXCLUDED": 17,
+        "VERIFIED": 11
+      }
     },
     "com.google.android.inputmethod.latin": {
       "app_name": "Gboard",
       "package_name": "com.google.android.inputmethod.latin",
-      "our_patch_count": 38,
+      "our_patch_count": 48,
       "external_providers_count": 32,
       "external_providers": [
         {
@@ -35952,12 +36311,19 @@
           ],
           "rationale": "Subsumed by KazeXor unified Wave P suite or overlapping upstream variant."
         }
-      ]
+      ],
+      "status_breakdown": {
+        "ALREADY_IMPLEMENTED": 32,
+        "DUPLICATE": 83,
+        "INCOMPATIBLE": 1,
+        "LICENSE_RESTRICTED": 29,
+        "VERIFIED": 118
+      }
     },
     "com.whatsapp": {
       "app_name": "WhatsApp",
       "package_name": "com.whatsapp",
-      "our_patch_count": 24,
+      "our_patch_count": 36,
       "external_providers_count": 2,
       "external_providers": [
         {
@@ -36477,12 +36843,17 @@
           ],
           "rationale": "Strictly excluded under KazeXor ethics & privacy policy (ephemeral View-Once / anti-detector / anti-tamper bypass prohibited)."
         }
-      ]
+      ],
+      "status_breakdown": {
+        "DUPLICATE": 2,
+        "EXCLUDED": 3,
+        "VERIFIED": 16
+      }
     },
     "com.google.android.apps.youtube.kids": {
       "app_name": "YouTube Kids",
       "package_name": "com.google.android.apps.youtube.kids",
-      "our_patch_count": 12,
+      "our_patch_count": 18,
       "external_providers_count": 2,
       "external_providers": [
         {
@@ -36669,12 +37040,15 @@
             "Skip parent feature tour"
           ]
         }
-      ]
+      ],
+      "status_breakdown": {
+        "VERIFIED": 9
+      }
     },
     "com.google.android.youtube.tv": {
       "app_name": "YouTube for Android TV",
       "package_name": "com.google.android.youtube.tv",
-      "our_patch_count": 12,
+      "our_patch_count": 18,
       "external_providers_count": 5,
       "external_providers": [
         {
@@ -37052,12 +37426,17 @@
             "Skip video & banner ads (Cobalt JS)"
           ]
         }
-      ]
+      ],
+      "status_breakdown": {
+        "DUPLICATE": 3,
+        "INCOMPATIBLE": 1,
+        "VERIFIED": 13
+      }
     },
     "com.google.android.apps.youtube.unplugged": {
       "app_name": "YouTube TV (Mobile)",
       "package_name": "com.google.android.apps.youtube.unplugged",
-      "our_patch_count": 16,
+      "our_patch_count": 22,
       "external_providers_count": 1,
       "external_providers": [
         {
@@ -37389,12 +37768,15 @@
             "Volume and brightness sliders"
           ]
         }
-      ]
+      ],
+      "status_breakdown": {
+        "INTEGRATED": 15
+      }
     },
     "com.google.android.youtube.tvunplugged": {
       "app_name": "YouTube TV (Android TV)",
       "package_name": "com.google.android.youtube.tvunplugged",
-      "our_patch_count": 8,
+      "our_patch_count": 14,
       "external_providers_count": 1,
       "external_providers": [
         {
@@ -37429,12 +37811,15 @@
             "Skip ads"
           ]
         }
-      ]
+      ],
+      "status_breakdown": {
+        "VERIFIED": 1
+      }
     },
     "com.google.android.apps.youtube.vr.oculus": {
       "app_name": "YouTube VR",
       "package_name": "com.google.android.apps.youtube.vr.oculus",
-      "our_patch_count": 11,
+      "our_patch_count": 17,
       "external_providers_count": 1,
       "external_providers": [
         {
@@ -37660,7 +38045,21 @@
             "Spoof package name in User-Agent"
           ]
         }
-      ]
+      ],
+      "status_breakdown": {
+        "INTEGRATED": 11
+      }
     }
-  }
+  },
+  "source_commit": "b2730a8e",
+  "status_breakdown": {
+    "ALREADY_IMPLEMENTED": 957,
+    "DUPLICATE": 121,
+    "EXCLUDED": 102,
+    "INCOMPATIBLE": 56,
+    "INTEGRATED": 26,
+    "LICENSE_RESTRICTED": 36,
+    "VERIFIED": 573
+  },
+  "wave_v_reclaimed_from_incompatible": 132
 }

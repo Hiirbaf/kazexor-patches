@@ -5,10 +5,13 @@ import android.view.View;
 
 import org.json.JSONObject;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.Locale;
 
 import app.zaxor.extension.zalo.buglog.Hits;
@@ -914,6 +917,40 @@ public final class ZaxorExtras {
     // Baked at patch time by MinimalTopBarPatch with MainTabView's obfuscated ActionBarMenuItem fields.
     public static String bakedTopBarQrFields() { return ""; }
     public static String bakedTopBarPlusFields() { return ""; }
+
+    private static final int MAX_PENDING_TOP_BAR_DEPTH = 8;
+    private static final ThreadLocal<Deque<WeakReference<Object>>> PENDING_TOP_BAR = new ThreadLocal<>();
+
+    /** Captures MainTabView at entry before D8 can reuse p0 (Issue #22 / ART VerifyError safe). */
+    public static void rememberMinimalTopBarTarget(Object mainTabView) {
+        if (mainTabView == null) return;
+        Deque<WeakReference<Object>> stack = PENDING_TOP_BAR.get();
+        if (stack == null) {
+            stack = new ArrayDeque<>(4);
+            PENDING_TOP_BAR.set(stack);
+        }
+        while (stack.size() >= MAX_PENDING_TOP_BAR_DEPTH) {
+            stack.removeFirst();
+        }
+        stack.addLast(new WeakReference<>(mainTabView));
+    }
+
+    /** Zero-arg exit hook paired with {@link #rememberMinimalTopBarTarget(Object)}. */
+    public static void applyMinimalTopBarPending() {
+        Deque<WeakReference<Object>> stack = PENDING_TOP_BAR.get();
+        if (stack == null || stack.isEmpty()) {
+            PENDING_TOP_BAR.remove();
+            return;
+        }
+        WeakReference<Object> ref = stack.pollLast();
+        if (stack.isEmpty()) {
+            PENDING_TOP_BAR.remove();
+        }
+        Object mainTabView = ref == null ? null : ref.get();
+        if (mainTabView != null) {
+            applyMinimalTopBar(mainTabView);
+        }
+    }
 
     private static final String[] TOP_BAR_PLUS_IDS = {
         "action_bar_plus_btn",

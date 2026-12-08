@@ -1,0 +1,1963 @@
+{
+  "schema_version": 1,
+  "wave": "Wave V",
+  "generated_at": "2026-12-08T21:02:37Z",
+  "baseline_incompatible_count": 188,
+  "current_incompatible_count": 56,
+  "status_breakdown": {
+    "EXCLUDED": 102,
+    "INCOMPATIBLE": 56,
+    "LICENSE_RESTRICTED": 36
+  },
+  "total_excluded_or_restricted": 194,
+  "owner_removed_apps": [
+    {
+      "name": "ChatGPT",
+      "package_name": "com.openai.chatgpt",
+      "removed_commit": "42ab9f0",
+      "status": "EXPLICITLY_EXCLUDED_BY_OWNER"
+    }
+  ],
+  "records": [
+    {
+      "id": "CAP-CHESS-0002",
+      "package": "com.chess",
+      "app_name": "Chess.com",
+      "external_patch_name": "Ad-Free & Unlimited Bot Games - Chess.com (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: bypasses Chess.com Diamond paid bot paywall (also untested experimental)"
+    },
+    {
+      "id": "CAP-CHESS-0012",
+      "package": "com.chess",
+      "app_name": "Chess.com",
+      "external_patch_name": "Custom titles",
+      "provider": "PrathxmOp/Prathxm-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: relies on author-controlled remote title database"
+    },
+    {
+      "id": "CAP-CHESS-0033",
+      "package": "com.chess",
+      "app_name": "Chess.com",
+      "external_patch_name": "Unlimited Play Coach",
+      "provider": "PrathxmOp/Prathxm-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: bypasses Chess.com Diamond paid coach paywall"
+    },
+    {
+      "id": "CAP-CHESS-0034",
+      "package": "com.chess",
+      "app_name": "Chess.com",
+      "external_patch_name": "Unlock all bots",
+      "provider": "PrathxmOp/Prathxm-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: bypasses Chess.com Diamond paid bot paywall"
+    },
+    {
+      "id": "CAP-CHESS-0035",
+      "package": "com.chess",
+      "app_name": "Chess.com",
+      "external_patch_name": "Unlock Premium content",
+      "provider": "PrathxmOp/Prathxm-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: bypasses Chess.com Diamond paid subscription tier check"
+    },
+    {
+      "id": "CAP-DISCORD-0002",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Account switcher",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: multi-token storage inside JS localStorage poses high credential exposure risk"
+    },
+    {
+      "id": "CAP-DISCORD-0003",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Alert when you're removed",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: background relationship/guild-removal surveillance polling"
+    },
+    {
+      "id": "CAP-DISCORD-0007",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Always trust links and files",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: disables Discord's malicious link & untrusted attachment security warnings"
+    },
+    {
+      "id": "CAP-DISCORD-0023",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Bulk delete messages",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: automated bulk API deletion bursts risk account rate-limit / self-bot flags"
+    },
+    {
+      "id": "CAP-DISCORD-0025",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Bunny",
+      "provider": "Seobject/Seobject-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: external plugin loader framework (Bunny) with arbitrary runtime code loading"
+    },
+    {
+      "id": "CAP-DISCORD-0026",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Bypass client slowmode lock",
+      "provider": "Kevz-ozz/Bettercord-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: bypasses server moderator slowmode enforcement"
+    },
+    {
+      "id": "CAP-DISCORD-0027",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Bypass NSFW and spoiler gates",
+      "provider": "Kevz-ozz/Bettercord-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: bypasses NSFW age/content safety gates"
+    },
+    {
+      "id": "CAP-DISCORD-0028",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Cadence",
+      "provider": "uta-a/cadence",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: competing standalone Discord client-mod runtime"
+    },
+    {
+      "id": "CAP-DISCORD-0038",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Clone emojis and stickers",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: bulk automated asset cloning & guild upload mutations"
+    },
+    {
+      "id": "CAP-DISCORD-0039",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Complete badges automatically",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: automated badge farming / simulated game heartbeats violates Discord ToS"
+    },
+    {
+      "id": "CAP-DISCORD-0040",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Complete Quests automatically",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: automated Quest farming / desktop heartbeat spoofing violates Discord ToS and carries account-ban risk"
+    },
+    {
+      "id": "CAP-DISCORD-0054",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Custom & local add-ons",
+      "provider": "Kevz-ozz/Bettercord-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: dynamic arbitrary remote/local JS code execution breaks static verification and supply-chain security"
+    },
+    {
+      "id": "CAP-DISCORD-0058",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Custom Rich Presence",
+      "provider": "Kevz-ozz/Bettercord-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: arbitrary spoofed Gateway activity presence payloads"
+    },
+    {
+      "id": "CAP-DISCORD-0061",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Custom typing indicator",
+      "provider": "fyfixCOM/fifix",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Nitro custom typing indicator entitlement"
+    },
+    {
+      "id": "CAP-DISCORD-0063",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Delete without a trace",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: rapid edit-before-delete double-API-call pattern triggers anti-abuse rate limits"
+    },
+    {
+      "id": "CAP-DISCORD-0066",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Direct friend invite links",
+      "provider": "Kevz-ozz/Bettercord-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: calls private undocumented friend-invite mutation endpoints"
+    },
+    {
+      "id": "CAP-DISCORD-0079",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Edit messages on this phone",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: local deceptive spoofing of other users' sent messages misrepresents server state"
+    },
+    {
+      "id": "CAP-DISCORD-0080",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Edit servers locally",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: local deceptive spoofing of server names/metadata misrepresents real guild state"
+    },
+    {
+      "id": "CAP-DISCORD-0081",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Edit without \"(edited)\"",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: delete-and-resend spoofing violates Discord audit transparency and triggers anti-abuse rate limits"
+    },
+    {
+      "id": "CAP-DISCORD-0082",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Edit without the edited tag",
+      "provider": "fyfixCOM/fifix",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: delete-and-resend spoofing violates Discord audit transparency and triggers anti-abuse rate limits"
+    },
+    {
+      "id": "CAP-DISCORD-0088",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Fake deafen",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: deceptive voice-state spoofing in calls"
+    },
+    {
+      "id": "CAP-DISCORD-0089",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Fake Nitro",
+      "provider": "uta-a/cadence",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Nitro emoji/sticker entitlement bypass"
+    },
+    {
+      "id": "CAP-DISCORD-0090",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Fast delete channels",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: high-risk irreversible destructive channel deletion without confirmation"
+    },
+    {
+      "id": "CAP-DISCORD-0110",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "HypeSquad house",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: hits deprecated/rate-limited HypeSquad API endpoints"
+    },
+    {
+      "id": "CAP-DISCORD-0119",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Keep deleted messages",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: retaining server-deleted messages violates Discord privacy & user deletion expectations"
+    },
+    {
+      "id": "CAP-DISCORD-0121",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Keep message edit history",
+      "provider": "JAPofc/JaPatch",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: logging prior edits of other users' messages violates Discord privacy expectations"
+    },
+    {
+      "id": "CAP-DISCORD-0123",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Last online",
+      "provider": "JAPofc/JaPatch",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: passive user presence surveillance tracking across sessions"
+    },
+    {
+      "id": "CAP-DISCORD-0126",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Leave group DMs silently",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: calls undocumented silent-leave query parameter outside official client API"
+    },
+    {
+      "id": "CAP-DISCORD-0128",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Listen along",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: requires Spotify Premium / cross-app entitlement coupling"
+    },
+    {
+      "id": "CAP-DISCORD-0146",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Pat pat",
+      "provider": "fyfixCOM/fifix",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: relies on external third-party GIF generation service"
+    },
+    {
+      "id": "CAP-DISCORD-0156",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Platform Indicator",
+      "provider": "uta-a/cadence",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: scrapes/exposes other users' active client platform metadata"
+    },
+    {
+      "id": "CAP-DISCORD-0157",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Platform spoof",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Gateway identify platform spoofing violates Discord ToS and carries account-ban risk"
+    },
+    {
+      "id": "CAP-DISCORD-0161",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Preview servers without joining",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: unjoined guild lurking / guild preview scraping"
+    },
+    {
+      "id": "CAP-DISCORD-0167",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Quote & forward anywhere",
+      "provider": "Kevz-ozz/Bettercord-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: explicitly bypasses Discord forwarding restrictions"
+    },
+    {
+      "id": "CAP-DISCORD-0177",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Rich Presence",
+      "provider": "lildanlid1/Conduit",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: arbitrary custom Gateway activity presence payloads"
+    },
+    {
+      "id": "CAP-DISCORD-0191",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Send Nitro stickers and emojis as links",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Nitro emoji/sticker workaround"
+    },
+    {
+      "id": "CAP-DISCORD-0197",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Show device indicators",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: scrapes/exposes other users' active client device metadata"
+    },
+    {
+      "id": "CAP-DISCORD-0199",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Show hidden channels",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: exposes server channels denied by moderator permissions"
+    },
+    {
+      "id": "CAP-DISCORD-0204",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Show pronouns next to names",
+      "provider": "fyfixCOM/fifix",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: sends user IDs to external third-party PronounDB service"
+    },
+    {
+      "id": "CAP-DISCORD-0216",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Streaming hours tracker",
+      "provider": "JAPofc/JaPatch",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: tracks badge progress tied to desktop streaming hours"
+    },
+    {
+      "id": "CAP-DISCORD-0217",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Sunbird",
+      "provider": "sunbird-tools/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: replaces host native liblog.so binary dependency with external mod loader"
+    },
+    {
+      "id": "CAP-DISCORD-0225",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Unlock 1080p/60fps streaming",
+      "provider": "Kevz-ozz/Bettercord-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Nitro streaming tier entitlement bypass"
+    },
+    {
+      "id": "CAP-DISCORD-0226",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Unlock app icons",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Nitro app icon entitlement bypass"
+    },
+    {
+      "id": "CAP-DISCORD-0227",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Unlock Discord experiments",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: staff/developer experiment flag unlocks risk account flags and undefined crashes"
+    },
+    {
+      "id": "CAP-DISCORD-0228",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Unlock Nitro themes",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Nitro theme entitlement bypass"
+    },
+    {
+      "id": "CAP-DISCORD-0229",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Unlock soundboard sounds",
+      "provider": "Kevz-ozz/Bettercord-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Nitro cross-server soundboard entitlement bypass"
+    },
+    {
+      "id": "CAP-DISCORD-0230",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "Unlock Spotify free features",
+      "provider": "Kevz-ozz/Bettercord-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Spotify Premium entitlement bypass"
+    },
+    {
+      "id": "CAP-DISCORD-0234",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "User activity notifications",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: passive user presence & status surveillance logger"
+    },
+    {
+      "id": "CAP-DISCORD-0235",
+      "package": "com.discord",
+      "app_name": "Discord",
+      "external_patch_name": "User and server reviews",
+      "provider": "VenusIsJaded/Venus-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: relies on third-party ReviewDB external service (manti.vendicated.dev)"
+    },
+    {
+      "id": "CAP-KATANA-0063",
+      "package": "com.facebook.katana",
+      "app_name": "Facebook",
+      "external_patch_name": "FacebookRemoveSponsoredPosts (STUB)",
+      "provider": "chirag127/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: unimplemented upstream STUB placeholder with zero working bytecode"
+    },
+    {
+      "id": "CAP-KATANA-0070",
+      "package": "com.facebook.katana",
+      "app_name": "Facebook",
+      "external_patch_name": "GmsCore support",
+      "provider": "SysAdminDoc/HushFacebook",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: Meta Facebook 589 uses native Google Play/Meta push stack without GmsCore package rewrite"
+    },
+    {
+      "id": "CAP-KATANA-0118",
+      "package": "com.facebook.katana",
+      "app_name": "Facebook",
+      "external_patch_name": "Local profile counts",
+      "provider": "SysAdminDoc/HushFacebook",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: vanity-only spoofed profile follower counter"
+    },
+    {
+      "id": "CAP-KATANA-0166",
+      "package": "com.facebook.katana",
+      "app_name": "Facebook",
+      "external_patch_name": "Translate posts",
+      "provider": "SysAdminDoc/HushFacebook",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: sends private feed text to external Google Translate endpoints"
+    },
+    {
+      "id": "CAP-ORCA-0135",
+      "package": "com.facebook.orca",
+      "app_name": "Messenger",
+      "external_patch_name": "Show Remove contact",
+      "provider": "SysAdminDoc/HushMessenger",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: previously audited in Wave E4 as unviable on Messenger 589+ without server endpoint"
+    },
+    {
+      "id": "CAP-MAPS-0011",
+      "package": "com.google.android.apps.maps",
+      "app_name": "Google Maps",
+      "external_patch_name": "Android 9 (API 28)",
+      "provider": "fangkampanat/google-maps-automotive-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: specialized Android 9 automotive head-unit backport incompatible with modern API 29+ Maps target"
+    },
+    {
+      "id": "CAP-MAPS-0025",
+      "package": "com.google.android.apps.maps",
+      "app_name": "Google Maps",
+      "external_patch_name": "BYD GPS interval",
+      "provider": "fangkampanat/google-maps-automotive-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: specialized BYD AAOS headunit GPS HAL patch not applicable to phone Google Maps 26.49.00"
+    },
+    {
+      "id": "CAP-MAPS-0026",
+      "package": "com.google.android.apps.maps",
+      "app_name": "Google Maps",
+      "external_patch_name": "BYD label probe in the navigation card",
+      "provider": "kennyric/byd-maps-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: temporary upstream debug probe (not a user feature)"
+    },
+    {
+      "id": "CAP-MAPS-0027",
+      "package": "com.google.android.apps.maps",
+      "app_name": "Google Maps",
+      "external_patch_name": "BYD location flicker fix",
+      "provider": "fangkampanat/google-maps-automotive-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: specialized BYD AAOS headunit location-lockout patch not applicable to phone Google Maps 26.49.00"
+    },
+    {
+      "id": "CAP-MAPS-0048",
+      "package": "com.google.android.apps.maps",
+      "app_name": "Google Maps",
+      "external_patch_name": "GoogleMapsAdStripDirections (STUB)",
+      "provider": "chirag127/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: unimplemented upstream STUB placeholder with zero working bytecode"
+    },
+    {
+      "id": "CAP-MAPS-0049",
+      "package": "com.google.android.apps.maps",
+      "app_name": "Google Maps",
+      "external_patch_name": "GoogleMapsHideSponsoredPOIs (STUB)",
+      "provider": "chirag127/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: unimplemented upstream STUB placeholder with zero working bytecode"
+    },
+    {
+      "id": "CAP-MAPS-0080",
+      "package": "com.google.android.apps.maps",
+      "app_name": "Google Maps",
+      "external_patch_name": "Search card starts collapsed",
+      "provider": "fangkampanat/google-maps-automotive-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: targets Google Maps Automotive (AAOS) search card state machine not present in phone Maps 26.49.00"
+    },
+    {
+      "id": "CAP-MAPS-0081",
+      "package": "com.google.android.apps.maps",
+      "app_name": "Google Maps",
+      "external_patch_name": "Send to car",
+      "provider": "fangkampanat/google-maps-automotive-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: requires paired MicroG-RE automotive head-unit companion infrastructure"
+    },
+    {
+      "id": "CAP-PHOTOS-0018",
+      "package": "com.google.android.apps.photos",
+      "app_name": "Google Photos",
+      "external_patch_name": "Pixel Spoof for Unlimited Backup - Google Photos (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Pixel XL unlimited Google Photos cloud storage spoofing"
+    },
+    {
+      "id": "CAP-PHOTOS-0020",
+      "package": "com.google.android.apps.photos",
+      "app_name": "Google Photos",
+      "external_patch_name": "Spoof features",
+      "provider": "RookieEnough/De-Vanced",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Pixel device/feature flag spoofing violates zero Pixel/storage spoofing policy"
+    },
+    {
+      "id": "CAP-PHOTOS-0021",
+      "package": "com.google.android.apps.photos",
+      "app_name": "Google Photos",
+      "external_patch_name": "Unlimited backup (Pixel XL)",
+      "provider": "lokesh-sparrow/loki-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Pixel XL unlimited Google Photos cloud storage spoofing"
+    },
+    {
+      "id": "CAP-PHOTOS-0022",
+      "package": "com.google.android.apps.photos",
+      "app_name": "Google Photos",
+      "external_patch_name": "Unlock Editing Tools - Google Photos (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Pixel/Google One paid server-gated editing tool spoofing"
+    },
+    {
+      "id": "CAP-LATIN-0008",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "AMOLED Gboard Settings",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0010",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "At-mention suggestions",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0013",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Backspace Repeat Haptic Feedback",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0025",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Candidate Emoji Vibrancy",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0029",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Clean clipboard links",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0030",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Clear Unpinned Clipboard Button",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0044",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Custom Key Sounds",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0051",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Dictation filler cleaner",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0080",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "English QWERTY Flick Case",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0083",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Enter Key Tasker Event",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0084",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Expressive Keyboard (Beta)",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0086",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Field adaptation",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0096",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Gboard Default (Gradient) Listening Bar",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0097",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Gboard Theme Builder",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0102",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Glide Trail Customization",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0130",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Keyboard Icon Packs",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0144",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Mozkey Japanese Engine",
+      "provider": "nanbeimerco/Panta-Morphe",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Specialized third-party locale/hardware/ELF32 or external-endpoint tweak outside KazeXor universal non-root scope."
+    },
+    {
+      "id": "CAP-LATIN-0146",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Multilingual Suggestion",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0161",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Patch Conflict & Synergy Advisor",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0163",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Per-app profiles",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0168",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Punctuation spacing",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0208",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Smart bar case swipe",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0210",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Smart Pair Auto-Close & Wrap Selection",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0215",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Spacebar double-tap tab/undo",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0216",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Spell Checker Chips",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0222",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "SwiftKey Mode",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0239",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Toolbar Hotkeys Resources",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0241",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Toolbar ID Admission",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0243",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Toolbar Text Action Buttons",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-LATIN-0244",
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "external_patch_name": "Toolbar Text Action Service Capture",
+      "provider": "assc0d3r/GLYPHCHEMY",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Upstream provider 'assc0d3r/GLYPHCHEMY' declares non-allowlisted license 'NOASSERTION'; no GPL-3.0/MIT/Apache-2.0 source available."
+    },
+    {
+      "id": "CAP-TV-0015",
+      "package": "com.google.android.youtube.tv",
+      "app_name": "YouTube for Android TV",
+      "external_patch_name": "Spoof device",
+      "provider": "KyVexo/farotv-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Specialized third-party locale/hardware/ELF32 or external-endpoint tweak outside KazeXor universal non-root scope."
+    },
+    {
+      "id": "CAP-ANDROID-0006",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Allow user network certificate",
+      "provider": "Manishrdy/piko",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: weakens TLS certificate pinning/trust store in production builds"
+    },
+    {
+      "id": "CAP-ANDROID-0007",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Allow user network certificate - Instagram (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: weakens TLS certificate pinning/trust store in production builds"
+    },
+    {
+      "id": "CAP-ANDROID-0012",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Apple emojis everywhere",
+      "provider": "Dan1elTheMan1el/Morphe-Patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: downloads proprietary Apple Color Emoji font binary at runtime"
+    },
+    {
+      "id": "CAP-ANDROID-0019",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Auto not interested",
+      "provider": "ahmedyarub/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: automated Reels UI popup clicker"
+    },
+    {
+      "id": "CAP-ANDROID-0032",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Change app icon",
+      "provider": "crimera/piko",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: provider-specific icon pack switcher (use KazeXor Custom app name / Clone)"
+    },
+    {
+      "id": "CAP-ANDROID-0033",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Change channel name",
+      "provider": "hemk651/meta-patches",
+      "license": "NONE",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "External repository 'hemk651/meta-patches' declares license 'NONE' (not GPL-3.0/MIT/Apache-2.0); source reuse legally restricted."
+    },
+    {
+      "id": "CAP-ANDROID-0035",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Change like animation",
+      "provider": "crimera/piko",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: cosmetic Instagram Rings experiment tied to volatile server assets"
+    },
+    {
+      "id": "CAP-ANDROID-0036",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Change like animation - Instagram (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: cosmetic Instagram Rings experiment tied to volatile server assets"
+    },
+    {
+      "id": "CAP-ANDROID-0037",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Change the like animation",
+      "provider": "SysAdminDoc/HushGram",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: cosmetic Instagram Rings experiment tied to volatile server assets"
+    },
+    {
+      "id": "CAP-ANDROID-0068",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Debug bridge",
+      "provider": "aic0d3r/oxbow",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: developer-only ADB broadcast backdoor unsafe for production builds"
+    },
+    {
+      "id": "CAP-ANDROID-0231",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "InstagramHideReelsCompletely (STUB)",
+      "provider": "chirag127/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: unimplemented upstream STUB placeholder with zero working bytecode"
+    },
+    {
+      "id": "CAP-ANDROID-0233",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Install-packages permission",
+      "provider": "aic0d3r/oxbow",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: adds REQUEST_INSTALL_PACKAGES self-updater permission outside KazeXor minimal-permission security posture"
+    },
+    {
+      "id": "CAP-ANDROID-0241",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Keep online history",
+      "provider": "SysAdminDoc/HushGram",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: passive user presence surveillance logger"
+    },
+    {
+      "id": "CAP-ANDROID-0245",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Keep signed in across reinstalls",
+      "provider": "ahmedyarub/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: alters Android backup/KeyStore account-token lifecycle across reinstalls"
+    },
+    {
+      "id": "CAP-ANDROID-0267",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Map button on Search",
+      "provider": "SysAdminDoc/HushGram",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: adds deprecated Instagram Map shortcut to Search"
+    },
+    {
+      "id": "CAP-ANDROID-0272",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Mascot",
+      "provider": "southstar21dev/southstar21-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: provider-specific HushGram mascot branding"
+    },
+    {
+      "id": "CAP-ANDROID-0275",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "More options on post",
+      "provider": "crimera/piko",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: Piko-specific overflow menu bundle"
+    },
+    {
+      "id": "CAP-ANDROID-0276",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "More options on post - Instagram (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: Piko-specific overflow menu bundle"
+    },
+    {
+      "id": "CAP-ANDROID-0277",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "More options on profile",
+      "provider": "crimera/piko",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: Piko-specific profile menu bundle"
+    },
+    {
+      "id": "CAP-ANDROID-0278",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "More options on profile - Instagram (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: Piko-specific profile menu bundle"
+    },
+    {
+      "id": "CAP-ANDROID-0288",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Oxbow icon",
+      "provider": "aic0d3r/oxbow",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: provider-specific Oxbow branding icon"
+    },
+    {
+      "id": "CAP-ANDROID-0291",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Pick the app icon",
+      "provider": "SysAdminDoc/HushGram",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: provider-specific icon pack switcher (use KazeXor Custom Branding)"
+    },
+    {
+      "id": "CAP-ANDROID-0304",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Record calls",
+      "provider": "SysAdminDoc/HushGram",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: audio call recording carries wiretapping/legal consent restrictions across jurisdictions"
+    },
+    {
+      "id": "CAP-ANDROID-0310",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Remove ads",
+      "provider": "hemk651/meta-patches",
+      "license": "NONE",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "External repository 'hemk651/meta-patches' declares license 'NONE' (not GPL-3.0/MIT/Apache-2.0); source reuse legally restricted."
+    },
+    {
+      "id": "CAP-ANDROID-0315",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Remove snooze warning",
+      "provider": "hemk651/meta-patches",
+      "license": "NONE",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "External repository 'hemk651/meta-patches' declares license 'NONE' (not GPL-3.0/MIT/Apache-2.0); source reuse legally restricted."
+    },
+    {
+      "id": "CAP-ANDROID-0318",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Reorder menu options",
+      "provider": "ahmedyarub/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: deeply coupled Instagram overflow bottom-sheet item re-sorter"
+    },
+    {
+      "id": "CAP-ANDROID-0319",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Restart relay",
+      "provider": "aic0d3r/oxbow",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: provider-specific internal IPC relay for HushGram settings"
+    },
+    {
+      "id": "CAP-ANDROID-0331",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Save deleted messages",
+      "provider": "crimera/piko",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: Piko-specific SQLite Direct message retention hook"
+    },
+    {
+      "id": "CAP-ANDROID-0332",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Save deleted messages - Instagram (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: Piko-specific SQLite Direct message retention hook"
+    },
+    {
+      "id": "CAP-ANDROID-0340",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Saved tab on tab bar",
+      "provider": "iAmGodKiller/M3-Redesign",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "External repository 'iAmGodKiller/M3-Redesign' declares license 'NOASSERTION' (not GPL-3.0/MIT/Apache-2.0); source reuse legally restricted."
+    },
+    {
+      "id": "CAP-ANDROID-0355",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Show hidden like counts",
+      "provider": "SysAdminDoc/HushGram",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: server-stripped on modern Instagram API responses when hidden by author"
+    },
+    {
+      "id": "CAP-ANDROID-0357",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Show when someone was last active",
+      "provider": "SysAdminDoc/HushGram",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: modifies Direct presence formatter"
+    },
+    {
+      "id": "CAP-ANDROID-0366",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Spoof location",
+      "provider": "SysAdminDoc/HushGram",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: location spoofing outside core Instagram privacy scope"
+    },
+    {
+      "id": "CAP-ANDROID-0385",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Story text fonts",
+      "provider": "SysAdminDoc/HushGram",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: loads arbitrary external .ttf/.otf font binaries into story canvas"
+    },
+    {
+      "id": "CAP-ANDROID-0406",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Unlock Instagram Plus & Client Entitlements - Instagram (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Instagram Plus client entitlement bypass"
+    },
+    {
+      "id": "CAP-ANDROID-0407",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Unlock Plus benefits",
+      "provider": "Manishrdy/piko",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Instagram Plus subscription entitlement bypass"
+    },
+    {
+      "id": "CAP-ANDROID-0408",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Unlock Plus benefits - Instagram (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid Instagram Plus subscription entitlement bypass"
+    },
+    {
+      "id": "CAP-ANDROID-0409",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Upload instants from gallary",
+      "provider": "hemk651/meta-patches",
+      "license": "NONE",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "External repository 'hemk651/meta-patches' declares license 'NONE' (not GPL-3.0/MIT/Apache-2.0); source reuse legally restricted."
+    },
+    {
+      "id": "CAP-ANDROID-0412",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Validate links",
+      "provider": "Manishrdy/piko",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: legacy Instagram 439 deep-link bug fixed natively in Instagram 457"
+    },
+    {
+      "id": "CAP-ANDROID-0413",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Validate links - Instagram (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: legacy Instagram 439 deep-link bug fixed natively in Instagram 457"
+    },
+    {
+      "id": "CAP-BARCELONA-0013",
+      "package": "com.instagram.barcelona",
+      "app_name": "Threads",
+      "external_patch_name": "Fix Instagram integration",
+      "provider": "snowindy0321/threads-link-fix",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "External repository 'snowindy0321/threads-link-fix' declares license 'NOASSERTION' (not GPL-3.0/MIT/Apache-2.0); source reuse legally restricted."
+    },
+    {
+      "id": "CAP-BARCELONA-0025",
+      "package": "com.instagram.barcelona",
+      "app_name": "Threads",
+      "external_patch_name": "HushThreads header logo",
+      "provider": "SysAdminDoc/HushThreads",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: provider-specific HushThreads branding logo (superseded by Threads X0R header logo)"
+    },
+    {
+      "id": "CAP-BARCELONA-0039",
+      "package": "com.instagram.barcelona",
+      "app_name": "Threads",
+      "external_patch_name": "ThreadsDistractionFree (STUB)",
+      "provider": "chirag127/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: unimplemented upstream STUB placeholder with zero working bytecode"
+    },
+    {
+      "id": "CAP-BARCELONA-0040",
+      "package": "com.instagram.barcelona",
+      "app_name": "Threads",
+      "external_patch_name": "ThreadsNoAds (STUB)",
+      "provider": "chirag127/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: unimplemented upstream STUB placeholder with zero working bytecode"
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0012",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Unlock Pro subscription",
+      "provider": "kveld9/kveld-extra-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-piracy policy: unauthorized subscription entitlement bypass."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0013",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Unlock VIP & Pro features",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-piracy policy: unauthorized VIP/Pro subscription bypass."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0014",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Unlock paid effects & filters",
+      "provider": "kveld9/kveld-extra-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-piracy policy: paid asset entitlement bypass."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0015",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Unlock paid templates",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-piracy policy: licensed paid template bypass."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0016",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Unlock paid fonts & stickers",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-piracy policy: paid creative asset bypass."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0017",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Unlock 4K & 60fps paid export",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-piracy policy: authorized export entitlement bypass."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0018",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Remove CapCut watermark",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under attribution/licensing policy: watermark removal bypass."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0019",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Unlock cloud space quota",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-piracy policy: paid cloud storage entitlement spoofing."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0020",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Unlock AI auto-captions Pro",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-piracy policy: paid AI feature entitlement bypass."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0021",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Unlock business & commercial audio",
+      "provider": "kveld9/kveld-extra-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-piracy policy: licensed commercial asset bypass."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0022",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Play Billing entitlement spoof",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under security & anti-piracy policy: billing verification circumvention."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0023",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Bypass signature / DRM verification (PGL)",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under security policy: DRM / anti-tamper cracking (libluster / PGL)."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0024",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "CrackingInterceptor network spoof",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under security policy: entitlement response spoofing interceptor."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0025",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "HiddenApiBypass native hook",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under Android 15-18 non-root safety & security policy."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0026",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Spoof Pro badge in profile",
+      "provider": "kveld9/kveld-extra-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-piracy policy: paid tier badge spoofing."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0027",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Bypass regional entitlement gate",
+      "provider": "kveld9/kveld-extra-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under access-control policy: server entitlement gate bypass."
+    },
+    {
+      "id": "CAP-LVOVERSEAS-0028",
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "external_patch_name": "Auto-claim rewarded ad credits",
+      "provider": "durgesh0505/chiggi_morphe_patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under anti-fraud policy: rewarded ad completion spoofing."
+    },
+    {
+      "id": "CAP-ANDROID-0002",
+      "package": "com.soundcloud.android",
+      "app_name": "SoundCloud",
+      "external_patch_name": "Block Audio & Stream Ads - SoundCloud (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: untested experimental stream ad bypass"
+    },
+    {
+      "id": "CAP-ANDROID-0013",
+      "package": "com.soundcloud.android",
+      "app_name": "SoundCloud",
+      "external_patch_name": "Ignore device limit",
+      "provider": "gitlab:johninnld/nl-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: bypasses SoundCloud Go+ concurrent device entitlement check"
+    },
+    {
+      "id": "CAP-ANDROID-0019",
+      "package": "com.soundcloud.android",
+      "app_name": "SoundCloud",
+      "external_patch_name": "SoundCloud custom download routing",
+      "provider": "hhgddd184-pixel/morphe-patches-sc",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: delegates to external third-party downloader package instead of native Scoped Storage"
+    },
+    {
+      "id": "CAP-ANDROID-0021",
+      "package": "com.soundcloud.android",
+      "app_name": "SoundCloud",
+      "external_patch_name": "Unlock HQ Audio & Premium Controls - SoundCloud (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: paid SoundCloud Go+ HQ streaming paywall bypass"
+    },
+    {
+      "id": "CAP-MUSIC-0001",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Allow internal audio capture (RootlessJamesDSP)",
+      "provider": "aioue/morphe-spotify-capture-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: weakens audio capture DRM/protection policy"
+    },
+    {
+      "id": "CAP-MUSIC-0003",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Block popup ads",
+      "provider": "pablobaro/pablobaro-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify ad/Pendragon bypass"
+    },
+    {
+      "id": "CAP-MUSIC-0006",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Custom Lyrics Providers",
+      "provider": "BrayDog2010/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: relies on third-party Musixmatch/LRCLIB external scraping inside Spotify"
+    },
+    {
+      "id": "CAP-MUSIC-0008",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "DHU adapter",
+      "provider": "mormislaw/zeekr-adapt-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: Zeekr DHU proprietary automotive head-unit display adapter"
+    },
+    {
+      "id": "CAP-MUSIC-0010",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Disable ad breaks",
+      "provider": "pablobaro/pablobaro-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify audio ad-break bypass"
+    },
+    {
+      "id": "CAP-MUSIC-0011",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Fix Facebook login",
+      "provider": "BrayDog2010/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: targets legacy Facebook SDK WebView login flow superseded by native OAuth on Spotify 9.2.6"
+    },
+    {
+      "id": "CAP-MUSIC-0013",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Hide ad sections",
+      "provider": "pablobaro/pablobaro-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify ad-slot bypass"
+    },
+    {
+      "id": "CAP-MUSIC-0014",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Hide ad views",
+      "provider": "pablobaro/pablobaro-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify ad-player bypass"
+    },
+    {
+      "id": "CAP-MUSIC-0015",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Hide context menu upsells",
+      "provider": "pablobaro/pablobaro-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify Premium upsell UI policy boundary"
+    },
+    {
+      "id": "CAP-MUSIC-0016",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Hide Home and Browse ads",
+      "provider": "spicetify/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify ad-slot bypass"
+    },
+    {
+      "id": "CAP-MUSIC-0017",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Hide player ad cards",
+      "provider": "spicetify/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify ad-slot bypass"
+    },
+    {
+      "id": "CAP-MUSIC-0018",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Hide playlist ads",
+      "provider": "pablobaro/pablobaro-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify ad-slot bypass"
+    },
+    {
+      "id": "CAP-MUSIC-0019",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Hide Premium tab",
+      "provider": "spicetify/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify Premium upsell/entitlement UI policy boundary"
+    },
+    {
+      "id": "CAP-MUSIC-0020",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Hide video ads",
+      "provider": "pablobaro/pablobaro-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify video ad bypass"
+    },
+    {
+      "id": "CAP-MUSIC-0022",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Local files from a server",
+      "provider": "spicetify/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: streams external WebDAV/Jellyfin servers via heavy custom HTTP proxy"
+    },
+    {
+      "id": "CAP-MUSIC-0023",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Mute audio ads",
+      "provider": "pablobaro/pablobaro-morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify audio ad circumvention"
+    },
+    {
+      "id": "CAP-MUSIC-0024",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Nightwave extensions and Marketplace",
+      "provider": "DesmondNdunda/Nightwave",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: dynamic remote Marketplace JS extension loader"
+    },
+    {
+      "id": "CAP-MUSIC-0027",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Play at 432 Hz",
+      "provider": "SYNLiquify/spotify-432hz-patches",
+      "license": "NONE",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "External repository 'SYNLiquify/spotify-432hz-patches' declares license 'NONE' (not GPL-3.0/MIT/Apache-2.0); source reuse legally restricted."
+    },
+    {
+      "id": "CAP-MUSIC-0028",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Premium Account Override",
+      "provider": "BrayDog2010/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: Spotify Premium account entitlement bypass"
+    },
+    {
+      "id": "CAP-MUSIC-0031",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Spicetify extensions",
+      "provider": "spicetify/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: dynamic remote Marketplace JS extension loader"
+    },
+    {
+      "id": "CAP-MUSIC-0032",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "Spoof device integrity",
+      "provider": "BrayDog2010/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Policy-excluded: weakens device integrity / anti-fraud checks"
+    },
+    {
+      "id": "CAP-MUSIC-0033",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "SpotifyNoAds (STUB)",
+      "provider": "chirag127/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: unimplemented upstream STUB placeholder with zero working bytecode"
+    },
+    {
+      "id": "CAP-MUSIC-0034",
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "external_patch_name": "SpotifyPremiumUnlock (STUB)",
+      "provider": "chirag127/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: unimplemented upstream STUB placeholder with zero working bytecode"
+    },
+    {
+      "id": "CAP-WHATSAPP-0001",
+      "package": "com.whatsapp",
+      "app_name": "WhatsApp",
+      "external_patch_name": "Anti Detector",
+      "provider": "BOPBOP-glitch/WhatsApp-share",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics & privacy policy (ephemeral View-Once / anti-detector / anti-tamper bypass prohibited)."
+    },
+    {
+      "id": "CAP-WHATSAPP-0003",
+      "package": "com.whatsapp",
+      "app_name": "WhatsApp",
+      "external_patch_name": "Anti View Once",
+      "provider": "BOPBOP-glitch/WhatsApp-share",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics & privacy policy (ephemeral View-Once / anti-detector / anti-tamper bypass prohibited)."
+    },
+    {
+      "id": "CAP-WHATSAPP-0021",
+      "package": "com.whatsapp",
+      "app_name": "WhatsApp",
+      "external_patch_name": "View once media",
+      "provider": "mich111discord/MightyMichs-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics & privacy policy (ephemeral View-Once / anti-detector / anti-tamper bypass prohibited)."
+    },
+    {
+      "id": "CAP-ZALO-0062",
+      "package": "com.zing.zalo",
+      "app_name": "Zalo",
+      "external_patch_name": "Integrate ZaloXposed",
+      "provider": "ElectroHeavenVN/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "INCOMPATIBLE",
+      "rationale": "Incompatible: requires Xposed/LSPatch/NPatch hooking framework (violates 100% pure non-root Morphe architecture)"
+    }
+  ]
+}

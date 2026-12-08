@@ -103,13 +103,16 @@ val minimalTopBarPatch = patch(
         bakeStringStub(ZAXOR_EXTRAS, "bakedTopBarQrFields", qrFields.joinToString(","))
         bakeStringStub(ZAXOR_EXTRAS, "bakedTopBarPlusFields", plusFields.joinToString(","))
 
-        // Pass p0 (MainTabView, verified un-clobbered — unlike p1 in n5) at return of both n5 and K6.
+        // Entry-point capture + 0-arg RETURN_VOID exit hook so D8 p0 reuse in MainTabView.K6 never triggers VerifyError.
         for (target in listOf(menuMethod, switchMethod)) {
+            target.addInstruction(
+                0,
+                "invoke-static/range {p0 .. p0}, $ZAXOR_EXTRAS->rememberMinimalTopBarTarget(Ljava/lang/Object;)V",
+            )
             val hooked = app.zaxor.patches.shared.insertSafeReturnVoidHook(
                 target,
-                "invoke-static/range {p0 .. p0}, $ZAXOR_EXTRAS->applyMinimalTopBar(Ljava/lang/Object;)V",
+                "invoke-static {}, $ZAXOR_EXTRAS->applyMinimalTopBarPending()V",
                 "Zalo/MinimalTopBar/${target.name}",
-                0,
             )
             check(hooked > 0) { "${target.name} has no return-void" }
         }
