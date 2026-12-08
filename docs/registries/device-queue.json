@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "wave": "Wave R",
-  "generated_at": "2026-12-08T17:53:32Z",
+  "generated_at": "2026-12-08T18:01:13Z",
   "coordinator_script": "scripts/device_coordinator.py",
   "devices": [
     {
       "file": "device_127.0.0.1_16544_4133f154.json",
       "serial": "127.0.0.1:16544",
-      "active": null,
-      "queue_length": 3,
+      "active": "zaxor-patches-wave-p-036f1b28f2",
+      "queue_length": 1,
       "history_count": 50,
       "recent_wave_r_jobs": [
         {
@@ -42,8 +42,8 @@
     {
       "file": "device_49d8c506_d15dddae.json",
       "serial": "49d8c506",
-      "active": null,
-      "queue_length": 0,
+      "active": "kazexor-wave-q-508e91cf35",
+      "queue_length": 1,
       "history_count": 50,
       "recent_wave_r_jobs": [
         {

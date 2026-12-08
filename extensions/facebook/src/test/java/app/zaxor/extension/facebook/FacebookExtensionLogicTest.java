@@ -29,9 +29,9 @@ public class FacebookExtensionLogicTest {
     }
 
     @Test
-    public void testCanonical150ZeroStubFeatureRegistry() {
+    public void testCanonical151ZeroStubFeatureRegistry() {
         FacebookPatchFeature[] all = FacebookPatchFeature.values();
-        assertEquals(150, all.length);
+        assertEquals(151, all.length);
         Set<String> ids = new HashSet<>();
         for (FacebookPatchFeature f : all) {
             assertTrue("Duplicate feature id: " + f.id, ids.add(f.id));
@@ -279,5 +279,26 @@ public class FacebookExtensionLogicTest {
         // Safe bounded regex & plain-text rules continue matching cleanly
         assertTrue(FacebookWaveOInnovationsHooks.evaluateSpoilerRules("Huge movie ENDING leaked!", "/spoiler|ending/i", now));
         assertFalse(FacebookWaveOInnovationsHooks.evaluateSpoilerRules("Normal sunny morning post", "/spoiler|ending/i", now));
+    }
+
+    @Test
+    public void testTrustedSelfInternalLinksChecksFamilyCertsAndFailsClosed() {
+        Set<String> family = new HashSet<>(Arrays.asList("META_CERT_A", "META_CERT_B"));
+        Set<String> allPkgWithMeta = new HashSet<>(Arrays.asList("META_CERT_A"));
+        Set<String> thirdPartyOnly = new HashSet<>(Arrays.asList("EVIL_CERT_X"));
+        java.util.Map<String, Set<String>> perPkg = new java.util.HashMap<>();
+        perPkg.put("META_CERT_B", new HashSet<>(Arrays.asList("com.facebook.katana")));
+        List<String> ownPkgs = Arrays.asList("com.facebook.katana");
+        List<String> otherPkgs = Arrays.asList("com.example.other");
+
+        // Feature not applied yet -> fail-closed false
+        assertFalse(FacebookTrustedSelf.isTrustedSelf(allPkgWithMeta, null, ownPkgs, family));
+
+        FacebookSettings.markApplied(FacebookPatchFeature.FIX_INTERNAL_LINKS.id);
+        assertTrue(FacebookTrustedSelf.isTrustedSelf(allPkgWithMeta, null, ownPkgs, family));
+        assertTrue(FacebookTrustedSelf.isTrustedSelf(null, perPkg, ownPkgs, family));
+        assertFalse(FacebookTrustedSelf.isTrustedSelf(thirdPartyOnly, null, ownPkgs, family));
+        assertFalse(FacebookTrustedSelf.isTrustedSelf(null, perPkg, otherPkgs, family));
+        assertFalse(FacebookTrustedSelf.isTrustedSelf(allPkgWithMeta, null, ownPkgs, null));
     }
 }

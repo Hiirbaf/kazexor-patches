@@ -1,7 +1,7 @@
 # KazeXor Patches — Global Feature Gap & Accountability Report (`FEATURE_GAP_REPORT.md`)
 
-> **Updated:** `2026-12-08T17:53:52Z` (**Wave R**) · **Gate:** `scripts/feature_gap_gate.py --strict` → **PASS (0 blockers, 0 warnings)**  
-> **Live Portfolio:** **1,600 patches** across **15 apps** · **1,534 unique external candidates accounted for (100%)**.
+> **Updated:** `2026-12-08T18:01:43Z` (**Wave R**) · **Gate:** `scripts/feature_gap_gate.py --strict` → **PASS (0 blockers, 0 warnings)**  
+> **Live Portfolio:** **1,602 patches** across **15 apps** · **1,534 unique external candidates accounted for (100%)**.
 
 ## Global Status Breakdown
 
@@ -20,8 +20,8 @@
 | :--- | :--- | ---: | ---: |
 | **CapCut** | `com.lemon.lvoverseas` | **48** | 28 |
 | **Chess.com** | `com.chess` | **56** | 35 |
-| **Discord** | `com.discord` | **199** | 247 |
-| **Facebook** | `com.facebook.katana` | **151** | 176 |
+| **Discord** | `com.discord` | **200** | 247 |
+| **Facebook** | `com.facebook.katana` | **152** | 176 |
 | **Google Maps** | `com.google.android.apps.maps` | **102** | 88 |
 | **Google Photos** | `com.google.android.apps.photos` | **46** | 22 |
 | **Instagram** | `com.instagram.android` | **240** | 425 |

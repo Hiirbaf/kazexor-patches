@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/facebook/shared/FacebookConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Facebook X0R Wave O constants & 150 Zero-Stub Feature IDs
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Facebook X0R Wave S constants & 151 Zero-Stub Feature IDs
 
 package app.zaxor.patches.facebook.shared
 
@@ -31,6 +31,7 @@ internal object FacebookConstants {
     const val WAVE_O_PLAYER_NAV_HOOKS_CLASS = "Lapp/zaxor/extension/facebook/FacebookWaveOPlayerNavHooks;"
     const val WAVE_O_INNOVATIONS_HOOKS_CLASS = "Lapp/zaxor/extension/facebook/FacebookWaveOInnovationsHooks;"
     const val WINDOW_CONTROLLER_CLASS = "Lapp/zaxor/extension/facebook/FacebookWindowController;"
+    const val TRUSTED_SELF_CLASS = "Lapp/zaxor/extension/facebook/FacebookTrustedSelf;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.facebook.FacebookSettingsActivity"
     const val OPEN_IN_APP_ACTIVITY_NAME = "app.zaxor.extension.facebook.FacebookOpenInAppActivity"
     const val OPEN_IN_APP_ACTIVITY_DESC = "Lapp/zaxor/extension/facebook/FacebookOpenInAppActivity;"
@@ -89,7 +90,7 @@ internal object FacebookConstants {
     val COMPATIBILITY_FACEBOOK = Compatibility(
         name = "Facebook",
         packageName = PACKAGE_NAME,
-        description = "Customize Facebook with Facebook X0R (Aurora X0R Wave O Superset, 151 zero-stub verified patches): " +
+        description = "Customize Facebook with Facebook X0R (Aurora X0R Wave O Superset, 152 zero-stub verified patches): " +
             "Ads & Commercial (Sponsored Feed, Stories, Reels, Marketplace, Search, Profile, Affiliate Links, Ad Prefetch, Audience Network, Instant Games, Promo Notifications), " +
             "Feed & AI Clean-Up (Suggested/PYMK, Inline Reels, Meta AI Feed/Questions/Search/Comment Summaries, AI-Detected Posts, Advanced Content/Source/Language Filters, Post Prompts, Full Text, Fold Long Text, Auto-Translation Off, See Who Shared, Photo Carousel, Action Row & Menu Customizer, Confirm Like/Follow, Profile Pictures), " +
             "Native Downloads (Photo, Video, Reel, Story), " +
@@ -266,7 +267,7 @@ internal object FacebookFeatureId {
     const val SELLER_VIEW_PROFILE = "seller_view_profile"
     const val HIDE_GET_MESSENGER_CARD = "hide_get_messenger_card"
 
-    // 11. System, Security & Coexistence (14)
+    // 11. System, Security & Coexistence (15)
     const val AMOLED_DARK_THEME = "amoled_dark_theme"
     const val OLED_DIMMER_120HZ = "oled_dimmer_120hz"
     const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
@@ -276,6 +277,7 @@ internal object FacebookFeatureId {
     const val STOP_UPDATE_PROMPTS = "stop_update_prompts"
     const val DISABLE_PLAY_STORE_UPDATES = "disable_play_store_updates"
     const val COEXIST_META_RESTORE_TRUST = "coexist_meta_restore_trust"
+    const val FIX_INTERNAL_LINKS = "fix_internal_links"
     const val CHANGE_PACKAGE_NAME = "change_package_name"
     const val HIDE_META_UPSELLS = "hide_meta_upsells"
     const val DISABLE_SCREEN_TRANSITIONS = "disable_screen_transitions"
@@ -431,7 +433,7 @@ internal object FacebookFeatureId {
         HIDE_TAB_BADGES,
         SELLER_VIEW_PROFILE,
         HIDE_GET_MESSENGER_CARD,
-        // 11. System & Coexist (14)
+        // 11. System & Coexist (15)
         AMOLED_DARK_THEME,
         OLED_DIMMER_120HZ,
         BIOMETRIC_APP_LOCK,
@@ -441,6 +443,7 @@ internal object FacebookFeatureId {
         STOP_UPDATE_PROMPTS,
         DISABLE_PLAY_STORE_UPDATES,
         COEXIST_META_RESTORE_TRUST,
+        FIX_INTERNAL_LINKS,
         CHANGE_PACKAGE_NAME,
         HIDE_META_UPSELLS,
         DISABLE_SCREEN_TRANSITIONS,

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T17:53:32Z",
+  "generated_at": "2026-12-08T18:01:13Z",
   "wave": "Wave R (Cumulative Wave O + Wave R)",
   "total_wave_o_original_innovations": 74,
   "by_application": {
@@ -49,6 +49,29 @@
       ]
     }
   },
+  "latest_wave": "Wave S",
+  "wave_s_additions": [
+    {
+      "app": "Facebook",
+      "feature": "Fix internal links after re-signing (FacebookTrustedSelf own-UID fail-closed)",
+      "source": "GPL-3.0 Just-a-lurker/facebook-morphe-patches@603ab8d5"
+    },
+    {
+      "app": "Discord",
+      "feature": "Mute keywords & long messages (ReDoS-safe hide/collapse + 1-tap reveal) + passive lastSeen v2",
+      "source": "GPL-3.0 fyfixCOM/fifix@2d810923"
+    },
+    {
+      "app": "Google Photos",
+      "feature": "v8.3 SQL hardening (PhotosTimelineSqlRewriter with SQL-injection guard)",
+      "source": "GPL-3.0 Akash-Sriram/morphe-google-photos@bed01b4c"
+    },
+    {
+      "app": "Portfolio QA",
+      "feature": "Section 41 Automated Crash Triage & Clustering Engine (scripts/crash_triage_engine.py) + RETURN_VOID hook static verifier",
+      "source": "Original KazeXor innovation"
+    }
+  ],
   "total_wave_r_original_innovations": 26,
   "total_cumulative_wave_o_and_r_innovations": 100,
   "wave_r_additions": {

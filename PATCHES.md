@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.67.0** (`main`) · **1600 patches** across **15 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.68.0** (`main`) · **1602 patches** across **15 apps** · back to [README](README.md)
 
 ---
 
@@ -250,6 +250,7 @@
 | **Metered-network data saver guard** | Reads Android ConnectivityManager.isActiveNetworkMetered() natively to conserve bandwidth on cellular networks and restore full quality on Wi-Fi. |
 | **Mobile Ctrl+K fuzzy omni-switcher** | Instant on-device fuzzy search across cached servers, channels, threads, DMs, favorites, recent chats, bookmarks, and X0R settings. |
 | **Mod raid protection: pause invites** | Shown only when PermissionStore grants MANAGE_GUILD: toggles server invite pause via Discord's standard incident API. |
+| **Mute keywords &amp; long messages** | Hides or collapses incoming messages matching ReDoS-safe keyword rules or exceeding character/line caps without mutating raw MessageRecords, with 1-tap reveal (GPL-3.0 upstream credit: fyfixCOM/fifix). |
 | **Mutual group DMs on profiles** | Filters local ChannelStore private channels (type 3) to list shared Group DMs on user profiles. |
 | **Native animation speed &amp; smoothness** | Scales Reanimated 4 CSS transitions, Reduced Motion instant toggle, and Android Fragment/Screen animations live (clamped &gt;= 1ms to prevent view leaks). |
 | **Offline cached chat exporter** | Exports already-loaded MessageStore messages offline to HTML, TXT, or JSON (strictly cached-only; zero REST history scraping). |
@@ -383,6 +384,7 @@
 | **Download any reel** | Captures Reels VideoPlayerParams streams and adds native Reel download actions to post &amp; Reel menus. |
 | **Download any story** | Unlocks Story photo &amp; video saving in StoryViewerMoreButtonCallback and captures active Story media streams. |
 | **Download any video** | Captures VideoPlayerParams media streams and injects a 'Download video (Facebook X0R)' action into post three-dot menus. |
+| **Fix internal links after re-signing** | Lets Meta's TrustedApp family checks accept this re-signed app itself (strictly Process.myUid()), fixing internal Bloks deep links such as saved Marketplace listings (GPL-3.0 upstream credit: Just-a-lurker/facebook-morphe-patches). |
 | **Floating X0R pill &amp; double-back guard** | Adds a draggable in-window frosted 'X0R' quick-access pill (zero overlay permission) plus a root-only double-Back exit guard on FbMainTabActivity. |
 | **Fold long text** | Folds overly long comments and posts down to a configurable line limit via CommentBodyTruncationUtil. |
 | **Followed-only Reels &amp; strip mid-cards** | Strips 'Threads you might like' and promo mid-cards from Reels pages and supports followed-only filtering. |

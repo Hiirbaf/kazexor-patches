@@ -10,12 +10,14 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
 import android.provider.MediaStore;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,7 +32,9 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -63,20 +67,60 @@ public final class WallCommentPhotoPicker {
     private static final ExecutorService COPY_EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
-    private static volatile WeakReference<Object> activeCommentViewRef = new WeakReference<>(null);
-    private static final ThreadLocal<PendingRoot> PENDING_ROOT = new ThreadLocal<>();
+    private static final class PendingQuickComment {
+        final WeakReference<Object> quickCommentView;
+        final WeakReference<LinearLayout> root;
 
-    private static final class PendingRoot {
-        final WeakReference<Object> quickCommentViewRef;
-        final WeakReference<LinearLayout> rootRef;
-
-        PendingRoot(Object quickCommentView, LinearLayout root) {
-            this.quickCommentViewRef = new WeakReference<>(quickCommentView);
-            this.rootRef = new WeakReference<>(root);
+        PendingQuickComment(Object quickCommentView, LinearLayout root) {
+            this.quickCommentView = new WeakReference<>(quickCommentView);
+            this.root = new WeakReference<>(root);
         }
     }
 
+    private static final int MAX_PENDING_DEPTH = 8;
+    private static final ThreadLocal<Deque<PendingQuickComment>> PENDING_LAYOUT = new ThreadLocal<>();
+    private static volatile WeakReference<Object> activeCommentViewRef = new WeakReference<>(null);
+
     private WallCommentPhotoPicker() { }
+
+    /**
+     * Hooked at index 0 of {@code QuickCommentView.R6(LinearLayout)} before D8/R8 reuses
+     * {@code p0}/{@code p1} registers for unrelated local variables. Reentrant-safe via bounded stack.
+     */
+    public static void rememberCommentRoot(Object quickCommentView, LinearLayout root) {
+        Deque<PendingQuickComment> stack = PENDING_LAYOUT.get();
+        if (stack == null) {
+            stack = new ArrayDeque<>(2);
+            PENDING_LAYOUT.set(stack);
+        }
+        while (stack.size() >= MAX_PENDING_DEPTH) {
+            stack.removeLast();
+        }
+        // Always push a frame (even with null refs) so nested rememberCommentRoot/attachPending stay 1:1
+        stack.push(new PendingQuickComment(quickCommentView, root));
+    }
+
+    /**
+     * Zero-argument hook invoked at every {@code return-void} of {@code QuickCommentView.R6(LinearLayout)},
+     * immune to D8 register reuse of {@code p0}/{@code p1} (fixes Issue #22 VerifyError at 0x45B).
+     */
+    public static void attachPending() {
+        Deque<PendingQuickComment> stack = PENDING_LAYOUT.get();
+        if (stack == null || stack.isEmpty()) {
+            PENDING_LAYOUT.remove();
+            return;
+        }
+        PendingQuickComment pending = stack.pop();
+        if (stack.isEmpty()) {
+            PENDING_LAYOUT.remove();
+        }
+        if (pending == null) return;
+        Object qcv = pending.quickCommentView.get();
+        LinearLayout root = pending.root.get();
+        if (qcv != null && root != null) {
+            attachToQuickCommentView(qcv, root);
+        }
+    }
 
     /** Replaced at patch time with {@code QuickCommentView}'s presenter field name. */
     public static String bakedPresenterFieldName() {
@@ -92,33 +136,6 @@ public final class WallCommentPhotoPicker {
     public static boolean isEnabled(Context context) {
         if (context == null) return false;
         return ZaxorPrefs.bool(context, ZaxorPrefs.WALL_COMMENT_GOOGLE_PHOTOS, true);
-    }
-
-    /**
-     * Hooked at index 0 of {@code QuickCommentView.R6(LinearLayout)} before D8 register reuse can
-     * overwrite {@code p0}/{@code p1}, capturing verified parameter references on the current thread.
-     */
-    public static void rememberCommentRoot(Object quickCommentView, LinearLayout root) {
-        if (quickCommentView == null || root == null) {
-            PENDING_ROOT.remove();
-            return;
-        }
-        PENDING_ROOT.set(new PendingRoot(quickCommentView, root));
-    }
-
-    /**
-     * Zero-argument exit hook invoked at every {@code return-void} of {@code QuickCommentView.R6(LinearLayout)}.
-     * Immune to ART {@link VerifyError} from D8 reusing {@code p0} or {@code p1} for unrelated types (Issue #22).
-     */
-    public static void attachPending() {
-        PendingRoot pending = PENDING_ROOT.get();
-        PENDING_ROOT.remove();
-        if (pending == null) return;
-        Object qcv = pending.quickCommentViewRef.get();
-        LinearLayout root = pending.rootRef.get();
-        if (qcv != null && root != null) {
-            attachToQuickCommentView(qcv, root);
-        }
     }
 
     /**
@@ -303,6 +320,84 @@ public final class WallCommentPhotoPicker {
         return uri != null && "content".equalsIgnoreCase(uri.getScheme());
     }
 
+    /**
+     * Confused-deputy defense: rejects {@code content://} URIs backed by our own UID/package
+     * so a malicious chooser target on API 26-32 cannot reflect Zalo's private FileProvider files.
+     */
+    static boolean isOwnProviderUri(Context appContext, Uri uri) {
+        if (appContext == null || uri == null) return true;
+        if (uri.getUserInfo() != null) return true;
+        String authority = uri.getAuthority();
+        if (authority == null || authority.isEmpty()) return true;
+        int atIdx = authority.lastIndexOf('@');
+        if (atIdx >= 0) {
+            authority = authority.substring(atIdx + 1);
+        }
+        if (authority.isEmpty()) return true;
+        String authLower = authority.toLowerCase(Locale.ROOT);
+        String ownPkg = appContext.getPackageName();
+        if (ownPkg != null && !ownPkg.isEmpty()) {
+            String ownLower = ownPkg.toLowerCase(Locale.ROOT);
+            if (authLower.equals(ownLower) || authLower.startsWith(ownLower + ".")) {
+                return true;
+            }
+        }
+        try {
+            PackageManager pm = appContext.getPackageManager();
+            if (pm != null) {
+                ProviderInfo pi = pm.resolveContentProvider(authority, 0);
+                if (pi != null && pi.applicationInfo != null && pi.applicationInfo.uid == Process.myUid()) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
+    /**
+     * Validates real image file magic bytes (JPEG, PNG, GIF, WEBP, HEIF/HEIC/AVIF) so non-image
+     * payloads cannot bypass validation when {@code ContentResolver.getType()} returns null.
+     */
+    static boolean isValidImageHeader(byte[] header, int len) {
+        if (header == null || len < 4) return false;
+        // JPEG: FF D8 FF
+        if ((header[0] & 0xFF) == 0xFF && (header[1] & 0xFF) == 0xD8 && (header[2] & 0xFF) == 0xFF) {
+            return true;
+        }
+        // PNG: 89 50 4E 47 0D 0A 1A 0A
+        if (len >= 8
+                && (header[0] & 0xFF) == 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G'
+                && header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A) {
+            return true;
+        }
+        // GIF87a / GIF89a
+        if (len >= 6
+                && header[0] == 'G' && header[1] == 'I' && header[2] == 'F' && header[3] == '8'
+                && (header[4] == '7' || header[4] == '9') && header[5] == 'a') {
+            return true;
+        }
+        // WEBP: RIFF....WEBP
+        if (len >= 12
+                && header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F'
+                && header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P') {
+            return true;
+        }
+        // ISO BMFF still-image brands (HEIF/HEIC/AVIF): ....ftyp + image major brand (reject MP4 video containers)
+        if (len >= 12
+                && header[4] == 'f' && header[5] == 't' && header[6] == 'y' && header[7] == 'p') {
+            String brand = new String(new char[]{
+                    (char) (header[8] & 0xFF),
+                    (char) (header[9] & 0xFF),
+                    (char) (header[10] & 0xFF),
+                    (char) (header[11] & 0xFF),
+            });
+            return "heic".equals(brand) || "heix".equals(brand) || "hevc".equals(brand)
+                    || "hevx".equals(brand) || "mif1".equals(brand) || "msf1".equals(brand)
+                    || "avif".equals(brand) || "avis".equals(brand);
+        }
+        return false;
+    }
+
     static Uri extractSelectedUri(Intent data) {
         if (data == null) return null;
         Uri direct = data.getData();
@@ -340,6 +435,11 @@ public final class WallCommentPhotoPicker {
 
     private static void importSelectedUri(Context appContext, Uri uri) {
         if (appContext == null || !isAllowedContentUri(uri)) return;
+        if (isOwnProviderUri(appContext, uri)) {
+            ZaxorLog.w(Patch.WALL_COMMENT_GOOGLE_PHOTOS_PICKER, TAG,
+                    "Rejected own-provider content URI from external photo picker");
+            return;
+        }
         COPY_EXECUTOR.execute(() -> {
             File cacheDir = appContext.getCacheDir();
             cleanupStaleTempFiles(cacheDir, System.currentTimeMillis());
@@ -357,6 +457,8 @@ public final class WallCommentPhotoPicker {
             File outFile = new File(cacheDir, TEMP_PREFIX + System.currentTimeMillis() + resolveExtension(mime));
 
             long total = 0;
+            byte[] header = new byte[16];
+            int headerLen = 0;
             try (InputStream in = cr.openInputStream(uri);
                  FileOutputStream out = new FileOutputStream(outFile)) {
                 if (in == null) {
@@ -367,11 +469,19 @@ public final class WallCommentPhotoPicker {
                 byte[] buf = new byte[16384];
                 int n;
                 while ((n = in.read(buf)) != -1) {
+                    if (headerLen < header.length) {
+                        int take = Math.min(header.length - headerLen, n);
+                        System.arraycopy(buf, 0, header, headerLen, take);
+                        headerLen += take;
+                    }
                     total += n;
                     if (total > MAX_COPY_BYTES) {
                         throw new IllegalStateException("Selected image exceeds 20 MB safety cap");
                     }
                     out.write(buf, 0, n);
+                }
+                if (!isValidImageHeader(header, headerLen)) {
+                    throw new IllegalStateException("Selected file failed image magic-byte validation");
                 }
                 out.flush();
             } catch (Throwable error) {
@@ -405,17 +515,50 @@ public final class WallCommentPhotoPicker {
             ArrayList<Object> items = new ArrayList<>(1);
             items.add(mediaItem);
 
-            Field pf = qcv.getClass().getDeclaredField(presenterField);
+            Field pf = findDeclaredField(qcv.getClass(), presenterField);
+            if (pf == null) return;
             pf.setAccessible(true);
             Object presenter = pf.get(qcv);
             if (presenter == null) return;
 
-            Method cb = presenter.getClass().getDeclaredMethod(methodName, ArrayList.class);
+            Method cb = findMediaCallbackMethod(presenter.getClass(), methodName);
+            if (cb == null) return;
             cb.setAccessible(true);
             cb.invoke(presenter, items);
         } catch (Throwable error) {
             ZaxorLog.w(Patch.WALL_COMMENT_GOOGLE_PHOTOS_PICKER, TAG, "Failed to deliver picked photo to comment", error);
         }
+    }
+
+    private static Field findDeclaredField(Class<?> cls, String name) {
+        Class<?> cur = cls;
+        while (cur != null && cur != Object.class) {
+            try {
+                return cur.getDeclaredField(name);
+            } catch (NoSuchFieldException ignored) {
+                cur = cur.getSuperclass();
+            }
+        }
+        return null;
+    }
+
+    static Method findMediaCallbackMethod(Class<?> cls, String name) {
+        Class<?> cur = cls;
+        while (cur != null && cur != Object.class) {
+            for (Class<?> paramType : new Class<?>[] { ArrayList.class, List.class }) {
+                try {
+                    return cur.getDeclaredMethod(name, paramType);
+                } catch (NoSuchMethodException ignored) { }
+            }
+            cur = cur.getSuperclass();
+        }
+        // Fallback to public/interface default methods
+        for (Class<?> paramType : new Class<?>[] { ArrayList.class, List.class }) {
+            try {
+                return cls.getMethod(name, paramType);
+            } catch (NoSuchMethodException ignored) { }
+        }
+        return null;
     }
 
     @SuppressWarnings("deprecation")

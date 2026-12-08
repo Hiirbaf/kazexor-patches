@@ -1,8 +1,8 @@
 # KazeXor Patches — Master Application Registry (`APP_REGISTRY.md`)
 
 > **Repository:** https://github.com/k4z3x0r/kazexor-patches  
-> **Last Updated:** `2026-12-08T17:53:52Z` (**Wave R** — 1,600 Live Verified Patches, 15 Active Apps, Aurora X0R v3.5 53 Languages + 4 RTL, In-App Support Center, Zalo Issue #22 Fix & Shared D8 `RETURN_VOID` Hardening)  
-> **Total Scale:** **`1,600` Non-Root Morphe Patches** (`1,600` Default-ON / `0` Opt-In) across **15 Active Android Applications** & **16 Extension Modules** (ChatGPT `com.openai.chatgpt` explicitly owner-removed in commit `42ab9f0`).
+> **Last Updated:** `2026-12-08T18:01:43Z` (**Wave R** — 1,600 Live Verified Patches, 15 Active Apps, Aurora X0R v3.5 53 Languages + 4 RTL, In-App Support Center, Zalo Issue #22 Fix & Shared D8 `RETURN_VOID` Hardening)  
+> **Total Scale:** **`1,602` Non-Root Morphe Patches** (`1,602` Default-ON / `0` Opt-In) across **15 Active Android Applications** & **16 Extension Modules** (ChatGPT `com.openai.chatgpt` explicitly owner-removed in commit `42ab9f0`).
 
 ---
 
@@ -11,9 +11,9 @@
 | # | Application | Package Name | Total Patches (Default / Opt-In) | Non-Root Production Status |
 | :---: | :--- | :--- | :---: | :--- |
 | 1 | **Instagram** | `com.instagram.android` | **240** (`240` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 2 | **Discord** | `com.discord` | **199** (`199` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
+| 2 | **Discord** | `com.discord` | **200** (`200` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
 | 3 | **Messenger** | `com.facebook.orca` | **167** (`167` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 4 | **Facebook** | `com.facebook.katana` | **151** (`151` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
+| 4 | **Facebook** | `com.facebook.katana` | **152** (`152` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
 | 5 | **Locket Widget** | `com.locket.Locket` | **137** (`137` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
 | 6 | **Zalo** | `com.zing.zalo` | **132** (`132` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
 | 7 | **Google Maps** | `com.google.android.apps.maps` | **102** (`102` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |

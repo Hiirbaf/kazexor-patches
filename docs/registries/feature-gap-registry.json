@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
   "wave": "Wave R",
-  "generated_at": "2026-12-08T17:36:24Z",
+  "generated_at": "2026-12-08T18:01:13Z",
   "source_matrix": "docs/FEATURE_GAP_MATRIX.json",
   "portfolio_apps_count": 15,
-  "total_live_kazexor_patches": 1600,
+  "total_live_kazexor_patches": 1602,
   "total_unique_external_candidates": 1534,
   "wave_r_promoted_candidates": 5,
   "global_status_counts": {
@@ -28,7 +28,7 @@
     },
     "com.discord": {
       "app_name": "Discord",
-      "our_patch_count": 199,
+      "our_patch_count": 200,
       "candidates_total": 247,
       "status_counts": {
         "ALREADY_IMPLEMENTED": 62,
@@ -40,7 +40,7 @@
     },
     "com.facebook.katana": {
       "app_name": "Facebook",
-      "our_patch_count": 151,
+      "our_patch_count": 152,
       "candidates_total": 176,
       "status_counts": {
         "ALREADY_IMPLEMENTED": 44,

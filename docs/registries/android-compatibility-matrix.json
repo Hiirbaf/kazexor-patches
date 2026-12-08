@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T17:53:32Z",
+  "generated_at": "2026-12-08T18:01:13Z",
   "supported_android_range": "Android 7.0 (API 24) - Android 18 Beta 1 (API 38)",
   "animalsniffer_target_api": 26,
   "animalsniffer_violations": 0,
@@ -102,6 +102,7 @@
       "status": "STATICALLY_SDK_JUNIT_VERIFIED"
     }
   ],
+  "latest_verified_wave": "Wave S",
   "wave": "Wave R",
   "dual_device_apps_tested": {
     "49d8c506": {

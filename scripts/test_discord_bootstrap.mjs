@@ -132,6 +132,8 @@ const features = {
   composer_markdown_preview: true,
   per_channel_density: true,
   clipboard_smart_paste: true,
+  mute_keywords_long_messages: true,
+  local_activity_trackers: true,
 };
 
 const injectedSrc = rawSrc.replace("/*__ZAXOR_FEATURES__*/{}", JSON.stringify(features));
@@ -968,7 +970,128 @@ assert.equal(T.waveO.selfRemovedIds["u_friend_test"], true, "Confirmed unfriend 
   assert.equal(deliveredUploads[2].item.uri, "file:///vox_aud0", "Slot 2 must receive its own voice OGG URI");
   assert.equal(deliveredUploads[3].item.uri, "file:///vox_aud1", "Slot 3 must receive its own voice OGG URI");
   sandbox.__bridgeResponder = null;
-  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O 12 hardened 355/356 hooks, multi-file async upload slots, superset, innovations, frozen strict-mode, React Rules-of-Hooks & ReDoS guards)!");
+
+  // Wave S (fifix@2d810923 parity): wordMute ReDoS-safe rules, length/line caps, non-mutating RowGenerator collapse + reveal, & passive lastSeen LRU/dedup/batch
+  const compiled = T.compileWordRules([
+    "spoiler",
+    "/(a+)+$/",
+    "/(a|a)+$/",
+    "/((a+))+$/",
+    "/(a{1,5})+$/",
+    "/.*.*.*.*!$/",
+    "/a?a?a?a?a{4}/",
+    "/(foo|bar)/i",
+    "/leak\\s+alert/i",
+  ]);
+  assert.equal(compiled.length, 3, "All 6 exponential/polynomial ReDoS classes (incl. Ken Thompson ?-chain) must be rejected while literal & safe regexes compile");
+  T.waveO.wordMuteRules = compiled;
+  T.waveO.wordMuteMode = "collapse";
+  T.waveO.wordMuteMaxChars = 50;
+  T.waveO.wordMuteMaxLines = 3;
+  assert.ok(T.matchWordMuteReason({ id: "wm1", content: "Huge SPOILER inside" }).includes("spoiler"));
+  assert.ok(T.matchWordMuteReason({ id: "wm2", content: "x".repeat(55) }).includes("Long message"));
+  assert.ok(T.matchWordMuteReason({ id: "wm3", content: "a\nb\nc\nd" }).includes("lines"));
+  assert.equal(T.revealMutedMessage("wm1"), true);
+  assert.equal(T.matchWordMuteReason({ id: "wm1", content: "Huge SPOILER inside" }), null, "Revealed message must bypass wordMute");
+  // Bound revealedMutedMessageIds FIFO at 500 entries
+  for (let ri = 0; ri < 520; ri++) {
+    T.revealMutedMessage("rev_" + ri);
+  }
+  assert.equal(T.waveO.revealedMutedOrder.length, 500, "revealedMutedOrder must stay strictly capped at 500");
+  assert.equal(T.waveO.revealedMutedMessageIds["rev_0"], undefined, "Oldest revealed ID must be evicted");
+
+  // Mutable row.message MUST NOT be mutated in place (P0 regression test)
+  const mutableOrigMsg = { id: "wm_mut", content: "Leak Alert right now!" };
+  const wmRowGen = {
+    generateRow: () => {},
+    generate: () => ({ message: mutableOrigMsg }),
+  };
+  T.patchExportObject(wmRowGen, 621);
+  const wmRowOut = wmRowGen.generate({});
+  assert.equal(wmRowOut.message.wordMuted, true);
+  assert.notEqual(wmRowOut.message, mutableOrigMsg, "RowGenerator must clone mutable row.message before modifying");
+  assert.equal(mutableOrigMsg.content, "Leak Alert right now!", "Original mutable MessageRecord.content must remain intact");
+  assert.equal(typeof wmRowOut.message.revealWordMuted, "function");
+  wmRowOut.message.revealWordMuted();
+  assert.equal(T.matchWordMuteReason(mutableOrigMsg), null, "revealWordMuted callback must unmute message");
+
+  // Frozen row.message also works cleanly
+  const wmFrozenRowGen = {
+    generateRow: () => {},
+    generate: () => Object.freeze({ message: Object.freeze({ id: "wm_row", content: "Leak Alert frozen!" }) }),
+  };
+  T.patchExportObject(wmFrozenRowGen, 623);
+  const wmFrozenOut = wmFrozenRowGen.generate({});
+  assert.equal(wmFrozenOut.message.wordMuted, true);
+  assert.ok(wmFrozenOut.message.content.includes("Muted rule:"));
+
+  // refreshConfig must wire wordMuteRules / mode / caps from native config JSON
+  sandbox.__bridgeResponder = (cmd) => {
+    if (String(cmd).includes("config")) {
+      return JSON.stringify({
+        paused: false,
+        wordMuteRules: "banword, /(a|a)+$/",
+        wordMuteMode: "hide",
+        wordMuteMaxChars: 900,
+        wordMuteMaxLines: 12,
+        features: { mute_keywords_long_messages: true },
+      });
+    }
+    return null;
+  };
+  T.refreshConfig();
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(T.waveO.wordMuteRules.length, 1, "refreshConfig must compile safe wordMuteRules and reject ReDoS");
+  assert.equal(T.waveO.wordMuteMode, "hide");
+  assert.equal(T.waveO.wordMuteMaxChars, 900);
+  assert.equal(T.waveO.wordMuteMaxLines, 12);
+  sandbox.__bridgeResponder = null;
+
+  T.waveO.wordMuteMode = "hide";
+  T.waveO.wordMuteRules = T.compileWordRules(["spoiler"]);
+  const wmStreamMod = {
+    createChannelStream: () => [
+      { type: "MESSAGE", content: { id: "keep_ok", content: "hi" } },
+      { type: "MESSAGE", content: { id: "drop_sp", content: "contains spoiler" } },
+    ],
+  };
+  T.patchExportObject(wmStreamMod, 622);
+  assert.equal(wmStreamMod.createChannelStream().length, 1);
+  T.waveO.wordMuteMode = "collapse";
+  T.waveO.wordMuteRules = [];
+  T.waveO.wordMuteMaxChars = 1800;
+  T.waveO.wordMuteMaxLines = 25;
+
+  // Passive lastSeen: batch PRESENCE_UPDATES allowlists online/idle/dnd, ignores undefined/offline/invisible, 15s dedup, clock-skew guard, 500-entry LRU, & LOGOUT wipe
+  flux.dispatch({ type: "LOGOUT" });
+  assert.equal(T.waveO.revealedMutedOrder.length, 0, "LOGOUT must clear revealedMutedOrder");
+  flux.dispatch({
+    type: "PRESENCE_UPDATES",
+    updates: [
+      { user: { id: "ls_online" }, status: "online" },
+      { user: { id: "ls_idle" }, status: "idle" },
+      { user: { id: "ls_undef" } },
+      { user: { id: "ls_offline" }, status: "offline" },
+      { user: { id: "ls_invis" }, status: "invisible" },
+    ],
+  });
+  assert.ok(typeof T.waveO.lastSeenByUser["ls_online"] === "number");
+  assert.ok(typeof T.waveO.lastSeenByUser["ls_idle"] === "number");
+  assert.equal(T.waveO.lastSeenByUser["ls_undef"], undefined, "undefined presence status must NOT stamp lastSeen");
+  assert.equal(T.waveO.lastSeenByUser["ls_offline"], undefined, "offline presence must NOT stamp lastSeen");
+  assert.equal(T.waveO.lastSeenByUser["ls_invis"], undefined, "invisible presence must NOT stamp lastSeen");
+  assert.equal(T.recordLastSeen("ls_dedup", 100000), true);
+  assert.equal(T.recordLastSeen("ls_dedup", 105000), false, "15s dedup window must coalesce rapid events");
+  assert.equal(T.recordLastSeen("ls_dedup", 90000), false, "Backward clock skew must not overwrite newer lastSeen");
+  assert.equal(T.recordLastSeen("ls_dedup", 120000), true);
+  for (let i = 0; i < 520; i++) {
+    T.recordLastSeen("ls_lru_" + i, 200000 + i * 20000);
+  }
+  assert.equal(T.waveO.lastSeenOrder.length, 500, "lastSeen LRU must stay strictly capped at 500 entries");
+  assert.equal(T.waveO.lastSeenByUser["ls_lru_0"], undefined, "Oldest LRU entry must be evicted");
+  assert.ok(typeof T.waveO.lastSeenByUser["ls_lru_519"] === "number");
+
+  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O + Wave S wordMute/lastSeen LRU, 12 hardened 355/356 hooks, multi-file async upload slots, superset, innovations, frozen strict-mode, React Rules-of-Hooks & ReDoS guards)!");
 })().catch((err) => {
   console.error(err);
   process.exit(1);

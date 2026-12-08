@@ -1,3 +1,9 @@
+## [1.68.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.67.0...v1.68.0) (2026-12-08)
+
+### ✨ New Features
+
+* **wave-s:** fix Zalo [#22](https://github.com/k4z3x0r/kazexor-patches/issues/22) QuickCommentView.R6 VerifyError, add FB internal links & Discord wordMute/lastSeen, harden Photos SQL/CapCut clone/Tinder [#21](https://github.com/k4z3x0r/kazexor-patches/issues/21), add Crash Triage Engine & all 21 Section 69 registries ([b662d22](https://github.com/k4z3x0r/kazexor-patches/commit/b662d229b1c6f202d99a3e97c4dc0091ec35cf2d)), closes [#23](https://github.com/k4z3x0r/kazexor-patches/issues/23)
+
 ## [1.67.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.66.1...v1.67.0) (2026-12-08)
 
 ### ✨ New Features

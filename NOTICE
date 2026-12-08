@@ -258,15 +258,25 @@ projects under GPL-3.0:
     Facebook X0R Wave O zero-Redex feed, media, privacy, reels, stories, groups/marketplace,
     and UI customization superset expansion).
 
-- Wave R Overnight Master Consolidation, Bug Resolution & 1,600-Patch Milestone (GPL-3.0 attributions):
+- Wave S Overnight Upstream Sync & Hardening (GPL-3.0 attributions):
+  - Just-a-lurker/facebook-morphe-patches (@603ab8d5, GPL-3.0: Facebook Fix internal links
+    after re-signing via own-UID Process.myUid() TrustedApp self-trust check).
+  - Akash-Sriram/morphe-google-photos (@bed01b4c, GPL-3.0: Google Photos v8.3
+    TimelineSqlRewriter hardening for qualified media.owner_package_name IN(...) and
+    cloud-only timeline query preservation).
+  - fyfixCOM/fifix (@2d810923, GPL-3.0: Discord Mute keywords & long messages with
+    ReDoS-safe rule compilation and RowGenerator non-mutating collapse, plus passive
+    500-entry LRU last-seen tracker across PRESENCE_UPDATES and VOICE_STATE_UPDATES).
+
+- Wave R Overnight Master Consolidation, Bug Resolution & 1,602-Patch Milestone (GPL-3.0 attributions):
   - SysAdminDoc/HushGram (@39ec39c, GPL-3.0: Reels Share button ClipsViewerConfig check and
     recent-search truncation lift adapted with clean zero-Redex guards inside Instagram X0R's
     Granular UFI button hider and Explore & search power tools).
   - Clean-room KazeXor Wave R original innovations (+26 verified patches across Google Photos +6,
     Tinder +5, CapCut +4, Chess.com +4, Spotify +4, and Netflix +3 Widevine-L1-safe browse
     enhancements), plus shared D8 RETURN_VOID register-safety utility (ReturnVoidSafety.kt),
-    Zalo Issue #22 QuickCommentView.R6 ThreadLocal WeakRef fix & minSdk=32 update, and Threads
-    458+ playInternal & PermalinkScreenCoordinator compatibility hardening.
+    Zalo 26.12.01 minSdk=32 metadata alignment, and Threads 458+ playInternal &
+    PermalinkScreenCoordinator compatibility hardening.
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)

@@ -1,6 +1,6 @@
 # KazeXor Patches — Verified APK Version & Static Audit Registry (`APK_VERSION_REGISTRY.md`)
 
-> **Updated:** `2026-12-08T17:53:52Z` (**Wave R**) · **Bundle:** `patches-1.67.0.mpp`  
+> **Updated:** `2026-12-08T18:01:43Z` (**Wave R**) · **Bundle:** `patches-1.67.0.mpp`  
 > **Static Verification:** **17/17 targets PASS** (**15/15 unique apps**) · **308/308 DEX files verified via `dexdump -c`** · **0 forbidden permissions added** · **Aurora 6/6 on 100% of builds**.
 
 | Target | Package | Version | ABIs | Size (MB) | DEX (`dexdump -c`) | Aurora | SHA-256 (prefix) | Status |

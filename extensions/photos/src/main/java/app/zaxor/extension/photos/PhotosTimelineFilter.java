@@ -137,6 +137,76 @@ public final class PhotosTimelineFilter {
         return !matched;
     }
 
+    /**
+     * Rewrites a Google Photos v8.3 timeline SQL query when numeric bucket IDs or standard folder names
+     * are configured in allowlist mode, preserving all non-timeline folder/item queries unmodified.
+     * Fails safely to unmodified {@code sql} on any error.
+     */
+    public static String rewriteTimelineSql(String sql) {
+        if (sql == null || sql.isEmpty() || !PhotosSettings.isFeatureActive(PhotosPatchFeature.TIMELINE_FOLDER_FILTER)) {
+            return sql;
+        }
+        // Fast O(1) guard so non-timeline SQLite queries skip regex/rewriting immediately
+        if (!sql.contains("in_camera_folder")
+                && !sql.contains("owner_package_name")
+                && !sql.contains("burst_media.bucket_id")) {
+            return sql;
+        }
+        try {
+            Set<String> configured = getConfiguredFolders();
+            if (configured.isEmpty() || !MODE_ALLOWLIST.equals(getMode())) {
+                return sql;
+            }
+            Set<String> resolvedBuckets = resolveConfiguredBucketIds(configured);
+            if (resolvedBuckets.isEmpty()) {
+                return sql;
+            }
+            String rewritten = PhotosTimelineSqlRewriter.rewriteTimelineSqlQuery(sql, resolvedBuckets);
+            if (!sql.equals(rewritten)) {
+                PhotosHooks.recordHit("timeline_sql_rewritten");
+            }
+            return rewritten;
+        } catch (Throwable ignored) {
+            return sql;
+        }
+    }
+
+    /** Maps configured numeric bucket IDs and common Android folder names to MediaStore BUCKET_IDs. */
+    static Set<String> resolveConfiguredBucketIds(Set<String> configured) {
+        Set<String> out = new LinkedHashSet<>();
+        for (String entry : configured) {
+            if (entry == null) continue;
+            String trimmed = entry.trim();
+            if (trimmed.isEmpty()) continue;
+            if (PhotosTimelineSqlRewriter.isSafeBucketId(trimmed)) {
+                out.add(trimmed);
+                continue;
+            }
+            String lower = trimmed.toLowerCase(Locale.ROOT);
+            if ("camera".equals(lower) || "dcim/camera".equals(lower)) {
+                out.add(PhotosTimelineSqlRewriter.DEFAULT_CAMERA_BUCKET_ID);
+            } else if ("screenshots".equals(lower)) {
+                out.add(PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/Pictures/Screenshots"));
+                out.add(PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/DCIM/Screenshots"));
+            } else if ("download".equals(lower) || "downloads".equals(lower)) {
+                out.add(PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/Download"));
+            } else if ("whatsapp images".equals(lower)) {
+                out.add(PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images"));
+                out.add(PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/WhatsApp/Media/WhatsApp Images"));
+            } else if ("telegram".equals(lower)) {
+                out.add(PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/Pictures/Telegram"));
+                out.add(PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/Telegram/Telegram Images"));
+            } else if ("pictures".equals(lower)) {
+                out.add(PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/Pictures"));
+            } else if ("movies".equals(lower)) {
+                out.add(PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/Movies"));
+            } else if (trimmed.startsWith("storage/") || trimmed.contains("/")) {
+                out.add(PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/" + trimmed));
+            }
+        }
+        return out;
+    }
+
     private static boolean matchesAny(String rawPathOrBucket, Set<String> configured) {
         String normalizedPath = rawPathOrBucket.replace('\\', '/').toLowerCase(Locale.ROOT);
         while (normalizedPath.endsWith("/") && normalizedPath.length() > 1) {

@@ -147,6 +147,14 @@ public class TinderExtensionLogicTest {
         String oneLink = "https://tinder.onelink.me/9K8a?deep_link_value=profile42&c=invite&source=app&utm_source=ig&fbclid=zzz";
         assertEquals("https://tinder.onelink.me/9K8a?deep_link_value=profile42&c=invite&source=app",
                 TinderUrlCleaner.sanitizeUrl(oneLink));
+
+        // Issue #21: Preserve OAuth / OTP / Magic Link login URLs 100% untouched
+        String oauthUrl = "https://tinder.com/oauth/callback?code=abc123&state=xyz&utm_source=keep_auth";
+        assertEquals(oauthUrl, TinderUrlCleaner.sanitizeUrl(oauthUrl));
+        String otpUrl = "https://gotinder.com/verify/otp?token=tok1&nonce=n2&ref=magic";
+        assertEquals(otpUrl, TinderUrlCleaner.sanitizeUrl(otpUrl));
+        assertTrue(TinderUrlCleaner.isAuthUrl(oauthUrl));
+        assertFalse(TinderUrlCleaner.isAuthUrl("https://tinder.com/@username?utm_source=x"));
     }
 
     @Test
@@ -522,5 +530,24 @@ public class TinderExtensionLogicTest {
         assertEquals(130, TinderSettings.getFontScalePct());
         TinderSettings.setFontScalePct(40);
         assertEquals(85, TinderSettings.getFontScalePct());
+    }
+
+    @Test
+    public void urlCleanerPreservesOneLinkAuthTokensAndFragmentQueriesWhileCleaningAuthorPath() {
+        // OneLink auth URL carrying token + af_dp must be preserved completely intact
+        String oneLinkAuth = "https://tinder.onelink.me/9K8a?token=abc123&af_dp=tinder%3A%2F%2Flogin&pid=email";
+        assertEquals(oneLinkAuth, TinderUrlCleaner.sanitizeUrl(oneLinkAuth));
+
+        // Segment boundary: /author must NOT match /auth and should strip tracking params
+        assertFalse(TinderUrlCleaner.isAuthUrl("https://tinder.com/author?utm_source=x"));
+        assertEquals("https://tinder.com/author", TinderUrlCleaner.sanitizeUrl("https://tinder.com/author?utm_source=x"));
+
+        // Auth path segments like /signin and /email-login stay protected
+        assertTrue(TinderUrlCleaner.isAuthUrl("https://tinder.com/signin?utm_source=x"));
+        assertTrue(TinderUrlCleaner.isAuthUrl("https://tinder.com/email-login?code_challenge=xyz"));
+
+        // '?' inside SPA #fragment must NOT be mangled
+        String spaFrag = "https://tinder.com/app#profile?utm_source=test";
+        assertEquals(spaFrag, TinderUrlCleaner.sanitizeUrl(spaFrag));
     }
 }
