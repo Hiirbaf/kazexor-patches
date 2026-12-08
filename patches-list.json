@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.65.0",
+  "version": "1.65.1",
   "patches": [
     {
       "name": "1-tap driving profiles",
@@ -41386,7 +41386,7 @@
     },
     {
       "name": "Mark as read button in chat",
-      "description": "Integrates manual Mark-as-Read replay with the chat title bar so you can send Seen for a single conversation on demand while Hide read receipts stays active. [Toggle in Settings: Live]",
+      "description": "Adds a floating blue checkmark button in chat: tap to mark the conversation read locally without sending Seen, or long-press to confirm sending a remote Seen receipt while Hide read receipts is active. [Toggle in Settings: Live]",
       "default": true,
       "category": "Privacy & Ghost Mode",
       "compatiblePackages": [

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.65.0** (`main`) · **1184 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.65.1** (`main`) · **1184 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -759,7 +759,7 @@
 | **Keep unsent messages** | Intercepts ACTION_REVOKE_MESSAGE intents to prevent message removal and flags recalled message IDs in the Messenger X0R Message Log. [Toggle in Settings: Live] |
 | **Liquid glass floating tab bar** | Styles Messenger's bottom navigation bar as a floating translucent rounded capsule with adaptive dark/light contrast and automatic clean stock restoration. [Toggle in Settings: Live] |
 | **Live captions on calls** | Pipes far-end call audio into Android 13+ on-device SpeechRecognizer to render live real-time captions during voice and video calls without root. [Toggle in Settings: Restart] |
-| **Mark as read button in chat** | Integrates manual Mark-as-Read replay with the chat title bar so you can send Seen for a single conversation on demand while Hide read receipts stays active. [Toggle in Settings: Live] |
+| **Mark as read button in chat** | Adds a floating blue checkmark button in chat: tap to mark the conversation read locally without sending Seen, or long-press to confirm sending a remote Seen receipt while Hide read receipts is active. [Toggle in Settings: Live] |
 | **Mark as read stays on this phone** | Clears bold unread indicators and unread badge counts locally on your phone when tapping Mark as read without notifying the sender, persisting across restarts and resetting on new messages or Mark as unread. [Toggle in Settings: Live] |
 | **Mark chats read locally when opened** | Marks conversations read locally on your phone (clearing bold text and badge counts) whenever Hide read receipts holds back Seen on chat open. [Toggle in Settings: Live] |
 | **Material You dynamic theme** | Re-tints Messenger's dark surfaces and Mig DarkColorScheme with your Android 12+ Material You Monet wallpaper palette (graceful tinted palette on API 26-30) with zero hot-path overhead. [Toggle in Settings: Live] |

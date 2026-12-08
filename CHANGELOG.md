@@ -1,3 +1,9 @@
+## [1.65.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.65.0...v1.65.1) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **messenger:** fix local read receipts, auto-read on open, blue checkmark & badge persistence ([e169cbb](https://github.com/k4z3x0r/kazexor-patches/commit/e169cbb5ee83a552d47113c3960bedb4b53011be))
+
 ## [1.65.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.64.0...v1.65.0) (2026-12-08)
 
 ### ✨ New Features
