@@ -293,6 +293,16 @@ public enum TinderPatchFeature {
             "Answers Tinder's official signing certificate on own-app PackageInfo queries so FCM push works on non-root builds.",
             "Trả về chứng chỉ gốc chính chủ cho truy vấn chữ ký nội bộ để thông báo đẩy FCM hoạt động ổn định (không cần root)."
     ),
+    GMSCORE_SUPPORT(
+            "gmscore_support",
+            "tinder_gmscore_support",
+            false,
+            Section.SYSTEM,
+            "GmsCore support (Google Login & Push)",
+            "Hỗ trợ GmsCore / MicroG-RE (Đăng nhập Google & FCM)",
+            "Redirects Google Play Services, Google Sign-In, CredentialManager, and C2DM push to MicroG-RE / ReVanced GmsCore on non-root builds (Issue #21).",
+            "Chuyển hướng Google Play Services, Đăng nhập Google, CredentialManager và thông báo đẩy C2DM sang MicroG-RE / ReVanced GmsCore (Issue #21)."
+    ),
     FLOATING_SETTINGS_PILL(
             "floating_settings_pill",
             "tinder_floating_settings_pill",
@@ -515,7 +525,10 @@ public enum TinderPatchFeature {
     }
 
     public boolean isBuildTimeOnly() {
-        return this == CUSTOM_APP_NAME || this == CHANGE_PACKAGE_NAME || this == DISABLE_PLAY_AUTO_UPDATES;
+        return this == CUSTOM_APP_NAME
+                || this == CHANGE_PACKAGE_NAME
+                || this == DISABLE_PLAY_AUTO_UPDATES
+                || this == GMSCORE_SUPPORT;
     }
 
     public static TinderPatchFeature fromFeatureId(String id) {

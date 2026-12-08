@@ -50,6 +50,7 @@ import app.zaxor.patches.tinder.system.screenComfortDimmerPatch
 import app.zaxor.patches.tinder.system.spoofSignaturePatch
 import app.zaxor.patches.tinder.system.tinderChangePackageNamePatch
 import app.zaxor.patches.tinder.system.tinderDisablePlayAutoUpdatesPatch
+import app.zaxor.patches.tinder.system.tinderGmsCoreSupportPatch
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -92,9 +93,10 @@ class TinderExtensionSyncTest {
         privacyRecentsShieldPatch,
         doubleBackExitPatch,
         tinderPerAppProxyRouterPatch,
-        // Interface & System (17)
+        // Interface & System (18)
         fixWebViewPreconnectPatch,
         spoofSignaturePatch,
+        tinderGmsCoreSupportPatch,
         floatingSettingsPillPatch,
         amoledThemePatch,
         screenComfortDimmerPatch,
@@ -130,6 +132,7 @@ class TinderExtensionSyncTest {
         grayscaleMindfulModePatch,
         outdoorCardBrightnessPatch,
         tinderCustomFontScalePatch,
+        tinderGmsCoreSupportPatch,
     )
 
     private fun locateRepoRoot(): File? {
@@ -152,8 +155,8 @@ class TinderExtensionSyncTest {
             TinderConstants.CATEGORY_PRIVACY,
             TinderConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(45, allPatches.size, "Expected 45 Tinder patches (1 base + 44 features).")
-        assertEquals(45, allPatches.mapNotNull { it.name }.toSet().size, "All Tinder patch names must be unique.")
+        assertEquals(46, allPatches.size, "Expected 46 Tinder patches (1 base + 45 features).")
+        assertEquals(46, allPatches.mapNotNull { it.name }.toSet().size, "All Tinder patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -189,7 +192,7 @@ class TinderExtensionSyncTest {
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(44, javaFeatureIds.size, "Expected 44 enum entries in TinderPatchFeature.java.")
+        assertEquals(45, javaFeatureIds.size, "Expected 45 enum entries in TinderPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             TinderFeatureId.UNLIMITED_REWIND,
@@ -221,6 +224,7 @@ class TinderExtensionSyncTest {
             TinderFeatureId.PER_APP_PROXY_ROUTER,
             TinderFeatureId.FIX_WEBVIEW_PRECONNECT,
             TinderFeatureId.SPOOF_SIGNATURE,
+            TinderFeatureId.GMSCORE_SUPPORT,
             TinderFeatureId.FLOATING_SETTINGS_PILL,
             TinderFeatureId.AMOLED_THEME,
             TinderFeatureId.SCREEN_COMFORT_DIMMER,
@@ -244,7 +248,7 @@ class TinderExtensionSyncTest {
             .joinToString("\n") { it.readText() }
         val markRegex = Regex("""markTinderFeatureApplied\(TinderFeatureId\.([A-Z0-9_]+)\)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(44, markedConsts.size, "All 44 feature patches must call markTinderFeatureApplied(...).")
+        assertEquals(45, markedConsts.size, "All 45 feature patches must call markTinderFeatureApplied(...).")
     }
 
     @Test

@@ -99,21 +99,37 @@ public class TinderExtensionLogicTest {
     }
 
     @Test
-    public void officialTinderCertificateMatchesVerifiedSha256() throws Exception {
+    public void officialTinderCertificateMatchesVerifiedSha256AndSha1() throws Exception {
         byte[] der = Base64.getDecoder().decode(TinderSignature.OFFICIAL_CERT_BASE64);
-        MessageDigest md = MessageDigest.getInstance("SHA-256");
-        byte[] digest = md.digest(der);
-        StringBuilder hex = new StringBuilder();
-        for (byte b : digest) {
-            hex.append(String.format("%02x", b & 0xff));
+        MessageDigest md256 = MessageDigest.getInstance("SHA-256");
+        StringBuilder hex256 = new StringBuilder();
+        for (byte b : md256.digest(der)) {
+            hex256.append(String.format("%02x", b & 0xff));
         }
-        assertEquals(TinderSignature.OFFICIAL_CERT_SHA256, hex.toString());
+        assertEquals(TinderSignature.OFFICIAL_CERT_SHA256, hex256.toString());
+
+        MessageDigest md1 = MessageDigest.getInstance("SHA-1");
+        StringBuilder hex1 = new StringBuilder();
+        for (byte b : md1.digest(der)) {
+            hex1.append(String.format("%02x", b & 0xff));
+        }
+        assertEquals(TinderSignature.OFFICIAL_CERT_SHA1, hex1.toString());
+
+        // GmsCore support helpers default off, activate cleanly when bundled
+        assertFalse(TinderSignature.isGmscoreBundled());
+        assertEquals(2, TinderSignature.gmsAvailability(2));
+        assertTrue(TinderSignature.shouldBypassPlatformCredentialManager(true));
+        TinderSignature.setGmscoreVendor("app.revanced");
+        TinderSignature.setGmscoreBundled(true);
+        assertEquals("app.revanced", TinderSignature.getGmscoreVendor());
+        assertEquals(0, TinderSignature.gmsAvailability(2));
+        assertFalse(TinderSignature.shouldBypassPlatformCredentialManager(true));
     }
 
     @Test
-    public void patchFeatureEnumHas44UniqueIdsAndPrefKeys() {
+    public void patchFeatureEnumHas45UniqueIdsAndPrefKeys() {
         TinderPatchFeature[] all = TinderPatchFeature.values();
-        assertEquals(44, all.length);
+        assertEquals(45, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         for (TinderPatchFeature f : all) {

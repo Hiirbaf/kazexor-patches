@@ -39,8 +39,12 @@ public final class TinderSignature {
 
     public static final String OFFICIAL_CERT_SHA256 =
             "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b";
+    public static final String OFFICIAL_CERT_SHA1 =
+            "609823baed399d9a97138d636550ebe82014cf2e";
 
     private static volatile String ownPackageName = null;
+    private static volatile String gmscoreVendorGroupId = "app.revanced";
+    private static volatile boolean gmscoreBundled = false;
     private static volatile Signature cachedOfficialSignature;
     private static final Set<SigningInfo> OWN_SIGNING_INFOS =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
@@ -66,8 +70,52 @@ public final class TinderSignature {
         return sig;
     }
 
+    public static void setGmscoreVendor(String vendor) {
+        if (vendor != null && !vendor.trim().isEmpty()) {
+            gmscoreVendorGroupId = vendor.trim();
+        }
+    }
+
+    public static String getGmscoreVendor() {
+        return gmscoreVendorGroupId;
+    }
+
+    public static void setGmscoreBundled(boolean bundled) {
+        gmscoreBundled = bundled;
+    }
+
+    public static boolean isGmscoreBundled() {
+        return gmscoreBundled;
+    }
+
+    /**
+     * When GmsCore / MicroG-RE support is bundled at patch time, normalizes Play Services
+     * availability checks to ConnectionResult.SUCCESS (0) so Google Sign-In & FCM route cleanly.
+     */
+    public static int gmsAvailability(int originalResult) {
+        if (gmscoreBundled) {
+            TinderHooks.recordHit(TinderPatchFeature.GMSCORE_SUPPORT.featureId);
+            return 0;
+        }
+        return originalResult;
+    }
+
+    /**
+     * When GmsCore / MicroG-RE support is bundled at patch time, disables Android 14+ platform
+     * CredentialManager shortcut so Google Sign-In falls back to the GmsCore OAuth client.
+     */
+    public static boolean shouldBypassPlatformCredentialManager(boolean originalAvailable) {
+        if (gmscoreBundled) {
+            TinderHooks.recordHit(TinderPatchFeature.GMSCORE_SUPPORT.featureId);
+            return false;
+        }
+        return originalAvailable;
+    }
+
     static void setOwnPackageNameForTests(String pkg) {
         ownPackageName = pkg;
+        gmscoreVendorGroupId = "app.revanced";
+        gmscoreBundled = false;
     }
 
     public static boolean isOwnPackageInfo(PackageInfo info) {

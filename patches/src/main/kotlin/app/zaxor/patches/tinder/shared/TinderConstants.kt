@@ -20,6 +20,8 @@ internal object TinderConstants {
      */
     const val TINDER_SIGNATURE_SHA256 =
         "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+    const val TINDER_SIGNATURE_SHA1 =
+        "609823baed399d9a97138d636550ebe82014cf2e"
 
     const val RUNTIME_CLASS = "Lapp/zaxor/extension/tinder/TinderRuntime;"
     const val SETTINGS_CLASS = "Lapp/zaxor/extension/tinder/TinderSettings;"
@@ -99,9 +101,10 @@ internal object TinderFeatureId {
     const val DOUBLE_BACK_EXIT = "double_back_exit"
     const val PER_APP_PROXY_ROUTER = "per_app_proxy_router"
 
-    // Interface & System (17)
+    // Interface & System (18)
     const val FIX_WEBVIEW_PRECONNECT = "fix_webview_preconnect"
     const val SPOOF_SIGNATURE = "spoof_signature"
+    const val GMSCORE_SUPPORT = "gmscore_support"
     const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
     const val AMOLED_THEME = "amoled_theme"
     const val SCREEN_COMFORT_DIMMER = "screen_comfort_dimmer"
