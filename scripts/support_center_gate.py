@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KazeXor Patches — Global In-App Support Center, Redaction & 14-App Coverage Gate.
+KazeXor Patches — Global In-App Support Center, Redaction & 15-App Coverage Gate.
 
 Verifies:
   1. AuroraSupportConfig.java contains exact verified GitHub Issues / Project URLs and developer
@@ -10,7 +10,7 @@ Verifies:
   3. AuroraRedactor.java enforces all required PII & secret redaction categories.
   4. AuroraDiagnosticReport.java uses ACTION_SENDTO mailto:, enforces URL length ceiling fallback,
      supports API 33+ EXTRA_IS_SENSITIVE clipboard masking, and never invokes su/logcat.
-  5. ALL 14 in-scope applications wire BOTH Global 38-Language + RTL (applyLayoutDirection) AND
+  5. ALL 15 in-scope applications wire BOTH Global 96-Language + 9 RTL (applyLayoutDirection) AND
      the Global In-App Support Center (either via AuroraHubChrome.buildHeroDashboard or direct
      AuroraSupportCenterDialog + AuroraLanguagePickerDialog integration).
 """
@@ -83,7 +83,7 @@ def strip_java_comments(text: str) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="KazeXor Global Support Center & 14-App Wiring Gate")
+    parser = argparse.ArgumentParser(description="KazeXor Global Support Center & 15-App Wiring Gate")
     parser.add_argument("--root", default=".", help="Repository root directory")
     parser.add_argument("--strict", action="store_true", help="Fail on any warning as well as error")
     parser.add_argument("--json", action="store_true", help="Emit JSON summary")
@@ -156,7 +156,7 @@ def main() -> int:
             if m:
                 errors.append(f"Unverified Telegram URL in {p.relative_to(root)}: {m.group(0)}")
 
-    # Verify ALL 14 apps wire RTL + Language Picker + Support Center
+    # Verify ALL 15 apps wire RTL + Language Picker + Support Center
     app_coverage: Dict[str, Dict[str, bool]] = {}
     for app, rel_paths in REQUIRED_APPS.items():
         combined = ""
@@ -178,7 +178,7 @@ def main() -> int:
         if not has_support:
             errors.append(f"[{app}] Missing Global In-App Support Center wiring")
         if not has_picker:
-            errors.append(f"[{app}] Missing Global 38-Language Picker wiring")
+            errors.append(f"[{app}] Missing Global 96-Language Picker wiring")
         if not has_rtl:
             errors.append(f"[{app}] Missing AuroraI18n.applyLayoutDirection RTL wiring")
 

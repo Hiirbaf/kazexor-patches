@@ -872,7 +872,8 @@ public final class InstagramWaveODmProfileHelpers {
         boolean needTemplates = isWaveOActive("dm_quick_templates");
         boolean needSelectAll = isWaveOActive("activity_select_all");
         boolean needBlockedSearch = isWaveOActive("search_blocked_accounts");
-        if (!needGlass && !needCenterHeader && !needTemplates && !needSelectAll && !needBlockedSearch) {
+        boolean needDmSaveGuard = isWaveOActive("save_dm_chat_media_guard");
+        if (!needGlass && !needCenterHeader && !needTemplates && !needSelectAll && !needBlockedSearch && !needDmSaveGuard) {
             return;
         }
         decor.post(new Runnable() {
@@ -881,7 +882,7 @@ public final class InstagramWaveODmProfileHelpers {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
                 try {
                     walkDecorForDmAndProfile(activity, (ViewGroup) decor,
-                            needGlass, needCenterHeader, needTemplates, needSelectAll);
+                            needGlass, needCenterHeader, needTemplates, needSelectAll, needDmSaveGuard);
                 } catch (Throwable ignored) {
                 }
             }
@@ -894,7 +895,8 @@ public final class InstagramWaveODmProfileHelpers {
             boolean needGlass,
             boolean needCenterHeader,
             boolean needTemplates,
-            boolean needSelectAll
+            boolean needSelectAll,
+            boolean needDmSaveGuard
     ) {
         Context ctx = activity;
         int count = root.getChildCount();
@@ -935,9 +937,15 @@ public final class InstagramWaveODmProfileHelpers {
                     });
                 }
             }
+            if (needDmSaveGuard && (entryName.contains("direct_media") || entryName.contains("message_content_media"))) {
+                Object mediaTag = child.getTag();
+                if (mediaTag != null && InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject(mediaTag)) {
+                    child.setLongClickable(true);
+                }
+            }
             if (child instanceof ViewGroup) {
                 walkDecorForDmAndProfile(activity, (ViewGroup) child,
-                        needGlass, needCenterHeader, needTemplates, needSelectAll);
+                        needGlass, needCenterHeader, needTemplates, needSelectAll, needDmSaveGuard);
             }
         }
     }

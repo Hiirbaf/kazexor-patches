@@ -296,10 +296,20 @@ public class FacebookExtensionLogicTest {
         FacebookSettings.markApplied(FacebookPatchFeature.FB_ROUTE_IG_LINKS_TO_CLONE.id);
         assertTrue(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
                 "https://www.instagram.com/reel/abc123/", "com.instagram.android"));
+        assertTrue(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
+                "https://m.instagram.com/p/xyz/", "com.instagram.android"));
         assertFalse(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
                 "https://example.com/page", "com.instagram.android"));
+        // Strict URI host / userinfo spoofing regression checks
+        assertFalse(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
+                "https://instagram.com.evil.tld/phish", "com.instagram.android"));
+        assertFalse(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
+                "https://instagram.com@evil.tld/phish", "com.instagram.android"));
+        assertFalse(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
+                "javascript://instagram.com/%0aalert(1)", "com.instagram.android"));
 
         assertTrue(FacebookWaveOInnovationsHooks.isServerVisibleMetaFeature("hide_chat_read_receipts"));
         assertFalse(FacebookWaveOInnovationsHooks.isServerVisibleMetaFeature("amoled_dark_theme"));
+        assertTrue(FacebookWaveOInnovationsHooks.buildMetaVisibilityAuditSummary().length() > 10);
     }
 }

@@ -132,6 +132,14 @@ const features = {
   composer_markdown_preview: true,
   per_channel_density: true,
   clipboard_smart_paste: true,
+  // Wave P runtime features (7 — matching real patch defaults; opt-in ones toggled in Wave P tests)
+  scrollable_expanded_bar: true,
+  typing_avatars_cldr_cap: false,
+  persistent_drafts_safe_io: true,
+  channel_mute_timer_presets: true,
+  voice_bitrate_health_hud: true,
+  markdown_table_copy_export: true,
+  clipboard_token_leak_shield: true,
 };
 
 const injectedSrc = rawSrc.replace("/*__ZAXOR_FEATURES__*/{}", JSON.stringify(features));
@@ -969,7 +977,7 @@ assert.equal(T.waveO.selfRemovedIds["u_friend_test"], true, "Confirmed unfriend 
   assert.equal(deliveredUploads[3].item.uri, "file:///vox_aud1", "Slot 3 must receive its own voice OGG URI");
   sandbox.__bridgeResponder = null;
 
-  // Wave P JS runtime helpers: typing avatars cap, scrollable expanded bar clamp, token leak shield
+  // Wave P JS runtime helpers + LIVE wiring verification
   assert.equal(T.normalizeTypingAvatarsCap(true), 3);
   assert.equal(T.normalizeTypingAvatarsCap(false), 0);
   assert.equal(T.normalizeTypingAvatarsCap(99), 6);
@@ -977,11 +985,130 @@ assert.equal(T.waveO.selfRemovedIds["u_friend_test"], true, "Confirmed unfriend 
   assert.equal(T.clampExpandedBarHeight(1000), 420);
   assert.equal(T.clampExpandedBarHeight(300), 165);
   assert.equal(T.clampExpandedBarHeight(NaN), 264);
-  assert.equal(T.hasDiscordTokenLeak("https://discord" + ".com/api/webhooks/123456789012345678/" + "abcdefghijklmnopqrstuvwxyz1234"), true);
-  assert.equal(T.hasDiscordTokenLeak("mfa." + "abcdefghijklmnopqrstuvwxyz123456"), true);
+  const webhookFixture = "https://discord" + ".com/api/webhooks/123456789012345678/" + "abcdefghijklmnopqrstuvwxyz1234";
+  const mfaFixture = "mfa." + "abcdefghijklmnopqrstuvwxyz123456";
+  assert.equal(T.hasDiscordTokenLeak(webhookFixture), true);
+  assert.equal(T.hasDiscordTokenLeak(mfaFixture), true);
   assert.equal(T.hasDiscordTokenLeak("Clean message with no credentials"), false);
+  assert.equal(T.markdownTableToCsv("| A | B |\n|---|---|\n| 1 | 2,3 |"), "A,B\n1,\"2,3\"");
 
-  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O + Wave P 12 hardened 355/356 hooks, multi-file async upload slots, superset, innovations, frozen strict-mode, React Rules-of-Hooks & ReDoS guards)!");
+  // Wave P live runtime hooks in test harness
+  // 1) scrollable_expanded_bar + CHANNEL_SELECT reset
+  const inputMod = { getChatInputMaxHeight: () => 800, getChatInputProps: () => ({ multiline: true }) };
+  T.patchExportObject(inputMod, 701);
+  T.waveO.composerExpanded = true;
+  assert.equal(inputMod.getChatInputMaxHeight(1000), 420);
+  const iprops = inputMod.getChatInputProps(600);
+  assert.equal(iprops.scrollEnabled, true);
+  assert.equal(iprops.nestedScrollEnabled, true);
+  assert.equal(iprops.maxHeight, 330);
+  flux.dispatch({ type: "CHANNEL_SELECT", channelId: "ch_reset_bar" });
+  assert.equal(T.waveO.composerExpanded, false, "CHANNEL_SELECT must reset expanded bar state");
+
+  // 2) typing_avatars_cldr_cap (singular/plural + cap + unlimited)
+  T.liveCfg.features.typing_avatars_cldr_cap = true;
+  const typingMod = { useTypingText: () => "orig" };
+  T.patchExportObject(typingMod, 702);
+  T.waveO.typingAvatarsMax = 2;
+  assert.equal(typingMod.useTypingText(["Alice"]), "Alice is typing...");
+  assert.equal(typingMod.useTypingText(["Alice", "Bob", "Carol"]), "Alice, Bob +1 more are typing...");
+  T.waveO.typingAvatarsMax = 0;
+  assert.equal(typingMod.useTypingText(["A", "B", "C", "D"]), "A, B, C, D are typing...");
+  T.liveCfg.features.typing_avatars_cldr_cap = false;
+
+  // 3) persistent_drafts_safe_io (fileExists guard before readFile + AbortError suppression)
+  let readFileCalls = 0;
+  const fsMod = {
+    fileExists: (p) => Promise.resolve(p === "/ok.json"),
+    readFile: (p) => {
+      readFileCalls++;
+      if (p === "/abort.json") return Promise.reject(Object.assign(new Error("aborted"), { name: "AbortError" }));
+      return Promise.resolve("{\"draft\":\"hi\"}");
+    },
+  };
+  T.patchExportObject(fsMod, 703);
+  assert.equal(await fsMod.readFile("/missing.json"), null, "Missing draft file must not call readFile");
+  assert.equal(readFileCalls, 0);
+  assert.equal(await fsMod.readFile("/ok.json"), "{\"draft\":\"hi\"}");
+  assert.equal(readFileCalls, 1);
+
+  // 4) channel_mute_timer_presets (silences channel until expiry)
+  T.muteChannelTemporarily("ch_noisy_p", "15m");
+  assert.equal(notifMod356.shouldNotify({ channel_id: "ch_noisy_p" }, "ch_noisy_p", true), false);
+  T.muteChannelTemporarily("ch_noisy_p", null);
+
+  // 5) voice_bitrate_health_hud (RTC_CONNECTION_PING -> channel title badge)
+  const titleMod = { renderChannelTitle: () => "Voice Lounge" };
+  T.patchExportObject(titleMod, 704);
+  T.voiceState.channelId = "vc_health";
+  flux.dispatch({ type: "RTC_CONNECTION_PING", lastPing: 42, packetLoss: 2 });
+  assert.ok(titleMod.renderChannelTitle().includes("[42ms 2%]"), "Voice HUD badge must render RTT + loss");
+  T.voiceState.channelId = null;
+
+  // 6) markdown_table_copy_export (RowGenerator CSV attach + copyMessageText export)
+  const rowGenMod = { generateRow: () => {}, generate: (d) => ({ message: { content: d.content } }) };
+  T.patchExportObject(rowGenMod, 705);
+  const tblRow = rowGenMod.generate({ content: "| Key | Val |\n|---|---|\n| X | 1 |" });
+  assert.equal(tblRow.message.markdownTableCsv, "Key,Val\nX,1");
+  const exportedCsv = extraUi.copyMessageText({ content: "| K | V |\n|---|---|\n| a | b |", exportTableAsCsv: true });
+  assert.equal(exportedCsv, "K,V\na,b");
+
+  // 7) clipboard_token_leak_shield (blocks sendMessage, editMessage & first-tap clipboard copy)
+  const beforeTokSend = sentMsgs.length;
+  msgMod.sendMessage("ch_tok", { content: "oops " + mfaFixture });
+  assert.equal(sentMsgs.length, beforeTokSend, "sendMessage must block Discord token leak");
+  const beforeTokEdit = editedMsgs.length;
+  msgMod.editMessage("ch_tok", "m_tok", { content: "hook " + webhookFixture });
+  assert.equal(editedMsgs.length, beforeTokEdit, "editMessage must block Discord webhook leak");
+  copied = "safe_before";
+  clipMod.setString(mfaFixture);
+  assert.equal(copied, "safe_before", "First clipboard token copy must be blocked");
+  clipMod.setString(mfaFixture);
+  assert.equal(copied, mfaFixture, "Second confirming tap within 4s may proceed");
+
+  // 8) PRODUCTION-STRIPPED BOOTSTRAP PROOF: strip /*__ZAXOR_TEST_HOOKS_START__*/.../*__ZAXOR_TEST_HOOKS_END__*/
+  // identically to DiscordSettingsMenuPatch.kt:61-64 and verify Wave P hooks survive & execute via global.__d!
+  const prodFeatures = { ...features, typing_avatars_cldr_cap: true };
+  const prodStrippedSrc = rawSrc
+    .replace(/\/\*__ZAXOR_TEST_HOOKS_START__\*\/[\s\S]*?\/\*__ZAXOR_TEST_HOOKS_END__\*\//g, "")
+    .replace("/*__ZAXOR_FEATURES__*/{}", JSON.stringify(prodFeatures));
+  assert.ok(!prodStrippedSrc.includes("__ZAXOR_DISCORD_TEST__"), "Production-stripped bundle must contain zero test hooks");
+  const prodModules = {};
+  const prodSandbox = {
+    Date, Math, Number, Object, Array, String, RegExp, Promise, JSON, WeakSet, WeakMap,
+    encodeURIComponent, isFinite, isNaN, parseInt,
+    setTimeout: () => 1, clearTimeout: () => {}, setInterval: () => 1, clearInterval: () => {},
+    performance: { now: () => 20_000 },
+    __d: (factory, modId) => { prodModules[modId] = factory; },
+  };
+  prodSandbox.globalThis = prodSandbox;
+  vm.runInNewContext(prodStrippedSrc, prodSandbox);
+  assert.equal(prodSandbox.__ZAXOR_DISCORD_TEST__, undefined, "Test export must be absent in production bundle");
+
+  // Simulate Metro loading MessageActions, Clipboard, Typing, ChatInput in production-stripped VM
+  let prodSent = 0;
+  let prodCopied = "";
+  const prodMsgExp = { sendMessage: () => { prodSent++; return Promise.resolve(); }, editMessage: () => Promise.resolve() };
+  const prodClipExp = { setString: (s) => { prodCopied = s; }, getString: () => prodCopied };
+  const prodInputExp = { getChatInputMaxHeight: () => 900, getChatInputProps: () => ({ multiline: true }) };
+  const prodTypingExp = { useTypingText: () => "fallback" };
+  prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodMsgExp; }, 9001);
+  prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodClipExp; }, 9002);
+  prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodInputExp; }, 9003);
+  prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodTypingExp; }, 9004);
+  const m1 = { exports: {} }; prodModules[9001](prodSandbox, null, null, null, m1, m1.exports);
+  const m2 = { exports: {} }; prodModules[9002](prodSandbox, null, null, null, m2, m2.exports);
+  const m3 = { exports: {} }; prodModules[9003](prodSandbox, null, null, null, m3, m3.exports);
+  const m4 = { exports: {} }; prodModules[9004](prodSandbox, null, null, null, m4, m4.exports);
+  m1.exports.sendMessage("ch1", { content: "token " + mfaFixture });
+  assert.equal(prodSent, 0, "Stripped production bootstrap MUST still block token leaks on sendMessage");
+  m2.exports.setString(webhookFixture);
+  assert.equal(prodCopied, "", "Stripped production bootstrap MUST still block webhook leaks on setString");
+  assert.equal(m3.exports.getChatInputMaxHeight(600), 330, "Stripped production bootstrap MUST clamp expanded bar");
+  assert.equal(m3.exports.getChatInputProps(600).scrollEnabled, true, "Stripped production bootstrap MUST enable scrollEnabled");
+  assert.equal(m4.exports.useTypingText(["Bob"]), "Bob is typing...", "Stripped production bootstrap MUST format typing CLDR");
+
+  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O + Wave P 7/7 live hooks & stripped-production bundle proof)!");
 })().catch((err) => {
   console.error(err);
   process.exit(1);

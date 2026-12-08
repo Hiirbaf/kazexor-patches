@@ -159,6 +159,7 @@ public class CapCutExtensionLogicTest {
         CapCutSettings.setAutoTrimThresholdMb(1024);
         assertEquals(1024, CapCutSettings.getAutoTrimThresholdMb());
 
+        CapCutSettings.markApplied(CapCutPatchFeature.PINNED_PROJECTS_LEDGER.id);
         assertTrue(CapCutSettings.togglePinnedDraft("Project_B"));
         assertTrue(CapCutSettings.getPinnedDrafts().contains("Project_B"));
         List<CapCutDraftManager.DraftSummary> sorted = CapCutDraftManager.sortDraftsPinnedFirst(
@@ -168,16 +169,39 @@ public class CapCutExtensionLogicTest {
                 )
         );
         assertEquals("Project_B", sorted.get(0).name);
+        CapCutSettings.setFeatureToggled(CapCutPatchFeature.PINNED_PROJECTS_LEDGER, false);
+        List<CapCutDraftManager.DraftSummary> unsortedWhenOff = CapCutDraftManager.sortDraftsPinnedFirst(
+                java.util.Arrays.asList(
+                        new CapCutDraftManager.DraftSummary("Project_A", 100L, 2, true),
+                        new CapCutDraftManager.DraftSummary("Project_B", 200L, 4, true)
+                )
+        );
+        assertEquals("Project_A", unsortedWhenOff.get(0).name);
+        CapCutSettings.setFeatureToggled(CapCutPatchFeature.PINNED_PROJECTS_LEDGER, true);
         assertFalse(CapCutSettings.togglePinnedDraft("Project_B"));
         assertTrue(CapCutSettings.getPinnedDrafts().isEmpty());
 
-        // Issue #24 functional host allowlist & EffectManager Shark WAF normalization
+        // Issue #24 functional host allowlist (hardened telemetry exclusions) & EffectManager Shark WAF normalization
         CapCutSettings.markApplied(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS.id);
         CapCutSettings.markApplied(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING.id);
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("feed-api.capcutapi.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("feed-api.capcutapi.com:443"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("feed-api.capcutapi.com."));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("sf16-effectcdn-sg.byteeffecttos-g.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("lf16-capcut.capcutstatic.com"));
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("p16-sign-sg.tiktokcdn.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("p16-sign-eu.tiktokcdn-eu.com"));
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("lf16-gecko-source.bytegecko.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("mon.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("sg.mon.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("mon-va.byteoversea.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("log-va.tiktokv.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("rtlog-sg.byteoversea.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("i.byteoversea.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("pitaya.tiktokv.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("tt-gecko-sg.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("slardar-va.byteoversea.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("apm-sg.capcutapi.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("log.byteoversea.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("untrusted.example.com"));
 
@@ -186,5 +210,35 @@ public class CapCutExtensionLogicTest {
         CapCutSettings.setFeatureToggled(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING, false);
         assertEquals("android", CapCutHooks.resolveEffectPlatform("android"));
         assertEquals("7716892433669604884", CapCutHooks.resolveEffectDeviceId("7716892433669604884"));
+
+        // Quick Profiles must NEVER disable #23 RESTORE_SIGNING_CERTIFICATE, SCOPE_CLONE_DEEPLINKS, or #24 FIX_EFFECTS_FILTERS_LOADING
+        CapCutSettings.markApplied(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE.id);
+        CapCutSettings.markApplied(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS.id);
+        CapCutSettings.setFeatureToggled(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE, true);
+        CapCutSettings.setFeatureToggled(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS, true);
+        for (String prof : new String[] { "creator_pro", "privacy_shield", "battery_saver" }) {
+            CapCutSettings.applyProfile(prof);
+            assertTrue("Profile " + prof + " must preserve RESTORE_SIGNING_CERTIFICATE",
+                    CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE));
+            assertTrue("Profile " + prof + " must preserve SCOPE_CLONE_DEEPLINKS",
+                    CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS));
+            assertTrue("Profile " + prof + " must keep FIX_EFFECTS_FILTERS_LOADING active",
+                    CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING));
+        }
+
+        // importBackupJson must cap pinned drafts <= 64 and never disable protected security/clone features
+        StringBuilder manyDrafts = new StringBuilder();
+        for (int i = 0; i < 100; i++) manyDrafts.append("Draft_").append(i).append('\n');
+        String maliciousJson = "{\"format\":\"zaxor-capcut-x0r\",\"schema\":1,"
+                + "\"capcut_pinned_drafts\":\"" + manyDrafts.toString().replace("\n", "\\n") + "\","
+                + "\"features\":{\"restore_signing_certificate\":false,\"scope_clone_deeplinks\":false}}";
+        assertTrue(CapCutSettings.importBackupJson(maliciousJson) > 0);
+        assertEquals(64, CapCutSettings.getPinnedDrafts().size());
+        assertTrue(CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE));
+        assertTrue(CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS));
+
+        // shouldScopeCloneDeeplinks must stay false when unapplied
+        CapCutSettings.clearForTests();
+        assertFalse(CapCutSignature.shouldScopeCloneDeeplinks());
     }
 }

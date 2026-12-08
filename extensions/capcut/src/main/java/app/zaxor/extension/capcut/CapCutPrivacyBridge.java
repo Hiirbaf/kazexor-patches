@@ -11,6 +11,8 @@ import android.content.pm.PackageInfo;
 import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PersistableBundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -108,6 +110,24 @@ public final class CapCutPrivacyBridge {
         return intent.putExtra(name, out);
     }
 
+    private static final long SENSITIVE_CLIP_AUTO_CLEAR_MS = 60_000L;
+    private static volatile Runnable pendingClearTask;
+    private static volatile Handler mainHandler;
+
+    private static Handler getMainHandler() {
+        Handler h = mainHandler;
+        if (h == null) {
+            try {
+                Looper l = Looper.getMainLooper();
+                if (l != null) {
+                    h = new Handler(l);
+                    mainHandler = h;
+                }
+            } catch (Throwable ignored) { }
+        }
+        return h;
+    }
+
     public static void setPrimaryClip(ClipboardManager cm, ClipData clip) {
         if (cm == null) return;
         ClipData toSet = clip;
@@ -125,10 +145,46 @@ public final class CapCutPrivacyBridge {
                 }
             } catch (Throwable ignored) { }
         }
-        if (toSet != null && CapCutHooks.shouldMarkSensitiveClipboard()) {
+        boolean sensitive = toSet != null && CapCutHooks.shouldMarkSensitiveClipboard();
+        if (sensitive) {
             markSensitiveClip(toSet);
         }
         cm.setPrimaryClip(toSet);
+        if (sensitive) {
+            scheduleIdentityCheckedAutoClear(cm, toSet);
+        }
+    }
+
+    private static void scheduleIdentityCheckedAutoClear(final ClipboardManager cm, ClipData written) {
+        try {
+            if (written == null || written.getItemCount() == 0) return;
+            CharSequence txt = written.getItemAt(0).getText();
+            if (txt == null || txt.length() == 0) return;
+            final String expected = txt.toString();
+            Handler h = getMainHandler();
+            if (h == null) return;
+            Runnable prev = pendingClearTask;
+            if (prev != null) h.removeCallbacks(prev);
+            Runnable task = () -> {
+                try {
+                    if (!CapCutHooks.shouldMarkSensitiveClipboard()) return;
+                    ClipData cur = cm.getPrimaryClip();
+                    if (cur != null && cur.getItemCount() > 0) {
+                        CharSequence curTxt = cur.getItemAt(0).getText();
+                        if (curTxt != null && expected.equals(curTxt.toString())) {
+                            if (Build.VERSION.SDK_INT >= 28) {
+                                Api28Clipboard.clearPrimaryClip(cm);
+                            } else {
+                                cm.setPrimaryClip(ClipData.newPlainText("", ""));
+                            }
+                            CapCutLogger.recordHit("strict_privacy_clipboard_autoclear");
+                        }
+                    }
+                } catch (Throwable ignored) { }
+            };
+            pendingClearTask = task;
+            h.postDelayed(task, SENSITIVE_CLIP_AUTO_CLEAR_MS);
+        } catch (Throwable ignored) { }
     }
 
     /** Marks ClipData with Android 13+ EXTRA_IS_SENSITIVE so system clipboard previews do not expose sensitive data. */
@@ -148,6 +204,28 @@ public final class CapCutPrivacyBridge {
     private static final class Api33Clip {
         static String extraIsSensitive() {
             return ClipDescription.EXTRA_IS_SENSITIVE;
+        }
+    }
+
+    private static final class Api28Clipboard {
+        static void clearPrimaryClip(ClipboardManager cm) {
+            cm.clearPrimaryClip();
+        }
+    }
+
+    private static final class Api26Vibe {
+        static void vibrate(Vibrator v, VibrationEffect effect) {
+            v.vibrate(effect);
+        }
+
+        static void vibrate(Vibrator v, VibrationEffect effect, AudioAttributes attrs) {
+            v.vibrate(effect, attrs);
+        }
+    }
+
+    private static final class Api28PackageInfo {
+        static long getLongVersionCode(PackageInfo pi) {
+            return pi.getLongVersionCode();
         }
     }
 
@@ -179,12 +257,12 @@ public final class CapCutPrivacyBridge {
 
     public static void vibrate(Vibrator v, VibrationEffect effect) {
         if (v == null || CapCutHooks.shouldDisableHaptics()) return;
-        if (Build.VERSION.SDK_INT >= 26) v.vibrate(effect);
+        if (Build.VERSION.SDK_INT >= 26) Api26Vibe.vibrate(v, effect);
     }
 
     public static void vibrate(Vibrator v, VibrationEffect effect, AudioAttributes attrs) {
         if (v == null || CapCutHooks.shouldDisableHaptics()) return;
-        if (Build.VERSION.SDK_INT >= 26) v.vibrate(effect, attrs);
+        if (Build.VERSION.SDK_INT >= 26) Api26Vibe.vibrate(v, effect, attrs);
     }
 
     // --- Real PackageInfo versionCode restoration for Disable Play Store auto-updates ---
@@ -199,9 +277,10 @@ public final class CapCutPrivacyBridge {
         return pi.versionCode;
     }
 
+    @SuppressWarnings("deprecation")
     public static long getSpoofedLongVersionCode(PackageInfo pi) {
         if (pi == null) return 0L;
-        long vc = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+        long vc = Build.VERSION.SDK_INT >= 28 ? Api28PackageInfo.getLongVersionCode(pi) : pi.versionCode;
         int real = CapCutSettings.getRealVersionCode();
         if (real > 0 && vc == Integer.MAX_VALUE) {
             return real;

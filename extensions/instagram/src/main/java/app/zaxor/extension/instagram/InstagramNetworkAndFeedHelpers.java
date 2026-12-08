@@ -489,6 +489,9 @@ public final class InstagramNetworkAndFeedHelpers {
                     return null;
                 }
             }
+            if (kind != null && InstagramWaveOSystemInnovationsHelpers.shouldHideSearchRecentStoriesRow(kind)) {
+                return null;
+            }
             Object media = feedItemMedia(item);
             if (media != null) {
                 if (InstagramSettings.isActive(InstagramPatchFeature.HIDE_FEED_ADS) && mediaHasAdDetails(media)) {
@@ -507,6 +510,15 @@ public final class InstagramNetworkAndFeedHelpers {
                 }
                 if (!InstagramWaveOFeedCommentsHelpers.shouldKeepFeedMediaForTypePill(media)) {
                     return null;
+                }
+                if (isWaveOActive("search_date_filter_button")) {
+                    Long takenAt = InstagramWaveOPlaybackStoriesHelpers.mediaTakenAt(media);
+                    if (takenAt != null && !InstagramWaveOSystemInnovationsHelpers.matchesDateFilterRange(
+                            takenAt,
+                            InstagramWaveOSystemInnovationsHelpers.getSearchDateMinEpochSec(),
+                            InstagramWaveOSystemInnovationsHelpers.getSearchDateMaxEpochSec())) {
+                        return null;
+                    }
                 }
                 if (isWaveOActive("filter_by_caption_words")) {
                     String alt = InstagramWaveOPlaybackStoriesHelpers.mediaAccessibilityCaption(media);
@@ -549,7 +561,9 @@ public final class InstagramNetworkAndFeedHelpers {
                 || isWaveOActive("hide_reels_suggestions")
                 || isWaveOActive("filter_by_caption_words")
                 || isWaveOActive("filter_reels_by_metrics")
-                || isWaveOActive("hide_seen_reels");
+                || isWaveOActive("hide_seen_reels")
+                || isWaveOActive("reels_dont_suggest_account")
+                || isWaveOActive("reels_start_on_following");
         if (!dropPaid && !dropAi && !waveOReels) {
             return items;
         }
@@ -571,6 +585,13 @@ public final class InstagramNetworkAndFeedHelpers {
                         droppedAny = true;
                         InstagramSettings.recordAdBlocked();
                         continue;
+                    }
+                    if (isWaveOActive("reels_dont_suggest_account")) {
+                        String author = InstagramMediaAndCreationHelpers.extractAuthorHandle(media);
+                        if (author != null && InstagramWaveOSystemInnovationsHelpers.isReelCreatorMuted(author)) {
+                            droppedAny = true;
+                            continue;
+                        }
                     }
                 }
                 if (waveOReels && !InstagramWaveOPlaybackStoriesHelpers.shouldKeepReelItemWaveO(entry, media, moduleName)) {

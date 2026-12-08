@@ -163,7 +163,7 @@ val capcutRestoreSigningCertificatePatch = patch(
                 m.addInstructionsWithLabels(
                     0,
                     """
-                        invoke-static {}, $HOOKS_CLASS->shouldRestoreSigningCertificate()Z
+                        invoke-static {}, $SIGNATURE_CLASS->shouldRestoreSignature()Z
                         move-result v0
                         if-eqz v0, :capcut_orig_app_sha256
                         const-string v0, ""

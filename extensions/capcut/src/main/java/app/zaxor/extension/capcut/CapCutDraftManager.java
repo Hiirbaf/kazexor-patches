@@ -4,16 +4,15 @@
 package app.zaxor.extension.capcut;
 
 import android.content.Context;
+import android.os.Build;
 import android.os.Environment;
 import android.os.StatFs;
+import android.os.SystemClock;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -73,14 +72,27 @@ public final class CapCutDraftManager {
                 || lower.contains("draft_content.json") || lower.contains("draft_meta_info.json");
     }
 
-    /** Symlink-safe check (never follows symbolic links out of sandbox). */
+    /** Symlink-safe check (never follows symbolic links out of sandbox; API 24-25 safe fallback). */
     public static boolean isSymbolicLinkSafe(File f) {
         if (f == null) return false;
         try {
-            Path p = f.toPath();
-            return Files.isSymbolicLink(p) || !Files.exists(p, LinkOption.NOFOLLOW_LINKS);
+            if (Build.VERSION.SDK_INT >= 26 || Build.VERSION.SDK_INT == 0) {
+                return Api26NioSymlink.isSymlinkOrMissing(f);
+            }
+            if (!f.exists()) return true;
+            File parent = f.getParentFile();
+            File canon = parent == null ? f : new File(parent.getCanonicalFile(), f.getName());
+            return !canon.getCanonicalFile().equals(canon.getAbsoluteFile());
         } catch (Throwable ignored) {
             return true;
+        }
+    }
+
+    private static final class Api26NioSymlink {
+        static boolean isSymlinkOrMissing(File f) {
+            java.nio.file.Path p = f.toPath();
+            return java.nio.file.Files.isSymbolicLink(p)
+                    || !java.nio.file.Files.exists(p, java.nio.file.LinkOption.NOFOLLOW_LINKS);
         }
     }
 
@@ -172,8 +184,8 @@ public final class CapCutDraftManager {
     /** Automatically trims temp caches on background exit when exceeding threshold (strictly protecting Projects/). */
     public static void maybeAutoTrimCacheInBackground(Context ctx) {
         if (ctx == null || !CapCutSettings.isFeatureActive(CapCutPatchFeature.AUTO_TRIM_CACHE_ON_BG)) return;
-        long now = System.currentTimeMillis();
-        if (now - lastAutoTrimMs < 300_000L) return; // at most once per 5 minutes
+        long now = SystemClock.elapsedRealtime();
+        if (lastAutoTrimMs > 0L && now - lastAutoTrimMs < 300_000L) return; // at most once per 5 minutes
         lastAutoTrimMs = now;
         final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
         BG_TRIM_EXEC.execute(() -> {
@@ -194,6 +206,7 @@ public final class CapCutDraftManager {
     /** Returns drafts ordered with pinned projects first when PINNED_PROJECTS_LEDGER is active. */
     public static List<DraftSummary> sortDraftsPinnedFirst(List<DraftSummary> raw) {
         if (raw == null || raw.isEmpty()) return raw;
+        if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.PINNED_PROJECTS_LEDGER)) return raw;
         Set<String> pinned = CapCutSettings.getPinnedDrafts();
         if (pinned.isEmpty()) return raw;
         List<DraftSummary> out = new ArrayList<>(raw.size());

@@ -26,14 +26,14 @@ private val capcutDefaultLanguageOption = stringOption(
         "English" to "en",
     ),
     title = "Default settings language",
-    description = "Initial language for the CapCut X0R Aurora v3.5 control hub (53 languages + 4 RTL switchable live anytime).",
+    description = "Initial language for the CapCut X0R Aurora v3.5 control hub (96 languages + 9 RTL switchable live anytime).",
     required = true,
 ) { it in setOf("auto", "vi", "tr", "en") }
 
 @Suppress("unused")
 val capcutSettingsMenuPatch = patch(
     name = "Settings menu",
-    description = "Adds the CapCut X0R Aurora v3.5 Cyan-Obsidian Control Hub (53 languages + 4 RTL, Support Center, Theme Studio, Draft Inspector, Script/Shot Vault, Safe Cache Cleaner, Audio Monitor, Quick Profiles & JSON Backup) accessible via floating X0R pill, dynamic launcher shortcut, and zaxor-capcut://settings deep link.",
+    description = "Adds the CapCut X0R Aurora v3.5 Cyan-Obsidian Control Hub (96 languages + 9 RTL, Support Center, Theme Studio, Draft Inspector, Script/Shot Vault, Safe Cache Cleaner, Audio Monitor, Quick Profiles & JSON Backup) accessible via floating X0R pill, dynamic launcher shortcut, and zaxor-capcut://settings deep link.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_CAPCUT)

@@ -434,12 +434,16 @@ public final class FacebookHooks {
         if (FacebookAppLock.isCurrentlyLocked()) return false;
         boolean extOn = FacebookSettings.isFeatureActive(FacebookPatchFeature.OPEN_LINKS_EXTERNALLY);
         boolean forensicsOn = isWaveOActive("fb_link_forensics_sheet");
-        if (!extOn && !forensicsOn) return false;
+        boolean igCloneOn = isWaveOActive("fb_route_ig_links_to_clone");
+        if (!extOn && !forensicsOn && !igCloneOn) return false;
         try {
             Uri data = intent.getData();
             if (data == null) return false;
             String raw = data.toString();
             String cleaned = sanitizeUrlAlways(raw);
+            if (igCloneOn && FacebookWaveOInnovationsHooks.maybeRouteInstagramLinkToClone(activity, cleaned)) {
+                return true;
+            }
             if (!isSafeExternalUrl(cleaned)) return false;
 
             if (forensicsOn && FacebookWaveOInnovationsHooks.showLinkForensicsSheet(activity, raw, cleaned)) {

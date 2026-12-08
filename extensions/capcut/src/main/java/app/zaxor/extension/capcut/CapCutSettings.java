@@ -367,16 +367,42 @@ public final class CapCutSettings {
         return found;
     }
 
+    private static boolean isProtectedFromProfileOrBackup(CapCutPatchFeature f) {
+        return f == CapCutPatchFeature.BIOMETRIC_APP_LOCK
+                || f == CapCutPatchFeature.PRIVACY_RECENTS_SHIELD
+                || f == CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE
+                || f == CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS;
+    }
+
+    private static String sanitizePinnedDraftsRaw(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return "";
+        java.util.LinkedHashSet<String> cleanSet = new java.util.LinkedHashSet<>();
+        for (String line : raw.split("\\r?\\n")) {
+            String t = line.replaceAll("[\\p{Cntrl}]", "").trim();
+            if (t.isEmpty()) continue;
+            if (t.length() > 128) t = t.substring(0, 128);
+            cleanSet.add(t);
+            if (cleanSet.size() >= 64) break;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String s : cleanSet) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(s);
+        }
+        return sb.toString();
+    }
+
     public static void applyProfile(String profileId) {
         saveUndoSnapshot();
         if ("creator_pro".equals(profileId)) {
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
-                if (!f.buildTimeOnly && f != CapCutPatchFeature.BIOMETRIC_APP_LOCK) {
+                if (!f.buildTimeOnly && !isProtectedFromProfileOrBackup(f)) {
                     setFeatureToggled(f, f.section == CapCutPatchFeature.Section.EDITOR
                             || f.section == CapCutPatchFeature.Section.DRAFTS
                             || f.section == CapCutPatchFeature.Section.AUDIO
                             || f == CapCutPatchFeature.BLOCK_TELEMETRY_TRACKERS
                             || f == CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS
+                            || f == CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING
                             || f == CapCutPatchFeature.SANITIZE_SHARED_LINKS
                             || f == CapCutPatchFeature.CRASH_HANDLER_LOGS
                             || f == CapCutPatchFeature.DRAFT_CRASH_RECOVERY_NOTICE
@@ -385,7 +411,7 @@ public final class CapCutSettings {
             }
         } else if ("privacy_shield".equals(profileId)) {
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
-                if (!f.buildTimeOnly && f != CapCutPatchFeature.BIOMETRIC_APP_LOCK) {
+                if (!f.buildTimeOnly && !isProtectedFromProfileOrBackup(f)) {
                     setFeatureToggled(f, f.section == CapCutPatchFeature.Section.PRIVACY
                             || f == CapCutPatchFeature.NOMEDIA_CACHE_GUARD
                             || f == CapCutPatchFeature.CRASH_HANDLER_LOGS
@@ -394,20 +420,21 @@ public final class CapCutSettings {
             }
         } else if ("battery_saver".equals(profileId)) {
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
-                if (!f.buildTimeOnly && f != CapCutPatchFeature.BIOMETRIC_APP_LOCK) {
+                if (!f.buildTimeOnly && !isProtectedFromProfileOrBackup(f)) {
                     setFeatureToggled(f, f == CapCutPatchFeature.AMOLED_EDITOR_CANVAS
                             || f == CapCutPatchFeature.DISABLE_HAPTICS
                             || f == CapCutPatchFeature.BACKGROUND_PREVIEW_AUTOPAUSE
                             || f == CapCutPatchFeature.EXPORT_THERMAL_MONITOR
                             || f == CapCutPatchFeature.BLOCK_TELEMETRY_TRACKERS
                             || f == CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS
+                            || f == CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING
                             || f == CapCutPatchFeature.CRASH_HANDLER_LOGS
                             || f == CapCutPatchFeature.FLOATING_SETTINGS_PILL);
                 }
             }
         } else {
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
-                if (f != CapCutPatchFeature.BIOMETRIC_APP_LOCK) {
+                if (!isProtectedFromProfileOrBackup(f)) {
                     setFeatureToggled(f, f.defaultEnabled);
                 }
             }
@@ -437,6 +464,9 @@ public final class CapCutSettings {
             root.put(KEY_PINNED_DRAFTS, getString(KEY_PINNED_DRAFTS, ""));
             JSONObject feats = new JSONObject();
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
+                if (f == CapCutPatchFeature.BIOMETRIC_APP_LOCK || f == CapCutPatchFeature.PRIVACY_RECENTS_SHIELD) {
+                    continue;
+                }
                 feats.put(f.id, isFeatureToggledOn(f));
             }
             root.put("features", feats);
@@ -466,14 +496,14 @@ public final class CapCutSettings {
             if (root.has(KEY_MATTE_STYLE)) { setMatteStyle(root.optInt(KEY_MATTE_STYLE, 0)); updated++; }
             if (root.has(KEY_BATTERY_MIN_PCT)) { setBatteryMinPct(root.optInt(KEY_BATTERY_MIN_PCT, 15)); updated++; }
             if (root.has(KEY_AUTO_TRIM_MB)) { setAutoTrimThresholdMb(root.optInt(KEY_AUTO_TRIM_MB, 512)); updated++; }
-            if (root.has(KEY_PINNED_DRAFTS)) { putString(KEY_PINNED_DRAFTS, root.optString(KEY_PINNED_DRAFTS, "")); updated++; }
+            if (root.has(KEY_PINNED_DRAFTS)) { putString(KEY_PINNED_DRAFTS, sanitizePinnedDraftsRaw(root.optString(KEY_PINNED_DRAFTS, ""))); updated++; }
             JSONObject feats = root.optJSONObject("features");
             if (feats != null) {
                 Iterator<String> it = feats.keys();
                 while (it.hasNext()) {
                     String k = it.next();
                     CapCutPatchFeature f = CapCutPatchFeature.byId(k);
-                    if (f != null && f != CapCutPatchFeature.BIOMETRIC_APP_LOCK) {
+                    if (f != null && !isProtectedFromProfileOrBackup(f)) {
                         setFeatureToggled(f, feats.optBoolean(k, f.defaultEnabled));
                         updated++;
                     }

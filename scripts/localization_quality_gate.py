@@ -54,8 +54,8 @@ def validate_aurora_catalog(root: pathlib.Path) -> Dict[str, Any]:
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     locales = manifest.get("locales") or []
-    if len(locales) < 90:
-        errors.append(f"Expected >= 90 verified locales in manifest.json, found {len(locales)}")
+    if len(locales) < 96:
+        errors.append(f"Expected >= 96 verified locales in manifest.json, found {len(locales)}")
 
     en_path = locales_dir / "en.json"
     if not en_path.is_file():
@@ -129,7 +129,7 @@ def validate_aurora_catalog(root: pathlib.Path) -> Dict[str, Any]:
 
         locale_reports.append({
             "code": code,
-            "native": meta.get("native", ""),
+            "native": meta.get("nativeName", ""),
             "rtl": rtl,
             "keys": len(data),
             "identical_non_tech": identical_non_tech,

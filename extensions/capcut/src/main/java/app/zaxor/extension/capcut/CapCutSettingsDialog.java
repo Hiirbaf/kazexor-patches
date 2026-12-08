@@ -1,5 +1,5 @@
 // extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutSettingsDialog.java
-// Java / Android API 26+ / Aurora X0R v3.5 Cyan-Obsidian Studio Control Hub for CapCut X0R (53 languages + 4 RTL)
+// Java / Android API 26+ / Aurora X0R v3.5 Cyan-Obsidian Studio Control Hub for CapCut X0R (96 languages + 9 RTL)
 
 package app.zaxor.extension.capcut;
 
@@ -89,7 +89,7 @@ public final class CapCutSettingsDialog extends Dialog {
                 "https://github.com/k4z3x0r/kazexor-patches",
                 new String[] {
                         "Aurora X0R v3.5 Engine (Follow System, Global Languages, RTL, Support Center Export & Crash Recovery)",
-                        "52 policy-clean non-root patches for CapCut 20.5.0: Signing Fix (#23), Clone Deeplink Scope, Cinema Matte, Drafts Vault, Safe Cleaner, Audio Guard & Privacy",
+                        "53 policy-clean non-root patches for CapCut 20.5.0: Signing Fix (#23/#25), Filters/Effects WAF Fix (#24), Clone Deeplink Scope, Cinema Matte, Drafts Vault, Safe Cleaner, Audio Guard & Privacy",
                         "Honest Licensing Boundary: paid Pro/Ultra tiers, paid templates/4K exports, watermarks, and Play Billing remain intact",
                         "GPL-3.0 credits: kveld9/kveld-extra-morphe-patches & durgesh0505/chiggi_morphe_patches"
                 }
@@ -502,28 +502,53 @@ public final class CapCutSettingsDialog extends Dialog {
             Set<String> pinned = CapCutSettings.getPinnedDrafts();
             CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(appCtx);
             cachedStorageReport = st;
-            StringBuilder sb = new StringBuilder();
-            sb.append(CapCutI18n.t("Free device storage: ", "Bộ nhớ trống: "))
-                    .append(CapCutDraftManager.formatBytes(st.freeBytes)).append('\n');
-            sb.append(CapCutI18n.t("Drafts found: ", "Số dự án cục bộ: ")).append(list.size())
-                    .append(" (★ ").append(pinned.size()).append(")\n\n");
-            if (list.isEmpty()) {
-                sb.append(CapCutI18n.t("No local drafts detected in app storage yet.", "Chưa phát hiện dự án nháp cục bộ."));
-            } else {
-                for (int i = 0; i < Math.min(15, list.size()); i++) {
-                    CapCutDraftManager.DraftSummary d = list.get(i);
-                    sb.append(pinned.contains(d.name) ? "★ " : "• ").append(d.name).append(" — ")
-                            .append(CapCutDraftManager.formatBytes(d.sizeBytes))
-                            .append(" (").append(d.fileCount).append(" files)\n");
-                }
-            }
-            final String text = sb.toString();
+            String summary = CapCutI18n.t("Free device storage: ", "Bộ nhớ trống: ")
+                    + CapCutDraftManager.formatBytes(st.freeBytes) + "\n"
+                    + CapCutI18n.t("Drafts found: ", "Số dự án cục bộ: ") + list.size()
+                    + " (★ " + pinned.size() + ") — "
+                    + CapCutI18n.t("Tap any draft to pin/unpin.", "Chạm dự án để ghim/bỏ ghim.");
             host.runOnUiThread(() -> {
                 if (host.isFinishing() || host.isDestroyed()) return;
                 LinearLayout box = new LinearLayout(host);
                 box.setOrientation(LinearLayout.VERTICAL);
-                addModalText(box, CapCutI18n.t("On-Device Draft Inspector", "Soi Dự án nháp cục bộ"), text);
-                showSimpleModal(box);
+                addModalText(box, CapCutI18n.t("On-Device Draft Inspector", "Soi Dự án nháp cục bộ"), summary);
+                Dialog[] modalRef = new Dialog[1];
+                if (list.isEmpty()) {
+                    TextView empty = new TextView(host);
+                    empty.setText(CapCutI18n.t("No local drafts detected in app storage yet.", "Chưa phát hiện dự án nháp cục bộ."));
+                    empty.setTextColor(aurora.textSecondary);
+                    empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                    empty.setPadding(0, dp(8), 0, dp(4));
+                    box.addView(empty);
+                } else {
+                    boolean canPin = CapCutSettings.isFeatureActive(CapCutPatchFeature.PINNED_PROJECTS_LEDGER);
+                    for (int i = 0; i < Math.min(20, list.size()); i++) {
+                        CapCutDraftManager.DraftSummary d = list.get(i);
+                        boolean isPinned = pinned.contains(d.name);
+                        TextView row = new TextView(host);
+                        row.setText((isPinned ? "★ " : "☆ ") + d.name + " — "
+                                + CapCutDraftManager.formatBytes(d.sizeBytes)
+                                + " (" + d.fileCount + " files)");
+                        row.setTextColor(isPinned ? aurora.accent : aurora.textPrimary);
+                        row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                        row.setPadding(dp(8), dp(8), dp(8), dp(8));
+                        if (canPin) {
+                            row.setOnClickListener(v -> {
+                                boolean nowPinned = CapCutSettings.togglePinnedDraft(d.name);
+                                Toast.makeText(host,
+                                        nowPinned
+                                                ? CapCutI18n.t("Pinned: ", "Đã ghim: ") + d.name
+                                                : CapCutI18n.t("Unpinned: ", "Đã bỏ ghim: ") + d.name,
+                                        Toast.LENGTH_SHORT).show();
+                                if (modalRef[0] != null) modalRef[0].dismiss();
+                                showDraftsModal();
+                            });
+                        }
+                        box.addView(row);
+                    }
+                }
+                modalRef[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
+                modalRef[0].show();
             });
         });
     }

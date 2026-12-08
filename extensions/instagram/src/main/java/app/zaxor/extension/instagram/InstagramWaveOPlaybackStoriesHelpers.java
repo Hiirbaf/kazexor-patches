@@ -174,6 +174,11 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         if (player != null) {
             PLAYER_START_MS.remove(System.identityHashCode(player));
         }
+        if (InstagramSettings.isActive(InstagramPatchFeature.STOP_VIDEO_LOOPING)
+                && isWaveOActive("video_ended_replay_button")) {
+            InstagramWaveOSystemInnovationsHelpers.showVideoEndedReplayChip(
+                    InstagramRuntime.getCurrentResumedActivity(), player);
+        }
     }
 
     public static void onActivityUserLeaveHint(Activity activity) {

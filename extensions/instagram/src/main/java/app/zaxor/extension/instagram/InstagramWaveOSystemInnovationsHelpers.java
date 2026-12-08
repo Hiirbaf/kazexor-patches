@@ -723,16 +723,49 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         return sb.toString();
     }
 
-    // ── Wave P Fresh Upstream Sync Helpers (Pure JVM testable) ─────────────────
+    // ── Wave P Fresh Upstream Sync Helpers & Runtime Dispatchers ──────────────
+
+    private static final String PREF_MUTED_REEL_CREATORS = "ig_wavep_muted_reel_creators";
+    private static final int TAG_WAVE_P_REPLAY_BTN = 0x5A585250; // "ZXRP"
+    private static final int TAG_WAVE_P_DATE_BTN = 0x5A584446;   // "ZXDF"
+    private static final Set<String> MUTED_REEL_CREATORS = Collections.synchronizedSet(new LinkedHashSet<String>());
+    private static volatile long searchDateMinEpochSec = 0L;
+    private static volatile long searchDateMaxEpochSec = 0L;
+    private static volatile boolean reelsFollowingAppliedSession = false;
+    private static volatile float reelsPressDownX = -1f;
+    private static volatile long reelsPressDownMs = 0L;
 
     public static boolean isWavePFeatureActive(String featureId) {
         return isWaveOActive(featureId);
     }
 
-    /** Policy guard: ONLY permanent DM media may be saved; view-once / replay-once ephemeral media is strictly denied. */
-    public static boolean canSaveDirectChatMedia(boolean isEphemeralViewOnce, boolean isReplayOnly) {
-        if (isEphemeralViewOnce || isReplayOnly) return false;
+    /** Policy guard (4-arg fail-closed): ONLY permanent DM media may be saved; view-once, replay-only, vanish/disappearing mode, or any expiring duration is strictly denied. */
+    public static boolean canSaveDirectChatMedia(
+            boolean isEphemeralViewOnce,
+            boolean isReplayOnly,
+            boolean isDisappearingOrVanishMode,
+            long ephemeralDurationSec) {
+        if (isEphemeralViewOnce || isReplayOnly || isDisappearingOrVanishMode || ephemeralDurationSec > 0L) {
+            return false;
+        }
         return isWaveOActive("save_dm_chat_media_guard");
+    }
+
+    /** Convenience overload delegating to 4-arg fail-closed guard. */
+    public static boolean canSaveDirectChatMedia(boolean isEphemeralViewOnce, boolean isReplayOnly) {
+        return canSaveDirectChatMedia(isEphemeralViewOnce, isReplayOnly, false, 0L);
+    }
+
+    /** Inspects a DM media payload/descriptor fail-closed before permitting non-ephemeral save. */
+    public static boolean canSaveDirectMediaObject(Object mediaOrDescriptor) {
+        if (mediaOrDescriptor == null || !isWaveOActive("save_dm_chat_media_guard")) return false;
+        String desc = mediaOrDescriptor.toString().toLowerCase(Locale.ROOT);
+        boolean viewOnce = desc.contains("view_once") || desc.contains("once_per_view") || desc.contains("ephemeral");
+        boolean replay = desc.contains("replayable") || desc.contains("replay_once");
+        boolean vanish = desc.contains("vanish") || desc.contains("disappear") || desc.contains("shh_mode")
+                || desc.contains("expiring_media") || desc.contains("is_ephemeral=true");
+        long dur = desc.contains("ephemeral_duration") || desc.contains("expire_at") ? 1L : 0L;
+        return canSaveDirectChatMedia(viewOnce, replay, vanish, dur);
     }
 
     /** Returns true when a Search item type represents the horizontal Recent stories tray to hide. */
@@ -740,6 +773,19 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         if (sectionType == null || !isWaveOActive("hide_recent_stories_in_search")) return false;
         String lower = sectionType.toLowerCase(Locale.ROOT);
         return lower.contains("recent_stor") || lower.contains("story_tray") || lower.equals("recent_reels");
+    }
+
+    public static void setSearchDateFilterRange(long minEpochSec, long maxEpochSec) {
+        searchDateMinEpochSec = Math.max(0L, minEpochSec);
+        searchDateMaxEpochSec = Math.max(0L, maxEpochSec);
+    }
+
+    public static long getSearchDateMinEpochSec() {
+        return searchDateMinEpochSec;
+    }
+
+    public static long getSearchDateMaxEpochSec() {
+        return searchDateMaxEpochSec;
     }
 
     /** Filters Search/Profile item timestamps against an optional [minEpochSec, maxEpochSec] date filter. */
@@ -751,12 +797,205 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         return true;
     }
 
+    /** Local "Don't suggest posts from account" mute ledger for Reels hygiene. */
+    public static void muteReelCreatorLocally(String username) {
+        if (username == null) return;
+        String clean = username.trim().toLowerCase(Locale.ROOT);
+        if (clean.startsWith("@")) clean = clean.substring(1);
+        if (clean.isEmpty()) return;
+        MUTED_REEL_CREATORS.add(clean);
+        SharedPreferences p = prefs();
+        if (p != null) {
+            Set<String> copy = new LinkedHashSet<>(MUTED_REEL_CREATORS);
+            p.edit().putStringSet(PREF_MUTED_REEL_CREATORS, copy).apply();
+        }
+    }
+
+    public static boolean isReelCreatorMuted(String username) {
+        if (username == null || !isWaveOActive("reels_dont_suggest_account")) return false;
+        String clean = username.trim().toLowerCase(Locale.ROOT);
+        if (clean.startsWith("@")) clean = clean.substring(1);
+        if (MUTED_REEL_CREATORS.contains(clean)) return true;
+        SharedPreferences p = prefs();
+        if (p != null) {
+            Set<String> stored = p.getStringSet(PREF_MUTED_REEL_CREATORS, null);
+            if (stored != null && stored.contains(clean)) {
+                MUTED_REEL_CREATORS.addAll(stored);
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Returns true when long-press on Reels center canvas should suppress context menu (edge holds remain 2x). */
     public static boolean shouldSuppressReelLongPressMenu(float touchX, float screenWidthPx) {
         if (!isWaveOActive("reels_no_long_press_menu")) return false;
         if (screenWidthPx <= 0f) return true;
         float ratio = touchX / screenWidthPx;
         return ratio >= 0.18f && ratio <= 0.82f;
+    }
+
+    /** Live touch-dispatch handler suppressing accidental center long-press menus on Reels while preserving edge 2x hold. */
+    public static void onReelsLongPressGuardTouch(Activity act, MotionEvent event) {
+        if (act == null || event == null || !isWaveOActive("reels_no_long_press_menu")) return;
+        try {
+            int action = event.getActionMasked();
+            float w = act.getResources().getDisplayMetrics().widthPixels;
+            if (action == MotionEvent.ACTION_DOWN) {
+                reelsPressDownX = event.getRawX();
+                reelsPressDownMs = System.currentTimeMillis();
+            } else if (action == MotionEvent.ACTION_MOVE && reelsPressDownMs > 0L) {
+                if (System.currentTimeMillis() - reelsPressDownMs >= 380L
+                        && shouldSuppressReelLongPressMenu(reelsPressDownX, w)) {
+                    View decor = act.getWindow() != null ? act.getWindow().getDecorView() : null;
+                    if (decor != null) {
+                        decor.cancelLongPress();
+                    }
+                    reelsPressDownMs = 0L;
+                }
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                reelsPressDownMs = 0L;
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    /** Displays a clean non-intrusive Replay pill overlay when video looping stops at playback end. */
+    public static void showVideoEndedReplayChip(final Activity act, final Object player) {
+        if (act == null || act.isFinishing() || act.isDestroyed()) return;
+        if (!isWaveOActive("video_ended_replay_button")) return;
+        final View decor = act.getWindow() != null ? act.getWindow().getDecorView() : null;
+        if (!(decor instanceof ViewGroup)) return;
+        MAIN_HANDLER.post(() -> {
+            if (act.isFinishing() || act.isDestroyed()) return;
+            try {
+                View existing = decor.findViewWithTag(TAG_WAVE_P_REPLAY_BTN);
+                if (existing != null) ((ViewGroup) decor).removeView(existing);
+                android.widget.TextView chip = new android.widget.TextView(act);
+                chip.setTag(TAG_WAVE_P_REPLAY_BTN);
+                chip.setText(InstagramI18n.t("↻ Phát lại", "↻ Replay"));
+                chip.setTextColor(android.graphics.Color.WHITE);
+                chip.setTextSize(13f);
+                chip.setPadding(28, 14, 28, 14);
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setColor(0xCC111827);
+                bg.setCornerRadius(32f);
+                bg.setStroke(2, 0x8838BDF8);
+                chip.setBackground(bg);
+                chip.setOnClickListener(v -> {
+                    try {
+                        ((ViewGroup) decor).removeView(chip);
+                        if (player != null) {
+                            InstagramWaveOPlaybackStoriesHelpers.onPlayerStarted(player);
+                        }
+                    } catch (Throwable ignored) { }
+                });
+                android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        android.view.Gravity.CENTER);
+                ((ViewGroup) decor).addView(chip, lp);
+                MAIN_HANDLER.postDelayed(() -> {
+                    try {
+                        if (chip.getParent() instanceof ViewGroup) {
+                            ((ViewGroup) chip.getParent()).removeView(chip);
+                        }
+                    } catch (Throwable ignored) { }
+                }, 4500L);
+            } catch (Throwable ignored) { }
+        });
+    }
+
+    /** Applies live Wave P UI features on resumed Activities (Reels Following tab, caption tint, creator mute, search recent stories & date chip). */
+    public static void applyWavePActivityDecor(final Activity act) {
+        if (act == null || act.isFinishing() || act.isDestroyed()) return;
+        final boolean reelsFollow = isWaveOActive("reels_start_on_following");
+        final boolean accentCaption = isWaveOActive("reel_accent_caption_tint");
+        final boolean muteCreator = isWaveOActive("reels_dont_suggest_account");
+        final boolean hideSearchStories = isWaveOActive("hide_recent_stories_in_search");
+        final boolean dateFilter = isWaveOActive("search_date_filter_button");
+        if (!reelsFollow && !accentCaption && !muteCreator && !hideSearchStories && !dateFilter) return;
+        final View decor = act.getWindow() != null ? act.getWindow().getDecorView() : null;
+        if (!(decor instanceof ViewGroup)) return;
+        decor.post(() -> {
+            if (act.isFinishing() || act.isDestroyed()) return;
+            try {
+                int accent = 0xFF38BDF8;
+                try {
+                    app.zaxor.aurora.AuroraConfig acfg = app.zaxor.aurora.AuroraConfig.load(act);
+                    if (acfg != null && acfg.customAccent != 0) accent = acfg.customAccent;
+                } catch (Throwable ignored) { }
+                walkWavePDecor(act, (ViewGroup) decor, reelsFollow, accentCaption, muteCreator, hideSearchStories, dateFilter, accent, 0);
+            } catch (Throwable ignored) { }
+        });
+    }
+
+    private static void walkWavePDecor(
+            final Activity act, ViewGroup root, boolean reelsFollow, boolean accentCaption,
+            boolean muteCreator, boolean hideSearchStories, boolean dateFilter, int accentColor, int depth) {
+        if (root == null || depth > 9) return;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View child = root.getChildAt(i);
+            if (child == null) continue;
+            String entry = "";
+            if (child.getId() != View.NO_ID && child.getId() > 0) {
+                try {
+                    String n = act.getResources().getResourceEntryName(child.getId());
+                    if (n != null) entry = n.toLowerCase(Locale.ROOT);
+                } catch (Throwable ignored) { }
+            }
+            if (hideSearchStories && shouldHideSearchRecentStoriesRow(entry)) {
+                child.setVisibility(View.GONE);
+                continue;
+            }
+            if (reelsFollow && !reelsFollowingAppliedSession && child instanceof android.widget.TextView
+                    && entry.contains("clips") && entry.contains("tab")) {
+                CharSequence t = ((android.widget.TextView) child).getText();
+                if (t != null && ("Following".equalsIgnoreCase(t.toString().trim())
+                        || "Đang theo dõi".equalsIgnoreCase(t.toString().trim()))) {
+                    reelsFollowingAppliedSession = true;
+                    child.performClick();
+                }
+            }
+            if (child instanceof android.widget.TextView && (entry.contains("clips_author") || entry.contains("clips_caption") || entry.contains("reel_caption"))) {
+                if (accentCaption) {
+                    ((android.widget.TextView) child).setTextColor(accentColor);
+                }
+                if (muteCreator && entry.contains("clips_author")) {
+                    final CharSequence handle = ((android.widget.TextView) child).getText();
+                    if (handle != null && handle.length() > 0) {
+                        child.setOnLongClickListener(v -> {
+                            String h = handle.toString().trim();
+                            muteReelCreatorLocally(h);
+                            toastOnMain(InstagramI18n.t("Đã ẩn gợi ý Reels từ ", "Muted Reels suggestions from ") + h);
+                            return true;
+                        });
+                    }
+                }
+            }
+            if (dateFilter && entry.contains("search_edit_text") && child.getParent() instanceof ViewGroup) {
+                ViewGroup p = (ViewGroup) child.getParent();
+                if (p.findViewWithTag(TAG_WAVE_P_DATE_BTN) == null && p instanceof android.widget.LinearLayout) {
+                    android.widget.TextView cal = new android.widget.TextView(act);
+                    cal.setTag(TAG_WAVE_P_DATE_BTN);
+                    cal.setText("📅");
+                    cal.setPadding(12, 6, 12, 6);
+                    cal.setOnClickListener(v -> {
+                        long nowSec = System.currentTimeMillis() / 1000L;
+                        if (searchDateMinEpochSec == 0L) {
+                            setSearchDateFilterRange(nowSec - 30L * 86400L, nowSec);
+                            toastOnMain(InstagramI18n.t("Lọc ngày: 30 ngày gần đây", "Date filter: Last 30 days"));
+                        } else {
+                            setSearchDateFilterRange(0L, 0L);
+                            toastOnMain(InstagramI18n.t("Đã xóa bộ lọc ngày", "Date filter cleared"));
+                        }
+                    });
+                    p.addView(cal);
+                }
+            }
+            if (child instanceof ViewGroup) {
+                walkWavePDecor(act, (ViewGroup) child, reelsFollow, accentCaption, muteCreator, hideSearchStories, dateFilter, accentColor, depth + 1);
+            }
+        }
     }
 
     // ── Lifecycle Coordinator Entry ────────────────────────────────────────────
@@ -772,6 +1011,7 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         InstagramWaveODmProfileHelpers.applyActivityDecor(activity);
         InstagramWaveOFeedCommentsHelpers.applyFeedPillsOverlay(activity);
         InstagramWaveOPlaybackStoriesHelpers.applyStoryViewerDecor(activity);
+        applyWavePActivityDecor(activity);
     }
 
     private static View findViewByNameContains(Context ctx, ViewGroup root, String needle) {

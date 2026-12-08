@@ -39,12 +39,18 @@ public final class CapCutAudioController {
         try {
             IntentFilter filter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
             if (Build.VERSION.SDK_INT >= 33) {
-                app.registerReceiver(noisyReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                Api33Receiver.registerNotExported(app, noisyReceiver, filter);
             } else {
                 app.registerReceiver(noisyReceiver, filter);
             }
             receiverRegistered = true;
         } catch (Throwable ignored) { }
+    }
+
+    private static final class Api33Receiver {
+        static void registerNotExported(Context app, BroadcastReceiver receiver, IntentFilter filter) {
+            app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        }
     }
 
     public static void dispatchMediaPause(Context ctx) {

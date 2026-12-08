@@ -19,24 +19,58 @@ public final class CapCutHooks {
         if (host == null || host.isEmpty()) return false;
         if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS)) return false;
         String lower = host.trim().toLowerCase(Locale.ROOT);
-        if (lower.startsWith("mon.") || lower.startsWith("log.") || lower.startsWith("rtlog.")
-                || lower.startsWith("mcs.") || lower.startsWith("analytics.")
-                || lower.contains("telemetry") || lower.contains("applog")) {
+        int colon = lower.indexOf(':');
+        if (colon >= 0) lower = lower.substring(0, colon);
+        while (lower.endsWith(".")) lower = lower.substring(0, lower.length() - 1);
+        if (lower.isEmpty()) return false;
+        if (isTelemetryHost(lower)) {
             return false;
         }
         boolean ok = matchesDomain(lower, "capcutapi.com")
                 || matchesDomain(lower, "capcut.com")
+                || matchesDomain(lower, "capcutstatic.com")
                 || matchesDomain(lower, "ibyteimg.com")
                 || matchesDomain(lower, "byteimg.com")
                 || matchesDomain(lower, "ibytedtos.com")
+                || matchesDomain(lower, "byteeffecttos-g.com")
                 || matchesDomain(lower, "bytegecko.com")
                 || matchesDomain(lower, "bytegecko-i18n.com")
                 || matchesDomain(lower, "tiktokcdn-us.com")
+                || matchesDomain(lower, "tiktokcdn-eu.com")
                 || matchesDomain(lower, "tiktokcdn.com")
                 || matchesDomain(lower, "tiktokv.com")
                 || matchesDomain(lower, "byteoversea.com");
         if (ok) CapCutLogger.recordHit("allow_functional_hosts");
         return ok;
+    }
+
+    private static boolean isTelemetryHost(String lower) {
+        if (lower.equals("i.byteoversea.com")
+                || lower.equals("i.isnssdk.com")
+                || lower.equals("pitaya.tiktokv.com")
+                || lower.equals("tt-gecko-sg.capcutapi.com")
+                || lower.contains("telemetry")
+                || lower.contains("applog")
+                || lower.contains("slardar")
+                || lower.contains("tt-gecko")) {
+            return true;
+        }
+        String[] labels = lower.split("\\.");
+        for (int i = 0; i < Math.max(0, labels.length - 2); i++) {
+            String lbl = labels[i];
+            if (lbl.equals("mon") || lbl.startsWith("mon-")
+                    || lbl.equals("log") || lbl.startsWith("log-")
+                    || lbl.equals("rtlog") || lbl.startsWith("rtlog-")
+                    || lbl.equals("mcs") || lbl.startsWith("mcs-") || lbl.endsWith("-mcs")
+                    || lbl.equals("analytics") || lbl.startsWith("analytics-")
+                    || lbl.equals("apm") || lbl.startsWith("apm-")
+                    || lbl.equals("pitaya") || lbl.startsWith("pitaya-")
+                    || lbl.equals("metrics") || lbl.startsWith("metrics-")
+                    || lbl.equals("i")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean matchesDomain(String host, String rootDomain) {

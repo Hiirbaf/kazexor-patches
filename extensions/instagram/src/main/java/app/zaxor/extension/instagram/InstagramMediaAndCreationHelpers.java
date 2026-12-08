@@ -262,6 +262,11 @@ public final class InstagramMediaAndCreationHelpers {
         return null;
     }
 
+    /** Extracts a creator handle from a Media or User object safely without crashing on unknown types. */
+    public static String extractAuthorHandle(Object obj) {
+        return extractUsername(obj);
+    }
+
     public static String userFullName(Object user) {
         return null;
     }

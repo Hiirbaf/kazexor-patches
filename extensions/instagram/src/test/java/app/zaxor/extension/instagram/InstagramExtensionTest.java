@@ -967,11 +967,22 @@ public class InstagramExtensionTest {
         String health = InstagramWaveOSystemInnovationsHelpers.buildLocalHookHealthReport();
         assertTrue(health.contains("247"));
 
-        // 5) Wave P fresh upstream sync policy & ergonomics guards
+        // 5) Wave P fresh upstream sync policy & ergonomics guards (incl. vanish/disappearing fail-closed)
         InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SAVE_DM_CHAT_MEDIA_GUARD, true);
-        assertTrue(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(false, false));
-        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(true, false));
-        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(false, true));
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(false, false, false, 0L));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(true, false, false, 0L));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(false, true, false, 0L));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(false, false, true, 0L));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(false, false, false, 10L));
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(permanent=true)"));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(vanish_mode=true)"));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(view_once=true)"));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(ephemeral_duration=10)"));
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.REELS_DONT_SUGGEST_ACCOUNT, true);
+        InstagramWaveOSystemInnovationsHelpers.muteReelCreatorLocally("@spam_reel_bot");
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.isReelCreatorMuted("spam_reel_bot"));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.isReelCreatorMuted("friend_creator"));
 
         InstagramSettings.setFeatureEnabled(InstagramPatchFeature.REELS_NO_LONG_PRESS_MENU, true);
         assertTrue(InstagramWaveOSystemInnovationsHelpers.shouldSuppressReelLongPressMenu(500f, 1000f));

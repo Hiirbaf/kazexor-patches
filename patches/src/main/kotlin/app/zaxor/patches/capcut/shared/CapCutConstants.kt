@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/capcut/shared/CapCutConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical CapCut X0R constants & 51 Feature IDs (52 patches)
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical CapCut X0R constants & 52 Feature IDs (53 patches)
 
 package app.zaxor.patches.capcut.shared
 
@@ -39,7 +39,7 @@ internal object CapCutConstants {
     val COMPATIBILITY_CAPCUT = Compatibility(
         name = "CapCut",
         packageName = PACKAGE_NAME,
-        description = "Customize CapCut with CapCut X0R (52 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (Global languages + RTL), pure non-root signing certificate restoration (fixes Security Notice #23), clone deeplink scoping, 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, cinema aspect-ratio matte & 18% gray reference bar, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, ear-health & loudness audio monitor, sensitive clipboard guard, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+        description = "Customize CapCut with CapCut X0R (53 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (96 languages + 9 RTL), pure non-root signing certificate restoration (fixes Security Notice #23/#25), Effects & Filters WAF loading fix (#24), clone deeplink scoping, 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, cinema aspect-ratio matte & 18% gray reference bar, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, ear-health & loudness audio monitor, sensitive clipboard guard + auto-clear, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x00E5FF,
         formFactor = FormFactor.MOBILE,

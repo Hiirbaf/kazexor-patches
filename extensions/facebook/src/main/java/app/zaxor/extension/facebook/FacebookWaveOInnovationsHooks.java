@@ -197,7 +197,9 @@ public final class FacebookWaveOInnovationsHooks {
                     String copy = url.isEmpty() ? o.optString("excerpt", "") : url;
                     ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("x0r_vault_item", copy));
+                        ClipData clip = ClipData.newPlainText("x0r_vault_item", copy);
+                        markSensitiveClip(clip);
+                        cm.setPrimaryClip(clip);
                         Toast.makeText(host,
                                 FacebookI18n.t("Đã sao chép mục đã lưu!", "Copied saved vault item!"),
                                 Toast.LENGTH_SHORT).show();
@@ -206,7 +208,9 @@ public final class FacebookWaveOInnovationsHooks {
                 .setNeutralButton(FacebookI18n.t("Sao chép JSON", "Copy JSON"), (d, w) -> {
                     ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("x0r_vault_json", arr.toString()));
+                        ClipData clip = ClipData.newPlainText("x0r_vault_json", arr.toString());
+                        markSensitiveClip(clip);
+                        cm.setPrimaryClip(clip);
                         Toast.makeText(host, FacebookI18n.t("Đã xuất Két JSON!", "Exported Vault JSON!"), Toast.LENGTH_SHORT).show();
                     }
                 })
@@ -225,6 +229,8 @@ public final class FacebookWaveOInnovationsHooks {
         RESUMED_AT_MS.set(SystemClock.elapsedRealtime());
         applyFocusModeToActivity(activity);
         applyA11yErgonomics(activity);
+        applyRecentsAppIconIfEnabled(activity);
+        applyWavePActivityUiFilters(activity);
         checkDoomscrollBudget(activity);
     }
 
@@ -852,13 +858,128 @@ public final class FacebookWaveOInnovationsHooks {
         return f != null && FacebookSettings.isFeatureActive(f);
     }
 
-    // ==================== Wave P Fresh Upstream Sync Helpers ====================
+    // ==================== Wave P Fresh Upstream Sync Helpers & Runtime Wiring ====================
+
+    private static void markSensitiveClip(ClipData clip) {
+        if (clip == null) return;
+        try {
+            android.content.ClipDescription desc = clip.getDescription();
+            if (desc == null) return;
+            android.os.PersistableBundle extras = desc.getExtras();
+            if (extras == null) extras = new android.os.PersistableBundle();
+            String key = Build.VERSION.SDK_INT >= 33 ? Api33Clip.extraIsSensitive() : "android.content.extra.IS_SENSITIVE";
+            extras.putBoolean(key, true);
+            desc.setExtras(extras);
+        } catch (Throwable ignored) {}
+    }
+
+    private static final class Api33Clip {
+        static String extraIsSensitive() {
+            return android.content.ClipDescription.EXTRA_IS_SENSITIVE;
+        }
+    }
+
+    private static final class Api28TaskDesc {
+        static void apply(Activity activity, String label, int iconRes) {
+            activity.setTaskDescription(new android.app.ActivityManager.TaskDescription(label, iconRes));
+        }
+    }
+
+    /** Applies the app's launcher icon on Android Recents cards when fb_app_icon_in_recents is active. */
+    public static void applyRecentsAppIconIfEnabled(Activity activity) {
+        if (activity == null || !isWaveOActive("fb_app_icon_in_recents")) return;
+        try {
+            android.content.pm.ApplicationInfo ai = activity.getApplicationInfo();
+            if (ai == null) return;
+            CharSequence lblCs = activity.getPackageManager().getApplicationLabel(ai);
+            String label = lblCs != null && lblCs.length() > 0 ? lblCs.toString() : "Facebook X0R";
+            if (Build.VERSION.SDK_INT >= 28 && ai.icon != 0) {
+                Api28TaskDesc.apply(activity, label, ai.icon);
+                FacebookLogger.recordHit("fb_app_icon_in_recents");
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    /** Applies live View-Only Comments & Stars Support Pill filtering on resumed Activities. */
+    public static void applyWavePActivityUiFilters(final Activity activity) {
+        if (activity == null || activity.getWindow() == null) return;
+        final boolean viewOnlyComments = isWaveOActive("fb_view_only_comments");
+        final boolean hideStars = isWaveOActive("fb_hide_stars_support_pill");
+        if (!viewOnlyComments && !hideStars) return;
+        try {
+            final View decor = activity.getWindow().getDecorView();
+            if (!(decor instanceof ViewGroup)) return;
+            decor.post(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                try {
+                    walkWavePUiFilters(activity, (ViewGroup) decor, viewOnlyComments, hideStars, 0);
+                } catch (Throwable ignored) {}
+            });
+        } catch (Throwable ignored) {}
+    }
+
+    private static void walkWavePUiFilters(
+            Context ctx, ViewGroup root, boolean viewOnlyComments, boolean hideStars, int depth) {
+        if (root == null || depth > 9) return;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View child = root.getChildAt(i);
+            if (child == null || child.getVisibility() == View.GONE) continue;
+            if (hideStars) {
+                CharSequence txt = (child instanceof android.widget.TextView) ? ((android.widget.TextView) child).getText() : null;
+                CharSequence desc = child.getContentDescription();
+                if ((txt != null && isStarsSupportPillLabel(txt.toString()))
+                        || (desc != null && isStarsSupportPillLabel(desc.toString()))) {
+                    child.setVisibility(View.GONE);
+                    FacebookLogger.recordHit("fb_hide_stars_support_pill");
+                    continue;
+                }
+            }
+            if (viewOnlyComments && child.getId() != View.NO_ID && child.getId() > 0) {
+                try {
+                    String name = ctx.getResources().getResourceEntryName(child.getId());
+                    if (name != null) {
+                        String low = name.toLowerCase(Locale.ROOT);
+                        if (low.contains("comment_composer") || low.contains("comment_like")
+                                || low.contains("comment_reply") || low.contains("ufi_reply_button")) {
+                            child.setVisibility(View.GONE);
+                            FacebookLogger.recordHit("fb_view_only_comments");
+                            continue;
+                        }
+                    }
+                } catch (Throwable ignored) {}
+            }
+            if (child instanceof ViewGroup) {
+                walkWavePUiFilters(ctx, (ViewGroup) child, viewOnlyComments, hideStars, depth + 1);
+            }
+        }
+    }
+
+    /** Launches Facebook's Likes & Reactions Activity Log shortcut when fb_likes_reactions_shortcut is active. */
+    public static boolean openLikesReactionsActivityLog(Activity host) {
+        if (host == null || !isWaveOActive("fb_likes_reactions_shortcut")) return false;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://m.facebook.com/allactivity?category_key=LIKEDPOSTS"));
+            intent.setPackage(host.getPackageName());
+            if (intent.resolveActivity(host.getPackageManager()) == null) {
+                intent.setPackage(null);
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            host.startActivity(intent);
+            FacebookLogger.recordHit("fb_likes_reactions_shortcut");
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
 
     /** Returns true when a Reel should be filtered out for having fewer than minLikes (clamped 1..999_999). */
     public static boolean shouldHideLowLikeReel(int likeCount, int minLikesThreshold) {
         if (!isWaveOActive("fb_hide_low_like_reels")) return false;
         int min = Math.max(1, Math.min(999_999, minLikesThreshold <= 0 ? 100 : minLikesThreshold));
-        return likeCount >= 0 && likeCount < min;
+        boolean hide = likeCount >= 0 && likeCount < min;
+        if (hide) FacebookLogger.recordHit("fb_hide_low_like_reels");
+        return hide;
     }
 
     /** Returns true when a Stars / tipping pill label should be hidden on Reels/Watch. */
@@ -871,15 +992,51 @@ public final class FacebookWaveOInnovationsHooks {
                 || lower.contains("gửi sao");
     }
 
-    /** Strips hardcoded com.instagram.android package pinning on instagram.com links when clone routing is enabled. */
+    /**
+     * Strictly validates instagram.com URLs using java.net.URI (scheme http/https, zero userinfo, exact host)
+     * before clearing hardcoded com.instagram.android pinning so clones (com.instagram.x0r) can handle links.
+     */
     public static boolean shouldClearHardcodedInstagramTarget(String url, String targetPackage) {
         if (url == null || !isWaveOActive("fb_route_ig_links_to_clone")) return false;
-        String lower = url.toLowerCase(Locale.ROOT);
-        boolean isIgUrl = lower.startsWith("https://instagram.com")
-                || lower.startsWith("https://www.instagram.com")
-                || lower.startsWith("http://instagram.com")
-                || lower.startsWith("http://www.instagram.com");
-        return isIgUrl && "com.instagram.android".equals(targetPackage);
+        if (!"com.instagram.android".equals(targetPackage)) return false;
+        try {
+            java.net.URI parsed = java.net.URI.create(url.trim());
+            String scheme = parsed.getScheme();
+            if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) return false;
+            if (parsed.getRawUserInfo() != null && !parsed.getRawUserInfo().isEmpty()) return false;
+            String host = parsed.getHost();
+            if (host == null) return false;
+            String lowHost = host.toLowerCase(Locale.ROOT);
+            return "instagram.com".equals(lowHost)
+                    || "www.instagram.com".equals(lowHost)
+                    || "m.instagram.com".equals(lowHost);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** Routes instagram.com URLs cleanly to installed Instagram clone (com.instagram.x0r) or user handler. */
+    public static boolean maybeRouteInstagramLinkToClone(Activity activity, String cleanedUrl) {
+        if (activity == null || cleanedUrl == null || !shouldClearHardcodedInstagramTarget(cleanedUrl, "com.instagram.android")) {
+            return false;
+        }
+        try {
+            Intent ig = new Intent(Intent.ACTION_VIEW, Uri.parse(cleanedUrl));
+            ig.addCategory(Intent.CATEGORY_BROWSABLE);
+            ig.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            android.content.pm.PackageManager pm = activity.getPackageManager();
+            ig.setPackage("com.instagram.x0r");
+            if (pm == null || ig.resolveActivity(pm) == null) {
+                ig.setPackage(null);
+                if (pm == null || ig.resolveActivity(pm) == null) return false;
+            }
+            activity.startActivity(ig);
+            activity.finish();
+            FacebookLogger.recordHit("fb_route_ig_links_to_clone");
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /** Returns true for features that can influence server-visible requests vs strictly local UI patches. */
@@ -893,5 +1050,33 @@ public final class FacebookWaveOInnovationsHooks {
                 || featureId.equals("block_ad_telemetry")
                 || featureId.equals("hold_analytics_sensor_uploads")
                 || featureId.equals("block_ad_prefetch");
+    }
+
+    /** Builds a human-readable transparency audit summary separating Meta-visible vs Local-only toggles. */
+    public static String buildMetaVisibilityAuditSummary() {
+        StringBuilder serverSb = new StringBuilder();
+        int serverCount = 0;
+        int localCount = 0;
+        for (FacebookPatchFeature f : FacebookPatchFeature.values()) {
+            if (!FacebookSettings.isFeatureActive(f)) continue;
+            if (isServerVisibleMetaFeature(f.id)) {
+                serverCount++;
+                serverSb.append("• ").append(FacebookI18n.t(f.title(true), f.title(false))).append('\n');
+            } else {
+                localCount++;
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        out.append(FacebookI18n.t(
+                "Đang bật: " + serverCount + " công tắc ảnh hưởng mạng (Meta thấy được) · " + localCount + " công tắc cục bộ 100%.\n\n",
+                "Active: " + serverCount + " server-visible network switches · " + localCount + " 100% local UI switches.\n\n"));
+        if (serverCount > 0) {
+            out.append(FacebookI18n.t("Công tắc ảnh hưởng yêu cầu mạng:\n", "Switches affecting server-visible requests:\n"));
+            out.append(serverSb);
+        } else {
+            out.append(FacebookI18n.t("Không có công tắc mạng nào đang bật — mọi thay đổi đều hoàn toàn cục bộ.", "Zero server-visible switches active — all active features are strictly local."));
+        }
+        FacebookLogger.recordHit("fb_meta_visibility_audit_list");
+        return out.toString();
     }
 }

@@ -1,5 +1,5 @@
 // extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutPatchFeature.java
-// Java / Android API 26+ / 51 CapCut X0R Toggleable Features (1-to-1 sync with CapCutFeatureId.ALL)
+// Java / Android API 26+ / 52 CapCut X0R Toggleable Features (1-to-1 sync with CapCutFeatureId.ALL; 53 total patches incl. Settings Menu)
 
 package app.zaxor.extension.capcut;
 
@@ -8,7 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public enum CapCutPatchFeature {
-    // --- Timeline & Editing Ergonomics (12) ---
+    // --- Timeline & Editing Ergonomics (14) ---
     KEEP_SCREEN_ON_EDITOR(
             "keep_screen_on_editor", Section.EDITOR, true, false,
             "Keep screen on in editor", "Giữ màn hình luôn sáng khi dựng phim",
@@ -206,7 +206,7 @@ public enum CapCutPatchFeature {
             "Tự động tạm dừng âm thanh xem trước khi chuyển sang ứng dụng khác."
     ),
 
-    // --- Privacy, Network & Anti-Clutter (9) ---
+    // --- Privacy, Network & Anti-Clutter (11) ---
     BLOCK_TELEMETRY_TRACKERS(
             "block_telemetry_trackers", Section.PRIVACY, true, false,
             "Block telemetry & trackers", "Chặn theo dõi & telemetry nâng cao",

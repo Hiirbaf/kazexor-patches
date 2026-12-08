@@ -19,7 +19,6 @@ import android.os.Bundle;
 import android.os.Process;
 
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
@@ -70,8 +69,6 @@ public final class CapCutSignature {
 
     private static volatile String ownPackageName = null;
     private static volatile Signature cachedOfficialSignature;
-    private static final Set<SigningInfo> OWN_SIGNING_INFOS =
-            Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     private CapCutSignature() { }
 
@@ -87,10 +84,18 @@ public final class CapCutSignature {
         ownPackageName = pkg;
     }
 
+    private static byte[] decodeBase64Compat(String b64) {
+        try {
+            byte[] out = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            if (out != null && out.length > 0) return out;
+        } catch (Throwable ignored) { }
+        return java.util.Base64.getDecoder().decode(b64);
+    }
+
     public static Signature getOfficialSignature() {
         Signature sig = cachedOfficialSignature;
         if (sig == null) {
-            byte[] der = Base64.getDecoder().decode(OFFICIAL_CERT_BASE64);
+            byte[] der = decodeBase64Compat(OFFICIAL_CERT_BASE64);
             sig = new Signature(der);
             cachedOfficialSignature = sig;
         }
@@ -108,8 +113,11 @@ public final class CapCutSignature {
         return pkg != null && !pkg.isEmpty() && pkg.equals(info.packageName);
     }
 
+    /**
+     * Early ContentProvider / initializer signature checks run before Application.onCreate() initializes
+     * SharedPreferences, so pre-bootstrap queries default to restoring own signature when patched.
+     */
     public static boolean shouldRestoreSignature() {
-        // Early ContentProvider / initializer calls may execute before Application.onCreate initializes prefs.
         if (CapCutSettings.getAppContext() == null) {
             return true;
         }
@@ -117,9 +125,6 @@ public final class CapCutSignature {
     }
 
     public static boolean shouldScopeCloneDeeplinks() {
-        if (CapCutSettings.getAppContext() == null) {
-            return true;
-        }
         return CapCutSettings.isFeatureActive(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS);
     }
 
@@ -161,10 +166,7 @@ public final class CapCutSignature {
         try {
             if (isOwnPackageInfo(info)) {
                 if (Build.VERSION.SDK_INT >= 28) {
-                    SigningInfo si = Api28Signing.getSigningInfo(info);
-                    if (si != null) {
-                        OWN_SIGNING_INFOS.add(si);
-                    }
+                    Api28Signing.trackOwnSigningInfo(info);
                 }
                 if (shouldRestoreSignature() && info.signatures != null && info.signatures.length > 0) {
                     info.signatures = new Signature[] { getOfficialSignature() };
@@ -190,7 +192,7 @@ public final class CapCutSignature {
     public static Signature[] restoreOwnSigningInfoSigners(SigningInfo signingInfo, Signature[] original) {
         if (original == null || original.length == 0) return original;
         try {
-            if (Build.VERSION.SDK_INT >= 28 && OWN_SIGNING_INFOS.contains(signingInfo) && shouldRestoreSignature()) {
+            if (Build.VERSION.SDK_INT >= 28 && Api28Signing.isTrackedOwn(signingInfo) && shouldRestoreSignature()) {
                 CapCutLogger.recordHit(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE.id);
                 return new Signature[] { getOfficialSignature() };
             }
@@ -261,7 +263,12 @@ public final class CapCutSignature {
                         String pkg = ctx.getPackageName();
                         if (pkg != null && !pkg.isEmpty()) {
                             intent.setPackage(pkg);
-                            CapCutLogger.recordHit(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS.id);
+                            PackageManager pm = ctx.getPackageManager();
+                            if (pm != null && intent.resolveActivity(pm) == null) {
+                                intent.setPackage(null);
+                            } else {
+                                CapCutLogger.recordHit(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS.id);
+                            }
                         }
                     }
                 }
@@ -277,6 +284,15 @@ public final class CapCutSignature {
         CapCutLogger.recordHit(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE.id);
         try {
             intent.setData(null);
+            Bundle extras = intent.getExtras();
+            if (extras != null) {
+                for (String key : new HashSet<>(extras.keySet())) {
+                    Object val = extras.get(key);
+                    if (val instanceof CharSequence && isUnsafePkgUriString(val.toString())) {
+                        intent.removeExtra(key);
+                    }
+                }
+            }
             if (!CapCutWindowController.isMainActivity(activity) && !activity.isFinishing()) {
                 activity.finish();
             }
@@ -312,8 +328,18 @@ public final class CapCutSignature {
     // --- Outlined API 28 / API 33 helpers for clean ART verification on API 26-36 ---
 
     private static final class Api28Signing {
-        static SigningInfo getSigningInfo(PackageInfo info) {
-            return info.signingInfo;
+        private static final Set<SigningInfo> OWN_SIGNING_INFOS =
+                Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+
+        static void trackOwnSigningInfo(PackageInfo info) {
+            SigningInfo si = info.signingInfo;
+            if (si != null) {
+                OWN_SIGNING_INFOS.add(si);
+            }
+        }
+
+        static boolean isTrackedOwn(SigningInfo si) {
+            return si != null && OWN_SIGNING_INFOS.contains(si);
         }
 
         static Signature[] getApkContentsSigners(SigningInfo si) {

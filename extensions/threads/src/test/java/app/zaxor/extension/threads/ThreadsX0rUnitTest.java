@@ -494,6 +494,17 @@ public class ThreadsX0rUnitTest {
         try {
             assertEquals(1.75f, VideoPlayback.resolveSpeed(1.0f), 0.001f);
             assertEquals(1.75f, VideoPlayback.targetSpeed(), 0.001f);
+
+            // Nested & null-safe playInternal enter/exit stack (Threads 458+ register-reuse fix)
+            Object outerPlayer = new Object();
+            Object innerPlayer = new Object();
+            VideoPlayback.onPlayInternalEnter(null);
+            VideoPlayback.onPlayInternalExit();
+            VideoPlayback.onPlayInternalEnter(outerPlayer);
+            VideoPlayback.onPlayInternalEnter(innerPlayer);
+            VideoPlayback.onPlayInternalExit(); // pops inner without clobbering outer
+            VideoPlayback.onPlayInternalExit(); // pops outer and cleans ThreadLocal
+            VideoPlayback.onPlayInternalExit(); // extra exit on empty stack must be safe no-op
         } finally {
             Settings.VIDEO_PLAYBACK_SPEED.save(false);
             VideoPlayback.SPEED_PRESET.save("1.5");

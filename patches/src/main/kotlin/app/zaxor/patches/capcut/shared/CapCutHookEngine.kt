@@ -18,6 +18,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.capcut.shared.CapCutConstants.EXTENSION_PREFIX
 import app.zaxor.patches.capcut.shared.CapCutConstants.HOOKS_CLASS
+import app.zaxor.patches.capcut.shared.CapCutConstants.PRIVACY_BRIDGE_CLASS
 import app.zaxor.patches.capcut.shared.CapCutConstants.RUNTIME_CLASS
 import app.zaxor.patches.capcut.shared.CapCutConstants.SETTINGS_CLASS
 import app.zaxor.patches.capcut.shared.CapCutConstants.SIGNATURE_CLASS
@@ -43,6 +44,7 @@ private class CapCutRunState {
     var applicationOnCreateClass: String? = null
     var lifecycleHooked = false
     var startActivityWrapped = false
+    var clipboardWrapped = false
     var originalVersionCode = 0
     val appliedFeatures = mutableSetOf<String>()
     val appliedDefaults = mutableSetOf<String>()
@@ -363,6 +365,61 @@ internal fun ensureCapCutStartActivityWrapped(): Int {
     }
     if (replaced > 0) {
         state.startActivityWrapped = true
+    }
+    return replaced
+}
+
+/**
+ * Wraps ClipboardManager.setPrimaryClip(ClipData)V call sites once per patch run so both
+ * Sanitize Shared Links and Sensitive Clipboard Flag + Auto-Clear work independently.
+ */
+internal fun ensureCapCutClipboardWrapped(): Int {
+    val state = currentCapCutState()
+    if (state.clipboardWrapped) return 1
+
+    val targets = mutableListOf<String>()
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Lapp/zaxor/aurora/")) return@classDefForEach
+        val hit = cls.methods.any { m ->
+            m.isPatchableBytecode() && m.implementation?.instructions?.any { insn ->
+                if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@any false
+                val r = insn.capcutMethodRef() ?: return@any false
+                r.definingClass == "Landroid/content/ClipboardManager;" &&
+                    r.name == "setPrimaryClip" &&
+                    r.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/ClipData;") &&
+                    r.returnType == "V"
+            } == true
+        }
+        if (hit) targets += cls.type
+    }
+
+    var replaced = 0
+    for (clsType in targets) {
+        val mut = mutableClassDefBy(clsType)
+        for (m in mut.methods) {
+            if (!m.isPatchableBytecode()) continue
+            val insns = m.implementation?.instructions?.toList() ?: continue
+            for (i in insns.indices.reversed()) {
+                val insn = insns[i]
+                if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
+                val r = insn.capcutMethodRef() ?: continue
+                if (r.definingClass != "Landroid/content/ClipboardManager;" ||
+                    r.name != "setPrimaryClip" ||
+                    r.returnType != "V" ||
+                    r.parameterTypes.map(CharSequence::toString) != listOf("Landroid/content/ClipData;")
+                ) continue
+                val args = capcutInvokeArgs(insn) ?: continue
+                val inv = if (insn is RegisterRangeInstruction) "invoke-static/range" else "invoke-static"
+                m.replaceInstruction(
+                    i,
+                    "$inv $args, $PRIVACY_BRIDGE_CLASS->setPrimaryClip(Landroid/content/ClipboardManager;Landroid/content/ClipData;)V",
+                )
+                replaced++
+            }
+        }
+    }
+    if (replaced > 0) {
+        state.clipboardWrapped = true
     }
     return replaced
 }

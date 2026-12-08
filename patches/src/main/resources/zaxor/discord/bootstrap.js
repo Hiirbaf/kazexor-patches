@@ -1026,6 +1026,11 @@
     liveDraftLength: 0,
     liveDraftLimit: 2000,
     composerExpanded: false,
+    typingAvatarsMax: 3,
+    channelMuteUntil: Object.create(null),
+    pendingClipTokenConfirm: { text: null, atMonoMs: -1 },
+    voiceLastPingMs: -1,
+    voicePacketLossPct: 0,
     pendingSendGuardConfirm: { channelId: null, content: null, mask: 0, atMonoMs: -1 },
     pendingWallConfirm: { channelId: null, content: null, atMonoMs: -1 },
     pendingPiiConfirm: { channelId: null, content: null, atMonoMs: -1 },
@@ -1073,6 +1078,133 @@
 
   function escapeRegexLiteral(s) {
     return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  // Wave P Production Helpers (strictly outside stripped test-hook block)
+  function normalizeTypingAvatarsCap(raw) {
+    if (raw === true) return 3;
+    if (raw === false || raw === 0) return 0;
+    var n = parseInt(raw, 10);
+    return (!isFinite(n) || n <= 0) ? 0 : Math.min(6, n);
+  }
+
+  function clampExpandedBarHeight(viewportH) {
+    var h = typeof viewportH === "number" && isFinite(viewportH) && viewportH > 120 ? viewportH : 480;
+    return Math.max(120, Math.min(Math.floor(h * 0.55), 420));
+  }
+
+  function hasDiscordTokenLeak(text) {
+    if (typeof text !== "string" || text.length < 24) return false;
+    return /https?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d{15,22}\/[A-Za-z0-9_-]{20,}/i.test(text)
+      || /mfa\.[A-Za-z0-9_-]{20,}/.test(text)
+      || /[A-Za-z0-9_-]{24,28}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{25,45}/.test(text);
+  }
+
+  function markdownTableToCsv(markdown) {
+    if (typeof markdown !== "string" || markdown.indexOf("|") < 0) return "";
+    var lines = markdown.split(/\r?\n/);
+    var out = [];
+    for (var li = 0; li < lines.length; li++) {
+      var line = lines[li].trim();
+      if (line.indexOf("|") < 0) continue;
+      if (line.charAt(0) === "|") line = line.slice(1);
+      if (line.charAt(line.length - 1) === "|") line = line.slice(0, -1);
+      var cells = line.split("|");
+      var isSep = true;
+      for (var ci = 0; ci < cells.length; ci++) {
+        var ct = cells[ci].trim();
+        if (!ct || !/^:?-{2,}:?$/.test(ct)) { isSep = false; break; }
+      }
+      if (isSep) continue;
+      var row = [];
+      for (var ri = 0; ri < cells.length; ri++) {
+        var val = cells[ri].trim();
+        if (val.indexOf(",") >= 0 || val.indexOf("\"") >= 0) {
+          row.push("\"" + val.replace(/"/g, "\"\"") + "\"");
+        } else {
+          row.push(val);
+        }
+      }
+      out.push(row.join(","));
+    }
+    return out.length >= 2 ? out.join("\n") : "";
+  }
+
+  function muteChannelTemporarily(channelId, presetOrMs, nowMs) {
+    if (!channelId) return 0;
+    var base = typeof nowMs === "number" ? nowMs : Date.now();
+    var durMs = 0;
+    if (typeof presetOrMs === "number" && isFinite(presetOrMs) && presetOrMs > 0) {
+      durMs = Math.min(presetOrMs, 7 * 86400000);
+    } else if (presetOrMs === "15m") {
+      durMs = 15 * 60000;
+    } else if (presetOrMs === "1h") {
+      durMs = 60 * 60000;
+    } else if (presetOrMs === "8h") {
+      durMs = 8 * 3600000;
+    } else if (presetOrMs === "tomorrow") {
+      var dt = new Date(base);
+      var tomorrow = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 1, 8, 0, 0, 0).getTime();
+      durMs = Math.max(60000, tomorrow - base);
+    } else {
+      delete waveO.channelMuteUntil[String(channelId)];
+      return 0;
+    }
+    var until = base + durMs;
+    waveO.channelMuteUntil[String(channelId)] = until;
+    return until;
+  }
+
+  function isChannelLocallyMutedNow(channelId, nowMs) {
+    if (!channelId) return false;
+    var key = String(channelId);
+    var until = waveO.channelMuteUntil[key];
+    if (!until) return false;
+    var cur = typeof nowMs === "number" ? nowMs : Date.now();
+    if (cur >= until) {
+      delete waveO.channelMuteUntil[key];
+      return false;
+    }
+    return true;
+  }
+
+  function formatVoiceHealthBadge(pingMs, lossPct) {
+    if (typeof pingMs !== "number" || !isFinite(pingMs) || pingMs < 0) return "";
+    var p = Math.round(pingMs);
+    var l = (typeof lossPct === "number" && isFinite(lossPct) && lossPct > 0) ? Math.round(lossPct) : 0;
+    return " [" + p + "ms" + (l > 0 ? (" " + l + "%") : "") + "]";
+  }
+
+  function safeReadDraftFile(fileMod, path, encoding) {
+    if (!fileMod || typeof fileMod.readFile !== "function") return Promise.resolve(null);
+    var runRead = function () {
+      try {
+        var r = fileMod.readFile(path, encoding);
+        if (r && typeof r.then === "function") {
+          return r.catch(function (err) {
+            if (err && (err.name === "AbortError" || String(err).indexOf("Abort") >= 0 || String(err).indexOf("ENOENT") >= 0)) {
+              return null;
+            }
+            return null;
+          });
+        }
+        return Promise.resolve(r);
+      } catch (_) {
+        return Promise.resolve(null);
+      }
+    };
+    if (typeof fileMod.fileExists === "function") {
+      try {
+        var ex = fileMod.fileExists(path);
+        if (ex && typeof ex.then === "function") {
+          return ex.then(function (ok) { return ok ? runRead() : null; }, function () { return null; });
+        }
+        return ex ? runRead() : Promise.resolve(null);
+      } catch (_) {
+        return Promise.resolve(null);
+      }
+    }
+    return runRead();
   }
 
   function formatByteSize(bytes) {
@@ -1992,6 +2124,18 @@
               } else if (t === "CHANNEL_SELECT" && action.channelId) {
                 recordRecentChannel(action.channelId);
                 waveO.liveDraftLength = 0;
+                if (isOn("scrollable_expanded_bar") && waveO.composerExpanded) {
+                  waveO.composerExpanded = false;
+                  recordHit("scrollable_expanded_bar");
+                }
+              } else if (t === "RTC_CONNECTION_PING") {
+                if (typeof action.lastPing === "number" && isFinite(action.lastPing)) {
+                  waveO.voiceLastPingMs = action.lastPing;
+                }
+                if (typeof action.packetLoss === "number" && isFinite(action.packetLoss)) {
+                  waveO.voicePacketLossPct = action.packetLoss;
+                }
+                if (isOn("voice_bitrate_health_hud")) recordHit("voice_bitrate_health_hud");
               } else if (t === "PRESENCE_UPDATE" && action.user && action.user.id) {
                 var pUid = String(action.user.id);
                 if (isOn("local_activity_trackers")) {
@@ -2016,6 +2160,8 @@
                   }
                   if (isOn("live_voice_call_timer")) recordHit("live_voice_call_timer");
                 } else if (action.state === "DISCONNECTED") {
+                  waveO.voiceLastPingMs = -1;
+                  waveO.voicePacketLossPct = 0;
                   bridgeCall("voice_state", "0", "");
                   if (isOn("call_haptic_vibration")) {
                     recordHit("call_haptic_vibration");
@@ -2484,6 +2630,11 @@
           try {
             if (message && typeof message.content === "string") {
               var nextContent = applyOutgoingTransforms(message.content, true);
+              if (isOn("clipboard_token_leak_shield") && hasDiscordTokenLeak(nextContent)) {
+                recordHit("clipboard_token_leak_shield");
+                bridgeCall("toast", "Discord token/webhook blocked in edit", "");
+                return Promise.resolve();
+              }
               if (isOn("send_safety_guard")) {
                 var editRisk = hasSecretRisk(nextContent);
                 if (editRisk) {
@@ -2513,6 +2664,11 @@
               var nowMono = monoNowMs();
               var rawContent = message.content;
               var content = applyOutgoingTransforms(rawContent, false);
+              if (isOn("clipboard_token_leak_shield") && hasDiscordTokenLeak(content)) {
+                recordHit("clipboard_token_leak_shield");
+                bridgeCall("toast", "Discord token/webhook blocked before send", "");
+                return Promise.resolve();
+              }
               if (isOn("send_safety_guard")) {
                 var risk = hasSecretRisk(content);
                 if (risk) {
@@ -2809,6 +2965,18 @@
       }
       safeWrap(exp, "setString", function (origSetStr) {
         return function (val) {
+          if (isOn("clipboard_token_leak_shield") && typeof val === "string" && hasDiscordTokenLeak(val)) {
+            var nowClip = monoNowMs();
+            var pc = waveO.pendingClipTokenConfirm;
+            if (pc.text === val && pc.atMonoMs >= 0 && (nowClip - pc.atMonoMs <= 4000)) {
+              waveO.pendingClipTokenConfirm = { text: null, atMonoMs: -1 };
+            } else {
+              waveO.pendingClipTokenConfirm = { text: val, atMonoMs: nowClip };
+              recordHit("clipboard_token_leak_shield");
+              bridgeCall("toast", "Discord token/webhook copy blocked: tap again within 4s to confirm", "");
+              return;
+            }
+          }
           if (isOn("clean_copied_links") && typeof val === "string" && val.indexOf("http") >= 0) {
             var cleaned = cleanTextUrls(val);
             if (cleaned !== val) {
@@ -2938,6 +3106,17 @@
     if (typeof exp.copyMessageText === "function") {
       safeWrap(exp, "copyMessageText", function (origCopy) {
         return function (msg) {
+          if (isOn("markdown_table_copy_export") && msg && typeof msg === "object" && msg.exportTableAsCsv === true && typeof msg.content === "string") {
+            var csvOut = markdownTableToCsv(msg.content);
+            if (csvOut) {
+              recordHit("markdown_table_copy_export");
+              if (typeof clipboardSetStringFn === "function") {
+                try { clipboardSetStringFn(csvOut); } catch (_) {}
+                return csvOut;
+              }
+              return origCopy.call(this, setPropSafe(msg, "content", csvOut));
+            }
+          }
           if (isOn("copy_with_metadata") && msg && typeof msg === "object") {
             var formatted = formatMessageWithMeta(msg);
             if (formatted !== null) {
@@ -3057,6 +3236,17 @@
     }
     if (typeof exp.saveDraft === "function" && typeof exp.clearDraft === "function" && !waveO.actions.DraftActionCreators) {
       waveO.actions.DraftActionCreators = exp;
+    }
+    if (typeof exp.readFile === "function" && typeof exp.fileExists === "function") {
+      safeWrap(exp, "readFile", function (origRf) {
+        return function (filePath, encoding) {
+          if (isOn("persistent_drafts_safe_io")) {
+            recordHit("persistent_drafts_safe_io");
+            return safeReadDraftFile({ fileExists: exp.fileExists.bind(exp), readFile: origRf.bind(this) }, filePath, encoding);
+          }
+          return origRf.apply(this, arguments);
+        };
+      });
     }
     if (typeof exp.updateVoiceChannelStatus === "function" && !waveO.actions.VoiceStatusActions) {
       waveO.actions.VoiceStatusActions = exp;
@@ -3276,6 +3466,10 @@
     if (typeof exp.shouldNotify === "function") {
       safeWrap(exp, "shouldNotify", function (origSn) {
         return function (msg, chId, isDnd) {
+          if (isOn("channel_mute_timer_presets") && isChannelLocallyMutedNow(chId || (msg && msg.channel_id))) {
+            recordHit("channel_mute_timer_presets");
+            return false;
+          }
           if (isVoiceMutedQuietNow()) {
             recordHit(voiceState.channelId ? "quiet_call_notifications" : "scheduled_quiet_hours");
             return false;
@@ -3561,6 +3755,18 @@
       safeWrap(exp, "useTypingText", function (origUt) {
         return function (users) {
           var origText = origUt.apply(this, arguments);
+          if (isOn("typing_avatars_cldr_cap") && Array.isArray(users) && users.length > 0) {
+            recordHit("typing_avatars_cldr_cap");
+            var cap = normalizeTypingAvatarsCap(waveO.typingAvatarsMax);
+            var limit = cap === 0 ? users.length : Math.min(users.length, cap);
+            var tNames = [];
+            for (var tci = 0; tci < limit; tci++) {
+              tNames.push(typeof users[tci] === "string" ? users[tci] : (users[tci].globalName || users[tci].username || "User"));
+            }
+            var extra = users.length - limit;
+            if (extra > 0) return tNames.join(", ") + " +" + extra + " more are typing...";
+            return tNames.length === 1 ? (tNames[0] + " is typing...") : (tNames.join(", ") + " are typing...");
+          }
           if (isOn("full_typing_usernames") && Array.isArray(users) && users.length >= 4) {
             recordHit("full_typing_usernames");
             var names = [];
@@ -3833,13 +4039,38 @@
 
     if (typeof exp.getChatInputMaxHeight === "function") {
       safeWrap(exp, "getChatInputMaxHeight", function (origMh) {
-        return function () {
+        return function (viewportH) {
           var h = origMh.apply(this, arguments);
+          if (isOn("scrollable_expanded_bar")) {
+            var clamped = clampExpandedBarHeight(typeof viewportH === "number" ? viewportH : (typeof h === "number" ? h * 2 : 480));
+            recordHit("scrollable_expanded_bar");
+            if (isOn("expand_message_bar")) {
+              recordHit("expand_message_bar");
+              return Math.min(clamped, Math.max(typeof h === "number" ? h : 120, waveO.composerExpanded ? clamped : 220));
+            }
+            return clamped;
+          }
           if (isOn("expand_message_bar") && typeof h === "number") {
             recordHit("expand_message_bar");
             return Math.max(h, waveO.composerExpanded ? 360 : 220);
           }
           return h;
+        };
+      });
+    }
+    if (typeof exp.getChatInputProps === "function") {
+      safeWrap(exp, "getChatInputProps", function (origCip) {
+        return function (viewportH) {
+          var props = origCip.apply(this, arguments);
+          if (isOn("scrollable_expanded_bar") && props && typeof props === "object") {
+            recordHit("scrollable_expanded_bar");
+            return Object.assign({}, props, {
+              scrollEnabled: true,
+              nestedScrollEnabled: true,
+              maxHeight: clampExpandedBarHeight(viewportH)
+            });
+          }
+          return props;
         };
       });
     }
@@ -3871,6 +4102,13 @@
               var elapsed = Math.floor((monoNowMs() - voiceState.joinedMonoMs) / 1000);
               suffix += " [" + formatElapsedDuration(elapsed) + "]";
               recordHit("live_voice_call_timer");
+            }
+            if (isOn("voice_bitrate_health_hud") && voiceState.channelId && waveO.voiceLastPingMs >= 0) {
+              var hb = formatVoiceHealthBadge(waveO.voiceLastPingMs, waveO.voicePacketLossPct);
+              if (hb) {
+                suffix += hb;
+                recordHit("voice_bitrate_health_hud");
+              }
             }
             if (isOn("header_server_clock")) {
               var nowC = new Date();
@@ -3964,6 +4202,14 @@
                 nextMsg.voiceDownloadable = true;
                 mutated = true;
                 recordHit("download_voice_messages");
+              }
+              if (isOn("markdown_table_copy_export") && typeof nextMsg.content === "string" && nextMsg.content.indexOf("|") >= 0) {
+                var tableCsv = markdownTableToCsv(nextMsg.content);
+                if (tableCsv) {
+                  nextMsg.markdownTableCsv = tableCsv;
+                  mutated = true;
+                  recordHit("markdown_table_copy_export");
+                }
               }
               if (mutated) {
                 return setPropSafe(row, "message", nextMsg);
@@ -4109,22 +4355,14 @@
         isGuildAllowedInFocus: isGuildAllowedInFocus,
         isVoiceMutedQuietNow: isVoiceMutedQuietNow,
         processUnknownMentionsInContent: processUnknownMentionsInContent,
-        normalizeTypingAvatarsCap: function (raw) {
-          if (raw === true) return 3;
-          if (raw === false || raw === 0) return 0;
-          var n = parseInt(raw, 10);
-          return (!isFinite(n) || n <= 0) ? 0 : Math.min(6, n);
-        },
-        clampExpandedBarHeight: function (viewportH) {
-          var h = typeof viewportH === "number" && isFinite(viewportH) && viewportH > 120 ? viewportH : 480;
-          return Math.max(120, Math.min(Math.floor(h * 0.55), 420));
-        },
-        hasDiscordTokenLeak: function (text) {
-          if (typeof text !== "string" || text.length < 24) return false;
-          return /https?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d{15,22}\/[A-Za-z0-9_-]{20,}/i.test(text)
-            || /mfa\.[A-Za-z0-9_-]{20,}/.test(text)
-            || /[A-Za-z0-9_-]{24,28}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{25,45}/.test(text);
-        }
+        normalizeTypingAvatarsCap: normalizeTypingAvatarsCap,
+        clampExpandedBarHeight: clampExpandedBarHeight,
+        hasDiscordTokenLeak: hasDiscordTokenLeak,
+        markdownTableToCsv: markdownTableToCsv,
+        muteChannelTemporarily: muteChannelTemporarily,
+        isChannelLocallyMutedNow: isChannelLocallyMutedNow,
+        formatVoiceHealthBadge: formatVoiceHealthBadge,
+        safeReadDraftFile: safeReadDraftFile
       }
     });
   }

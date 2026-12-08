@@ -309,10 +309,10 @@ public final class DiscordNativeWaveO {
         boolean isMono = baseName != null && MONO_FONT_FAMILY.matcher(baseName).matches();
         Typeface base = isMono ? Typeface.MONOSPACE : (importedFont != null ? importedFont : Typeface.SANS_SERIF);
         if (Build.VERSION.SDK_INT < 28) return null;
-        Typeface made = Typeface.create(base, weight, italic);
+        Typeface made = Api28Typeface.create(base, weight, italic);
         // Discord's font loader rejects Typeface.DEFAULT; shift weight by +1 when equal.
         if (made == Typeface.DEFAULT) {
-            made = Typeface.create(base, Math.min(1000, weight + 1), italic);
+            made = Api28Typeface.create(base, Math.min(1000, weight + 1), italic);
         }
         return made == Typeface.DEFAULT ? null : made;
     }
@@ -802,8 +802,9 @@ public final class DiscordNativeWaveO {
         bmp = applyExifUpright(ctx, uri, bmp);
         try {
             boolean hasAlpha = bmp.hasAlpha() && ("image/png".equals(mime) || "image/webp".equals(mime));
+            @SuppressWarnings("deprecation")
             Bitmap.CompressFormat fmt = hasAlpha
-                    ? (Build.VERSION.SDK_INT >= 30 ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP)
+                    ? (Build.VERSION.SDK_INT >= 30 ? Api30Webp.lossyFormat() : Bitmap.CompressFormat.WEBP)
                     : Bitmap.CompressFormat.JPEG;
             String ext = hasAlpha ? "webp" : "jpg";
             String outMime = hasAlpha ? "image/webp" : "image/jpeg";
@@ -1492,6 +1493,20 @@ public final class DiscordNativeWaveO {
             return Math.min(6, n);
         }
         return 3;
+    }
+
+    /** Outlined API 28+ Typeface.create helper so API 26-27 ART verification stays clean. */
+    private static final class Api28Typeface {
+        static Typeface create(Typeface base, int weight, boolean italic) {
+            return Typeface.create(base, weight, italic);
+        }
+    }
+
+    /** Outlined API 30+ WebP compress format helper so API 26-29 ART verification stays clean. */
+    private static final class Api30Webp {
+        static Bitmap.CompressFormat lossyFormat() {
+            return Bitmap.CompressFormat.WEBP_LOSSY;
+        }
     }
 
     /** Outlined API 29+ thermal status helper so API 26-28 ART verification stays clean. */

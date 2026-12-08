@@ -1376,7 +1376,9 @@ public final class InstagramAppearanceAndSystemHelpers {
         onTouchCoords(event.getActionMasked(), event.getRawX(), event.getRawY(), nowElapsed());
         InstagramWaveOFeedCommentsHelpers.onTouchEventResetAutoScroll();
         InstagramWaveOSystemInnovationsHelpers.onOledTouchActivity();
-        InstagramWaveOSystemInnovationsHelpers.onReelsEdgeGestureTouch(InstagramRuntime.getCurrentResumedActivity(), event);
+        Activity topAct = InstagramRuntime.getCurrentResumedActivity();
+        InstagramWaveOSystemInnovationsHelpers.onReelsEdgeGestureTouch(topAct, event);
+        InstagramWaveOSystemInnovationsHelpers.onReelsLongPressGuardTouch(topAct, event);
     }
 
     private static float getTapMaxDragPxSq() {
