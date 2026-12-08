@@ -25,9 +25,9 @@ public class CapCutExtensionLogicTest {
     }
 
     @Test
-    public void patchFeatureCatalogHas43UniqueToggleableFeatures() {
+    public void patchFeatureCatalogHas51UniqueToggleableFeatures() {
         CapCutPatchFeature[] all = CapCutPatchFeature.values();
-        assertEquals(43, all.length);
+        assertEquals(51, all.length);
         for (CapCutPatchFeature f : all) {
             assertSame(f, CapCutPatchFeature.byId(f.id));
             assertFalse(f.titleEn.isEmpty());
@@ -121,5 +121,54 @@ public class CapCutExtensionLogicTest {
         assertNotNull(h1);
         assertEquals(h1, h2);
         assertNotEquals(h1, h3);
+    }
+
+    @Test
+    public void signatureCertDerMatchesOfficialByteDanceSha256AndFiltersUnsafePkgModalOnly() throws Exception {
+        byte[] der = java.util.Base64.getDecoder().decode(CapCutSignature.OFFICIAL_CERT_BASE64);
+        byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(der);
+        StringBuilder hex = new StringBuilder();
+        StringBuilder colon = new StringBuilder();
+        for (int i = 0; i < digest.length; i++) {
+            int b = digest[i] & 0xFF;
+            hex.append(String.format("%02x", b));
+            if (i > 0) colon.append(':');
+            colon.append(String.format("%02X", b));
+        }
+        assertEquals(CapCutSignature.OFFICIAL_CERT_SHA256, hex.toString());
+        assertEquals(CapCutSignature.OFFICIAL_CERT_SHA256_COLON, colon.toString());
+        assertEquals(CapCutSignature.OFFICIAL_CERT_SHA256_COLON, CapCutSignature.getOfficialSha256Colon("fallback"));
+
+        String unsafeSchema = "capcut://main/lynx?channel=image_lynx_global_unsafe_pkg_modal&bundle=template.js";
+        assertEquals("", CapCutSignature.filterUnsafePkgSchema(unsafeSchema));
+        String normalSchema = "capcut://main/lynx?channel=image_lynx_credits_center&bundle=template.js";
+        assertEquals(normalSchema, CapCutSignature.filterUnsafePkgSchema(normalSchema));
+
+        assertTrue(CapCutSignature.isInternalCapCutScheme("capcut"));
+        assertTrue(CapCutSignature.isInternalCapCutScheme("snssdk3006"));
+        assertFalse(CapCutSignature.isInternalCapCutScheme("https"));
+        assertFalse(CapCutSignature.isInternalCapCutScheme("capcutlogintt"));
+    }
+
+    @Test
+    public void wavePSettingsMatteBatteryAutoTrimAndPinnedDraftsWorkCleanly() {
+        CapCutSettings.setMatteStyle(2);
+        assertEquals(2, CapCutSettings.getMatteStyle());
+        CapCutSettings.setBatteryMinPct(20);
+        assertEquals(20, CapCutSettings.getBatteryMinPct());
+        CapCutSettings.setAutoTrimThresholdMb(1024);
+        assertEquals(1024, CapCutSettings.getAutoTrimThresholdMb());
+
+        assertTrue(CapCutSettings.togglePinnedDraft("Project_B"));
+        assertTrue(CapCutSettings.getPinnedDrafts().contains("Project_B"));
+        List<CapCutDraftManager.DraftSummary> sorted = CapCutDraftManager.sortDraftsPinnedFirst(
+                java.util.Arrays.asList(
+                        new CapCutDraftManager.DraftSummary("Project_A", 100L, 2, true),
+                        new CapCutDraftManager.DraftSummary("Project_B", 200L, 4, true)
+                )
+        );
+        assertEquals("Project_B", sorted.get(0).name);
+        assertFalse(CapCutSettings.togglePinnedDraft("Project_B"));
+        assertTrue(CapCutSettings.getPinnedDrafts().isEmpty());
     }
 }

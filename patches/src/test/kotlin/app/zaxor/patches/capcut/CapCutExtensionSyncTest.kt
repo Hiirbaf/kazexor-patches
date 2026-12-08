@@ -19,7 +19,7 @@ class CapCutExtensionSyncTest {
     private val allPatches: List<Patch> = listOf(
         // Settings (1)
         capcutSettingsMenuPatch,
-        // Timeline & Editing (12)
+        // Timeline & Editing (14)
         capcutKeepScreenOnEditorPatch,
         capcutHighRefreshRatePatch,
         capcutEditorBackGuardPatch,
@@ -32,7 +32,9 @@ class CapCutExtensionSyncTest {
         capcutFramingSafeZoneGridPatch,
         capcutDefaultStartupEditTabPatch,
         capcutCleanHomeBadgesPatch,
-        // Drafts & Storage (10)
+        capcutAspectRatioCinemaMattePatch,
+        capcutWhiteBalanceRefPillPatch,
+        // Drafts & Storage (13)
         capcutProjectNotesVaultPatch,
         capcutDraftMetadataInspectorPatch,
         capcutSafeDraftBackupExportPatch,
@@ -43,13 +45,16 @@ class CapCutExtensionSyncTest {
         capcutEditSessionTimerPatch,
         capcutRemoveExtraLanguageAssetsPatch,
         capcutRemoveUnusedAdNativeLibPatch,
+        capcutExportBatteryGuardPatch,
+        capcutAutoTrimCacheOnBgPatch,
+        capcutPinnedProjectsLedgerPatch,
         // Audio & Playback (5)
         capcutHeadphoneDisconnectAutoPausePatch,
         capcutEarHealthVolumeGuardPatch,
         capcutPreviewLoudnessMonitorPatch,
         capcutBluetoothA2dpLatencyBadgePatch,
         capcutBackgroundPreviewAutoPausePatch,
-        // Privacy & Network (9)
+        // Privacy & Network (10)
         capcutBlockTelemetryTrackersPatch,
         capcutAllowFunctionalHostsPatch,
         capcutUseAlternateApiEndpointsPatch,
@@ -59,7 +64,10 @@ class CapCutExtensionSyncTest {
         capcutSanitizeSharedLinksPatch,
         capcutBiometricAppLockPatch,
         capcutPrivacyRecentsShieldPatch,
-        // System & Coexistence (7)
+        capcutStrictPrivacyClipboardPatch,
+        // System & Coexistence (9)
+        capcutRestoreSigningCertificatePatch,
+        capcutScopeCloneDeeplinksPatch,
         capcutSuppressForcedUpdatePopupsPatch,
         capcutFloatingSettingsPillPatch,
         capcutCrashHandlerLogsPatch,
@@ -79,10 +87,10 @@ class CapCutExtensionSyncTest {
     }
 
     @Test
-    fun `capcut patch suite has 44 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
-        assertEquals(44, allPatches.size)
+    fun `capcut patch suite has 52 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
+        assertEquals(52, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
-        assertEquals(44, names.size, "Every CapCut patch must declare a non-null name")
+        assertEquals(52, names.size, "Every CapCut patch must declare a non-null name")
         assertEquals(names.toSet().size, names.size, "Duplicate CapCut patch names detected")
 
         val versions = CapCutConstants.COMPATIBILITY_CAPCUT.targets.mapNotNull { it.version }

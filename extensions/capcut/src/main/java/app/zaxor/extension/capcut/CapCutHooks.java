@@ -71,4 +71,16 @@ public final class CapCutHooks {
         if (active) CapCutLogger.recordHit("default_startup_edit_tab");
         return active;
     }
+
+    public static boolean shouldRestoreSigningCertificate() {
+        boolean active = CapCutSignature.shouldRestoreSignature();
+        if (active) CapCutLogger.recordHit(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE.id);
+        return active;
+    }
+
+    public static boolean shouldMarkSensitiveClipboard() {
+        boolean active = CapCutSettings.isFeatureActive(CapCutPatchFeature.STRICT_PRIVACY_CLIPBOARD);
+        if (active) CapCutLogger.recordHit(CapCutPatchFeature.STRICT_PRIVACY_CLIPBOARD.id);
+        return active;
+    }
 }

@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/capcut/drafts/CapCutDraftsAndStoragePatches.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 10 Drafts, Projects & Storage Patches (8 Original + 2 Eligible Upstream)
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 13 Drafts, Projects & Storage Patches (11 Original + 2 Eligible Upstream)
 
 package app.zaxor.patches.capcut.drafts
 
@@ -200,4 +200,43 @@ val capcutRemoveUnusedAdNativeLibPatch = patch(
             }
         }
     }
+}
+
+@Suppress("unused")
+val capcutExportBatteryGuardPatch = patch(
+    name = "Pre-export low-battery safety guard",
+    description = "Checks real device battery level and charging status before rendering and warns early below 15% unplugged to prevent mid-export shutdown.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_DRAFTS)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markCapCutFeatureApplied(CapCutFeatureId.EXPORT_BATTERY_GUARD) }
+}
+
+@Suppress("unused")
+val capcutAutoTrimCacheOnBgPatch = patch(
+    name = "Auto-trim temp cache on background",
+    description = "Automatically trims temporary preview/thumbnail caches when exiting to background above threshold (512 MB default) while strictly protecting Projects/ drafts.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_DRAFTS)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markCapCutFeatureApplied(CapCutFeatureId.AUTO_TRIM_CACHE_ON_BG) }
+}
+
+@Suppress("unused")
+val capcutPinnedProjectsLedgerPatch = patch(
+    name = "Pinned projects & tag ledger",
+    description = "Adds a local pin/bookmark ledger surfacing favorite CapCut drafts at the top of Draft Inspector with JSON backup integration.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_DRAFTS)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markCapCutFeatureApplied(CapCutFeatureId.PINNED_PROJECTS_LEDGER) }
 }

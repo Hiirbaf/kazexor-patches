@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/capcut/editor/CapCutEditorErgonomicsPatches.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 12 Original CapCut Timeline & Editing Ergonomics Patches
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 14 Original CapCut Timeline & Editing Ergonomics Patches
 
 package app.zaxor.patches.capcut.editor
 
@@ -241,4 +241,30 @@ val capcutCleanHomeBadgesPatch = patch(
     dependsOn(capcutSettingsMenuPatch)
     extendWith(EXTENSION_FILE)
     execute { markCapCutFeatureApplied(CapCutFeatureId.CLEAN_HOME_BADGES) }
+}
+
+@Suppress("unused")
+val capcutAspectRatioCinemaMattePatch = patch(
+    name = "Cinema aspect-ratio preview matte",
+    description = "Touch-passthrough preview letterbox/pillarbox framing matte (2.39:1 Anamorphic, 1.85:1 Cinema, 4:5 Portrait, 1:1 Square) inside Editor (never baked into exports).",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_EDITOR)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markCapCutFeatureApplied(CapCutFeatureId.ASPECT_RATIO_CINEMA_MATTE) }
+}
+
+@Suppress("unused")
+val capcutWhiteBalanceRefPillPatch = patch(
+    name = "Color-grading 18% gray & D65 reference bar",
+    description = "Displays a compact non-interactive pure-black / 18% middle-gray / D65 white swatch strip at the top edge of Editor for mobile color grading.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_EDITOR)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markCapCutFeatureApplied(CapCutFeatureId.WHITE_BALANCE_REF_PILL) }
 }

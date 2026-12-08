@@ -19,11 +19,21 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 @SuppressWarnings("unused")
 public final class CapCutDraftManager {
+    private static final ExecutorService BG_TRIM_EXEC = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "CapCutAutoTrim");
+        t.setDaemon(true);
+        return t;
+    });
+    private static volatile long lastAutoTrimMs = 0L;
+
     private CapCutDraftManager() { }
 
     public static final class DraftSummary {
@@ -157,6 +167,43 @@ public final class CapCutDraftManager {
         }
         CapCutLogger.recordHit("granular_storage_cleaner");
         return freed;
+    }
+
+    /** Automatically trims temp caches on background exit when exceeding threshold (strictly protecting Projects/). */
+    public static void maybeAutoTrimCacheInBackground(Context ctx) {
+        if (ctx == null || !CapCutSettings.isFeatureActive(CapCutPatchFeature.AUTO_TRIM_CACHE_ON_BG)) return;
+        long now = System.currentTimeMillis();
+        if (now - lastAutoTrimMs < 300_000L) return; // at most once per 5 minutes
+        lastAutoTrimMs = now;
+        final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        BG_TRIM_EXEC.execute(() -> {
+            try {
+                long cacheBytes = 0L;
+                if (appCtx.getCacheDir() != null) cacheBytes += measureDirSafe(appCtx.getCacheDir(), 0)[0];
+                File extCache = appCtx.getExternalCacheDir();
+                if (extCache != null) cacheBytes += measureDirSafe(extCache, 0)[0];
+                long threshold = CapCutSettings.getAutoTrimThresholdMb() * 1024L * 1024L;
+                if (cacheBytes >= threshold) {
+                    clearSafeCaches(appCtx);
+                    CapCutLogger.recordHit(CapCutPatchFeature.AUTO_TRIM_CACHE_ON_BG.id);
+                }
+            } catch (Throwable ignored) { }
+        });
+    }
+
+    /** Returns drafts ordered with pinned projects first when PINNED_PROJECTS_LEDGER is active. */
+    public static List<DraftSummary> sortDraftsPinnedFirst(List<DraftSummary> raw) {
+        if (raw == null || raw.isEmpty()) return raw;
+        Set<String> pinned = CapCutSettings.getPinnedDrafts();
+        if (pinned.isEmpty()) return raw;
+        List<DraftSummary> out = new ArrayList<>(raw.size());
+        for (DraftSummary d : raw) {
+            if (pinned.contains(d.name)) out.add(d);
+        }
+        for (DraftSummary d : raw) {
+            if (!pinned.contains(d.name)) out.add(d);
+        }
+        return out;
     }
 
     /** Ensures .nomedia markers exist inside external temp cache directories so Gallery stays clean. */

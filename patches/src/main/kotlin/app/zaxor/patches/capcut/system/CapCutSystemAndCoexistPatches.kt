@@ -1,41 +1,248 @@
 // patches/src/main/kotlin/app/zaxor/patches/capcut/system/CapCutSystemAndCoexistPatches.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 7 System, Diagnostics & Coexistence Patches (2 Eligible Upstream + 5 Original)
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 9 System, Diagnostics & Coexistence Patches (2 Eligible Upstream + 7 Original)
 
 package app.zaxor.patches.capcut.system
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.capcut.settings.capcutSettingsMenuPatch
 import app.zaxor.patches.capcut.shared.CapCutConstants.CATEGORY_SYSTEM
 import app.zaxor.patches.capcut.shared.CapCutConstants.COMPATIBILITY_CAPCUT
 import app.zaxor.patches.capcut.shared.CapCutConstants.EXTENSION_FILE
 import app.zaxor.patches.capcut.shared.CapCutConstants.EXTENSION_PREFIX
+import app.zaxor.patches.capcut.shared.CapCutConstants.HOOKS_CLASS
 import app.zaxor.patches.capcut.shared.CapCutConstants.PRIVACY_BRIDGE_CLASS
+import app.zaxor.patches.capcut.shared.CapCutConstants.SIGNATURE_CLASS
 import app.zaxor.patches.capcut.shared.CapCutFeatureId
 import app.zaxor.patches.capcut.shared.applyCapCutDefault
 import app.zaxor.patches.capcut.shared.capcutFieldRef
+import app.zaxor.patches.capcut.shared.capcutInvokeArgs
+import app.zaxor.patches.capcut.shared.capcutLocalRegisterCount
 import app.zaxor.patches.capcut.shared.capcutMethodRef
+import app.zaxor.patches.capcut.shared.capcutStringRef
+import app.zaxor.patches.capcut.shared.ensureCapCutStartActivityWrapped
 import app.zaxor.patches.capcut.shared.getCapCutOriginalVersionCode
 import app.zaxor.patches.capcut.shared.hookCapCutEarlyReturnFalse
+import app.zaxor.patches.capcut.shared.hookCapCutEarlyReturnVoid
+import app.zaxor.patches.capcut.shared.isCapCutSubtypeOf
 import app.zaxor.patches.capcut.shared.isPatchableBytecode
 import app.zaxor.patches.capcut.shared.markCapCutFeatureApplied
 import app.zaxor.patches.capcut.shared.setCapCutOriginalVersionCode
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import org.w3c.dom.Element
 
 private const val PACKAGE_INFO_DESC = "Landroid/content/pm/PackageInfo;"
+private const val PACKAGE_MANAGER_DESC = "Landroid/content/pm/PackageManager;"
+private const val SIGNING_INFO_DESC = "Landroid/content/pm/SigningInfo;"
+private const val UNSAFE_PKG_TOKEN = "image_lynx_global_unsafe_pkg_modal"
 private const val DEFAULT_CLONE_PKG = "com.lemon.lvoverseas.x0r"
 private const val DEFAULT_APP_LABEL = "CapCut X0R"
 private val PKG_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
+
+// ---------------------------------------------------------------------------
+// 0a. Restore Official Signing Certificate (Fixes Issue #23 — Pure Non-Root, Zero Hidden-API Bypass)
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val capcutRestoreSigningCertificatePatch = patch(
+    name = "Restore official signing certificate",
+    description = "Pure non-root UID-scoped own-package certificate restoration (zero hidden-API bypass, zero reflection) resolving false 'Security Notice / unsafe app version' modals on resigned CapCut APKs (Issue #23).",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_SYSTEM)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markCapCutFeatureApplied(CapCutFeatureId.RESTORE_SIGNING_CERTIFICATE)
+
+        // 1. Wrap own-package PackageManager.getPackageInfo(...) and SigningInfo signer queries at call sites
+        val pmTargets = mutableListOf<String>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Lapp/zaxor/aurora/")) return@classDefForEach
+            val isPmSub = isCapCutSubtypeOf(cls.type, PACKAGE_MANAGER_DESC)
+            val hit = cls.methods.any { m ->
+                if (!m.isPatchableBytecode()) return@any false
+                if (isPmSub && m.name == "getPackageInfo") return@any false
+                m.implementation?.instructions?.any { insn ->
+                    if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@any false
+                    val r = insn.capcutMethodRef() ?: return@any false
+                    (r.name == "getPackageInfo" && r.returnType == PACKAGE_INFO_DESC &&
+                        isCapCutSubtypeOf(r.definingClass, PACKAGE_MANAGER_DESC)) ||
+                        (r.definingClass == SIGNING_INFO_DESC && r.parameterTypes.isEmpty() &&
+                            r.returnType == "[Landroid/content/pm/Signature;" &&
+                            (r.name == "getApkContentsSigners" || r.name == "getSigningCertificateHistory"))
+                } == true
+            }
+            if (hit) pmTargets += cls.type
+        }
+
+        var replacedPm = 0
+        for (clsType in pmTargets) {
+            val mut = mutableClassDefBy(clsType)
+            val isPmSub = isCapCutSubtypeOf(clsType, PACKAGE_MANAGER_DESC)
+            for (m in mut.methods) {
+                if (!m.isPatchableBytecode()) continue
+                if (isPmSub && m.name == "getPackageInfo") continue
+                val insns = m.implementation?.instructions?.toList() ?: continue
+                for (i in insns.indices.reversed()) {
+                    val insn = insns[i]
+                    if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
+                    val r = insn.capcutMethodRef() ?: continue
+                    val args = capcutInvokeArgs(insn) ?: continue
+                    val inv = if (insn is RegisterRangeInstruction) "invoke-static/range" else "invoke-static"
+                    val params = r.parameterTypes.map(CharSequence::toString)
+                    val call = when {
+                        r.name == "getPackageInfo" && r.returnType == PACKAGE_INFO_DESC &&
+                            isCapCutSubtypeOf(r.definingClass, PACKAGE_MANAGER_DESC) &&
+                            params == listOf("Ljava/lang/String;", "I") ->
+                            "$inv $args, $SIGNATURE_CLASS->getPackageInfo($PACKAGE_MANAGER_DESC" +
+                                "Ljava/lang/String;I)$PACKAGE_INFO_DESC"
+                        r.name == "getPackageInfo" && r.returnType == PACKAGE_INFO_DESC &&
+                            isCapCutSubtypeOf(r.definingClass, PACKAGE_MANAGER_DESC) &&
+                            params == listOf("Ljava/lang/String;", "Landroid/content/pm/PackageManager\$PackageInfoFlags;") ->
+                            "$inv $args, $SIGNATURE_CLASS->getPackageInfo($PACKAGE_MANAGER_DESC" +
+                                "Ljava/lang/String;Landroid/content/pm/PackageManager\$PackageInfoFlags;)$PACKAGE_INFO_DESC"
+                        r.name == "getPackageInfo" && r.returnType == PACKAGE_INFO_DESC &&
+                            isCapCutSubtypeOf(r.definingClass, PACKAGE_MANAGER_DESC) &&
+                            params == listOf("Landroid/content/pm/VersionedPackage;", "I") ->
+                            "$inv $args, $SIGNATURE_CLASS->getPackageInfo($PACKAGE_MANAGER_DESC" +
+                                "Landroid/content/pm/VersionedPackage;I)$PACKAGE_INFO_DESC"
+                        r.name == "getPackageInfo" && r.returnType == PACKAGE_INFO_DESC &&
+                            isCapCutSubtypeOf(r.definingClass, PACKAGE_MANAGER_DESC) &&
+                            params == listOf("Landroid/content/pm/VersionedPackage;", "Landroid/content/pm/PackageManager\$PackageInfoFlags;") ->
+                            "$inv $args, $SIGNATURE_CLASS->getPackageInfo($PACKAGE_MANAGER_DESC" +
+                                "Landroid/content/pm/VersionedPackage;Landroid/content/pm/PackageManager\$PackageInfoFlags;)$PACKAGE_INFO_DESC"
+                        r.definingClass == SIGNING_INFO_DESC && r.parameterTypes.isEmpty() &&
+                            r.returnType == "[Landroid/content/pm/Signature;" && r.name == "getApkContentsSigners" ->
+                            "$inv $args, $SIGNATURE_CLASS->getApkContentsSigners($SIGNING_INFO_DESC)[Landroid/content/pm/Signature;"
+                        r.definingClass == SIGNING_INFO_DESC && r.parameterTypes.isEmpty() &&
+                            r.returnType == "[Landroid/content/pm/Signature;" && r.name == "getSigningCertificateHistory" ->
+                            "$inv $args, $SIGNATURE_CLASS->getSigningCertificateHistory($SIGNING_INFO_DESC)[Landroid/content/pm/Signature;"
+                        else -> null
+                    }
+                    if (call != null) {
+                        m.replaceInstruction(i, call)
+                        replacedPm++
+                    }
+                }
+            }
+        }
+        if (replacedPm == 0) {
+            throw PatchException("CapCut: Could not locate PackageManager.getPackageInfo or SigningInfo call sites.")
+        }
+
+        // 2. Dynamic structural hook on AppUtils own-cert SHA-256 method (zero hardcoded R8 method name)
+        classDefByOrNull("Lcom/lm/components/utils/AppUtils;")?.let { def ->
+            val mut = mutableClassDefBy(def.type)
+            mut.methods.firstOrNull { m ->
+                m.returnType == "Ljava/lang/String;" &&
+                    m.parameterTypes.isEmpty() &&
+                    m.isPatchableBytecode() &&
+                    m.capcutLocalRegisterCount() >= 1 &&
+                    m.implementation?.instructions?.any { insn ->
+                        insn.capcutStringRef() == "SHA256"
+                    } == true
+            }?.let { m ->
+                val orig = m.getInstruction(0)
+                m.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static {}, $HOOKS_CLASS->shouldRestoreSigningCertificate()Z
+                        move-result v0
+                        if-eqz v0, :capcut_orig_app_sha256
+                        const-string v0, ""
+                        invoke-static { v0 }, $SIGNATURE_CLASS->getOfficialSha256Colon(Ljava/lang/String;)Ljava/lang/String;
+                        move-result-object v0
+                        return-object v0
+                    """.trimIndent(),
+                    ExternalLabel("capcut_orig_app_sha256", orig),
+                )
+            }
+        }
+
+        // 3. Guard JniToast.showApkError(Context)V against resigned-APK error toasts
+        classDefByOrNull("Lcom/xt/retouch/baseui/JniToast;")?.let { def ->
+            val mut = mutableClassDefBy(def.type)
+            mut.methods.firstOrNull {
+                it.name == "showApkError" && it.returnType == "V" && it.isPatchableBytecode()
+            }?.let { hookCapCutEarlyReturnVoid(it, "shouldRestoreSigningCertificate") }
+        }
+
+        // 4. Filter ONLY the self-signature unsafe_pkg_modal Lynx schema string (preserves all paid/billing schemas)
+        val lynxTargets = mutableListOf<String>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Lapp/zaxor/aurora/")) return@classDefForEach
+            val hit = cls.methods.any { m ->
+                m.isPatchableBytecode() && m.implementation?.instructions?.any { insn ->
+                    insn.capcutStringRef()?.contains(UNSAFE_PKG_TOKEN) == true
+                } == true
+            }
+            if (hit) lynxTargets += cls.type
+        }
+        for (clsType in lynxTargets) {
+            val mut = mutableClassDefBy(clsType)
+            for (m in mut.methods) {
+                if (!m.isPatchableBytecode()) continue
+                val insns = m.implementation?.instructions?.toList() ?: continue
+                for (i in insns.indices.reversed()) {
+                    val insn = insns[i]
+                    val s = insn.capcutStringRef() ?: continue
+                    if (!s.contains(UNSAFE_PKG_TOKEN)) continue
+                    val reg = (insn as? OneRegisterInstruction)?.registerA ?: continue
+                    if (reg > 255) continue
+                    m.addInstructions(
+                        i + 1,
+                        """
+                            invoke-static/range { v$reg .. v$reg }, $SIGNATURE_CLASS->filterUnsafePkgSchema(Ljava/lang/String;)Ljava/lang/String;
+                            move-result-object v$reg
+                        """.trimIndent(),
+                    )
+                }
+            }
+        }
+
+        // 5. Ensure Activity launch safety net is wired so unsafe_pkg_modal intents never interrupt launch
+        ensureCapCutStartActivityWrapped()
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0b. Scope Clone Deep Links (Prevents side-by-side 'Open with: CapCut X0R / CapCut' chooser loop)
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val capcutScopeCloneDeeplinksPatch = patch(
+    name = "Scope internal deep links to own package",
+    description = "Scopes unpackaged internal capcut:// Activity intents to this app's package ID so side-by-side CapCut X0R never pops Android's 'Open with' resolver.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_SYSTEM)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markCapCutFeatureApplied(CapCutFeatureId.SCOPE_CLONE_DEEPLINKS)
+        if (ensureCapCutStartActivityWrapped() == 0) {
+            throw PatchException("CapCut: Could not locate Context.startActivity or Activity.startActivityForResult call sites.")
+        }
+    }
+}
 
 // ---------------------------------------------------------------------------
 // 1. Suppress Forced Update Popups (Chiggi — dynamic VersionUpdateService lookup, zero hardcoded "a")
@@ -44,7 +251,7 @@ private val PKG_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+
 val capcutSuppressForcedUpdatePopupsPatch = patch(
     name = "Suppress forced update popups",
     description = "Prevents server-driven forced update dialogs inside VersionUpdateService from interrupting editing sessions (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches).",
-    default = false,
+    default = true,
 ) {
     compatibleWith(COMPATIBILITY_CAPCUT)
     category(CATEGORY_SYSTEM)

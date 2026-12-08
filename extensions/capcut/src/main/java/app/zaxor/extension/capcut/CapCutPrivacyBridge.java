@@ -4,12 +4,14 @@
 package app.zaxor.extension.capcut;
 
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
+import android.os.PersistableBundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.View;
@@ -123,7 +125,30 @@ public final class CapCutPrivacyBridge {
                 }
             } catch (Throwable ignored) { }
         }
+        if (toSet != null && CapCutHooks.shouldMarkSensitiveClipboard()) {
+            markSensitiveClip(toSet);
+        }
         cm.setPrimaryClip(toSet);
+    }
+
+    /** Marks ClipData with Android 13+ EXTRA_IS_SENSITIVE so system clipboard previews do not expose sensitive data. */
+    public static void markSensitiveClip(ClipData clip) {
+        if (clip == null) return;
+        try {
+            ClipDescription desc = clip.getDescription();
+            if (desc == null) return;
+            PersistableBundle extras = desc.getExtras();
+            if (extras == null) extras = new PersistableBundle();
+            String key = Build.VERSION.SDK_INT >= 33 ? Api33Clip.extraIsSensitive() : "android.content.extra.IS_SENSITIVE";
+            extras.putBoolean(key, true);
+            desc.setExtras(extras);
+        } catch (Throwable ignored) { }
+    }
+
+    private static final class Api33Clip {
+        static String extraIsSensitive() {
+            return ClipDescription.EXTRA_IS_SENSITIVE;
+        }
     }
 
     // --- Haptic feedback wrappers (zero virtual recursion) ---

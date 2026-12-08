@@ -6,12 +6,15 @@ package app.zaxor.extension.capcut;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.PowerManager;
 import android.os.SystemClock;
@@ -37,6 +40,8 @@ import app.zaxor.aurora.AuroraTokens;
 public final class CapCutWindowController {
     private static final String TAG_DIMMER = "zaxor_capcut_dimmer";
     private static final String TAG_GRID = "zaxor_capcut_safe_grid";
+    private static final String TAG_MATTE = "zaxor_capcut_cinema_matte";
+    private static final String TAG_WB_REF = "zaxor_capcut_wb_ref";
     private static final String TAG_PILL = "zaxor_capcut_x0r_pill";
 
     private static final WeakHashMap<Activity, Boolean> WE_SET_KEEP_ON = new WeakHashMap<>();
@@ -173,6 +178,10 @@ public final class CapCutWindowController {
         // 8. Framing & social safe-zone grid overlay (Editor only)
         applySafeZoneGrid(activity, editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.FRAMING_SAFE_ZONE_GRID));
 
+        // 8b. Cinema aspect-ratio matte & 18% gray white-balance reference strip (Editor preview only)
+        applyCinemaMatte(activity, editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.ASPECT_RATIO_CINEMA_MATTE));
+        applyWhiteBalanceRef(activity, editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.WHITE_BALANCE_REF_PILL));
+
         // 9. Floating X0R Pill (MainActivity & non-fullscreen screens; hidden during editing/export)
         applyFloatingPill(activity, !editor && !export
                 && CapCutSettings.isFeatureActive(CapCutPatchFeature.FLOATING_SETTINGS_PILL));
@@ -193,6 +202,7 @@ public final class CapCutWindowController {
                         Toast.LENGTH_LONG).show();
             }
             checkThermalWarning(activity);
+            checkBatteryWarning(activity);
         }
 
         // 12. Editor session tracking + eye-rest reminder
@@ -247,6 +257,27 @@ public final class CapCutWindowController {
                         CapCutI18n.t("Device is warm — thermal throttling may slow export.",
                                 "Thiết bị đang nóng — giới hạn nhiệt có thể làm chậm quá trình xuất."),
                         Toast.LENGTH_LONG).show();
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private static void checkBatteryWarning(Activity activity) {
+        if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.EXPORT_BATTERY_GUARD)) return;
+        try {
+            Intent status = activity.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (status == null) return;
+            int level = status.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = status.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            int plugged = status.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+            if (level >= 0 && scale > 0 && plugged == 0) {
+                int pct = (level * 100) / scale;
+                if (pct < CapCutSettings.getBatteryMinPct()) {
+                    CapCutLogger.recordHit(CapCutPatchFeature.EXPORT_BATTERY_GUARD.id);
+                    Toast.makeText(activity,
+                            CapCutI18n.t("Low battery (" + pct + "%) — plug in charger before long export.",
+                                    "Pin yếu (" + pct + "%) — nên cắm sạc trước khi xuất video dài."),
+                            Toast.LENGTH_LONG).show();
+                }
             }
         } catch (Throwable ignored) { }
     }
@@ -442,6 +473,108 @@ public final class CapCutWindowController {
         decor.addView(grid, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         CapCutLogger.recordHit("framing_safe_zone_grid");
+    }
+
+    private static void applyCinemaMatte(Activity activity, boolean show) {
+        ViewGroup decor = getDecor(activity);
+        if (decor == null) return;
+        View existing = decor.findViewWithTag(TAG_MATTE);
+        if (!show) {
+            if (existing != null) decor.removeView(existing);
+            return;
+        }
+        if (existing != null) {
+            existing.invalidate();
+            return;
+        }
+        View matte = new View(activity) {
+            private final Paint shade = new Paint();
+            private final Paint border = new Paint(Paint.ANTI_ALIAS_FLAG);
+            {
+                shade.setColor(0x99000000);
+                border.setColor(0xAA00E5FF);
+                border.setStyle(Paint.Style.STROKE);
+                border.setStrokeWidth(Math.max(1f, AuroraMotion.dp(activity, 1f)));
+                setClickable(false);
+                setFocusable(false);
+                setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            }
+
+            @Override
+            protected void onDraw(Canvas c) {
+                float w = getWidth();
+                float h = getHeight();
+                if (w <= 0 || h <= 0) return;
+                float top = h * 0.08f;
+                float bot = h * 0.56f;
+                float ph = bot - top;
+                int style = CapCutSettings.getMatteStyle();
+                float targetRatio = style == 1 ? 1.85f : (style == 2 ? 0.8f : (style == 3 ? 1.0f : 2.39f));
+                float frameW = w;
+                float frameH = frameW / targetRatio;
+                if (frameH > ph) {
+                    frameH = ph;
+                    frameW = frameH * targetRatio;
+                }
+                float left = (w - frameW) * 0.5f;
+                float fTop = top + (ph - frameH) * 0.5f;
+                float right = left + frameW;
+                float fBot = fTop + frameH;
+                if (fTop > top) c.drawRect(0f, top, w, fTop, shade);
+                if (fBot < bot) c.drawRect(0f, fBot, w, bot, shade);
+                if (left > 0f) c.drawRect(0f, fTop, left, fBot, shade);
+                if (right < w) c.drawRect(right, fTop, w, fBot, shade);
+                c.drawRect(left, fTop, right, fBot, border);
+            }
+        };
+        matte.setTag(TAG_MATTE);
+        decor.addView(matte, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        CapCutLogger.recordHit(CapCutPatchFeature.ASPECT_RATIO_CINEMA_MATTE.id);
+    }
+
+    private static void applyWhiteBalanceRef(Activity activity, boolean show) {
+        ViewGroup decor = getDecor(activity);
+        if (decor == null) return;
+        View existing = decor.findViewWithTag(TAG_WB_REF);
+        if (!show) {
+            if (existing != null) decor.removeView(existing);
+            return;
+        }
+        if (existing != null) return;
+        View strip = new View(activity) {
+            private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            {
+                stroke.setColor(0x66FFFFFF);
+                stroke.setStyle(Paint.Style.STROKE);
+                stroke.setStrokeWidth(Math.max(1f, AuroraMotion.dp(activity, 0.8f)));
+                setClickable(false);
+                setFocusable(false);
+                setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            }
+
+            @Override
+            protected void onDraw(Canvas c) {
+                float w = getWidth();
+                float h = getHeight();
+                if (w <= 0 || h <= 0) return;
+                float third = w / 3f;
+                p.setColor(0xFF000000);
+                c.drawRect(0f, 0f, third, h, p);
+                p.setColor(0xFF777777); // sRGB ~18% neutral reflectance middle gray
+                c.drawRect(third, 0f, third * 2f, h, p);
+                p.setColor(0xFFFFFFFF); // D65 reference white
+                c.drawRect(third * 2f, 0f, w, h, p);
+                c.drawRect(0f, 0f, w, h, stroke);
+            }
+        };
+        strip.setTag(TAG_WB_REF);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                AuroraMotion.dp(activity, 54), AuroraMotion.dp(activity, 12), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        lp.topMargin = AuroraMotion.dp(activity, 44);
+        decor.addView(strip, lp);
+        CapCutLogger.recordHit(CapCutPatchFeature.WHITE_BALANCE_REF_PILL.id);
     }
 
     private static void applyFloatingPill(Activity activity, boolean show) {

@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/capcut/shared/CapCutConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical CapCut X0R constants & 43 Feature IDs (44 patches)
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical CapCut X0R constants & 51 Feature IDs (52 patches)
 
 package app.zaxor.patches.capcut.shared
 
@@ -24,6 +24,7 @@ internal object CapCutConstants {
     const val RUNTIME_CLASS = "Lapp/zaxor/extension/capcut/CapCutRuntime;"
     const val SETTINGS_CLASS = "Lapp/zaxor/extension/capcut/CapCutSettings;"
     const val HOOKS_CLASS = "Lapp/zaxor/extension/capcut/CapCutHooks;"
+    const val SIGNATURE_CLASS = "Lapp/zaxor/extension/capcut/CapCutSignature;"
     const val PRIVACY_BRIDGE_CLASS = "Lapp/zaxor/extension/capcut/CapCutPrivacyBridge;"
     const val WINDOW_CONTROLLER_CLASS = "Lapp/zaxor/extension/capcut/CapCutWindowController;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.capcut.CapCutSettingsActivity"
@@ -38,7 +39,7 @@ internal object CapCutConstants {
     val COMPATIBILITY_CAPCUT = Compatibility(
         name = "CapCut",
         packageName = PACKAGE_NAME,
-        description = "Customize CapCut with CapCut X0R (44 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (53 languages + 4 RTL), 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector & ZIP Backup, Projects-protected Cache Cleaner, .nomedia guard, pre-export Storage & Thermal monitors, headphone auto-pause, ear-health & loudness audio monitor, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+        description = "Customize CapCut with CapCut X0R (52 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (Global languages + RTL), pure non-root signing certificate restoration (fixes Security Notice #23), clone deeplink scoping, 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, cinema aspect-ratio matte & 18% gray reference bar, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, ear-health & loudness audio monitor, sensitive clipboard guard, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x00E5FF,
         formFactor = FormFactor.MOBILE,
@@ -69,7 +70,7 @@ internal object CapCutConstants {
 }
 
 internal object CapCutFeatureId {
-    // Timeline & Editing Ergonomics (12)
+    // Timeline & Editing Ergonomics (14)
     const val KEEP_SCREEN_ON_EDITOR = "keep_screen_on_editor"
     const val HIGH_REFRESH_RATE = "high_refresh_rate"
     const val EDITOR_BACK_GUARD = "editor_back_guard"
@@ -82,8 +83,10 @@ internal object CapCutFeatureId {
     const val FRAMING_SAFE_ZONE_GRID = "framing_safe_zone_grid"
     const val DEFAULT_STARTUP_EDIT_TAB = "default_startup_edit_tab"
     const val CLEAN_HOME_BADGES = "clean_home_badges"
+    const val ASPECT_RATIO_CINEMA_MATTE = "aspect_ratio_cinema_matte"
+    const val WHITE_BALANCE_REF_PILL = "white_balance_ref_pill"
 
-    // Drafts, Projects & Storage (10)
+    // Drafts, Projects & Storage (13)
     const val PROJECT_NOTES_VAULT = "project_notes_vault"
     const val DRAFT_METADATA_INSPECTOR = "draft_metadata_inspector"
     const val SAFE_DRAFT_BACKUP_EXPORT = "safe_draft_backup_export"
@@ -94,6 +97,9 @@ internal object CapCutFeatureId {
     const val EDIT_SESSION_TIMER = "edit_session_timer"
     const val REMOVE_EXTRA_LANGUAGE_ASSETS = "remove_extra_language_assets"
     const val REMOVE_UNUSED_AD_NATIVE_LIB = "remove_unused_ad_native_lib"
+    const val EXPORT_BATTERY_GUARD = "export_battery_guard"
+    const val AUTO_TRIM_CACHE_ON_BG = "auto_trim_cache_on_bg"
+    const val PINNED_PROJECTS_LEDGER = "pinned_projects_ledger"
 
     // Audio, Playback & Monitoring (5)
     const val HEADPHONE_DISCONNECT_AUTOPAUSE = "headphone_disconnect_autopause"
@@ -102,7 +108,7 @@ internal object CapCutFeatureId {
     const val BLUETOOTH_A2DP_LATENCY_BADGE = "bluetooth_a2dp_latency_badge"
     const val BACKGROUND_PREVIEW_AUTOPAUSE = "background_preview_autopause"
 
-    // Privacy, Network & Anti-Clutter (9)
+    // Privacy, Network & Anti-Clutter (10)
     const val BLOCK_TELEMETRY_TRACKERS = "block_telemetry_trackers"
     const val ALLOW_FUNCTIONAL_HOSTS = "allow_functional_hosts"
     const val USE_ALTERNATE_API_ENDPOINTS = "use_alternate_api_endpoints"
@@ -112,8 +118,11 @@ internal object CapCutFeatureId {
     const val SANITIZE_SHARED_LINKS = "sanitize_shared_links"
     const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
     const val PRIVACY_RECENTS_SHIELD = "privacy_recents_shield"
+    const val STRICT_PRIVACY_CLIPBOARD = "strict_privacy_clipboard"
 
-    // System, Diagnostics & Coexistence (7)
+    // System, Diagnostics & Coexistence (9)
+    const val RESTORE_SIGNING_CERTIFICATE = "restore_signing_certificate"
+    const val SCOPE_CLONE_DEEPLINKS = "scope_clone_deeplinks"
     const val SUPPRESS_FORCED_UPDATE_POPUPS = "suppress_forced_update_popups"
     const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
     const val CRASH_HANDLER_LOGS = "crash_handler_logs"
@@ -135,6 +144,8 @@ internal object CapCutFeatureId {
         FRAMING_SAFE_ZONE_GRID,
         DEFAULT_STARTUP_EDIT_TAB,
         CLEAN_HOME_BADGES,
+        ASPECT_RATIO_CINEMA_MATTE,
+        WHITE_BALANCE_REF_PILL,
         PROJECT_NOTES_VAULT,
         DRAFT_METADATA_INSPECTOR,
         SAFE_DRAFT_BACKUP_EXPORT,
@@ -145,6 +156,9 @@ internal object CapCutFeatureId {
         EDIT_SESSION_TIMER,
         REMOVE_EXTRA_LANGUAGE_ASSETS,
         REMOVE_UNUSED_AD_NATIVE_LIB,
+        EXPORT_BATTERY_GUARD,
+        AUTO_TRIM_CACHE_ON_BG,
+        PINNED_PROJECTS_LEDGER,
         HEADPHONE_DISCONNECT_AUTOPAUSE,
         EAR_HEALTH_VOLUME_GUARD,
         PREVIEW_LOUDNESS_MONITOR,
@@ -159,6 +173,9 @@ internal object CapCutFeatureId {
         SANITIZE_SHARED_LINKS,
         BIOMETRIC_APP_LOCK,
         PRIVACY_RECENTS_SHIELD,
+        STRICT_PRIVACY_CLIPBOARD,
+        RESTORE_SIGNING_CERTIFICATE,
+        SCOPE_CLONE_DEEPLINKS,
         SUPPRESS_FORCED_UPDATE_POPUPS,
         FLOATING_SETTINGS_PILL,
         CRASH_HANDLER_LOGS,

@@ -7,6 +7,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
@@ -19,6 +20,7 @@ import app.zaxor.patches.capcut.shared.CapCutConstants.EXTENSION_PREFIX
 import app.zaxor.patches.capcut.shared.CapCutConstants.HOOKS_CLASS
 import app.zaxor.patches.capcut.shared.CapCutConstants.RUNTIME_CLASS
 import app.zaxor.patches.capcut.shared.CapCutConstants.SETTINGS_CLASS
+import app.zaxor.patches.capcut.shared.CapCutConstants.SIGNATURE_CLASS
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -40,6 +42,7 @@ private const val MAIN_ACTIVITY_DESC = "Lcom/vega/main/MainActivity;"
 private class CapCutRunState {
     var applicationOnCreateClass: String? = null
     var lifecycleHooked = false
+    var startActivityWrapped = false
     var originalVersionCode = 0
     val appliedFeatures = mutableSetOf<String>()
     val appliedDefaults = mutableSetOf<String>()
@@ -106,6 +109,22 @@ internal fun isCapCutSubtypeOf(typeDesc: String, targetBase: String): Boolean {
     if (targetBase == "Landroid/view/View;") {
         return stopped == "Landroid/view/View;" || stopped == "Landroid/view/ViewGroup;" ||
             stopped.startsWith("Landroid/widget/") || stopped.startsWith("Landroid/webkit/WebView")
+    }
+    if (targetBase == "Landroid/content/Context;") {
+        return stopped == "Landroid/content/Context;" ||
+            stopped == "Landroid/content/ContextWrapper;" ||
+            stopped == "Landroid/view/ContextThemeWrapper;" ||
+            stopped == "Landroid/app/Activity;" ||
+            stopped == "Landroid/app/Application;" ||
+            stopped == "Landroid/app/Service;" ||
+            stopped == "Landroid/app/IntentService;" ||
+            stopped == "Landroid/app/NativeActivity;" ||
+            stopped == "Landroid/app/ListActivity;"
+    }
+    if (targetBase == "Landroid/app/Activity;") {
+        return stopped == "Landroid/app/Activity;" ||
+            stopped == "Landroid/app/NativeActivity;" ||
+            stopped == "Landroid/app/ListActivity;"
     }
     return false
 }
@@ -264,4 +283,86 @@ internal fun findCapCutClasses(predicate: (ClassDef) -> Boolean): List<String> {
         }
     }
     return result
+}
+
+/**
+ * Wraps Context.startActivity / Activity.startActivityForResult call sites once per patch run
+ * to support both clone deeplink scoping and unsafe_pkg_modal intent filtering with zero recursion.
+ */
+internal fun ensureCapCutStartActivityWrapped(): Int {
+    val state = currentCapCutState()
+    if (state.startActivityWrapped) return 1
+
+    val targets = mutableListOf<String>()
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Lapp/zaxor/aurora/")) return@classDefForEach
+        val isContextSub = isCapCutSubtypeOf(cls.type, "Landroid/content/Context;")
+        val hit = cls.methods.any { m ->
+            if (!m.isPatchableBytecode()) return@any false
+            if (isContextSub && (m.name == "startActivity" || m.name == "startActivityForResult")) return@any false
+            m.implementation?.instructions?.any { insn ->
+                if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@any false
+                val r = insn.capcutMethodRef() ?: return@any false
+                (r.name == "startActivity" && r.returnType == "V" &&
+                    isCapCutSubtypeOf(r.definingClass, "Landroid/content/Context;") &&
+                    r.parameterTypes.map(CharSequence::toString).let {
+                        it == listOf("Landroid/content/Intent;") ||
+                            it == listOf("Landroid/content/Intent;", "Landroid/os/Bundle;")
+                    }) ||
+                    (r.name == "startActivityForResult" && r.returnType == "V" &&
+                        isCapCutSubtypeOf(r.definingClass, "Landroid/app/Activity;") &&
+                        r.parameterTypes.map(CharSequence::toString).let {
+                            it == listOf("Landroid/content/Intent;", "I") ||
+                                it == listOf("Landroid/content/Intent;", "I", "Landroid/os/Bundle;")
+                        })
+            } == true
+        }
+        if (hit) targets += cls.type
+    }
+
+    var replaced = 0
+    for (clsType in targets) {
+        val mut = mutableClassDefBy(clsType)
+        val isContextSub = isCapCutSubtypeOf(clsType, "Landroid/content/Context;")
+        for (m in mut.methods) {
+            if (!m.isPatchableBytecode()) continue
+            if (isContextSub && (m.name == "startActivity" || m.name == "startActivityForResult")) continue
+            val insns = m.implementation?.instructions?.toList() ?: continue
+            for (i in insns.indices.reversed()) {
+                val insn = insns[i]
+                if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
+                val r = insn.capcutMethodRef() ?: continue
+                val args = capcutInvokeArgs(insn) ?: continue
+                val inv = if (insn is RegisterRangeInstruction) "invoke-static/range" else "invoke-static"
+                val params = r.parameterTypes.map(CharSequence::toString)
+                val call = when {
+                    r.name == "startActivity" && r.returnType == "V" &&
+                        isCapCutSubtypeOf(r.definingClass, "Landroid/content/Context;") &&
+                        params == listOf("Landroid/content/Intent;") ->
+                        "$inv $args, $SIGNATURE_CLASS->startActivity(Landroid/content/Context;Landroid/content/Intent;)V"
+                    r.name == "startActivity" && r.returnType == "V" &&
+                        isCapCutSubtypeOf(r.definingClass, "Landroid/content/Context;") &&
+                        params == listOf("Landroid/content/Intent;", "Landroid/os/Bundle;") ->
+                        "$inv $args, $SIGNATURE_CLASS->startActivity(Landroid/content/Context;Landroid/content/Intent;Landroid/os/Bundle;)V"
+                    r.name == "startActivityForResult" && r.returnType == "V" &&
+                        isCapCutSubtypeOf(r.definingClass, "Landroid/app/Activity;") &&
+                        params == listOf("Landroid/content/Intent;", "I") ->
+                        "$inv $args, $SIGNATURE_CLASS->startActivityForResult(Landroid/app/Activity;Landroid/content/Intent;I)V"
+                    r.name == "startActivityForResult" && r.returnType == "V" &&
+                        isCapCutSubtypeOf(r.definingClass, "Landroid/app/Activity;") &&
+                        params == listOf("Landroid/content/Intent;", "I", "Landroid/os/Bundle;") ->
+                        "$inv $args, $SIGNATURE_CLASS->startActivityForResult(Landroid/app/Activity;Landroid/content/Intent;ILandroid/os/Bundle;)V"
+                    else -> null
+                }
+                if (call != null) {
+                    m.replaceInstruction(i, call)
+                    replaced++
+                }
+            }
+        }
+    }
+    if (replaced > 0) {
+        state.startActivityWrapped = true
+    }
+    return replaced
 }

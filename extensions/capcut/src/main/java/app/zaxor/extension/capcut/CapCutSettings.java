@@ -39,6 +39,10 @@ public final class CapCutSettings {
     public static final String KEY_REAL_VERSION_CODE = "capcut_real_version_code";
     public static final String KEY_PILL_X = "capcut_pill_x";
     public static final String KEY_PILL_Y = "capcut_pill_y";
+    public static final String KEY_MATTE_STYLE = "capcut_matte_style"; // 0=2.39:1, 1=1.85:1, 2=4:5, 3=1:1
+    public static final String KEY_BATTERY_MIN_PCT = "capcut_battery_min_pct"; // 5..40, default 15
+    public static final String KEY_AUTO_TRIM_MB = "capcut_auto_trim_mb"; // 128..4096, default 512
+    public static final String KEY_PINNED_DRAFTS = "capcut_pinned_drafts"; // newline-delimited draft names
 
     private static final String PREFIX_FEAT = "feat_";
     private static final String PREFIX_UNDO = "undo_";
@@ -134,7 +138,9 @@ public final class CapCutSettings {
         if (!isFeatureToggledOn(f)) return false;
         boolean securityCritical = f == CapCutPatchFeature.BIOMETRIC_APP_LOCK
                 || f == CapCutPatchFeature.PRIVACY_RECENTS_SHIELD
-                || f == CapCutPatchFeature.CRASH_HANDLER_LOGS;
+                || f == CapCutPatchFeature.CRASH_HANDLER_LOGS
+                || f == CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE
+                || f == CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS;
         if (!securityCritical) {
             if (isMasterPaused()) return false;
             if (CapCutLogger.isSafeModeActive()) return false;
@@ -255,6 +261,65 @@ public final class CapCutSettings {
         putInt(KEY_LOUDNESS_MB, clamp(mb, 0, 900));
     }
 
+    public static int getMatteStyle() {
+        return clamp(getInt(KEY_MATTE_STYLE, 0), 0, 3);
+    }
+
+    public static void setMatteStyle(int style) {
+        putInt(KEY_MATTE_STYLE, clamp(style, 0, 3));
+    }
+
+    public static int getBatteryMinPct() {
+        return clamp(getInt(KEY_BATTERY_MIN_PCT, 15), 5, 40);
+    }
+
+    public static void setBatteryMinPct(int pct) {
+        putInt(KEY_BATTERY_MIN_PCT, clamp(pct, 5, 40));
+    }
+
+    public static int getAutoTrimThresholdMb() {
+        return clamp(getInt(KEY_AUTO_TRIM_MB, 512), 128, 4096);
+    }
+
+    public static void setAutoTrimThresholdMb(int mb) {
+        putInt(KEY_AUTO_TRIM_MB, clamp(mb, 128, 4096));
+    }
+
+    public static Set<String> getPinnedDrafts() {
+        String raw = getString(KEY_PINNED_DRAFTS, "");
+        if (raw.isEmpty()) return Collections.emptySet();
+        Set<String> out = new HashSet<>();
+        for (String line : raw.split("\n")) {
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty()) out.add(trimmed);
+        }
+        return Collections.unmodifiableSet(out);
+    }
+
+    public static boolean togglePinnedDraft(String draftName) {
+        if (draftName == null) return false;
+        String clean = draftName.trim().replace('\n', ' ');
+        if (clean.isEmpty()) return false;
+        Set<String> set = new HashSet<>(getPinnedDrafts());
+        boolean pinned;
+        if (set.contains(clean)) {
+            set.remove(clean);
+            pinned = false;
+        } else {
+            if (set.size() >= 64) return false;
+            set.add(clean);
+            pinned = true;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String s : set) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(s);
+        }
+        putString(KEY_PINNED_DRAFTS, sb.toString());
+        CapCutLogger.recordHit(CapCutPatchFeature.PINNED_PROJECTS_LEDGER.id);
+        return pinned;
+    }
+
     public static int getRealVersionCode() {
         String raw = getString(KEY_REAL_VERSION_CODE, "0");
         try {
@@ -366,6 +431,10 @@ public final class CapCutSettings {
             root.put(KEY_SESSION_REMINDER_MIN, getSessionReminderMinutes());
             root.put(KEY_EAR_SAFE_PCT, getEarSafePct());
             root.put(KEY_LOUDNESS_MB, getLoudnessMb());
+            root.put(KEY_MATTE_STYLE, getMatteStyle());
+            root.put(KEY_BATTERY_MIN_PCT, getBatteryMinPct());
+            root.put(KEY_AUTO_TRIM_MB, getAutoTrimThresholdMb());
+            root.put(KEY_PINNED_DRAFTS, getString(KEY_PINNED_DRAFTS, ""));
             JSONObject feats = new JSONObject();
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
                 feats.put(f.id, isFeatureToggledOn(f));
@@ -394,6 +463,10 @@ public final class CapCutSettings {
             if (root.has(KEY_SESSION_REMINDER_MIN)) { setSessionReminderMinutes(root.optInt(KEY_SESSION_REMINDER_MIN, 60)); updated++; }
             if (root.has(KEY_EAR_SAFE_PCT)) { setEarSafePct(root.optInt(KEY_EAR_SAFE_PCT, 75)); updated++; }
             if (root.has(KEY_LOUDNESS_MB)) { setLoudnessMb(root.optInt(KEY_LOUDNESS_MB, 300)); updated++; }
+            if (root.has(KEY_MATTE_STYLE)) { setMatteStyle(root.optInt(KEY_MATTE_STYLE, 0)); updated++; }
+            if (root.has(KEY_BATTERY_MIN_PCT)) { setBatteryMinPct(root.optInt(KEY_BATTERY_MIN_PCT, 15)); updated++; }
+            if (root.has(KEY_AUTO_TRIM_MB)) { setAutoTrimThresholdMb(root.optInt(KEY_AUTO_TRIM_MB, 512)); updated++; }
+            if (root.has(KEY_PINNED_DRAFTS)) { putString(KEY_PINNED_DRAFTS, root.optString(KEY_PINNED_DRAFTS, "")); updated++; }
             JSONObject feats = root.optJSONObject("features");
             if (feats != null) {
                 Iterator<String> it = feats.keys();

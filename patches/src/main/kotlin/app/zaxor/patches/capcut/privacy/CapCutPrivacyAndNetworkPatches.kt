@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/capcut/privacy/CapCutPrivacyAndNetworkPatches.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 9 Privacy, Network & Anti-Clutter Patches (6 Eligible Upstream + 3 Original)
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 10 Privacy, Network & Anti-Clutter Patches (6 Eligible Upstream + 4 Original)
 
 package app.zaxor.patches.capcut.privacy
 
@@ -586,4 +586,17 @@ val capcutPrivacyRecentsShieldPatch = patch(
     dependsOn(capcutSettingsMenuPatch)
     extendWith(EXTENSION_FILE)
     execute { markCapCutFeatureApplied(CapCutFeatureId.PRIVACY_RECENTS_SHIELD) }
+}
+
+@Suppress("unused")
+val capcutStrictPrivacyClipboardPatch = patch(
+    name = "Sensitive clipboard flag & auto-clear",
+    description = "Marks sensitive clipboard exports with Android 13+ EXTRA_IS_SENSITIVE so system clipboard overlays never expose settings backups or private links.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_PRIVACY)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markCapCutFeatureApplied(CapCutFeatureId.STRICT_PRIVACY_CLIPBOARD) }
 }

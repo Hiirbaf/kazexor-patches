@@ -1,5 +1,5 @@
 // extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutPatchFeature.java
-// Java / Android API 26+ / 43 CapCut X0R Toggleable Features (1-to-1 sync with CapCutFeatureId.ALL)
+// Java / Android API 26+ / 51 CapCut X0R Toggleable Features (1-to-1 sync with CapCutFeatureId.ALL)
 
 package app.zaxor.extension.capcut;
 
@@ -81,8 +81,20 @@ public enum CapCutPatchFeature {
             "Hides distracting unread red dots and promotional counters on navigation tabs.",
             "Ẩn các chấm đỏ và bộ đếm thông báo gây mất tập trung trên thanh điều hướng."
     ),
+    ASPECT_RATIO_CINEMA_MATTE(
+            "aspect_ratio_cinema_matte", Section.EDITOR, false, false,
+            "Cinema aspect-ratio preview matte", "Khung tỉ lệ điện ảnh (2.39:1 / 1.85:1 / 4:5)",
+            "Touch-passthrough preview letterbox/pillarbox matte guide (2.39:1, 1.85:1, 4:5, 1:1) inside Editor — never baked into exports.",
+            "Hiển thị khung căn tỉ lệ điện ảnh (2.39:1, 1.85:1, 4:5, 1:1) chỉ xem trước khi dựng phim, không dính vào video xuất."
+    ),
+    WHITE_BALANCE_REF_PILL(
+            "white_balance_ref_pill", Section.EDITOR, false, false,
+            "Color-grading 18% gray & D65 reference bar", "Thanh chuẩn xám 18% & trắng D65 chỉnh màu",
+            "Compact non-interactive neutral black / 18% middle-gray / D65 white swatch tucked at top of Editor for mobile color grading.",
+            "Thanh mẫu chuẩn đen / xám 18% / trắng D65 gọn gàng ở mép trên trình dựng để căn cân bằng trắng khi chỉnh màu."
+    ),
 
-    // --- Drafts, Projects & Storage (10) ---
+    // --- Drafts, Projects & Storage (13) ---
     PROJECT_NOTES_VAULT(
             "project_notes_vault", Section.DRAFTS, true, false,
             "Local project notes & shot-list vault", "Sổ kịch bản & ghi chú timecode cục bộ",
@@ -142,6 +154,24 @@ public enum CapCutPatchFeature {
             "Remove unused native ad crash library", "Gỡ thư viện quảng cáo gốc thừa",
             "Build-time slimmer zeroing libapplovin-native-crash-reporter.so without breaking editing codecs.",
             "Vô hiệu hóa thư viện ad-SDK libapplovin-native-crash-reporter.so mà không ảnh hưởng codec."
+    ),
+    EXPORT_BATTERY_GUARD(
+            "export_battery_guard", Section.DRAFTS, true, false,
+            "Pre-export low-battery safety guard", "Cảnh báo pin yếu trước khi xuất video",
+            "Checks battery percentage & charging status before rendering and warns early below 15% unplugged to prevent mid-export shutdown.",
+            "Kiểm tra mức pin và trạng thái sạc trước khi render, cảnh báo sớm dưới 15% để tránh sập nguồn hỏng dự án."
+    ),
+    AUTO_TRIM_CACHE_ON_BG(
+            "auto_trim_cache_on_bg", Section.DRAFTS, false, false,
+            "Auto-trim temp cache on background", "Tự dọn cache tạm khi ẩn app (>512 MB)",
+            "Automatically trims scratch/thumbnail caches on background exit when exceeding threshold while strictly protecting Projects/ drafts.",
+            "Tự động giải phóng cache tạm khi thoát nền nếu vượt ngưỡng 512 MB trong khi vẫn khóa bảo vệ thư mục Projects/."
+    ),
+    PINNED_PROJECTS_LEDGER(
+            "pinned_projects_ledger", Section.DRAFTS, true, false,
+            "Pinned projects & tag ledger", "Ghim & phân loại dự án ưu tiên",
+            "Lets you pin favorite local CapCut drafts to the top of Draft Inspector with persistent JSON backup support.",
+            "Cho phép ghim các dự án CapCut đang làm dở lên đầu bảng Soi dự án và sao lưu cùng JSON."
     ),
 
     // --- Audio, Playback & Monitoring (5) ---
@@ -231,10 +261,28 @@ public enum CapCutPatchFeature {
             "Applies per-window FLAG_SECURE to mask unreleased edits in Android Recents and block unauthorized screenshots.",
             "Che mờ khung xem trước dự án chưa phát hành trong màn hình đa nhiệm Android."
     ),
+    STRICT_PRIVACY_CLIPBOARD(
+            "strict_privacy_clipboard", Section.PRIVACY, false, false,
+            "Sensitive clipboard flag & auto-clear", "Ẩn nội dung sao chép nhạy cảm (API 33+)",
+            "Marks sensitive clipboard exports with Android 13+ EXTRA_IS_SENSITIVE so system clipboard previews never leak backup data.",
+            "Gắn cờ EXTRA_IS_SENSITIVE (Android 13+) để khung xem trước bộ nhớ tạm không làm lộ dữ liệu sao lưu."
+    ),
 
-    // --- System, Diagnostics & Coexistence (7) ---
+    // --- System, Diagnostics & Coexistence (9) ---
+    RESTORE_SIGNING_CERTIFICATE(
+            "restore_signing_certificate", Section.SYSTEM, true, false,
+            "Restore official signing certificate (Fix Security Notice)", "Khôi phục chứng chỉ ký gốc (Sửa lỗi Thông báo an toàn)",
+            "Pure non-root UID-scoped own-package certificate restoration (zero hidden-API bypass) preventing false unsafe-APK security modals on resigned builds.",
+            "Khôi phục thông tin chứng chỉ ký gốc chỉ riêng cho gói ứng dụng (không cần root hay phản chiếu ẩn), khắc phục hoàn toàn bảng chặn 'Thông báo về tính an toàn'."
+    ),
+    SCOPE_CLONE_DEEPLINKS(
+            "scope_clone_deeplinks", Section.SYSTEM, true, false,
+            "Scope internal deep links to own package", "Khóa liên kết nội bộ trong bản cài song song",
+            "Scopes internal capcut:// intents to this app's package ID so side-by-side clones never spam Android's 'Open with' chooser.",
+            "Định tuyến liên kết nội bộ capcut:// về đúng gói CapCut X0R để bản cài song song không bị bật bảng chọn 'Mở bằng'."
+    ),
     SUPPRESS_FORCED_UPDATE_POPUPS(
-            "suppress_forced_update_popups", Section.SYSTEM, false, false,
+            "suppress_forced_update_popups", Section.SYSTEM, true, false,
             "Suppress forced update popups", "Chặn thông báo bắt ép cập nhật",
             "Prevents server-driven forced upgrade dialogs from interrupting active editing sessions.",
             "Ngăn hộp thoại ép cập nhật phiên bản làm gián đoạn quá trình dựng phim."

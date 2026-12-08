@@ -34,6 +34,7 @@ public final class CapCutRuntime {
     public static void onApplicationCreate(Application app) {
         if (app == null || !INITIALIZED.compareAndSet(false, true)) return;
         CapCutSettings.init(app);
+        CapCutSignature.init(app);
         CapCutLogger.init(app);
         CapCutAudioController.registerNoisyReceiver(app);
         CapCutDraftManager.ensureNoMediaGuards(app);
@@ -60,6 +61,7 @@ public final class CapCutRuntime {
             @Override
             public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
                 topActivityRef = new WeakReference<>(activity);
+                CapCutSignature.handleIncomingActivityIntent(activity, activity.getIntent());
                 handleIncomingDeepLink(activity, activity.getIntent());
             }
 
@@ -89,6 +91,7 @@ public final class CapCutRuntime {
                 boolean changingConfigs = activity != null && activity.isChangingConfigurations();
                 if (startedActivities == 0 && !changingConfigs) {
                     CapCutAudioController.onAppBackgrounded(app);
+                    CapCutDraftManager.maybeAutoTrimCacheInBackground(app);
                     CapCutAppLock.lockNow();
                 }
             }
@@ -106,6 +109,7 @@ public final class CapCutRuntime {
 
     public static void onActivityNewIntent(Activity activity, Intent intent) {
         if (activity == null) return;
+        CapCutSignature.handleIncomingActivityIntent(activity, intent);
         handleIncomingDeepLink(activity, intent);
     }
 
