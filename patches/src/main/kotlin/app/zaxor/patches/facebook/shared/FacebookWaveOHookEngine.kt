@@ -319,6 +319,7 @@ private fun hookBrowserRedirectShared(method: MutableMethod, intentFromActivity:
         ?: if (insns[injectIdx].opcode == Opcode.RETURN_VOID) 0 else return false
     val firstAfter = method.getInstruction(injectIdx)
     if (intentFromActivity) {
+        if (app.zaxor.patches.shared.isParamRegisterClobbered(method, 0)) return false
         method.addInstructionsWithLabels(
             injectIdx,
             """
@@ -330,6 +331,7 @@ private fun hookBrowserRedirectShared(method: MutableMethod, intentFromActivity:
             ExternalLabel("zaxor_browser_stay", firstAfter),
         )
     } else {
+        if (app.zaxor.patches.shared.isParamRegisterClobbered(method, 0, 1)) return false
         method.addInstructionsWithLabels(
             injectIdx,
             """
@@ -529,16 +531,12 @@ internal fun ensureFacebookVideoPlayerParamsHooked() {
     val mutParams = mutableClassDefBy(paramsClass.type)
     var hooked = 0
     for (ctor in mutParams.methods.filter { it.name == "<init>" && it.implementation != null }) {
-        val code = ctor.instructions.toList()
-        val rets = code.withIndex().filter { (_, i) -> i.opcode == Opcode.RETURN_VOID }
-        for ((idx, _) in rets.asReversed()) {
-            ctor.replaceInstruction(
-                idx,
-                "invoke-static/range { p0 .. p0 }, $WAVE_O_FEED_MEDIA_HOOKS_CLASS->onVideoPlayerParamsCreated(Ljava/lang/Object;)V",
-            )
-            ctor.addInstruction(idx + 1, "return-void")
-            hooked++
-        }
+        hooked += app.zaxor.patches.shared.insertSafeReturnVoidHook(
+            ctor,
+            "invoke-static/range { p0 .. p0 }, $WAVE_O_FEED_MEDIA_HOOKS_CLASS->onVideoPlayerParamsCreated(Ljava/lang/Object;)V",
+            "Facebook/VideoPlayerParamsCtor",
+            0,
+        )
     }
     if (hooked == 0) {
         throw PatchException("Facebook VideoPlayerParams Hook: No constructors found on $VIDEO_PLAYER_PARAMS_DESC.")

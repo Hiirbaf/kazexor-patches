@@ -1003,13 +1003,11 @@ internal fun ensureHybridPreviewViewTracked() {
     if (alreadyTracked) {
         return
     }
-    val retIdx = initMethod.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-    if (retIdx < 0) {
-        return
-    }
-    initMethod.addInstructions(
-        retIdx,
+    app.zaxor.patches.shared.insertSafeReturnVoidHook(
+        initMethod,
         "invoke-static/range { p0 .. p0 }, $LOCKET_CAMERA_PRO_CLASS->onPreviewViewCreated(Ljava/lang/Object;)V",
+        "Locket/HybridPreviewViewCtor",
+        0,
     )
 }
 

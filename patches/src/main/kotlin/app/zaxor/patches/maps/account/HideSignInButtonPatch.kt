@@ -19,6 +19,7 @@ internal val hideSignInButtonPatch = bytecodePatch(
         SignInButtonWrapperFingerprint.classDef.methods
             .filter { it.name == "<init>" }
             .forEach { constructor ->
+                if (app.zaxor.patches.shared.isParamRegisterClobbered(constructor, 0)) return@forEach
                 val returns = constructor.implementation!!.instructions
                     .withIndex()
                     .filter { it.value.opcode == Opcode.RETURN_VOID }

@@ -824,8 +824,8 @@ private fun hookMedia3DefaultEncoderFactory() {
     }
 
     val returnIdx = defCtor.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-    if (returnIdx < 0) {
-        throw PatchException("Expected return-void in $defClassType.<init>(Builder).")
+    if (returnIdx < 0 || app.zaxor.patches.shared.isParamRegisterClobbered(defCtor, 0)) {
+        throw PatchException("Expected un-clobbered p0 + return-void in $defClassType.<init>(Builder).")
     }
 
     // Right before `return-void`, both `v0` (local) and `p1` (Builder param, never read after return)

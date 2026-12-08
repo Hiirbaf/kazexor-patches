@@ -290,10 +290,12 @@ internal fun ensureCosmosBridgeHooked() {
     if (holderType != null) {
         val holder = mutableClassDefBy(holderType)
         val ctor = holder.methods.first { it.name == "<init>" && it.implementation != null }
-        val retIdx = ctor.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-        if (retIdx >= 0) {
-            ctor.addInstruction(retIdx, "invoke-static/range { p0 .. p0 }, $PLAYER_BRIDGE_CLASS->onCosmos(Ljava/lang/Object;)V")
-        }
+        app.zaxor.patches.shared.insertSafeReturnVoidHook(
+            ctor,
+            "invoke-static/range { p0 .. p0 }, $PLAYER_BRIDGE_CLASS->onCosmos(Ljava/lang/Object;)V",
+            "Spotify/CosmosHolderCtor",
+            0,
+        )
         val shutdownHooks = hookNativeRouterDestroyCallers()
         logger.info("Cosmos PlayerBridge hooked on router holder $holderType (shutdownHooks=$shutdownHooks)")
         state.cosmosHooked = true
@@ -305,11 +307,12 @@ internal fun ensureCosmosBridgeHooked() {
         ?: throw PatchException("Spotify: NativeRouter not found for Cosmos PlayerBridge")
     var hooked = 0
     for (ctor in nr.methods.filter { it.name == "<init>" && it.implementation != null }) {
-        val retIdx = ctor.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-        if (retIdx >= 0) {
-            ctor.addInstruction(retIdx, "invoke-static/range { p0 .. p0 }, $PLAYER_BRIDGE_CLASS->onCosmos(Ljava/lang/Object;)V")
-            hooked++
-        }
+        hooked += app.zaxor.patches.shared.insertSafeReturnVoidHook(
+            ctor,
+            "invoke-static/range { p0 .. p0 }, $PLAYER_BRIDGE_CLASS->onCosmos(Ljava/lang/Object;)V",
+            "Spotify/NativeRouterCtor",
+            0,
+        )
     }
     if (hooked == 0) throw PatchException("Spotify: Could not hook NativeRouter.<init>")
     hookNativeRouterDestroyCallers()

@@ -90,6 +90,9 @@ val hideBusinessBoxPatch = patch(
         val returnIndex = (constructorIndex + 3 until instructions.size).first {
             instructions[it].opcode == Opcode.RETURN_VOID
         }
+        check(!app.zaxor.patches.shared.isParamRegisterClobbered(method, 6)) {
+            "HideBusinessBox: p6 clobbered before guardIndex"
+        }
         method.replaceInstruction(guardIndex,
             "invoke-static {}, Lcom/zing/zalo/MainApplication;->getAppContext()Landroid/content/Context;")
         method.addInstructionsWithLabels(guardIndex + 1, """

@@ -839,4 +839,102 @@ public class AuroraDesignSystemTest {
         AuroraDiagnosticReport.clearAllSavedDiagnostics(null);
         assertTrue(AuroraDiagnosticReport.getDismissedExitTimestampMs(null) > 0L);
     }
+
+    @Test
+    public void adaptivePerformanceGovernorThrottlesWithoutMutatingSavedConfigAndThemeShareCodesRoundTrip() {
+        AuroraPerformanceGovernor.clearForTests();
+        AuroraMotion.clearFrameTimingForTests();
+
+        AuroraConfig ultra = new AuroraConfig();
+        ultra.perfMode = AuroraConfig.PERF_ULTRA;
+        ultra.blurDp = 18;
+        ultra.glowPct = 85;
+        ultra.ambientEffects = true;
+
+        AuroraMotion.FrameTimingSample smooth = new AuroraMotion.FrameTimingSample(12, 118f, 9.2f, 0);
+        AuroraPerformanceGovernor.Decision normal = AuroraPerformanceGovernor.evaluate(
+            ultra, false, AuroraPerformanceGovernor.THERMAL_NONE, smooth, 120f);
+        assertEquals(AuroraPerformanceGovernor.TIER_NONE, normal.tier);
+        assertSame(ultra, normal.effectiveConfig);
+
+        AuroraPerformanceGovernor.Decision conserve = AuroraPerformanceGovernor.evaluate(
+            ultra, true, AuroraPerformanceGovernor.THERMAL_NONE, smooth, 120f);
+        assertEquals(AuroraPerformanceGovernor.TIER_CONSERVE, conserve.tier);
+        assertFalse(conserve.effectiveConfig.isAgslShaderEligible());
+        assertTrue(conserve.effectiveConfig.effectiveBlurDp() <= 8);
+        assertFalse(conserve.effectiveConfig.effectiveAmbientEnabled());
+        assertEquals(AuroraConfig.PERF_ULTRA, ultra.perfMode);
+        assertTrue(ultra.ambientEffects);
+
+        AuroraMotion.FrameTimingSample janky = new AuroraMotion.FrameTimingSample(10, 42f, 34.0f, 5);
+        AuroraPerformanceGovernor.Decision guard = AuroraPerformanceGovernor.evaluate(
+            ultra, false, AuroraPerformanceGovernor.THERMAL_NONE, janky, 120f);
+        assertEquals(AuroraPerformanceGovernor.TIER_THERMAL_GUARD, guard.tier);
+        assertEquals(0, guard.effectiveConfig.effectiveBlurDp());
+        assertFalse(guard.effectiveConfig.effectiveAmbientEnabled());
+        assertEquals(AuroraConfig.PERF_ULTRA, ultra.perfMode);
+
+        AuroraPerformanceGovernor.Decision hot = AuroraPerformanceGovernor.evaluate(
+            ultra, false, AuroraPerformanceGovernor.THERMAL_SEVERE, smooth, 60f);
+        assertEquals(AuroraPerformanceGovernor.TIER_THERMAL_GUARD, hot.tier);
+        assertEquals("THERMAL_GUARD", AuroraPerformanceGovernor.tierLabel(hot.tier));
+        assertEquals("SEVERE", AuroraPerformanceGovernor.thermalLabel(hot.thermalStatus));
+
+        AuroraConfig custom = new AuroraConfig();
+        custom.perfMode = AuroraConfig.PERF_CUSTOM;
+        custom.themePreset = AuroraConfig.THEME_CYBER_NEON;
+        custom.surfaceMode = AuroraConfig.SURFACE_AMOLED;
+        custom.materialYou = true;
+        custom.customAccent = 0xFF00F0FF;
+        custom.customSecondary = 0xFFFF2A85;
+        custom.customBg = 0xFF000000;
+        custom.customSurface = 0xFF101828;
+        custom.transparencyPct = 22;
+        custom.glassPct = 84;
+        custom.blurDp = 16;
+        custom.glowPct = 72;
+        custom.shadowPct = 58;
+        custom.cornerRadiusDp = 24;
+        custom.density = AuroraConfig.DENSITY_SPACIOUS;
+        custom.iconStyle = AuroraConfig.ICON_HOLOGRAPHIC;
+        custom.motionSpeedPct = 150;
+        custom.motionIntensity = AuroraConfig.MOTION_SUBTLE;
+        custom.ambientEffects = true;
+        custom.haptics = false;
+        custom.highRefreshRate = true;
+
+        String code = custom.toShareCode();
+        assertTrue("Expected X0R1- prefix: " + code, code.startsWith(AuroraConfig.SHARE_CODE_PREFIX));
+        assertTrue("Expected compact share code <= 60 chars, got " + code.length(), code.length() <= 60);
+
+        AuroraConfig.clearForTests();
+        assertTrue(AuroraConfig.importJson(null, code));
+        AuroraConfig decoded = AuroraConfig.load(null);
+        assertEquals(custom.perfMode, decoded.perfMode);
+        assertEquals(custom.themePreset, decoded.themePreset);
+        assertEquals(custom.surfaceMode, decoded.surfaceMode);
+        assertEquals(custom.materialYou, decoded.materialYou);
+        assertEquals(custom.customAccent, decoded.customAccent);
+        assertEquals(custom.customSecondary, decoded.customSecondary);
+        assertEquals(custom.customBg, decoded.customBg);
+        assertEquals(custom.customSurface, decoded.customSurface);
+        assertEquals(custom.transparencyPct, decoded.transparencyPct);
+        assertEquals(custom.glassPct, decoded.glassPct);
+        assertEquals(custom.blurDp, decoded.blurDp);
+        assertEquals(custom.glowPct, decoded.glowPct);
+        assertEquals(custom.shadowPct, decoded.shadowPct);
+        assertEquals(custom.cornerRadiusDp, decoded.cornerRadiusDp);
+        assertEquals(custom.density, decoded.density);
+        assertEquals(custom.iconStyle, decoded.iconStyle);
+        assertEquals(custom.motionSpeedPct, decoded.motionSpeedPct);
+        assertEquals(custom.motionIntensity, decoded.motionIntensity);
+        assertEquals(custom.ambientEffects, decoded.ambientEffects);
+        assertEquals(custom.haptics, decoded.haptics);
+        assertEquals(custom.highRefreshRate, decoded.highRefreshRate);
+
+        char flipped = code.charAt(10) == 'A' ? 'B' : 'A';
+        String tampered = code.substring(0, 10) + flipped + code.substring(11);
+        assertNull(AuroraConfig.decodeShareCodeOrNull(tampered));
+        assertFalse(AuroraConfig.importJson(null, tampered));
+    }
 }

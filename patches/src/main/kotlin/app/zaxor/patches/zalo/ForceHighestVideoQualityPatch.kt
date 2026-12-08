@@ -96,9 +96,12 @@ val forceHighestVideoQualityPatch = patch(
         check(ctorInstructions.last().opcode == Opcode.RETURN_VOID) {
             "Expected VideoNativeCompressConfig.<init>(6x String) to end with return-void"
         }
-        primaryCtor.addInstructions(ctorInstructions.lastIndex, """
-            invoke-static/range {p0 .. p0}, $ZAXOR_EXTRAS->applyHighVideoQuality(Ljava/lang/Object;)V
-        """.trimIndent())
+        app.zaxor.patches.shared.insertSafeReturnVoidHook(
+            primaryCtor,
+            "invoke-static/range {p0 .. p0}, $ZAXOR_EXTRAS->applyHighVideoQuality(Ljava/lang/Object;)V",
+            "Zalo/VideoCompressConfigCtor",
+            0,
+        )
 
         registerHooks(PatchId.FORCE_HIGHEST_VIDEO_QUALITY, resMethod, parseMethod, primaryCtor)
         attachZaxorSettings("attachHighVideoQuality")

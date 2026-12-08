@@ -61,6 +61,9 @@ val hideMediaBoxPatch = patch(
         }
         check(mediaIndex > 0)
         val startIndex = (0 until mediaIndex).last { instructions[it].opcode == Opcode.RETURN_VOID } + 1
+        check(!app.zaxor.patches.shared.isParamRegisterClobbered(method, 6)) {
+            "HideMediaBox: p6 clobbered before startIndex"
+        }
         check(instructions[startIndex].opcode == Opcode.INVOKE_VIRTUAL)
         check((instructions[startIndex] as ReferenceInstruction).reference.toString().endsWith("()I"))
         check(instructions[startIndex + 1].opcode == Opcode.MOVE_RESULT)

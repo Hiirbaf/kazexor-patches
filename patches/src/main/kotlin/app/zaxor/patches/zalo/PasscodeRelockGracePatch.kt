@@ -301,7 +301,12 @@ val passcodeRelockGracePatch = patch(
         val attach = mainApplicationAttachBaseContext()
         val attachReturn = attach.implementation!!.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
         check(attachReturn > attachBaseContextSuperIndex(attach))
-        attach.addInstructions(attachReturn, "invoke-static {p0}, $PASSCODE_TIMEOUT->install(Landroid/content/Context;)V")
+        app.zaxor.patches.shared.insertSafeReturnVoidHook(
+            attach,
+            "invoke-static {p0}, $PASSCODE_TIMEOUT->install(Landroid/content/Context;)V",
+            "Zalo/PasscodeAttachBaseContext",
+            0,
+        )
         registerTouched(PatchId.PASSCODE_RELOCK_GRACE, attach)
     }
 }

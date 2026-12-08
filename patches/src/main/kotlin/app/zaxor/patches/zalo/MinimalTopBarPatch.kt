@@ -103,19 +103,15 @@ val minimalTopBarPatch = patch(
         bakeStringStub(ZAXOR_EXTRAS, "bakedTopBarQrFields", qrFields.joinToString(","))
         bakeStringStub(ZAXOR_EXTRAS, "bakedTopBarPlusFields", plusFields.joinToString(","))
 
-        // Pass p0 (MainTabView, never clobbered — unlike p1 in n5) at return of both n5 and K6.
+        // Pass p0 (MainTabView, verified un-clobbered — unlike p1 in n5) at return of both n5 and K6.
         for (target in listOf(menuMethod, switchMethod)) {
-            val insns = target.implementation!!.instructions.toList()
-            val returnIndices = insns.withIndex()
-                .filter { it.value.opcode == Opcode.RETURN_VOID }
-                .map { it.index }
-            check(returnIndices.isNotEmpty()) { "${target.name} has no return-void" }
-            for (retIdx in returnIndices.sortedDescending()) {
-                target.addInstruction(
-                    retIdx,
-                    "invoke-static/range {p0 .. p0}, $ZAXOR_EXTRAS->applyMinimalTopBar(Ljava/lang/Object;)V",
-                )
-            }
+            val hooked = app.zaxor.patches.shared.insertSafeReturnVoidHook(
+                target,
+                "invoke-static/range {p0 .. p0}, $ZAXOR_EXTRAS->applyMinimalTopBar(Ljava/lang/Object;)V",
+                "Zalo/MinimalTopBar/${target.name}",
+                0,
+            )
+            check(hooked > 0) { "${target.name} has no return-void" }
         }
 
         registerHooks(PatchId.MINIMAL_TOP_BAR, menuMethod, switchMethod)

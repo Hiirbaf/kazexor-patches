@@ -34,7 +34,7 @@ PARAM_INVOKE_RE = re.compile(
 )
 PARAM_REG_RE = re.compile(r"\bp([0-9]+)\b")
 CLOBBER_GUARD_RE = re.compile(
-    r"\b(?:setsRegister|setsWideRegister|requireThisIntact|p[0-9]Clobbered|lpClobbered|paramClobbered|isParamIntact|overwritesRegister)\b"
+    r"\b(?:setsRegister|setsWideRegister|requireThisIntact|p[0-9]Clobbered|lpClobbered|paramClobbered|isParamIntact|overwritesRegister|isParamRegisterClobbered|insertSafeReturnVoidHook|writesAnyRegister|writesRegister)\b"
 )
 BOUNDARY_RE = re.compile(r"^\s*(?:(?:private|internal|public|override|suspend)\s+)*(?:fun|val\s+[A-Za-z0-9_]+\s*=\s*patch|object\s+|class\s+)\b")
 
@@ -151,10 +151,10 @@ def audit_kotlin_file(path: Path, root: Path) -> list[dict[str, Any]]:
                 continue
             hit_offset = after_text[: m.start()].count("\n")
             hit_line_idx = i + hit_offset
-            # Ignore multi-line entry hooks placed explicitly at index 0
+            # Ignore multi-line entry hooks placed explicitly at index 0 or synthetic writeStub bridges
             preceding_snippet = "\n".join(lines[max(block_start, hit_line_idx - 10) : hit_line_idx + 1])
             if re.search(
-                r"(?:addInstruction|addInstructions|addInstructionsWithLabels)\s*\(\s*0\s*,",
+                r"(?:addInstruction|addInstructions|addInstructionsWithLabels)\s*\(\s*0\s*,|\bwriteStub\s*\(",
                 preceding_snippet,
             ):
                 continue

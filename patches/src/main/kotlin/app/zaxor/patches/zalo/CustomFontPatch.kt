@@ -113,6 +113,7 @@ private fun applyCurrentFontHooks() {
     val constructors = module.methods.filter { it.name == "<init>" }
     check(constructors.size == 2)
     constructors.forEach { constructor ->
+        check(!app.zaxor.patches.shared.isParamRegisterClobbered(constructor, 0))
         val last = constructor.implementation!!.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
         check(last >= 0 && constructor.implementation!!.registerCount - constructor.parameterTypes.size >= 3)
         constructor.addInstructions(last, """

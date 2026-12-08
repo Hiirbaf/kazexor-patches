@@ -353,6 +353,9 @@ val richTextFormattingPatch = patch(
         check(rightCode.drop(1).none { it.writesRegister(groupRegister) }) {
             "Rich text: v$groupRegister is reassigned in setupLayoutRightFunctions"
         }
+        check(!app.zaxor.patches.shared.isParamRegisterClobbered(rightFunctions, 0)) {
+            "Rich text: p0 is reassigned in setupLayoutRightFunctions"
+        }
         val rightReturn = rightCode.indices.single { rightCode[it].opcode == Opcode.RETURN_VOID }
         rightFunctions.replaceInstruction(rightReturn,
             "invoke-static {p0, v$groupRegister}, $RICH_TEXT_TOOLBAR->onRightFunctions($FRAME_LAYOUT$LINEAR_LAYOUT)V")

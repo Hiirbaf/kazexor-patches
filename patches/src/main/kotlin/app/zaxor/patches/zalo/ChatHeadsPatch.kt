@@ -129,7 +129,7 @@ val chatHeadsPatch = patch(
 
             check(MiniChatReceiverFingerprint.matchAll(1..1).size == 1)
             val service = MiniChatReceiverFingerprint.method
-            check(service.implementation!!.registerCount == 3)
+            check(service.implementation!!.registerCount == 3 && !app.zaxor.patches.shared.isParamRegisterClobbered(service, 0))
             val receiverIndex = service.implementation!!.instructions.indexOfFirst {
                 (it as? ReferenceInstruction)?.reference?.toString() ==
                     "Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;"

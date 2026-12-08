@@ -103,12 +103,13 @@ val hideReadReceiptsPatch = patch(
         check(ChatDrawerButtonFingerprint.matchAll(1..1).size == 1)
         val drawerRefresh = ChatDrawerButtonFingerprint.method
         check(drawerRefresh.implementation!!.registerCount >= 1)
-        val returns = drawerRefresh.implementation!!.instructions.withIndex()
-            .filter { it.value.opcode == Opcode.RETURN_VOID }.map { it.index }
-        check(returns.isNotEmpty())
-        returns.asReversed().forEach { index ->
-            drawerRefresh.addInstructions(index, "invoke-static {p0}, $MARK_AS_READ->attach(Ljava/lang/Object;)V")
-        }
+        val hookedDrawer = app.zaxor.patches.shared.insertSafeReturnVoidHook(
+            drawerRefresh,
+            "invoke-static {p0}, $MARK_AS_READ->attach(Ljava/lang/Object;)V",
+            "Zalo/ChatDrawerButton",
+            0,
+        )
+        check(hookedDrawer > 0)
         registerHooks(PatchId.HIDE_READ_RECEIPTS, seenAck, drawerRefresh)
     }
 }
