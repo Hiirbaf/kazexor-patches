@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T11:37:38Z",
+  "generatedAt": "2026-12-08T16:54:51Z",
   "verifiedCatalogMissingKeys": 0,
-  "pendingGlobalLocalesCount": 254,
+  "pendingGlobalLocalesCount": 231,
   "pendingGlobalLocales": [
     {
       "bcp47": "ady-JO",
@@ -19,13 +19,6 @@
       "status": "DISCOVERED"
     },
     {
-      "bcp47": "af-NA",
-      "englishName": "Afrikaans (Namibia)",
-      "script": "Latn",
-      "parentLocale": "af",
-      "status": "DISCOVERED"
-    },
-    {
       "bcp47": "az-Cyrl",
       "englishName": "Azerbaijani",
       "script": "Cyrl",
@@ -33,24 +26,10 @@
       "status": "DISCOVERED"
     },
     {
-      "bcp47": "az-Latn",
-      "englishName": "Azerbaijani",
-      "script": "Latn",
-      "parentLocale": "az",
-      "status": "DISCOVERED"
-    },
-    {
       "bcp47": "bal-Latn",
       "englishName": "Baluchi",
       "script": "Latn",
       "parentLocale": "und",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "be-tarask",
-      "englishName": "Belarusian",
-      "script": "Cyrl",
-      "parentLocale": "be",
       "status": "DISCOVERED"
     },
     {
@@ -68,20 +47,6 @@
       "status": "DISCOVERED"
     },
     {
-      "bcp47": "bs-Latn",
-      "englishName": "Bosnian",
-      "script": "Latn",
-      "parentLocale": "bs",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "ca-AD",
-      "englishName": "Catalan (Andorra)",
-      "script": "Latn",
-      "parentLocale": "ca",
-      "status": "DISCOVERED"
-    },
-    {
       "bcp47": "ca-ES-valencia",
       "englishName": "Catalan (Spain)",
       "script": "Latn",
@@ -89,31 +54,10 @@
       "status": "DISCOVERED"
     },
     {
-      "bcp47": "ca-FR",
-      "englishName": "Catalan (France)",
-      "script": "Latn",
-      "parentLocale": "ca",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "ca-IT",
-      "englishName": "Catalan (Italy)",
-      "script": "Latn",
-      "parentLocale": "ca",
-      "status": "DISCOVERED"
-    },
-    {
       "bcp47": "ccp-IN",
       "englishName": "Chakma (India)",
       "script": "Cakm",
       "parentLocale": "ccp",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "ckb-IR",
-      "englishName": "Central Kurdish (Iran)",
-      "script": "Arab",
-      "parentLocale": "ckb",
       "status": "DISCOVERED"
     },
     {
@@ -1209,13 +1153,6 @@
       "status": "DISCOVERED"
     },
     {
-      "bcp47": "ga-GB",
-      "englishName": "Irish (United Kingdom)",
-      "script": "Latn",
-      "parentLocale": "ga",
-      "status": "DISCOVERED"
-    },
-    {
       "bcp47": "gsw-FR",
       "englishName": "Swiss German (France)",
       "script": "Latn",
@@ -1227,20 +1164,6 @@
       "englishName": "Swiss German (Liechtenstein)",
       "script": "Latn",
       "parentLocale": "gsw",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "ha-GH",
-      "englishName": "Hausa (Ghana)",
-      "script": "Latn",
-      "parentLocale": "ha",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "ha-NE",
-      "englishName": "Hausa (Niger)",
-      "script": "Latn",
-      "parentLocale": "ha",
       "status": "DISCOVERED"
     },
     {
@@ -1262,20 +1185,6 @@
       "englishName": "Kazakh",
       "script": "Arab",
       "parentLocale": "und",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "kk-Cyrl",
-      "englishName": "Kazakh",
-      "script": "Cyrl",
-      "parentLocale": "kk",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "kk-KZ",
-      "englishName": "Kazakh (Kazakhstan)",
-      "script": "Cyrl",
-      "parentLocale": "kk",
       "status": "DISCOVERED"
     },
     {
@@ -1447,13 +1356,6 @@
       "status": "DISCOVERED"
     },
     {
-      "bcp47": "ps-PK",
-      "englishName": "Pashto (Pakistan)",
-      "script": "Arab",
-      "parentLocale": "ps",
-      "status": "DISCOVERED"
-    },
-    {
       "bcp47": "qu-BO",
       "englishName": "Quechua (Bolivia)",
       "script": "Latn",
@@ -1472,13 +1374,6 @@
       "englishName": "Santali",
       "script": "Olck",
       "parentLocale": "sat",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "sd-Arab",
-      "englishName": "Sindhi",
-      "script": "Arab",
-      "parentLocale": "sd",
       "status": "DISCOVERED"
     },
     {
@@ -1521,41 +1416,6 @@
       "englishName": "Shan (Thailand)",
       "script": "Mymr",
       "parentLocale": "shn",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "so-DJ",
-      "englishName": "Somali (Djibouti)",
-      "script": "Latn",
-      "parentLocale": "so",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "so-ET",
-      "englishName": "Somali (Ethiopia)",
-      "script": "Latn",
-      "parentLocale": "so",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "so-KE",
-      "englishName": "Somali (Kenya)",
-      "script": "Latn",
-      "parentLocale": "so",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "sq-MK",
-      "englishName": "Albanian (North Macedonia)",
-      "script": "Latn",
-      "parentLocale": "sq",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "sq-XK",
-      "englishName": "Albanian (Kosovo)",
-      "script": "Latn",
-      "parentLocale": "sq",
       "status": "DISCOVERED"
     },
     {
@@ -1608,13 +1468,6 @@
       "status": "DISCOVERED"
     },
     {
-      "bcp47": "su-Latn",
-      "englishName": "Sundanese",
-      "script": "Latn",
-      "parentLocale": "su",
-      "status": "DISCOVERED"
-    },
-    {
       "bcp47": "suz-Sunu",
       "englishName": "suz",
       "script": "Sunu",
@@ -1664,13 +1517,6 @@
       "status": "DISCOVERED"
     },
     {
-      "bcp47": "uz-Latn",
-      "englishName": "Uzbek",
-      "script": "Latn",
-      "parentLocale": "uz",
-      "status": "DISCOVERED"
-    },
-    {
       "bcp47": "vai-Latn",
       "englishName": "Vai",
       "script": "Latn",
@@ -1682,13 +1528,6 @@
       "englishName": "Vai",
       "script": "Vaii",
       "parentLocale": "vai",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "yo-BJ",
-      "englishName": "Yoruba (Benin)",
-      "script": "Latn",
-      "parentLocale": "yo",
       "status": "DISCOVERED"
     },
     {

@@ -396,13 +396,13 @@ public class AuroraDesignSystemTest {
     }
 
     @Test
-    public void globalFiftyThreeLocaleCatalogRtlAndMultiScriptSearch() {
+    public void globalNinetySixLocaleCatalogRtlAndMultiScriptSearch() {
         AuroraGlobalStrings.LocaleInfo[] locales = AuroraI18n.supportedLocales();
-        assertEquals(53, locales.length);
-        assertEquals(53, AuroraGlobalStrings.LOCALE_COUNT);
+        assertEquals(96, locales.length);
+        assertEquals(96, AuroraGlobalStrings.LOCALE_COUNT);
         assertEquals(192, AuroraGlobalStrings.KEY_COUNT);
 
-        // Verify 100% key population and safe format interpolation across all 38 locales.
+        // Verify 100% key population and safe format interpolation across all 96 locales.
         int rtlCount = 0;
         for (AuroraGlobalStrings.LocaleInfo info : locales) {
             assertNotNull(info.code);
@@ -426,11 +426,16 @@ public class AuroraDesignSystemTest {
             assertTrue(info.code + " repo missing in OSS body: " + oss, oss.contains(AuroraSupportConfig.GITHUB_REPO_URL));
             assertFalse(info.code + " unformatted placeholder in OSS body: " + oss, oss.contains("%1$s"));
         }
-        assertEquals(4, rtlCount);
+        assertEquals(9, rtlCount);
         assertTrue(AuroraI18n.isRtl("ar"));
+        assertTrue(AuroraI18n.isRtl("ckb"));
         assertTrue(AuroraI18n.isRtl("fa"));
         assertTrue(AuroraI18n.isRtl("he"));
+        assertTrue(AuroraI18n.isRtl("ps"));
+        assertTrue(AuroraI18n.isRtl("sd"));
+        assertTrue(AuroraI18n.isRtl("ug"));
         assertTrue(AuroraI18n.isRtl("ur"));
+        assertTrue(AuroraI18n.isRtl("yi"));
         assertFalse(AuroraI18n.isRtl("en"));
         assertFalse(AuroraI18n.isRtl("vi"));
         assertFalse(AuroraI18n.isRtl("ja"));
@@ -475,6 +480,20 @@ public class AuroraDesignSystemTest {
         assertEquals("ne", AuroraI18n.normalizeMode("ne-NP"));
         assertEquals("si", AuroraI18n.normalizeMode("si-LK"));
         assertEquals("am", AuroraI18n.normalizeMode("am-ET"));
+        // Verify Wave P global 96-locale additions & legacy ISO aliases.
+        assertEquals("yi", AuroraI18n.normalizeMode("ji"));
+        assertEquals("jv", AuroraI18n.normalizeMode("jw"));
+        assertEquals("ckb", AuroraI18n.normalizeMode("ckb-IQ"));
+        assertEquals("ps", AuroraI18n.normalizeMode("ps-AF"));
+        assertEquals("sd", AuroraI18n.normalizeMode("sd-PK"));
+        assertEquals("ug", AuroraI18n.normalizeMode("ug-CN"));
+        assertEquals("sq", AuroraI18n.normalizeMode("sq-AL"));
+        assertEquals("ka", AuroraI18n.normalizeMode("ka-GE"));
+        assertEquals("kk", AuroraI18n.normalizeMode("kk-KZ"));
+        assertEquals("af", AuroraI18n.normalizeMode("af-ZA"));
+        assertEquals("zu", AuroraI18n.normalizeMode("zu-ZA"));
+        assertEquals("mi", AuroraI18n.normalizeMode("mi-NZ"));
+        assertEquals("eo", AuroraI18n.normalizeMode("eo-001"));
     }
 
     @Test

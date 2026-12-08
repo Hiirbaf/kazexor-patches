@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T11:33:52Z",
+  "generatedAt": "2026-12-08T16:54:49Z",
   "blockedOrUnsupportedLanguages": [
     {
       "canonicalId": "aam",
@@ -4631,13 +4631,13 @@
       "iso639_1": "ji",
       "iso639_3": "",
       "englishName": "Yiddish",
-      "nativeName": "Yiddish",
+      "nativeName": "ייִדיש",
       "defaultScript": "Hebr",
       "rtl": true,
       "scope": "individual",
       "livingStatus": "L",
       "inCldr": false,
-      "xorLocaleCode": "",
+      "xorLocaleCode": "yi",
       "status": "UNSUPPORTED",
       "dispositionReason": "Deprecated in IANA Language Subtag Registry (preferred: yi)",
       "sourceRevision": "IANA:2026-11-30"
@@ -4743,13 +4743,13 @@
       "iso639_1": "jw",
       "iso639_3": "",
       "englishName": "Javanese",
-      "nativeName": "Javanese",
+      "nativeName": "Basa Jawa",
       "defaultScript": "Latn",
       "rtl": false,
       "scope": "individual",
       "livingStatus": "L",
       "inCldr": false,
-      "xorLocaleCode": "",
+      "xorLocaleCode": "jv",
       "status": "UNSUPPORTED",
       "dispositionReason": "Deprecated in IANA Language Subtag Registry (preferred: jv)",
       "sourceRevision": "IANA:2026-11-30"

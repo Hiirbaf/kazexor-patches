@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T11:33:52Z",
+  "generatedAt": "2026-12-08T16:54:49Z",
   "rtlScripts": [
     "Adlm",
     "Arab",
@@ -17,9 +17,14 @@
   "totalRtlLocalesDiscovered": 64,
   "verifiedRtlLocalesInXor": [
     "ar",
+    "ckb",
     "fa",
     "he",
-    "ur"
+    "ps",
+    "sd",
+    "ug",
+    "ur",
+    "yi"
   ],
   "locales": [
     {
@@ -221,14 +226,14 @@
     {
       "bcp47": "ckb",
       "script": "Arab",
-      "status": "PARTIALLY_SUPPORTED",
-      "rtlDeclaredInXor": false,
+      "status": "VERIFIED",
+      "rtlDeclaredInXor": true,
       "bidiIsolationRequired": true
     },
     {
       "bcp47": "ckb-IR",
       "script": "Arab",
-      "status": "DISCOVERED",
+      "status": "PARTIALLY_SUPPORTED",
       "rtlDeclaredInXor": false,
       "bidiIsolationRequired": true
     },
@@ -396,28 +401,28 @@
     {
       "bcp47": "ps",
       "script": "Arab",
-      "status": "PARTIALLY_SUPPORTED",
-      "rtlDeclaredInXor": false,
+      "status": "VERIFIED",
+      "rtlDeclaredInXor": true,
       "bidiIsolationRequired": true
     },
     {
       "bcp47": "ps-PK",
       "script": "Arab",
-      "status": "DISCOVERED",
+      "status": "PARTIALLY_SUPPORTED",
       "rtlDeclaredInXor": false,
       "bidiIsolationRequired": true
     },
     {
       "bcp47": "sd",
       "script": "Arab",
-      "status": "PARTIALLY_SUPPORTED",
-      "rtlDeclaredInXor": false,
+      "status": "VERIFIED",
+      "rtlDeclaredInXor": true,
       "bidiIsolationRequired": true
     },
     {
       "bcp47": "sd-Arab",
       "script": "Arab",
-      "status": "DISCOVERED",
+      "status": "PARTIALLY_SUPPORTED",
       "rtlDeclaredInXor": false,
       "bidiIsolationRequired": true
     },
@@ -438,8 +443,8 @@
     {
       "bcp47": "ug",
       "script": "Arab",
-      "status": "PARTIALLY_SUPPORTED",
-      "rtlDeclaredInXor": false,
+      "status": "VERIFIED",
+      "rtlDeclaredInXor": true,
       "bidiIsolationRequired": true
     },
     {
@@ -466,8 +471,8 @@
     {
       "bcp47": "yi",
       "script": "Hebr",
-      "status": "PARTIALLY_SUPPORTED",
-      "rtlDeclaredInXor": false,
+      "status": "VERIFIED",
+      "rtlDeclaredInXor": true,
       "bidiIsolationRequired": true
     }
   ]
