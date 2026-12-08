@@ -1,3 +1,9 @@
+## [1.66.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.65.1...v1.66.0) (2026-12-08)
+
+### ✨ New Features
+
+* **wave-n:** Aurora X0R v3.0 (38 languages + 4 RTL), unified In-App Support Center, WCAG 2.2 AA & Issues [#15](https://github.com/k4z3x0r/kazexor-patches/issues/15)/[#16](https://github.com/k4z3x0r/kazexor-patches/issues/16)/[#18](https://github.com/k4z3x0r/kazexor-patches/issues/18)/[#19](https://github.com/k4z3x0r/kazexor-patches/issues/19) ([58aeb81](https://github.com/k4z3x0r/kazexor-patches/commit/58aeb81e6e15bd7670841f9a4f7ff6fa2874aa6b))
+
 ## [1.65.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.65.0...v1.65.1) (2026-12-08)
 
 ### 🐛 Bug Fixes
