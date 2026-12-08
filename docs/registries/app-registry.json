@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T18:01:13Z",
+  "generated_at": "2026-12-08T18:09:20Z",
   "applications": [
     {
       "package": "com.instagram.android",
@@ -38,42 +38,6 @@
       }
     },
     {
-      "package": "com.facebook.katana",
-      "app_name": "Facebook",
-      "priority": true,
-      "kazexor_live_patch_count": 152,
-      "morphe_total_collections": 8,
-      "morphe_external_collections": 7,
-      "morphe_total_external_patch_defs": 63,
-      "morphe_unique_external_names": 63,
-      "store_meta": {
-        "name": "Facebook",
-        "category": "Social & Communication",
-        "firstSeen": 1787675763757,
-        "iconUrl": "https://play-lh.googleusercontent.com/12KEJDhgk6oyE1VgmfCuFzFrQripZ_endElbvEhU1rZawQgV3RI-v3II8fDslI1sdC_WKBkmtxS3jxuIihk33Q=s128-rw",
-        "description": "A little connection can go a long way",
-        "installs": 12244308128
-      }
-    },
-    {
-      "package": "com.lemon.lvoverseas",
-      "app_name": "CapCut",
-      "priority": true,
-      "kazexor_live_patch_count": 44,
-      "morphe_total_collections": 3,
-      "morphe_external_collections": 2,
-      "morphe_total_external_patch_defs": 36,
-      "morphe_unique_external_names": 28,
-      "store_meta": {
-        "name": "CapCut",
-        "category": "Photography & Design",
-        "firstSeen": 1794201300702,
-        "iconUrl": "https://play-lh.googleusercontent.com/M78HyakHaxKrjoeqYx41E9DXfVYYtx67nvc7Ks4G4zFQeaAJdGCi8gzzGSrHIwlrmnJS6zD9S4fAXqdEwfuHQAQ=s128-rw",
-        "description": "Capture the moment and Cut",
-        "installs": 2060426739
-      }
-    },
-    {
       "package": "com.facebook.orca",
       "app_name": "Messenger",
       "priority": false,
@@ -89,6 +53,24 @@
         "iconUrl": "https://play-lh.googleusercontent.com/cuRpiGqvAMkcbAOibD-AKCBagAunUkspQUWC_jVZF2Hob_ODdmkefnZeqkofW1idFQHhgZgnLIjsqT-2v7JKBw=s128-rw",
         "description": "Useful. Social. Expressive.",
         "installs": 7980860555
+      }
+    },
+    {
+      "package": "com.facebook.katana",
+      "app_name": "Facebook",
+      "priority": true,
+      "kazexor_live_patch_count": 152,
+      "morphe_total_collections": 8,
+      "morphe_external_collections": 7,
+      "morphe_total_external_patch_defs": 63,
+      "morphe_unique_external_names": 63,
+      "store_meta": {
+        "name": "Facebook",
+        "category": "Social & Communication",
+        "firstSeen": 1787675763757,
+        "iconUrl": "https://play-lh.googleusercontent.com/12KEJDhgk6oyE1VgmfCuFzFrQripZ_endElbvEhU1rZawQgV3RI-v3II8fDslI1sdC_WKBkmtxS3jxuIihk33Q=s128-rw",
+        "description": "A little connection can go a long way",
+        "installs": 12244308128
       }
     },
     {
@@ -164,6 +146,24 @@
       }
     },
     {
+      "package": "com.netflix.mediaclient",
+      "app_name": "Netflix",
+      "priority": false,
+      "kazexor_live_patch_count": 71,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "morphe_total_external_patch_defs": 12,
+      "morphe_unique_external_names": 12,
+      "store_meta": {
+        "name": "Netflix",
+        "category": "Video",
+        "firstSeen": 1794824772074,
+        "iconUrl": "https://play-lh.googleusercontent.com/fXVS45nukV1x9PYVSKHkCQK0QGCOishIvAOxIZS3sgRem8HS7l9l94_Ggj-WZPrTLePRdNYN4pp4SPAQL7oS0PU=s128-rw",
+        "description": "Netflix is the leading subscription service for watching TV episodes and movies.",
+        "installs": 3647681145
+      }
+    },
+    {
       "package": "com.instagram.barcelona",
       "app_name": "Threads",
       "priority": false,
@@ -182,28 +182,10 @@
       }
     },
     {
-      "package": "com.netflix.mediaclient",
-      "app_name": "Netflix",
-      "priority": false,
-      "kazexor_live_patch_count": 68,
-      "morphe_total_collections": 2,
-      "morphe_external_collections": 1,
-      "morphe_total_external_patch_defs": 12,
-      "morphe_unique_external_names": 12,
-      "store_meta": {
-        "name": "Netflix",
-        "category": "Video",
-        "firstSeen": 1794824772074,
-        "iconUrl": "https://play-lh.googleusercontent.com/fXVS45nukV1x9PYVSKHkCQK0QGCOishIvAOxIZS3sgRem8HS7l9l94_Ggj-WZPrTLePRdNYN4pp4SPAQL7oS0PU=s128-rw",
-        "description": "Netflix is the leading subscription service for watching TV episodes and movies.",
-        "installs": 3647681145
-      }
-    },
-    {
       "package": "com.spotify.music",
       "app_name": "Spotify",
       "priority": false,
-      "kazexor_live_patch_count": 59,
+      "kazexor_live_patch_count": 63,
       "morphe_total_collections": 17,
       "morphe_external_collections": 16,
       "morphe_total_external_patch_defs": 61,
@@ -221,7 +203,7 @@
       "package": "com.chess",
       "app_name": "Chess.com",
       "priority": false,
-      "kazexor_live_patch_count": 52,
+      "kazexor_live_patch_count": 56,
       "morphe_total_collections": 7,
       "morphe_external_collections": 6,
       "morphe_total_external_patch_defs": 125,
@@ -236,10 +218,46 @@
       }
     },
     {
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "priority": true,
+      "kazexor_live_patch_count": 48,
+      "morphe_total_collections": 3,
+      "morphe_external_collections": 2,
+      "morphe_total_external_patch_defs": 36,
+      "morphe_unique_external_names": 28,
+      "store_meta": {
+        "name": "CapCut",
+        "category": "Photography & Design",
+        "firstSeen": 1794201300702,
+        "iconUrl": "https://play-lh.googleusercontent.com/M78HyakHaxKrjoeqYx41E9DXfVYYtx67nvc7Ks4G4zFQeaAJdGCi8gzzGSrHIwlrmnJS6zD9S4fAXqdEwfuHQAQ=s128-rw",
+        "description": "Capture the moment and Cut",
+        "installs": 2060426739
+      }
+    },
+    {
+      "package": "com.google.android.apps.photos",
+      "app_name": "Google Photos",
+      "priority": false,
+      "kazexor_live_patch_count": 46,
+      "morphe_total_collections": 9,
+      "morphe_external_collections": 8,
+      "morphe_total_external_patch_defs": 45,
+      "morphe_unique_external_names": 27,
+      "store_meta": {
+        "name": "Google Photos",
+        "category": "Photography & Design",
+        "firstSeen": 1772712732000,
+        "iconUrl": "https://play-lh.googleusercontent.com/kErBTF4VcGwhtKbCr80Bs2R1lNZiYkHbKcf1i3ZF6dg_5LqDAlCI4wU-nzwvo7PAbxeBXM_tv1hc11gr4aIIW-Q=s128-rw",
+        "description": "The home for your memories. Relive, share, and organize your photos.",
+        "installs": 14902245111
+      }
+    },
+    {
       "package": "com.tinder",
       "app_name": "Tinder",
       "priority": false,
-      "kazexor_live_patch_count": 40,
+      "kazexor_live_patch_count": 46,
       "morphe_total_collections": 3,
       "morphe_external_collections": 2,
       "morphe_total_external_patch_defs": 28,
@@ -254,21 +272,101 @@
       }
     },
     {
-      "package": "com.google.android.apps.photos",
-      "app_name": "Google Photos",
-      "priority": false,
-      "kazexor_live_patch_count": 40,
-      "morphe_total_collections": 9,
-      "morphe_external_collections": 8,
-      "morphe_total_external_patch_defs": 45,
-      "morphe_unique_external_names": 27,
+      "package": "com.google.android.inputmethod.latin",
+      "app_name": "Gboard",
+      "priority": true,
+      "kazexor_live_patch_count": 38,
+      "morphe_total_collections": 33,
+      "morphe_external_collections": 32,
+      "morphe_total_external_patch_defs": 552,
+      "morphe_unique_external_names": 263,
       "store_meta": {
-        "name": "Google Photos",
-        "category": "Photography & Design",
-        "firstSeen": 1772712732000,
-        "iconUrl": "https://play-lh.googleusercontent.com/kErBTF4VcGwhtKbCr80Bs2R1lNZiYkHbKcf1i3ZF6dg_5LqDAlCI4wU-nzwvo7PAbxeBXM_tv1hc11gr4aIIW-Q=s128-rw",
-        "description": "The home for your memories. Relive, share, and organize your photos.",
-        "installs": 14902245111
+        "name": "Gboard",
+        "category": "Tools"
+      }
+    },
+    {
+      "package": "com.whatsapp",
+      "app_name": "WhatsApp",
+      "priority": true,
+      "kazexor_live_patch_count": 24,
+      "morphe_total_collections": 3,
+      "morphe_external_collections": 2,
+      "morphe_total_external_patch_defs": 21,
+      "morphe_unique_external_names": 21,
+      "store_meta": {
+        "name": "WhatsApp",
+        "category": "Social & Communication"
+      }
+    },
+    {
+      "package": "com.google.android.apps.youtube.unplugged",
+      "app_name": "YouTube TV (Mobile)",
+      "priority": true,
+      "kazexor_live_patch_count": 16,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "morphe_total_external_patch_defs": 15,
+      "morphe_unique_external_names": 15,
+      "store_meta": {
+        "name": "YouTube TV (Mobile)",
+        "category": "Video"
+      }
+    },
+    {
+      "package": "com.google.android.youtube.tv",
+      "app_name": "YouTube for Android TV",
+      "priority": true,
+      "kazexor_live_patch_count": 12,
+      "morphe_total_collections": 6,
+      "morphe_external_collections": 5,
+      "morphe_total_external_patch_defs": 23,
+      "morphe_unique_external_names": 17,
+      "store_meta": {
+        "name": "YouTube for Android TV",
+        "category": "Video"
+      }
+    },
+    {
+      "package": "com.google.android.apps.youtube.kids",
+      "app_name": "YouTube Kids",
+      "priority": true,
+      "kazexor_live_patch_count": 12,
+      "morphe_total_collections": 3,
+      "morphe_external_collections": 2,
+      "morphe_total_external_patch_defs": 9,
+      "morphe_unique_external_names": 9,
+      "store_meta": {
+        "name": "YouTube Kids",
+        "category": "Video"
+      }
+    },
+    {
+      "package": "com.google.android.apps.youtube.vr.oculus",
+      "app_name": "YouTube VR",
+      "priority": true,
+      "kazexor_live_patch_count": 11,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "morphe_total_external_patch_defs": 11,
+      "morphe_unique_external_names": 11,
+      "store_meta": {
+        "name": "YouTube VR",
+        "category": "Video"
+      }
+    },
+    {
+      "package": "com.google.android.youtube.tvunplugged",
+      "app_name": "YouTube TV (Android TV)",
+      "priority": true,
+      "kazexor_live_patch_count": 8,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "morphe_total_external_patch_defs": 1,
+      "morphe_unique_external_names": 1,
+      "store_meta": {
+        "name": "YouTube TV (Android TV)",
+        "category": "Video"
       }
     }
   ],

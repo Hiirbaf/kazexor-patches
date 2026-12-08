@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.69.0** (`main`) · **1602 patches** across **15 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.68.0** (`main`) · **1724 patches** across **22 apps** · back to [README](README.md)
 
 ---
 
@@ -501,6 +501,55 @@
 | **Video Audio Loudness Normalizer &amp; Sleep Timer** | Attaches Android LoudnessEnhancer to reduce sudden Reels volume blasts and enforces a configurable playback sleep timer on FbGrootPlayer. |
 | **Video buffer &amp; ExoPlayer wakeup fix** | Tunes video LoadControl buffer watermarks and fixes ExoPlayerImplInternal's 10ms background wake-up battery drain. |
 | **View stories anonymously** | Prevents Facebook from sending DirectSeenMutation story-view reports and fb_stories_visit_profile events so you stay off viewers lists. |
+
+---
+
+## Gboard (com.google.android.inputmethod.latin)
+
+<img src="https://publicmetadata.co.uk/com.google.android.inputmethod.latin" width="48" height="48" alt="">
+
+**Supported versions:** `18.8.3.1022711984-release-arm64-v8a`
+
+| Patch | Details |
+|---|---|
+| **2D cursor trackpad and lock mode** | Enables 2D spacebar cursor trackpad navigation and cursor lock mode via free_cursor / free_cursor_lock_mode / free_cursor_trackpadlike (GPL-3.0 credits: jasonwu1994, kveld9, assc0d3r/GLYPHCHEMY). |
+| **AI Writing Tools and stylization** | Opt-in toggle exposing Gboard AI Writing Tools &amp; text stylization flags on AICore-capable phones (defaults OFF to avoid AICore startup crashes; GPL-3.0 credit: jasonwu1994). |
+| **Agentic dictation and Rambler toolbar** | Opt-in toggle unlocking experimental Agentic Dictation &amp; Rambler toolbar flags (GPL-3.0 credit: JZ6/Flexboard, assc0d3r/GLYPHCHEMY). |
+| **Block telemetry and diagnostics** | Runtime-toggleable neutralization of Google Primes LifeboatReceiver, NativeCrashHandlerImpl, AppDoctorReceiver, and adwords.google.com / reportingwidget.google.com literals (GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Bluetooth microphone and advanced voice** | Enables Bluetooth microphone dictation setting and longform voice typing flags (GPL-3.0 credit: jasonwu1994, kveld9, assc0d3r/GLYPHCHEMY). |
+| **Change package name (Side-by-side clone)** | Renames Gboard's package, ContentProvider authorities, custom permissions, process tags, and XML authority references so Gboard X0R installs alongside stock Gboard (GPL-3.0 credit: assc0d3r/GLYPHCHEMY, JZ6/Flexboard).<br><sub>Options: Clone package name</sub> |
+| **Close proactive suggestions button** | Adds an (X) dismiss button to proactive suggestion chips via enable_close_proactive_suggestions_access_point (GPL-3.0 credit: JZ6/Flexboard, jasonwu1994). |
+| **Crash handler and Safe Mode** | Installs a redacted uncaught-exception ring buffer and automatic CrashGuard Safe Mode recovery. |
+| **Custom app name** | Renames Gboard's displayed app label (e.g. Gboard X0R) in the launcher and system keyboard picker.<br><sub>Options: Custom app name</sub> |
+| **Custom clipboard grid columns** | Lets you switch Gboard's clipboard history grid between 1, 2, or 3 columns dynamically (GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Custom top toolbar item count** | Raises the top toolbar slot capacity (4–10 icons, live configurable) via Dynamic Flag Engine overrides on config_max_access_points &amp; config_default_access_points_num_on_bar (GPL-3.0 credit: JZ6/Flexboard, jasonwu1994, assc0d3r/GLYPHCHEMY).<br><sub>Options: Default top toolbar icons</sub> |
+| **Device intelligence and email completion** | Enables local device intelligence suggestions and email provider auto-completion via the Dynamic Flag Engine (GPL-3.0 credit: jasonwu1994, assc0d3r/GLYPHCHEMY). |
+| **Disable cloud backup** | Sets android:allowBackup=false and strips backupAgent / fullBackupContent / dataExtractionRules so typing data never syncs to Google Drive (GPL-3.0 credit: assc0d3r/GLYPHCHEMY). |
+| **Disable remote Phenotype sync** | Blocks PhenotypeUpdateBackgroundBroadcastReceiver and AccountRemovedBroadcastReceiver from remotely overriding local Gboard flags (runtime toggleable; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Expressive settings and UI polish** | Enables Material 3 Expressive settings styling and enhanced layout flags (GPL-3.0 credit: jasonwu1994, assc0d3r/GLYPHCHEMY). |
+| **Extended clipboard retention TTL** | Extends unpinned clipboard history expiration from 1 hour up to 168 hours (configurable live in Clipboard Studio; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Floating X0R settings pill** | Displays a draggable in-window X0R quick-access badge on Gboard Settings (zero overlay permission required). |
+| **Force incognito mode** | Forces Gboard into incognito mode across all apps to disable typing history and word learning (runtime toggleable, opt-in; GPL-3.0 credit: kveld9, ImNoammm, assc0d3r/GLYPHCHEMY). |
+| **Grammar checker and Smart Compose** | Enables Gboard inline grammar correction and client-side Smart Compose predictions via the Dynamic Flag Engine (GPL-3.0 credits: JZ6/Flexboard, jasonwu1994, assc0d3r/GLYPHCHEMY). |
+| **Harden components and strip Brella** | Removes exported WebDebugBridgeContentProvider, Brella federated-learning training services, telemetry startup initializers, and declares android.net.http.EnableTelemetry=false (GPL-3.0 credit: assc0d3r/GLYPHCHEMY, kveld9). |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode on Gboard Settings and Aurora Control Hub windows. |
+| **Independent keyboard vibration** | Decouples Gboard keypress haptics from Android system Touch Feedback mute so keyboard vibration keeps working when system haptics are disabled (runtime toggleable; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Key border shapes and pill keys** | Enables pill-shaped and customizable key border geometry options via more_pill_keys (GPL-3.0 credit: jasonwu1994, ImNoammm, kveld9). |
+| **Modern keypress haptics** | Lowers vibration_effect_min_sdk to API 26 via the Dynamic Flag Engine to unlock crisp Android haptic tick primitives (GPL-3.0 credit: JZ6/Flexboard, jasonwu1994, kveld9). |
+| **OCR Scan Text tool** | Opt-in toggle unlocking Gboard camera OCR text scanning across locales via enable_ocr &amp; enabled_ocr_language_tags (GPL-3.0 credit: jasonwu1994). |
+| **OLED screen comfort dimmer** | Adds a warm amber or neutral night dimmer overlay to Gboard Settings and the Aurora Control Hub (adjustable 0–65%). |
+| **Offline phrase and snippet vault** | Enables the 100% offline reusable snippet &amp; phrase vault inside the Gboard X0R Aurora Hub for instant 1-tap sensitive copy. |
+| **Pure AMOLED black keyboard theme** | Replaces Gboard's dark keyboard theme stylesheets (style_sheet_color_black.binarypb &amp; style_sheet_color_common.binarypb) with pure #000000 OLED black and applies AMOLED surfaces to Gboard Settings (GPL-3.0 credit: assc0d3r/GLYPHCHEMY, johninnld). |
+| **Quick Insert / Super Insert** | Opt-in dynamic override for super_insert &amp; super_insert_vk quick-insert suggestions (off by default for privacy; GPL-3.0 credit: jasonwu1994, ImNoammm). |
+| **Quick paste and clipboard in incognito** | Enables direct system clipboard quick-paste flag and allows clipboard capture/paste in incognito mode (runtime toggleable; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Raise per-clip character limit** | Raises text_clip_item_char_limit up to 100k characters per clipboard item via the Dynamic Flag Engine (live configurable in Clipboard Studio; GPL-3.0 credit: jasonwu1994, assc0d3r/GLYPHCHEMY). |
+| **Raise unpinned clipboard limit** | Raises unpinned clipboard item capacity beyond stock 5/100 caps (live configurable 10–200 in Clipboard Studio; GPL-3.0 credit: jasonwu1994, kveld9, assc0d3r/GLYPHCHEMY). |
+| **Redesigned access points toolbar** | Enables Gboard's Panel V2 access-points toolbar redesign via enable_access_points_menu_redesign (GPL-3.0 credit: jasonwu1994, kveld9). |
+| **Remove inline translate character limit** | Removes the 200-character LengthFilter on Gboard's inline TranslateKeyboard EditTextOnKeyboard (runtime toggleable; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Settings menu** | Adds the Aurora X0R v3.5 'Gboard X0R' control hub (53 languages + RTL + Support Center + Toolbar/Clipboard/Snippet Studios + Safe Mode + JSON Backup) accessible via Floating X0R Pill on Gboard Settings, launcher shortcut, and zaxor-gboard://settings deep link. Also strips unsupported Android 16+ connectionless stylus XML attributes for clean AAPT2 packaging and installs the Zero-R8 Dynamic Flag Engine.<br><sub>Options: Default settings language</sub> |
+| **Strip permissions and offline mode** | Opt-in manifest hardening patch removing selected privacy-sensitive permissions (Contacts, Mic, Media) or stripping INTERNET entirely for a 100% offline keyboard (GPL-3.0 credit: assc0d3r/GLYPHCHEMY, kveld9).<br><sub>Options: Remove Contacts permission, Remove Microphone permission, Remove Photos/Media permission, +1 more</sub> |
+| **Voice typing in incognito** | Allows microphone voice dictation inside private fields and forced incognito mode (runtime toggleable; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Zero bottom inset and gesture chin** | Eliminates the empty gesture-navigation chin below Gboard with live pixel padding and optional Android 11+ IME nav bar hiding (GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
 
 ---
 
@@ -1604,6 +1653,7 @@
 | **Floating X0R quick-access pill** | Shows a draggable Obsidian-Flame 'X0R' quick-access pill inside MainActivity with persisted coordinates (zero overlay permission). |
 | **Ghost typing indicator** | Blocks outgoing typing and room-typing indicator frames over Tinder's Scarlet WebSocket so matches never see 'typing…'. |
 | **Global crash handler &amp; redacted logs** | Installs CrashGuard UncaughtExceptionHandler capturing secret-redacted crash traces and enabling Safe Mode after repeated startup crashes. |
+| **GmsCore support (Google Login &amp; Push)** | Redirects Google Play Services, Google Sign-In, Android 14+ CredentialManager, and C2DM push to MicroG-RE / ReVanced GmsCore so Continue with Google works on non-root re-signed Tinder builds (Issue #21). [Opt-in]<br><sub>Options: GmsCore vendor group ID</sub> |
 | **Grayscale mindful swipe mode** | Applies a GPU hardware B&amp;W grayscale layer across Tinder screens to encourage mindful browsing and reduce late-night glare. |
 | **Hide app in Recents (FLAG_SECURE)** | Applies per-window tracked FLAG_SECURE across Tinder activities to hide thumbnails in Recents and prevent screenshots. |
 | **Icebreaker &amp; opener studio** | Provides bilingual curated and custom conversation openers with 1-tap clipboard copy inside Tinder X0R. |
@@ -1625,6 +1675,155 @@
 | **Swipe session stats &amp; counter** | Tracks local offline Likes, Passes, Super Likes, Rewinds, right-swipe rate, and blocked ads/upsells inside Tinder X0R. |
 | **Unlimited Rewind** | Allows rewinding the last swipe on free accounts without paywall or rewarded-video gates. Toggleable live in Tinder X0R. |
 | **Version badge watermark** | Appends a subtle '· Tinder X0R' badge to the App Info version line in Tinder Settings. |
+
+---
+
+## WhatsApp (com.whatsapp)
+
+<img src="https://publicmetadata.co.uk/com.whatsapp" width="48" height="48" alt="">
+
+**Supported versions:** `2.26.48.75` `2.26.47.82`
+
+| Patch | Details |
+|---|---|
+| **Block Falco usage telemetry** | Live-toggleable block on WAFalcoLoggerImpl analytics logging and uploads while leaving core registration intact (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **Change package name (Side-by-side clone)** | Renames WhatsApp's package, ContentProvider authorities, custom permissions, and relative components for side-by-side installation.<br><sub>Options: Clone package name</sub> |
+| **Crash handler and Safe Mode** | Captures redacted uncaught exceptions locally and engages Safe Mode after repeated crashes. |
+| **Custom app name** | Renames WhatsApp's launcher label (e.g. WhatsApp X0R).<br><sub>Options: Custom app name</sub> |
+| **Double-back to exit** | Requires pressing Back twice within 2 seconds on HomeActivity to prevent accidental app exits. |
+| **Enable local backup friendliness** | Sets android:allowBackup=true, fullBackupOnly=false, and relaxes client-side local backup gates for offline/degoogled backups (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **Floating X0R settings pill** | Displays a draggable in-window X0R quick-access pill on HomeActivity (zero overlay permission). |
+| **Freeze last seen** | Opt-in live-toggleable freeze of online/available presence updates (GPL-3.0 credit: BOPBOP-glitch/WhatsApp-share). |
+| **HD media quality** | Live-toggleable preference for high-definition outgoing photo and video processing via ProcessVideoQuality anchor (GPL-3.0 credit: BOPBOP-glitch/WhatsApp-share). |
+| **Hide read receipts (Blue ticks)** | Live-toggleable suppression of outgoing read receipts (blue ticks) while keeping local chat read state intact (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **Hide typing indicator** | Live-toggleable suppression of outgoing 'typing...' presence broadcasts (GPL-3.0 credit: BOPBOP-glitch/WhatsApp-share, mich111discord/MightyMichs-Patches). |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode across WhatsApp windows. |
+| **Keep deleted messages (Anti-Revoke)** | Live-toggleable Anti-Revoke that keeps 'Deleted for everyone' messages visible locally by cleanly returning WhatsApp's no-update ack object (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **Keep screen awake** | Opt-in FLAG_KEEP_SCREEN_ON toggle preventing display sleep during long chat sessions. |
+| **MicroG compatibility** | Live-toggleable MicroG friendliness treating Google Play Services availability checks as SUCCESS (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **OLED screen comfort dimmer** | Adds an adjustable warm amber or neutral night dimmer overlay (0–65%) across WhatsApp chats. |
+| **Privacy Recents shield (FLAG_SECURE)** | Opt-in FLAG_SECURE protection hiding WhatsApp screens in Android Recents and blocking screenshots. |
+| **Private contact notes vault** | Enables the 100% offline Private Contact Notes Vault inside the WhatsApp X0R Aurora Hub (zero cloud sync). |
+| **Pure AMOLED black surface** | Forces pure #000000 status bar, navigation bar, and window background when dark mode is active. |
+| **Quick reply templates** | Enables the 100% offline Quick Reply Templates studio inside the WhatsApp X0R Aurora Hub. |
+| **Remove Meta AI entry points** | Live-toggleable suppression of Meta AI FAB/pill entry points and bonsai_meta_ai show-gates without deleting existing Meta AI chats (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **Sanitize shared links** | Strips utm_*, fbclid, igshid, gclid, and referral parameters from shared URLs. |
+| **Settings menu** | Adds the Aurora X0R v3.5 'WhatsApp X0R' control hub (53 languages + RTL + Support Center + Contact Notes + Quick Replies + Quick Profiles + JSON Backup) accessible via Floating X0R Pill on HomeActivity, dynamic launcher shortcut, and zaxor-whatsapp://settings deep link.<br><sub>Options: Default settings language</sub> |
+| **Suppress software expired dialog** | Live-toggleable suppression of client-side software-expired and force-upgrade nags (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+
+---
+
+## YouTube for Android TV (com.google.android.youtube.tv)
+
+<img src="https://publicmetadata.co.uk/com.google.android.youtube.tv" width="48" height="48" alt="">
+
+**Supported versions:** `8.03.302` `8.03.300` `8.02.300` `7.31.300`
+
+| Patch | Details |
+|---|---|
+| **Background audio playback** | Keeps YouTube TV audio running when switching away from the app. Toggleable live in the X0R Hub. |
+| **Change package name (Side-by-side clone)** | Installs YouTube TV X0R alongside official YouTube for Android TV.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the Android TV launcher label for YouTube for Android TV.<br><sub>Options: Custom app name</sub> |
+| **Disable start on boot** | Removes BOOT_COMPLETED intent-filter actions so YouTube TV does not start automatically when the TV boots. |
+| **Fix volume keys** | Routes remote volume up/down/mute keys to Android instead of Cobalt's web IME. Toggleable live in the X0R Hub. |
+| **GmsCore support (MicroG)** | Opt-in package and authority rewrite for MicroG-RE / GmsCore sign-in on YouTube for Android TV.<br><sub>Options: GmsCore vendor group ID</sub> |
+| **Hide Shorts shelf** | Filters Shorts shelves (reelShelfRenderer) out of Android TV browse feeds. |
+| **Performance diagnostics HUD** | Optional live diagnostic flag for monitoring Cobalt JS bridge and playback state. |
+| **Picture-in-Picture mode** | Enables Android TV Picture-in-Picture (16:9) on MainActivity when pressing Home during playback. |
+| **Skip video &amp; banner ads (Cobalt JS)** | Strips adPlacements, playerAds, and adSlots inside YouTube for Android TV's Cobalt web runtime. Toggleable live in the X0R Hub. |
+| **SponsorBlock auto-skip** | Enables SponsorBlock segment auto-skipping inside the YouTube for Android TV Cobalt script bridge. |
+| **YouTube TV X0R Settings Hub &amp; Cobalt Bridge** | Embeds the Aurora X0R v3.5 Control Hub (53 languages, RTL, Theme Studio, Support Center, D-pad friendly cards) and hooks Cobalt's StartupGuardNavigationObserver for JS injection via zaxor-youtubetv://settings. |
+
+---
+
+## YouTube Kids (com.google.android.apps.youtube.kids)
+
+<img src="https://publicmetadata.co.uk/com.google.android.apps.youtube.kids" width="48" height="48" alt="">
+
+**Supported versions:** `11.47.542` `11.47.541`
+
+| Patch | Details |
+|---|---|
+| **Block tracking &amp; telemetry** | Drops QoE, error, ad-measurement pings and InnerTube log_event batches while preserving Watch It Again playback history. Toggleable live in the X0R Hub. |
+| **Change package name (Side-by-side clone)** | Installs YouTube Kids X0R alongside official YouTube Kids by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Channel allow-list &amp; GMS resilience** | Prevents BaseGmsClient SecurityException crashes on non-root re-signed YouTube Kids APKs and enables the local parent channel allow-list vault. |
+| **Custom app name** | Changes the launcher display name of YouTube Kids.<br><sub>Options: Custom app name</sub> |
+| **GmsCore support (MicroG)** | Opt-in package and authority rewrite for MicroG-RE / GmsCore sign-in on non-root YouTube Kids.<br><sub>Options: GmsCore vendor group ID</sub> |
+| **Hide Sign in tab** | Hides the bottom Sign in tab when signed out. Opt-in and toggleable live in the X0R Hub. |
+| **Hide review prompt** | Suppresses the in-app rate YouTube Kids prompt card. Toggleable live in the X0R Hub. |
+| **Hide video ads** | Stops pre-roll and mid-roll video ads in YouTube Kids while preserving slot expiration triggers. Toggleable live in the X0R Hub. |
+| **OLED Night Dimmer** | Adds an adjustable warm amber bedtime screen dimmer (0–65%) inside the YouTube Kids X0R Hub. |
+| **Remove unneeded permissions** | Strips microphone, external storage, boot auto-start, package size, and GServices permissions and hides the disabled voice search button. |
+| **Skip parent feature tour** | Automatically completes the onboarding parent feature tour slides. Toggleable live in the X0R Hub. |
+| **YouTube Kids X0R Settings Hub** | Embeds the Aurora X0R v3.5 Control Hub (53 languages, RTL, Theme Studio, Support Center, live toggles, OLED Night Dimmer &amp; hook diagnostics) with floating X0R pill and zaxor-youtubekids://settings deep link. |
+
+---
+
+## YouTube TV (com.google.android.apps.youtube.unplugged)
+
+<img src="https://publicmetadata.co.uk/com.google.android.apps.youtube.unplugged" width="48" height="48" alt="">
+
+**Supported versions:** `10.49.0` `10.47.0` `10.46.0`
+
+| Patch | Details |
+|---|---|
+| **Block telemetry** | Stops QoE reports, interaction logging (log_event), ad measurement pings, and analytics while preserving watch history and resume points. |
+| **Change app name** | Renames YouTube TV on the home screen so it is easy to tell apart.<br><sub>Options: Custom app name</sub> |
+| **Change skip interval** | Configures skip button and double-tap jump duration (5–60s) inside YouTube TV.<br><sub>Options: Skip interval (seconds)</sub> |
+| **Disable live previews** | Stops live channel tiles from auto-playing previews so live sports scores are not spoiled. |
+| **Fix picture-in-picture** | Keeps the Picture-in-Picture window locked to the video aspect ratio without size flickering. |
+| **GmsCore support** | Signs in with Google through MicroG-RE / GmsCore instead of Google Play Services and guards CastContext on non-root builds.<br><sub>Options: GmsCore vendor group ID</sub> |
+| **Hide membership upsell** | Hides the Add to membership upsell shelf on home and search screens. |
+| **Hide prompts and promos** | Hides promo banners, app tours, and Watch on YouTube dialogs. |
+| **Hide rating prompt** | Suppresses Google Play's in-app rate-this-app prompt sheet. |
+| **Mask live ad breaks** | Covers and mutes DAI-inserted ads in live TV breaks while leaving in-broadcast commercials untouched. |
+| **Press and hold to speed up** | Hold on the player to speed up playback temporarily and release to restore normal speed. |
+| **Set playback speed** | Sets a custom default playback speed (0.5x–2.5x) for YouTube TV videos. |
+| **Skip ads** | Turns off server-inserted VOD/DVR Google DAI ads and client overlay/pause ads cleanly. Toggleable live in the X0R Hub. |
+| **Start at high quality** | Starts VOD and DVR recordings at high quality immediately instead of stepping up from low bitrate. |
+| **Volume and brightness sliders** | Adds fullscreen swipe controls on the left edge for brightness and right edge for volume. |
+| **YouTube TV Mobile X0R Settings Hub** | Embeds the Aurora X0R v3.5 Control Hub (53 languages, RTL, Theme Studio, Support Center, live toggles) accessible via zaxor-youtubeunplugged://settings. |
+
+---
+
+## YouTube TV (Android TV) (com.google.android.youtube.tvunplugged)
+
+<img src="https://publicmetadata.co.uk/com.google.android.youtube.tvunplugged" width="48" height="48" alt="">
+
+**Supported versions:** `4.01.03` `3.83.01`
+
+| Patch | Details |
+|---|---|
+| **Block analytics &amp; ad pings** | Drops pagead, doubleclick, and QoE beacon pings inside the Cobalt runtime. |
+| **Change package name (Side-by-side clone)** | Installs YouTube TV (Android TV) X0R alongside official YouTube TV.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of YouTube TV (Android TV).<br><sub>Options: Custom app name</sub> |
+| **Disable start on boot** | Removes BOOT_COMPLETED filters so YouTube TV does not start automatically when the TV turns on. |
+| **Fix volume keys** | Routes Android TV remote volume up/down/mute keys to Android instead of Cobalt IME. |
+| **GmsCore support (MicroG)** | Opt-in package and authority rewrite for MicroG-RE / GmsCore sign-in.<br><sub>Options: GmsCore vendor group ID</sub> |
+| **Skip ads** | Removes YouTube-inserted on-demand and DVR recording ads on Chromium-Cobalt 4.01.03+ builds (commercials inside live broadcasts still play). Toggleable live in the X0R Hub. |
+| **YouTube TV (Android TV) X0R Settings Hub** | Embeds the Aurora X0R v3.5 Control Hub (53 languages, RTL, Theme Studio, Support Center) and wires Chromium-Cobalt StartupGuardNavigationObserver hooks on 4.01.03+ builds (gracefully falling back on 3.83.01 classic Cobalt). |
+
+---
+
+## YouTube VR (com.google.android.apps.youtube.vr.oculus)
+
+<img src="https://publicmetadata.co.uk/com.google.android.apps.youtube.vr.oculus" width="48" height="48" alt="">
+
+**Supported versions:** `1.92.11` `1.91.10`
+
+| Patch | Details |
+|---|---|
+| **App name** | Changes the app name displayed in the Meta Quest library and App Info.<br><sub>Options: App name</sub> |
+| **Default video quality** | Starts every VR video at a preferred resolution cap (0=Auto, 1080, 1440, 2160, 4320 for 8K).<br><sub>Options: Preferred quality height (0 = Auto, 2160 = 4K, 4320 = 8K)</sub> |
+| **Extension** | Injects the YouTube VR X0R extension runtime and Aurora X0R v3.5 Control Hub (53 languages, RTL, Theme Studio, Support Center) via zaxor-youtubevr://settings. |
+| **Hide ads** | Hides pre-roll, mid-roll, post-roll, PlayerBytes, and SABR cue-point video ads using zero-R8 structural hooks. Toggleable live in the X0R Hub. |
+| **Install as clone** | Installs YouTube VR X0R alongside the Horizon Store YouTube VR app under a separate package name.<br><sub>Options: Clone package name</sub> |
+| **Patch settings** | Exposes the in-headset Aurora X0R Patch Settings &amp; SponsorBlock configuration screen. |
+| **QUIC (HTTP/3)** | Adds an in-headset switch for Cronet QUIC (HTTP/3 over UDP). Disable on networks throttling UDP 443 to force TCP/TLS.<br><sub>Options: QUIC (HTTP/3)</sub> |
+| **Remove viewer discretion dialog** | Auto-accepts the viewer discretion dialog on eligible videos without bypassing age restrictions. |
+| **SponsorBlock** | Enables SponsorBlock segment skipping controls in the YouTube VR X0R headset hub. |
+| **Spoof app version** | Overrides the reported app version name and code sent to YouTube VR servers.<br><sub>Options: Spoofed version name</sub> |
+| **Spoof package name in User-Agent** | Reports the official YouTube VR package name in Cronet User-Agent headers on side-by-side clones.<br><sub>Options: Spoofed package name</sub> |
 
 ---
 
