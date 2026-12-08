@@ -35,7 +35,7 @@ public class PhotosExtensionLogicTest {
 
     @Test
     public void testFeatureCountAndUniqueIds() {
-        assertEquals(29, PhotosPatchFeature.values().length);
+        assertEquals(39, PhotosPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         for (PhotosPatchFeature f : PhotosPatchFeature.values()) {
             assertTrue("Duplicate id: " + f.id, ids.add(f.id));
@@ -231,6 +231,97 @@ public class PhotosExtensionLogicTest {
         assertFalse(red.contains("passport.jpg"));
 
         assertEquals("xoa exif & toa do gps", PhotosI18n.normalizeSearch("Xóa EXIF & tọa độ GPS"));
+    }
+
+    @Test
+    public void testPhenotypeManagerPresetsAndOverrides() {
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHENOTYPE_FLAG_MANAGER, true);
+        PhotosPhenotypeManager.applyPreset(PhotosPhenotypeManager.PRESET_ULTRA_PIXEL);
+        assertEquals(PhotosPhenotypeManager.PRESET_ULTRA_PIXEL, PhotosPhenotypeManager.getActivePreset());
+        assertTrue(PhotosHooks.filterPhenotypeBool("PhotosEditor__enable_hdr_gainmap_editing", false));
+
+        PhotosPhenotypeManager.setBooleanOverride("Custom__flag", true);
+        PhotosPhenotypeManager.setLongOverride("Custom__limit", 42L);
+        PhotosPhenotypeManager.setStringOverride("Custom__mode", "pro");
+        assertTrue(PhotosHooks.filterPhenotypeBool("Custom__flag", false));
+        assertEquals(42L, PhotosHooks.filterPhenotypeLong("Custom__limit", 0L));
+        assertEquals("pro", PhotosHooks.filterPhenotypeString("Custom__mode", "stock"));
+
+        PhotosPhenotypeManager.clearOverrides();
+        assertEquals(0, PhotosPhenotypeManager.getOverrideCount());
+        assertFalse(PhotosHooks.filterPhenotypeBool("Custom__flag", false));
+    }
+
+    @Test
+    public void testTimelineFolderFilterAllowlistAndBlocklist() {
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.TIMELINE_FOLDER_FILTER, true);
+        PhotosTimelineFilter.setMode(PhotosTimelineFilter.MODE_BLOCKLIST);
+        PhotosTimelineFilter.addFolder("Screenshots");
+        assertFalse(PhotosHooks.shouldShowFolderInTimeline("/storage/emulated/0/DCIM/Screenshots/shot.png"));
+        assertTrue(PhotosHooks.shouldShowFolderInTimeline("/storage/emulated/0/DCIM/Camera/IMG_01.jpg"));
+
+        PhotosTimelineFilter.setMode(PhotosTimelineFilter.MODE_ALLOWLIST);
+        assertTrue(PhotosHooks.shouldShowFolderInTimeline("Screenshots"));
+        assertFalse(PhotosHooks.shouldShowFolderInTimeline("WhatsApp Images"));
+    }
+
+    @Test
+    public void testToolkitQueueAndHooks() {
+        PhotosToolkit.ExportItem item = PhotosToolkit.enqueueExport("content://media/1", "photo.jpg", 4096L);
+        assertNotNull(item);
+        assertEquals(1, PhotosToolkit.countByStatus(PhotosToolkit.STATUS_PENDING));
+
+        PhotosToolkit.pauseQueue();
+        assertTrue(PhotosToolkit.isQueuePaused());
+        assertEquals(1, PhotosToolkit.countByStatus(PhotosToolkit.STATUS_PAUSED));
+
+        PhotosToolkit.resumeQueue();
+        assertFalse(PhotosToolkit.isQueuePaused());
+        assertEquals(1, PhotosToolkit.countByStatus(PhotosToolkit.STATUS_PENDING));
+
+        assertTrue(PhotosToolkit.markItemProgress(item.id, 4096L, PhotosToolkit.STATUS_COMPLETED, ""));
+        assertEquals(1, PhotosToolkit.clearCompleted());
+        assertEquals(0, PhotosToolkit.getQueueSnapshot().size());
+
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.UPLOAD_PHOTOS_ONLY, true);
+        assertTrue(PhotosHooks.shouldSkipVideoBackup("video/mp4"));
+        assertTrue(PhotosHooks.shouldSkipVideoBackup("/DCIM/Camera/VID_001.mp4"));
+        assertFalse(PhotosHooks.shouldSkipVideoBackup("image/jpeg"));
+
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.FLOATING_TAB_BAR, true);
+        PhotosSettings.setFloatingTabBarStyle("minimal");
+        assertEquals(2, PhotosHooks.getFloatingTabBarStyleCode());
+
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.AUTO_DOWNLOAD_AI_MODELS, true);
+        assertTrue(PhotosHooks.shouldAutoSeedAiModels());
+        assertTrue(PhotosHooks.shouldBypassMddWait());
+
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.RESTORE_MADE_FOR_YOU, true);
+        assertTrue(PhotosHooks.shouldRestoreMadeForYou());
+        assertFalse(PhotosHooks.shouldSuppressPromo(FakeCategory.GTM, "made_for_you_carousel", FakeSurface.ALL_PHOTOS_GRID));
+
+        assertTrue(PhotosHooks.isExynosEncoderName("OMX.Exynos.avc.encoder"));
+        assertFalse(PhotosHooks.isExynosEncoderName("OMX.qcom.video.encoder.avc"));
+    }
+
+    @Test
+    public void testSpoofFeaturesProfilesAndSystemFeatures() {
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.SPOOF_FEATURES, true);
+        PhotosSettings.setSpoofProfile("auto");
+        assertEquals("Pixel XL", PhotosHooks.spoofBuildField("MODEL", "Galaxy S24"));
+        assertEquals("marlin", PhotosHooks.spoofBuildField("DEVICE", "e3q"));
+        assertEquals(Boolean.TRUE, PhotosHooks.checkSpoofedSystemFeature("com.google.android.apps.photos.NEXUS_PRELOAD"));
+        assertEquals(Boolean.TRUE, PhotosHooks.checkSpoofedSystemFeature("com.google.android.apps.photos.PIXEL_2016_PRELOAD"));
+
+        PhotosSettings.setSpoofProfile("pixel_5");
+        assertEquals("Pixel 5", PhotosHooks.spoofBuildField("MODEL", "Galaxy S24"));
+        assertEquals("redfin", PhotosHooks.spoofBuildField("PRODUCT", "e3q"));
+        assertEquals(Boolean.TRUE, PhotosHooks.checkSpoofedSystemFeature("com.google.android.apps.photos.PIXEL_2020_MIDYEAR_EXPERIENCE"));
+        assertEquals(Boolean.FALSE, PhotosHooks.checkSpoofedSystemFeature("com.google.android.apps.photos.PIXEL_2024_EXPERIENCE"));
+
+        PhotosSettings.setSpoofProfile("pixel_9_pro_xl");
+        assertEquals("Pixel 9 Pro XL", PhotosHooks.spoofBuildField("MODEL", "Galaxy S24"));
+        assertEquals(Boolean.TRUE, PhotosHooks.checkSpoofedSystemFeature("com.google.android.apps.photos.PIXEL_2024_EXPERIENCE"));
     }
 
     private static final class InMemoryPrefs implements SharedPreferences {

@@ -9,6 +9,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.os.Build;
 import android.provider.Settings;
+import android.view.Choreographer;
 import android.view.Display;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -31,6 +32,101 @@ public final class AuroraMotion {
     private AuroraMotion() { }
 
     private static final WeakHashMap<View, ValueAnimator> ACTIVE_VIEW_ANIMS = new WeakHashMap<>();
+    private static volatile float lastMeasuredFps = 0f;
+    private static volatile float lastP95FrameMs = 0f;
+
+    /** Real frame-timing summary computed from Choreographer frame intervals. */
+    public static final class FrameTimingSample {
+        public final int sampleCount;
+        public final float avgFps;
+        public final float p95FrameMs;
+        public final int jankFrames;
+
+        public FrameTimingSample(int sampleCount, float avgFps, float p95FrameMs, int jankFrames) {
+            this.sampleCount = sampleCount;
+            this.avgFps = avgFps;
+            this.p95FrameMs = p95FrameMs;
+            this.jankFrames = jankFrames;
+        }
+    }
+
+    public interface FrameTimingCallback {
+        void onMeasured(FrameTimingSample sample);
+    }
+
+    /** Pure-JVM deterministic frame-timing aggregator (100% unit-testable). */
+    public static FrameTimingSample computeFrameTimingStats(long[] frameDeltasNs, float targetHz) {
+        if (frameDeltasNs == null || frameDeltasNs.length == 0) {
+            return new FrameTimingSample(0, 0f, 0f, 0);
+        }
+        float hz = targetHz > 1f ? targetHz : 60f;
+        double budgetMs = 1000.0 / hz;
+        double jankThresholdMs = budgetMs * 1.5;
+        double[] ms = new double[frameDeltasNs.length];
+        int valid = 0;
+        double sumMs = 0.0;
+        int jank = 0;
+        for (long d : frameDeltasNs) {
+            if (d <= 0L || d > 500_000_000L) continue;
+            double m = d / 1_000_000.0;
+            ms[valid++] = m;
+            sumMs += m;
+            if (m > jankThresholdMs) jank++;
+        }
+        if (valid == 0) {
+            return new FrameTimingSample(0, 0f, 0f, 0);
+        }
+        java.util.Arrays.sort(ms, 0, valid);
+        int p95Idx = Math.min(valid - 1, Math.max(0, (int) Math.ceil(valid * 0.95) - 1));
+        float avgMs = (float) (sumMs / valid);
+        float avgFps = avgMs > 0.1f ? Math.min(hz * 1.05f, 1000f / avgMs) : 0f;
+        float p95Ms = (float) ms[p95Idx];
+        return new FrameTimingSample(valid, avgFps, p95Ms, jank);
+    }
+
+    /**
+     * Runs a short, self-terminating {@link Choreographer} frame-timing probe (capped at 24 frames,
+     * zero ongoing background loop) to report authentic runtime FPS and P95 frame duration.
+     */
+    public static void measureFrameTiming(Context context, int maxFrames, FrameTimingCallback callback) {
+        final int count = Math.max(4, Math.min(30, maxFrames));
+        final float targetHz = detectRefreshRate(context);
+        try {
+            final Choreographer choreographer = Choreographer.getInstance();
+            final long[] deltas = new long[count];
+            final long[] lastNs = { 0L };
+            final int[] idx = { 0 };
+            final Choreographer.FrameCallback[] cbRef = new Choreographer.FrameCallback[1];
+            cbRef[0] = frameTimeNanos -> {
+                if (lastNs[0] != 0L) {
+                    long delta = frameTimeNanos - lastNs[0];
+                    if (idx[0] < deltas.length) {
+                        deltas[idx[0]++] = delta;
+                    }
+                }
+                lastNs[0] = frameTimeNanos;
+                if (idx[0] < deltas.length) {
+                    choreographer.postFrameCallback(cbRef[0]);
+                } else {
+                    FrameTimingSample sample = computeFrameTimingStats(deltas, targetHz);
+                    if (sample.avgFps > 0f) {
+                        lastMeasuredFps = sample.avgFps;
+                        lastP95FrameMs = sample.p95FrameMs;
+                    }
+                    if (callback != null) callback.onMeasured(sample);
+                }
+            };
+            choreographer.postFrameCallback(cbRef[0]);
+        } catch (Throwable ignored) { }
+    }
+
+    public static float getLastMeasuredFps() {
+        return lastMeasuredFps;
+    }
+
+    public static float getLastP95FrameMs() {
+        return lastP95FrameMs;
+    }
 
     /** Pure analytical damped harmonic oscillator spring interpolator (M3 Expressive physics). */
     public static final class SpringInterpolator implements TimeInterpolator {

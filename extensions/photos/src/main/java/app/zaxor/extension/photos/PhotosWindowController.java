@@ -69,6 +69,7 @@ public final class PhotosWindowController {
             applyViewerBrightness(activity, isViewer);
             applyKeepScreenOn(activity, isViewer);
             applyFloatingPill(activity, isHome);
+            applyFloatingTabBarStyle(activity, isHome);
             syncDoubleBackExit(activity, isHome);
         }
         applyNightDimmer(activity);
@@ -543,5 +544,45 @@ public final class PhotosWindowController {
 
     private static int clamp(int v, int min, int max) {
         return Math.max(min, Math.min(max, v));
+    }
+
+    // ---- Floating Tab Bar Style (Stock / Compact / Minimal) ----
+
+    private static void applyFloatingTabBarStyle(Activity activity, boolean isHome) {
+        if (!isHome) return;
+        int styleCode = PhotosHooks.getFloatingTabBarStyleCode();
+        if (styleCode <= 0) return;
+        try {
+            Window w = activity.getWindow();
+            if (w == null) return;
+            View decor = w.getDecorView();
+            if (!(decor instanceof ViewGroup)) return;
+            decor.post(() -> styleBottomBarRecursive((ViewGroup) decor, styleCode, activity));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void styleBottomBarRecursive(ViewGroup root, int styleCode, Context ctx) {
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View child = root.getChildAt(i);
+            String cls = child.getClass().getName();
+            if (cls.contains("BottomNavigationView") || cls.contains("NavigationBarView")
+                    || cls.contains("FloatingTabBar") || cls.contains("TabBar")) {
+                float density = ctx.getResources().getDisplayMetrics().density;
+                int targetPadV = styleCode == 2 ? (int) (2 * density) : (int) (6 * density);
+                child.setPadding(child.getPaddingLeft(), targetPadV, child.getPaddingRight(), targetPadV);
+                if (styleCode == 2) {
+                    try {
+                        Method setLabelVis = child.getClass().getMethod("setLabelVisibilityMode", int.class);
+                        setLabelVis.invoke(child, 2); // LABEL_VISIBILITY_UNLABELED
+                    } catch (Throwable ignored) {
+                    }
+                }
+                return;
+            }
+            if (child instanceof ViewGroup) {
+                styleBottomBarRecursive((ViewGroup) child, styleCode, ctx);
+            }
+        }
     }
 }

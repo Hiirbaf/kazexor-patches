@@ -33,6 +33,7 @@ import app.zaxor.patches.facebook.shared.FacebookConstants.RENAMED_META_PREFIX
 import app.zaxor.patches.facebook.shared.FacebookConstants.WINDOW_CONTROLLER_CLASS
 import app.zaxor.patches.facebook.shared.FacebookFeatureId
 import app.zaxor.patches.facebook.shared.currentFacebookState
+import app.zaxor.patches.facebook.shared.ensureFacebookX86TranslatedStartHooked
 import app.zaxor.patches.facebook.shared.facebookEl
 import app.zaxor.patches.facebook.shared.fbLocalRegisterCount
 import app.zaxor.patches.facebook.shared.fbMethodRef
@@ -383,44 +384,8 @@ val facebookCoexistMetaRestoreTrustPatch = patch(
             }
         }
 
-        // 5. Translated x86+arm start fix: skip MprotectCode, MprotectCodeLaterInit & InitCrashLoopMitigation on x86+arm hosts (fail-fast & branch-safe!)
-        val delegateMatches = mutableListOf<Method>()
-        classDefForEach { cd ->
-            if (isClassDefFromZaxor(cd)) return@classDefForEach
-            for (m in cd.methods) {
-                if (m.returnType == "V" && m.parameterTypes.isEmpty() && m.implementation != null &&
-                    methodContainsString(m, "CSE skip_app_inits: %s")
-                ) {
-                    delegateMatches += m
-                }
-            }
-        }
-        val delegateMethod = delegateMatches.singleOrNull()
-            ?: throw PatchException("Facebook Coexist: Expected 1 CSE skip_app_inits delegate, found ${delegateMatches.size}.")
-        val mutDelegate = findMutableFbMethod(delegateMethod)
-        val code = mutDelegate.instructions.toList()
-        val logIdx = code.indexOfFirst { it.fbStringRef() == "CSE skip_app_inits: %s" }
-        val stores = code.withIndex().filter { (idx, insn) ->
-            idx > logIdx && insn.opcode == Opcode.SPUT_OBJECT &&
-                ((insn as ReferenceInstruction).reference as? FieldReference)?.type == "Ljava/util/Set;"
-        }
-        if (stores.size != 1) {
-            throw PatchException("Facebook Coexist: Expected 1 Set sput-object after CSE skip_app_inits log, found ${stores.size}.")
-        }
-        val storeEntry = stores.single()
-        val storeIdx = storeEntry.index
-        val storeReg = (storeEntry.value as OneRegisterInstruction).registerA
-        val storeField = (storeEntry.value as ReferenceInstruction).reference as FieldReference
-        // Branch-target-safe: replace sput-object at storeIdx so any branch to storeIdx runs our hook first!
-        mutDelegate.replaceInstruction(
-            storeIdx,
-            "invoke-static/range { v$storeReg .. v$storeReg }, $HOOKS_CLASS->skipAppInitsForTranslatedHost(Ljava/util/Set;)Ljava/util/Set;",
-        )
-        mutDelegate.addInstruction(storeIdx + 1, "move-result-object v$storeReg")
-        mutDelegate.addInstruction(
-            storeIdx + 2,
-            "sput-object v$storeReg, ${storeField.definingClass}->${storeField.name}:${storeField.type}",
-        )
+        // 5. Translated x86+arm start fix via shared idempotent engine (zero collision with standalone x86_translated_start patch)
+        ensureFacebookX86TranslatedStartHooked()
 
         markFacebookFeatureApplied(FacebookFeatureId.COEXIST_META_RESTORE_TRUST)
     }

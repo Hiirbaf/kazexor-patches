@@ -1,5 +1,5 @@
 // extensions/photos/src/main/java/app/zaxor/extension/photos/PhotosPatchFeature.java
-// Java / Android API 26+ / Canonical 29 Feature IDs for Photos X0R (1:1 synced with Kotlin PhotosFeatureId)
+// Java / Android API 26+ / Canonical 39 Feature IDs for Photos X0R (1:1 synced with Kotlin PhotosFeatureId)
 
 package app.zaxor.extension.photos;
 
@@ -61,6 +61,26 @@ public enum PhotosPatchFeature {
             Section.CLEAN_AI,
             false
     ),
+    AUTO_DOWNLOAD_AI_MODELS(
+            "auto_download_ai_models",
+            "Auto-download AI models",
+            "Tự tải mô hình AI (MDD)",
+            "Auto-seeds Gemini Nano, Magic Eraser and MDD editing models or enables bypass mode for manual control.",
+            "Tự động nạp mô hình Gemini Nano, Magic Eraser, MDD hoặc bật chế độ bypass để điều khiển thủ công.",
+            false,
+            Section.CLEAN_AI,
+            true
+    ),
+    RESTORE_MADE_FOR_YOU(
+            "restore_made_for_you",
+            "Restore Made for You & creation downloads",
+            "Khôi phục Dành cho bạn & tải Sáng tạo",
+            "Restores the Made for You carousel in Create tab and enables local saving of Creations and Stories without cloud upload.",
+            "Khôi phục băng chuyền Dành cho bạn ở tab Tạo và cho phép lưu Sáng tạo, Tin về máy không cần tải lên.",
+            false,
+            Section.CLEAN_AI,
+            true
+    ),
 
     // Camera, DCIM & Local Media (5)
     ONLY_REAL_CAMERA_DCIM(
@@ -112,6 +132,26 @@ public enum PhotosPatchFeature {
             false,
             Section.MEDIA_DCIM,
             false
+    ),
+    UPLOAD_PHOTOS_ONLY(
+            "upload_photos_only",
+            "Upload photos only (skip videos)",
+            "Chỉ sao lưu ảnh (bỏ qua video)",
+            "Skips video files during cloud backup while keeping photo uploads active.",
+            "Bỏ qua video khi sao lưu đám mây, chỉ tải lên ảnh để tiết kiệm dung lượng.",
+            false,
+            Section.MEDIA_DCIM,
+            true
+    ),
+    TIMELINE_FOLDER_FILTER(
+            "timeline_folder_filter",
+            "Timeline folder filter",
+            "Lọc thư mục trên Dòng thời gian",
+            "Adds per-folder allowlist and blocklist filtering to customize which local folders appear in the main timeline.",
+            "Thêm danh sách chặn hoặc cho phép từng thư mục để tùy chỉnh thư mục hiện trên Dòng thời gian chính.",
+            false,
+            Section.MEDIA_DCIM,
+            true
     ),
 
     // Viewer, Display & Comfort (6)
@@ -171,6 +211,36 @@ public enum PhotosPatchFeature {
             "Tắt rung phản hồi",
             "Suppresses View haptic taps and Vibrator pulses during multi-select and gallery gestures.",
             "Tắt rung phản hồi khi chọn nhiều ảnh hoặc thao tác cử chỉ trong Google Photos.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    FLOATING_TAB_BAR(
+            "floating_tab_bar",
+            "Floating tab bar",
+            "Thanh điều hướng nổi",
+            "Switches Floating Menu Bar style (Stock / Compact / Minimal) at patch time and live in Photos X0R.",
+            "Chuyển kiểu thanh điều hướng nổi (Gốc / Gọn / Tối giản) khi vá và trực tiếp trong Photos X0R.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    STORY_FONTS_MEMORY_CAROUSEL(
+            "story_fonts_memory_carousel",
+            "Story fonts & Memory carousel",
+            "Phông chữ Tin & Băng chuyền Kỷ niệm",
+            "Preloads Google Sans story fonts for Skottie rendering and enables organic scrapbook Memory carousel styling.",
+            "Nạp sẵn phông Google Sans cho Skottie và bật kiểu băng chuyền Kỷ niệm sổ tay sinh động.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    EXYNOS_VIDEO_COMPAT(
+            "exynos_video_compat",
+            "Exynos video encoder compatibility",
+            "Tương thích mã hóa video Exynos",
+            "Applies Exynos MediaCodec video encoder compatibility fixes for smoother playback and export without storage spoofing.",
+            "Sửa lỗi tương thích bộ mã hóa video Exynos để phát và xuất video mượt mà hơn.",
             false,
             Section.VIEWER_DISPLAY,
             true
@@ -306,6 +376,36 @@ public enum PhotosPatchFeature {
             "Captures redacted diagnostics (stripping tokens, emails & cookies) and enables Safe Mode after repeated crashes.",
             "Ghi nhật ký chẩn đoán đã ẩn thông tin nhạy cảm và tự kích hoạt Chế độ An toàn nếu văng liên tục.",
             true,
+            Section.SYSTEM_COEXIST,
+            true
+    ),
+    PHOTOS_TOOLKIT(
+            "photos_toolkit",
+            "Google Photos toolkit",
+            "Bộ công cụ Google Photos",
+            "Enables the Native Media Toolkit, local WebView Toolkit bridge and resumable Batch Export Queue inside Photos X0R.",
+            "Bật Bộ công cụ Media, cầu nối WebView nội bộ và Hàng đợi xuất hàng loạt có thể tạm dừng/tiếp tục.",
+            true,
+            Section.SYSTEM_COEXIST,
+            true
+    ),
+    PHENOTYPE_FLAG_MANAGER(
+            "phenotype_flag_manager",
+            "Phenotype flag manager",
+            "Trình quản lý cờ Phenotype",
+            "Enables the in-app Phenotype Flag Manager, curated presets (Ultra Pixel, Modern UI, Editor) and startup overrides.",
+            "Bật Trình quản lý cờ Phenotype, các gói cấu hình sẵn (Ultra Pixel, Modern UI, Editor) và ghi đè khi khởi động.",
+            false,
+            Section.SYSTEM_COEXIST,
+            true
+    ),
+    SPOOF_FEATURES(
+            "spoof_features",
+            "Spoof features",
+            "Giả lập Pixel (Sao lưu không giới hạn)",
+            "Spoofs a Pixel XL / Pixel 5 / Auto device identity and system features for unlimited Google Photos backup.",
+            "Giả lập danh tính thiết bị Pixel XL / Pixel 5 / Tự động và tính năng hệ thống để sao lưu không giới hạn.",
+            false,
             Section.SYSTEM_COEXIST,
             true
     );

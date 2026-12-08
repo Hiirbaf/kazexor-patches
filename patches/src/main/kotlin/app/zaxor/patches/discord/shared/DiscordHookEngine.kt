@@ -30,6 +30,7 @@ import app.zaxor.patches.discord.shared.DiscordConstants.WRITABLE_MAP_DESC
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -242,6 +243,7 @@ internal enum class NativeStubKind {
     VOID,
     RETURN_TRUE,
     RETURN_FALSE,
+    RETURN_ZERO_INT,
     RETURN_NULL,
     RETURN_EMPTY_STRING,
     RETURN_SELF,
@@ -253,6 +255,8 @@ internal enum class NativeStubKind {
     PROMISE_FALSE,
     PROMISE_TRUE,
     PROMISE_EMPTY_ARRAY,
+    EMPTY_MAP,
+    PROFILE_START,
     AD_ID_MAP,
     AF_SUCCESS,
 }
@@ -274,10 +278,12 @@ internal fun injectGuardedStub(
         NativeStubKind.VOID,
         NativeStubKind.RETURN_TRUE,
         NativeStubKind.RETURN_FALSE,
+        NativeStubKind.RETURN_ZERO_INT,
         NativeStubKind.RETURN_NULL,
         NativeStubKind.RETURN_EMPTY_STRING,
         NativeStubKind.RETURN_SELF,
         NativeStubKind.THROWABLE_STRING,
+        NativeStubKind.EMPTY_MAP,
         NativeStubKind.AF_SUCCESS,
         -> 1
         NativeStubKind.CALLBACK_FALSE,
@@ -288,6 +294,7 @@ internal fun injectGuardedStub(
         NativeStubKind.PROMISE_TRUE,
         NativeStubKind.PROMISE_EMPTY_ARRAY,
         -> 2
+        NativeStubKind.PROFILE_START -> 3
         NativeStubKind.AD_ID_MAP -> 4
     }
     if (locals < 1 || impl.registerCount < neededTotalRegs) return false
@@ -304,6 +311,10 @@ internal fun injectGuardedStub(
         }
         NativeStubKind.RETURN_FALSE -> {
             if (ret != "Z") return false
+            "const/4 v0, 0x0\nreturn v0"
+        }
+        NativeStubKind.RETURN_ZERO_INT -> {
+            if (ret != "I") return false
             "const/4 v0, 0x0\nreturn v0"
         }
         NativeStubKind.RETURN_NULL -> {
@@ -378,6 +389,25 @@ internal fun injectGuardedStub(
                 return-void
             """.trimIndent()
         }
+        NativeStubKind.EMPTY_MAP -> {
+            if (ret != WRITABLE_MAP_DESC) return false
+            """
+                invoke-static {}, Lcom/facebook/react/bridge/Arguments;->createMap()$WRITABLE_MAP_DESC
+                move-result-object v0
+                return-object v0
+            """.trimIndent()
+        }
+        NativeStubKind.PROFILE_START -> {
+            if (ret != WRITABLE_MAP_DESC) return false
+            """
+                invoke-static {}, Lcom/facebook/react/bridge/Arguments;->createMap()$WRITABLE_MAP_DESC
+                move-result-object v0
+                const-string v1, "started"
+                const/4 v2, 0x0
+                invoke-interface {v0, v1, v2}, $WRITABLE_MAP_DESC->putBoolean(Ljava/lang/String;Z)V
+                return-object v0
+            """.trimIndent()
+        }
         NativeStubKind.AD_ID_MAP -> {
             if (ret != "V" || params != listOf(PROMISE_DESC) || AccessFlags.STATIC.isSet(method.accessFlags)) return false
             """
@@ -437,4 +467,41 @@ internal fun findDiscordClassBySuperclass(superDesc: String): List<ClassDef> {
         }
     }
     return hits
+}
+
+internal fun ensureNativeColorRemapHooked(): Int {
+    var hooked = 0
+    val targets = mutableListOf<String>()
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        if (cls.type.startsWith("Lcom/discord/theme/") && cls.methods.any { m ->
+                !AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.returnType == "I" &&
+                    m.parameterTypes.isEmpty() &&
+                    m.implementation != null
+            }
+        ) {
+            targets += cls.type
+        }
+    }
+    for (clsType in targets.take(8)) {
+        val mutCls = mutableClassDefBy(clsType)
+        for (m in mutCls.methods) {
+            if (AccessFlags.STATIC.isSet(m.accessFlags) || m.returnType != "I" || m.parameterTypes.isNotEmpty()) continue
+            val insns = m.implementation?.instructions?.toList() ?: continue
+            val retIdx = insns.indexOfLast { it.opcode == Opcode.RETURN }
+            if (retIdx < 0) continue
+            val reg = (insns[retIdx] as? OneRegisterInstruction)?.registerA ?: continue
+            if (reg > 15) continue
+            m.addInstructions(
+                retIdx,
+                """
+                    invoke-static { v$reg }, ${DiscordConstants.NATIVE_WAVE_O_CLASS}->remapNativeThemeColor(I)I
+                    move-result v$reg
+                """.trimIndent(),
+            )
+            hooked++
+        }
+    }
+    return hooked
 }

@@ -236,6 +236,28 @@ projects under GPL-3.0:
   - pablobaro/pablobaro-morphe-patches (Spotify X0R +1: read-only, zero-obfuscation,
     secret-redacted Diagnose Spotify client diagnostic observer).
 
+- Wave O Ultimate Ecosystem Expansion & First-Class CapCut X0R (GPL-3.0 attributions):
+  - kveld9/kveld-extra-morphe-patches (Codeberg @bab4d317, GPL-3.0: CapCut X0R eligible
+    telemetry neutralization, locale assets slimmer, unused ad native library slimmer,
+    v2-boot official API endpoint redirect, and VPN/proxy compatibility research; plus
+    Instagram review prompt & permission stripper research).
+  - durgesh0505/chiggi_morphe_patches (GitHub @15ee9222, GPL-3.0: CapCut X0R refined
+    telemetry boundaries preserving TicketGuardProvider/BDInstallProvider, Helios
+    ValidDomainManager functional host allowlist, login nag suppression preserving auth,
+    forced update suppression, and side-by-side package coexistence).
+  - SysAdminDoc/HushGram (@39ec39c), crimera/piko (@969c49f), Sayan201/jellyfinsta-morphe
+    (@c63d25a), southstar21dev/southstar21-patches (@b5de90d), and aic0d3r/oxbow (@af5f94b)
+    (GPL-3.0: Instagram X0R Wave O superset expansion — zero-Redex playback, DM, feed,
+    comments, reels, stories, profile, appearance, and battery/cache capabilities).
+  - fyfixCOM/fifix (@d114fb5), Kevz-ozz/Bettercord-Patches (@fd11e62), JAPofc/japatch
+    (@365f29c), and lildanlid1/Cordly (@a468e7e) (GPL-3.0: Discord X0R Wave O strictly
+    policy-clean HBC98 JS + native ergonomics, chat metadata, navigation, voice, media,
+    and accessibility superset expansion — zero Nitro/badge/self-bot/token bypasses).
+  - SysAdminDoc/HushFacebook (@d512a10), Just-a-lurker/facebook-morphe-patches (@1e3dba7),
+    andrewliang25/morphe-patches (@e3f2a01), and RookieEnough/De-Vanced (@2ed98b3) (GPL-3.0:
+    Facebook X0R Wave O zero-Redex feed, media, privacy, reels, stories, groups/marketplace,
+    and UI customization superset expansion).
+
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
 are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,

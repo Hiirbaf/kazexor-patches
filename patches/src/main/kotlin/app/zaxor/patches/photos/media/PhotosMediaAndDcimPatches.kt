@@ -25,6 +25,8 @@ import app.zaxor.patches.photos.shared.photosContainsMethodCall
 import app.zaxor.patches.photos.shared.photosContainsString
 import app.zaxor.patches.photos.shared.photosHasString
 import app.zaxor.patches.photos.shared.photosLocalRegisterCount
+import app.zaxor.patches.photos.shared.photosMethodsUsing
+import app.zaxor.patches.photos.shared.photosMutable
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction51l
@@ -237,5 +239,93 @@ val photosLift200MbMediaCapPatch = patch(
         }
         // Log silently if build already raised/removed legacy 200MB literals; mark applied cleanly.
         if (patched < 0) throw PatchException("Impossible state")
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 6. Upload photos only (skip video files during cloud backup)
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val photosUploadPhotosOnlyPatch = patch(
+    name = "Upload photos only",
+    description = "Adds the 'Upload photos only' toggle inside Photos X0R to skip video uploads during cloud backup while keeping photo backup active.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_PHOTOS)
+    category(CATEGORY_MEDIA_DCIM)
+    dependsOn(photosSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markPhotosFeatureApplied(PhotosFeatureId.UPLOAD_PHOTOS_ONLY)
+
+        val anchors = photosMethodsUsing(setOf("video/", "BackupQueue"))
+        val videoChecks = (anchors["video/"].orEmpty() + anchors["BackupQueue"].orEmpty())
+            .filter {
+                it.method.returnType == "Z" &&
+                    it.method.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
+            }
+            .distinctBy { it.type to it.method.name }
+        for (hit in videoChecks.take(4)) {
+            val mut = photosMutable(hit)
+            if (mut.photosLocalRegisterCount() < 1) continue
+            val argReg = if (AccessFlags.STATIC.isSet(mut.accessFlags)) "p0" else "p1"
+            val orig = mut.getInstruction(0)
+            mut.addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static/range { $argReg .. $argReg }, $HOOKS_CLASS->shouldSkipVideoBackup(Ljava/lang/String;)Z
+                    move-result v0
+                    if-eqz v0, :zaxor_photos_allow_video_backup
+                    const/4 v0, 0x0
+                    return v0
+                """.trimIndent(),
+                ExternalLabel("zaxor_photos_allow_video_backup", orig),
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 7. Timeline folder filter (per-folder allowlist / blocklist)
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val photosTimelineFolderFilterPatch = patch(
+    name = "Timeline folder filter",
+    description = "Adds per-folder allowlist / blocklist filtering in Photos X0R to customize which local device folders appear in the main Photos timeline.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_PHOTOS)
+    category(CATEGORY_MEDIA_DCIM)
+    dependsOn(photosSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markPhotosFeatureApplied(PhotosFeatureId.TIMELINE_FOLDER_FILTER)
+
+        val anchors = photosMethodsUsing(setOf("bucket_display_name"))
+        val folderChecks = anchors["bucket_display_name"].orEmpty()
+            .filter {
+                it.method.returnType == "Z" &&
+                    it.method.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
+            }
+            .distinctBy { it.type to it.method.name }
+        for (hit in folderChecks.take(4)) {
+            val mut = photosMutable(hit)
+            if (mut.photosLocalRegisterCount() < 1) continue
+            val argReg = if (AccessFlags.STATIC.isSet(mut.accessFlags)) "p0" else "p1"
+            val orig = mut.getInstruction(0)
+            mut.addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static/range { $argReg .. $argReg }, $HOOKS_CLASS->shouldShowFolderInTimeline(Ljava/lang/String;)Z
+                    move-result v0
+                    if-nez v0, :zaxor_photos_allow_timeline_folder
+                    const/4 v0, 0x0
+                    return v0
+                """.trimIndent(),
+                ExternalLabel("zaxor_photos_allow_timeline_folder", orig),
+            )
+        }
     }
 }

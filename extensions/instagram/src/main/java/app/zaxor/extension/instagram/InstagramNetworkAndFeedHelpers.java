@@ -135,7 +135,9 @@ public final class InstagramNetworkAndFeedHelpers {
             }
         }
         if (lowerPath.contains("direct_v2/threads") && lowerPath.contains("/seen")) {
-            if (InstagramPrivacyAndDmHelpers.isDmSeenHiddenForNetwork()) {
+            String activeThread = InstagramWaveODmProfileHelpers.getActiveThreadKey();
+            if (!InstagramWaveODmProfileHelpers.isPerChatSeenForcedRead(activeThread)
+                    && InstagramPrivacyAndDmHelpers.isDmSeenHiddenForNetwork()) {
                 return true;
             }
         }
@@ -169,6 +171,22 @@ public final class InstagramNetworkAndFeedHelpers {
         if (InstagramSettings.isActive(InstagramPatchFeature.GHOST_FEED_HISTORY)) {
             if (lowerPath.contains("clips/write_seen_state") || lowerPath.contains("feed/seen")
                     || lowerPath.contains("media/impression") || lowerPath.contains("watch_time")) {
+                return true;
+            }
+        }
+        if (isWaveOActive("pause_reels_watch_history")) {
+            if (lowerPath.contains("clips/write_seen_state")) {
+                return true;
+            }
+        }
+        if (isWaveOActive("open_reel_links_directly")) {
+            if (lowerPath.contains("discover/external_link_sharing_user_info/")) {
+                return true;
+            }
+        }
+        if (InstagramWaveOSystemInnovationsHelpers.isInQuietHoursNow()) {
+            if (lowerPath.contains("/api/v1/clips/discover") || lowerPath.contains("/api/v1/clips/home")
+                    || lowerPath.contains("/api/v1/discover/topical_explore")) {
                 return true;
             }
         }
@@ -256,9 +274,16 @@ public final class InstagramNetworkAndFeedHelpers {
                 return true;
             }
         }
-        if (InstagramSettings.isActive(InstagramPatchFeature.STOP_BACKGROUND_WAKEUPS)) {
+        if (InstagramSettings.isActive(InstagramPatchFeature.STOP_BACKGROUND_WAKEUPS)
+                || InstagramWaveOSystemInnovationsHelpers.shouldBlockOsBackgroundWakeup("tigon_bg")) {
             if (lowerPath.contains("background_prefetch") || lowerPath.contains("cold_start_prefetch")
-                    || lowerPath.contains("periodic_sync_ping") || lowerPath.contains("feed/prefetch")) {
+                    || lowerPath.contains("periodic_sync_ping") || lowerPath.contains("feed/prefetch")
+                    || lowerPath.contains("background_sync")) {
+                return true;
+            }
+        }
+        if (InstagramWaveOSystemInnovationsHelpers.shouldSuppressAppRatingPrompt()) {
+            if (lowerPath.contains("app_rating") || lowerPath.contains("in_app_review")) {
                 return true;
             }
         }
@@ -480,6 +505,15 @@ public final class InstagramNetworkAndFeedHelpers {
                     InstagramSettings.recordAdBlocked();
                     return null;
                 }
+                if (!InstagramWaveOFeedCommentsHelpers.shouldKeepFeedMediaForTypePill(media)) {
+                    return null;
+                }
+                if (isWaveOActive("filter_by_caption_words")) {
+                    String alt = InstagramWaveOPlaybackStoriesHelpers.mediaAccessibilityCaption(media);
+                    if (alt != null && InstagramWaveOPlaybackStoriesHelpers.matchesCaptionBlocklist(alt)) {
+                        return null;
+                    }
+                }
             }
         } catch (Throwable ignored) {
         }
@@ -511,7 +545,12 @@ public final class InstagramNetworkAndFeedHelpers {
         }
         boolean dropPaid = InstagramSettings.isActive(InstagramPatchFeature.HIDE_PAID_PARTNERSHIPS);
         boolean dropAi = InstagramSettings.isActive(InstagramPatchFeature.HIDE_AI_LABELED_CONTENT);
-        if (!dropPaid && !dropAi) {
+        boolean waveOReels = isWaveOActive("hide_live_reels")
+                || isWaveOActive("hide_reels_suggestions")
+                || isWaveOActive("filter_by_caption_words")
+                || isWaveOActive("filter_reels_by_metrics")
+                || isWaveOActive("hide_seen_reels");
+        if (!dropPaid && !dropAi && !waveOReels) {
             return items;
         }
         if (!isAlgorithmicReelsModule(moduleName)) {
@@ -533,6 +572,10 @@ public final class InstagramNetworkAndFeedHelpers {
                         InstagramSettings.recordAdBlocked();
                         continue;
                     }
+                }
+                if (waveOReels && !InstagramWaveOPlaybackStoriesHelpers.shouldKeepReelItemWaveO(entry, media, moduleName)) {
+                    droppedAny = true;
+                    continue;
                 }
                 kept.add(entry);
             }
@@ -634,21 +677,36 @@ public final class InstagramNetworkAndFeedHelpers {
         if (shouldHideStoriesTray()) {
             return new ArrayList<>();
         }
-        if (!InstagramSettings.isActive(InstagramPatchFeature.HIDE_SUGGESTED_STORIES)) {
+        boolean hideSuggested = InstagramSettings.isActive(InstagramPatchFeature.HIDE_SUGGESTED_STORIES);
+        boolean filterCat = isWaveOActive("filter_stories_by_category");
+        boolean prio = isWaveOActive("stories_priority");
+        if (!hideSuggested && !filterCat && !prio) {
             return entries;
         }
         try {
-            ArrayList<Object> kept = new ArrayList<>(entries.size());
-            boolean dropped = false;
-            for (Object e : entries) {
-                Object item = trayCacheEntryItem(e);
-                if (item != null && isSuggestedTrayKind(trayItemKindName(item))) {
-                    dropped = true;
-                    continue;
+            List<Object> current = entries;
+            if (hideSuggested) {
+                ArrayList<Object> kept = new ArrayList<>(current.size());
+                boolean dropped = false;
+                for (Object e : current) {
+                    Object item = trayCacheEntryItem(e);
+                    if (item != null && isSuggestedTrayKind(trayItemKindName(item))) {
+                        dropped = true;
+                        continue;
+                    }
+                    kept.add(e);
                 }
-                kept.add(e);
+                if (dropped) {
+                    current = kept;
+                }
             }
-            return dropped ? kept : entries;
+            if (filterCat) {
+                current = InstagramWaveOPlaybackStoriesHelpers.filterStoriesByCategory(current);
+            }
+            if (prio) {
+                current = InstagramWaveOPlaybackStoriesHelpers.reorderStoriesByPriority(current);
+            }
+            return current;
         } catch (Throwable ignored) {
             return entries;
         }
@@ -878,5 +936,10 @@ public final class InstagramNetworkAndFeedHelpers {
         } catch (Throwable ignored) {
             return plan;
         }
+    }
+
+    private static boolean isWaveOActive(String id) {
+        InstagramPatchFeature f = InstagramPatchFeature.byId(id);
+        return f != null && InstagramSettings.isActive(f);
     }
 }

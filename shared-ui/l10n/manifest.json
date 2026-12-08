@@ -39,6 +39,21 @@
     { "code": "fa",    "nativeName": "فارسی",                "englishName": "Persian",                "region": "Middle East",  "rtl": true,  "aliases": ["fa-IR"] },
     { "code": "he",    "nativeName": "עברית",                "englishName": "Hebrew",                 "region": "Middle East",  "rtl": true,  "aliases": ["iw", "he-IL", "iw-IL"] },
     { "code": "ur",    "nativeName": "اردو",                 "englishName": "Urdu",                   "region": "South Asia",   "rtl": true,  "aliases": ["ur-PK", "ur-IN"] },
-    { "code": "sw",    "nativeName": "Kiswahili",            "englishName": "Swahili",                "region": "Africa",       "rtl": false, "aliases": ["sw-KE", "sw-TZ"] }
+    { "code": "sw",    "nativeName": "Kiswahili",            "englishName": "Swahili",                "region": "Africa",       "rtl": false, "aliases": ["sw-KE", "sw-TZ"] },
+    { "code": "sk",    "nativeName": "Slovenčina",           "englishName": "Slovak",                 "region": "Europe",       "rtl": false, "aliases": ["sk-SK"] },
+    { "code": "sr",    "nativeName": "Српски",               "englishName": "Serbian",                "region": "Europe",       "rtl": false, "aliases": ["sr-RS", "sr-Latn", "sr-Cyrl"] },
+    { "code": "my",    "nativeName": "မြန်မာဘာသာ",          "englishName": "Burmese",                "region": "SE Asia",      "rtl": false, "aliases": ["my-MM"] },
+    { "code": "km",    "nativeName": "ភាសាខ្មែរ",            "englishName": "Khmer",                  "region": "SE Asia",      "rtl": false, "aliases": ["km-KH"] },
+    { "code": "lo",    "nativeName": "ພາສາລາວ",             "englishName": "Lao",                    "region": "SE Asia",      "rtl": false, "aliases": ["lo-LA"] },
+    { "code": "ta",    "nativeName": "தமிழ்",                "englishName": "Tamil",                  "region": "South Asia",   "rtl": false, "aliases": ["ta-IN", "ta-LK", "ta-SG"] },
+    { "code": "te",    "nativeName": "తెలుగు",               "englishName": "Telugu",                 "region": "South Asia",   "rtl": false, "aliases": ["te-IN"] },
+    { "code": "mr",    "nativeName": "मराठी",                "englishName": "Marathi",                "region": "South Asia",   "rtl": false, "aliases": ["mr-IN"] },
+    { "code": "gu",    "nativeName": "ગુજરાતી",              "englishName": "Gujarati",               "region": "South Asia",   "rtl": false, "aliases": ["gu-IN"] },
+    { "code": "pa",    "nativeName": "ਪੰਜਾਬੀ",               "englishName": "Punjabi",                "region": "South Asia",   "rtl": false, "aliases": ["pa-IN", "pa-Guru"] },
+    { "code": "kn",    "nativeName": "ಕನ್ನಡ",                "englishName": "Kannada",                "region": "South Asia",   "rtl": false, "aliases": ["kn-IN"] },
+    { "code": "ml",    "nativeName": "മലയാളം",               "englishName": "Malayalam",              "region": "South Asia",   "rtl": false, "aliases": ["ml-IN"] },
+    { "code": "ne",    "nativeName": "नेपाली",               "englishName": "Nepali",                 "region": "South Asia",   "rtl": false, "aliases": ["ne-NP"] },
+    { "code": "si",    "nativeName": "සිංහල",                "englishName": "Sinhala",                "region": "South Asia",   "rtl": false, "aliases": ["si-LK"] },
+    { "code": "am",    "nativeName": "አማርኛ",                 "englishName": "Amharic",                "region": "Africa",       "rtl": false, "aliases": ["am-ET"] }
   ]
 }

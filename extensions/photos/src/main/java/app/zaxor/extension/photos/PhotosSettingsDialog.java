@@ -77,8 +77,7 @@ public final class PhotosSettingsDialog extends Dialog {
                 "https://github.com/K4Z3X0R/kazexor-patches",
                 new String[]{
                         "Aurora X0R v2 UI Engine (14 Themes, 0.25x AGSL, Bento Ring Gauge & Adaptive 120Hz)",
-                        "30 non-root patches for Google Photos 8.3.0 with Hide AI/Promos, DCIM control, EXIF Scrubber & App Lock",
-                        "Honest Policy Boundary: zero Pixel device spoofing or Google One paid storage quota bypasses",
+                        "40 non-root patches for Google Photos 8.3.0 with Pixel Spoof, Hide AI/Promos, DCIM, Phenotype, Toolkit, Timeline Filter & App Lock",
                         "GPL-3.0 credits: bearinmindcat, lokesh-sparrow, rushiforai, RookieEnough/De-Vanced, hmy0901 & MorpheApp"
                 }
         );
@@ -286,7 +285,17 @@ public final class PhotosSettingsDialog extends Dialog {
                 {"diag", PhotosI18n.t("Diagnostics", "Chẩn đoán"),
                         PhotosI18n.t("Hits & redacted logs", "Hook & nhật ký")},
                 {"backup", PhotosI18n.t("JSON Backup", "Sao lưu JSON"),
-                        PhotosI18n.t("Export / Import / Reset", "Xuất / Nhập / Đặt lại")}
+                        PhotosI18n.t("Export / Import / Reset", "Xuất / Nhập / Đặt lại")},
+                {"phenotype", PhotosI18n.t("Phenotype Flags", "Cờ Phenotype"),
+                        PhotosPhenotypeManager.getActivePreset() + " · " + PhotosPhenotypeManager.getOverrideCount() + " flags"},
+                {"toolkit", PhotosI18n.t("Photos Toolkit", "Bộ công cụ Photos"),
+                        PhotosI18n.t("Export Queue & Bridge", "Hàng đợi xuất & WebView")},
+                {"timeline", PhotosI18n.t("Timeline Filter", "Lọc Dòng thời gian"),
+                        PhotosTimelineFilter.getMode() + " · " + PhotosTimelineFilter.getConfiguredFolders().size()},
+                {"floatingbar", PhotosI18n.t("Floating Tab Bar", "Thanh điều hướng nổi"),
+                        PhotosSettings.getFloatingTabBarStyle()},
+                {"spoof", PhotosI18n.t("Pixel Spoof Profile", "Giả lập thiết bị Pixel"),
+                        PhotosSettings.getSpoofProfile()}
         };
 
         for (int r = 0; r < items.length; r += 2) {
@@ -611,6 +620,16 @@ public final class PhotosSettingsDialog extends Dialog {
             dlg.show();
         } else if ("backup".equals(id)) {
             showBackupDialog();
+        } else if ("phenotype".equals(id)) {
+            showPhenotypeStudioDialog();
+        } else if ("toolkit".equals(id)) {
+            showToolkitStudioDialog();
+        } else if ("timeline".equals(id)) {
+            showTimelineFilterDialog();
+        } else if ("floatingbar".equals(id)) {
+            showFloatingTabBarDialog();
+        } else if ("spoof".equals(id)) {
+            showSpoofProfileDialog();
         } else if ("about".equals(id)) {
             AuroraAboutDialog.show(host, photosBrandSpec(),
                     PhotosSettings.getActiveFeatureCount(), PhotosSettings.getAppliedCount(), isViUi());
@@ -837,5 +856,229 @@ public final class PhotosSettingsDialog extends Dialog {
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, host.getResources().getDisplayMetrics());
+    }
+
+    private void showPhenotypeStudioDialog() {
+        String cur = PhotosPhenotypeManager.getActivePreset();
+        String[] actions = {
+                PhotosI18n.t("Preset: Ultra Pixel (HDR & RAW)", "Gói: Ultra Pixel (HDR & RAW)"),
+                PhotosI18n.t("Preset: Modern UI (Floating Bar & Carousel)", "Gói: Modern UI (Thanh nổi & Băng chuyền)"),
+                PhotosI18n.t("Preset: Pro Editor (Tone & Depth)", "Gói: Pro Editor (Chỉnh sửa chuyên sâu)"),
+                PhotosI18n.t("Add Custom Boolean Flag Override", "Thêm cờ Boolean tùy chỉnh"),
+                PhotosI18n.t("Clear All Overrides", "Xóa toàn bộ ghi đè")
+        };
+        AlertDialog dlg = new AlertDialog.Builder(host)
+                .setTitle(PhotosI18n.t("Phenotype Flag Manager (" + cur + ")", "Quản lý cờ Phenotype (" + cur + ")"))
+                .setItems(actions, (d, which) -> {
+                    if (which == 0) {
+                        PhotosPhenotypeManager.applyPreset(PhotosPhenotypeManager.PRESET_ULTRA_PIXEL);
+                        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHENOTYPE_FLAG_MANAGER, true);
+                    } else if (which == 1) {
+                        PhotosPhenotypeManager.applyPreset(PhotosPhenotypeManager.PRESET_MODERN_UI);
+                        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHENOTYPE_FLAG_MANAGER, true);
+                    } else if (which == 2) {
+                        PhotosPhenotypeManager.applyPreset(PhotosPhenotypeManager.PRESET_EDITOR);
+                        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHENOTYPE_FLAG_MANAGER, true);
+                    } else if (which == 3) {
+                        promptAddPhenotypeFlag();
+                        return;
+                    } else if (which == 4) {
+                        PhotosPhenotypeManager.clearOverrides();
+                    }
+                    rebuildUi();
+                    Toast.makeText(host, PhotosI18n.t("Phenotype preset updated", "Đã cập nhật gói Phenotype"), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(PhotosI18n.t("Close", "Đóng"), null)
+                .create();
+        PhotosAppLock.secureDialog(dlg);
+        PhotosAppLock.trackOwnedDialog(dlg);
+        dlg.show();
+    }
+
+    private void promptAddPhenotypeFlag() {
+        EditText input = new EditText(host);
+        input.setHint("Namespace__flag_name=true");
+        AlertDialog dlg = new AlertDialog.Builder(host)
+                .setTitle(PhotosI18n.t("Set Phenotype Boolean Flag", "Đặt cờ Phenotype Boolean"))
+                .setView(input)
+                .setPositiveButton(PhotosI18n.t("Save", "Lưu"), (d, w) -> {
+                    String raw = input.getText() != null ? input.getText().toString().trim() : "";
+                    if (raw.isEmpty()) return;
+                    String[] parts = raw.split("=", 2);
+                    boolean val = parts.length < 2 || Boolean.parseBoolean(parts[1].trim());
+                    PhotosPhenotypeManager.setBooleanOverride(parts[0].trim(), val);
+                    PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHENOTYPE_FLAG_MANAGER, true);
+                    rebuildUi();
+                })
+                .setNegativeButton(PhotosI18n.t("Cancel", "Hủy"), null)
+                .create();
+        PhotosAppLock.secureDialog(dlg);
+        PhotosAppLock.trackOwnedDialog(dlg);
+        dlg.show();
+    }
+
+    private void showToolkitStudioDialog() {
+        int pending = PhotosToolkit.countByStatus(PhotosToolkit.STATUS_PENDING);
+        int done = PhotosToolkit.countByStatus(PhotosToolkit.STATUS_COMPLETED);
+        boolean paused = PhotosToolkit.isQueuePaused();
+        String[] actions = {
+                paused ? PhotosI18n.t("Resume Batch Export Queue", "Tiếp tục hàng đợi xuất")
+                        : PhotosI18n.t("Pause Batch Export Queue", "Tạm dừng hàng đợi xuất"),
+                PhotosI18n.t("Retry Failed Exports", "Thử lại mục lỗi"),
+                PhotosI18n.t("Clear Completed (" + done + ")", "Xóa mục đã xong (" + done + ")"),
+                PhotosI18n.t("Open Local WebView Toolkit", "Mở Bộ công cụ WebView nội bộ")
+        };
+        AlertDialog dlg = new AlertDialog.Builder(host)
+                .setTitle(PhotosI18n.t("Photos Toolkit (Pending: " + pending + ")", "Bộ công cụ Photos (Chờ: " + pending + ")"))
+                .setItems(actions, (d, which) -> {
+                    if (which == 0) {
+                        if (paused) PhotosToolkit.resumeQueue();
+                        else PhotosToolkit.pauseQueue();
+                    } else if (which == 1) {
+                        PhotosToolkit.retryFailed();
+                    } else if (which == 2) {
+                        PhotosToolkit.clearCompleted();
+                    } else if (which == 3) {
+                        showWebViewToolkitModal();
+                        return;
+                    }
+                    rebuildUi();
+                })
+                .setNegativeButton(PhotosI18n.t("Close", "Đóng"), null)
+                .create();
+        PhotosAppLock.secureDialog(dlg);
+        PhotosAppLock.trackOwnedDialog(dlg);
+        dlg.show();
+    }
+
+    private void showWebViewToolkitModal() {
+        try {
+            android.webkit.WebView webView = new android.webkit.WebView(host);
+            android.webkit.WebSettings ws = webView.getSettings();
+            ws.setJavaScriptEnabled(true);
+            ws.setAllowFileAccess(false);
+            ws.setAllowContentAccess(false);
+            webView.addJavascriptInterface(new PhotosToolkit.WebBridge(), "PhotosToolkitBridge");
+            webView.loadDataWithBaseURL("https://localhost/", PhotosToolkit.buildLocalToolkitHtml(isViUi()),
+                    "text/html", "utf-8", null);
+            AlertDialog dlg = new AlertDialog.Builder(host)
+                    .setTitle(PhotosI18n.t("WebView Toolkit Bridge", "Cầu nối WebView Toolkit"))
+                    .setView(webView)
+                    .setNegativeButton(PhotosI18n.t("Close", "Đóng"), null)
+                    .create();
+            PhotosAppLock.secureDialog(dlg);
+            PhotosAppLock.trackOwnedDialog(dlg);
+            dlg.show();
+        } catch (Throwable e) {
+            Toast.makeText(host, PhotosI18n.t("WebView unavailable", "WebView không khả dụng"), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showTimelineFilterDialog() {
+        String mode = PhotosTimelineFilter.getMode();
+        Set<String> folders = PhotosTimelineFilter.getConfiguredFolders();
+        String[] actions = {
+                PhotosI18n.t("Switch Mode (Current: " + mode + ")", "Đổi chế độ (Hiện tại: " + mode + ")"),
+                PhotosI18n.t("Toggle 'Screenshots'", "Bật/tắt 'Screenshots'"),
+                PhotosI18n.t("Toggle 'WhatsApp Images'", "Bật/tắt 'WhatsApp Images'"),
+                PhotosI18n.t("Toggle 'Download'", "Bật/tắt 'Download'"),
+                PhotosI18n.t("Add Custom Folder Name", "Thêm tên thư mục tùy chỉnh"),
+                PhotosI18n.t("Clear All (" + folders.size() + ")", "Xóa hết (" + folders.size() + ")")
+        };
+        AlertDialog dlg = new AlertDialog.Builder(host)
+                .setTitle(PhotosI18n.t("Timeline Folder Filter", "Lọc thư mục Dòng thời gian"))
+                .setItems(actions, (d, which) -> {
+                    if (which == 0) {
+                        String next = PhotosTimelineFilter.MODE_ALLOWLIST.equals(mode)
+                                ? PhotosTimelineFilter.MODE_BLOCKLIST
+                                : PhotosTimelineFilter.MODE_ALLOWLIST;
+                        PhotosTimelineFilter.setMode(next);
+                    } else if (which == 1) {
+                        PhotosTimelineFilter.toggleFolder("Screenshots");
+                    } else if (which == 2) {
+                        PhotosTimelineFilter.toggleFolder("WhatsApp Images");
+                    } else if (which == 3) {
+                        PhotosTimelineFilter.toggleFolder("Download");
+                    } else if (which == 4) {
+                        promptAddTimelineFolder();
+                        return;
+                    } else if (which == 5) {
+                        PhotosTimelineFilter.setConfiguredFolders(null);
+                    }
+                    PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.TIMELINE_FOLDER_FILTER, true);
+                    rebuildUi();
+                })
+                .setNegativeButton(PhotosI18n.t("Close", "Đóng"), null)
+                .create();
+        PhotosAppLock.secureDialog(dlg);
+        PhotosAppLock.trackOwnedDialog(dlg);
+        dlg.show();
+    }
+
+    private void promptAddTimelineFolder() {
+        EditText input = new EditText(host);
+        input.setHint("e.g. Telegram, Pictures");
+        AlertDialog dlg = new AlertDialog.Builder(host)
+                .setTitle(PhotosI18n.t("Add Timeline Folder", "Thêm thư mục Dòng thời gian"))
+                .setView(input)
+                .setPositiveButton(PhotosI18n.t("Add", "Thêm"), (d, w) -> {
+                    String val = input.getText() != null ? input.getText().toString().trim() : "";
+                    if (!val.isEmpty()) {
+                        PhotosTimelineFilter.addFolder(val);
+                        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.TIMELINE_FOLDER_FILTER, true);
+                        rebuildUi();
+                    }
+                })
+                .setNegativeButton(PhotosI18n.t("Cancel", "Hủy"), null)
+                .create();
+        PhotosAppLock.secureDialog(dlg);
+        PhotosAppLock.trackOwnedDialog(dlg);
+        dlg.show();
+    }
+
+    private void showFloatingTabBarDialog() {
+        String[] styles = {"stock", "compact", "minimal"};
+        String[] labels = {
+                PhotosI18n.t("Stock (Default)", "Gốc (Mặc định)"),
+                PhotosI18n.t("Compact (Tighter Padding)", "Gọn (Giảm khoảng trống)"),
+                PhotosI18n.t("Minimal (Icons Only)", "Tối giản (Chỉ hiện biểu tượng)")
+        };
+        AlertDialog dlg = new AlertDialog.Builder(host)
+                .setTitle(PhotosI18n.t("Floating Tab Bar Style", "Kiểu thanh điều hướng nổi"))
+                .setItems(labels, (d, which) -> {
+                    PhotosSettings.setFloatingTabBarStyle(styles[which]);
+                    PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.FLOATING_TAB_BAR, !"stock".equals(styles[which]));
+                    rebuildUi();
+                    PhotosRuntime.refreshActiveWindow();
+                })
+                .setNegativeButton(PhotosI18n.t("Close", "Đóng"), null)
+                .create();
+        PhotosAppLock.secureDialog(dlg);
+        PhotosAppLock.trackOwnedDialog(dlg);
+        dlg.show();
+    }
+
+    private void showSpoofProfileDialog() {
+        String[] profiles = {"auto", "pixel_xl", "pixel_5", "pixel_9_pro_xl"};
+        String[] labels = {
+                PhotosI18n.t("Auto (Pixel XL Unlimited Original)", "Tự động (Pixel XL gốc không giới hạn)"),
+                PhotosI18n.t("Pixel XL (Unlimited Original Quality)", "Pixel XL (Chất lượng gốc không giới hạn)"),
+                PhotosI18n.t("Pixel 5 (Unlimited Storage Saver)", "Pixel 5 (Tiết kiệm dung lượng không giới hạn)"),
+                PhotosI18n.t("Pixel 9 Pro XL (Latest Pixel Features)", "Pixel 9 Pro XL (Tính năng Pixel mới nhất)")
+        };
+        AlertDialog dlg = new AlertDialog.Builder(host)
+                .setTitle(PhotosI18n.t("Pixel Spoof Profile", "Hồ sơ giả lập Pixel"))
+                .setItems(labels, (d, which) -> {
+                    PhotosSettings.setSpoofProfile(profiles[which]);
+                    PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.SPOOF_FEATURES, true);
+                    rebuildUi();
+                    Toast.makeText(host, PhotosI18n.t("Spoof profile: " + profiles[which], "Đã chọn hồ sơ: " + profiles[which]),
+                            Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(PhotosI18n.t("Close", "Đóng"), null)
+                .create();
+        PhotosAppLock.secureDialog(dlg);
+        PhotosAppLock.trackOwnedDialog(dlg);
+        dlg.show();
     }
 }

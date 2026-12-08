@@ -79,14 +79,14 @@ class ExtensionBridgeVerificationTest {
             ?.listFiles { f -> f.isFile && f.extension == "mpe" }
             ?.sortedBy { it.name }
             .orEmpty()
-        if (fromResources.size >= 15) return fromResources
+        if (fromResources.size >= 16) return fromResources
 
         val fromExtensions = File(root, "extensions")
             .walkTopDown()
             .filter { it.isFile && it.extension == "mpe" && it.parentFile.name == "morphe" }
             .sortedBy { it.name }
             .toList()
-        if (fromExtensions.size >= 15) return fromExtensions
+        if (fromExtensions.size >= 16) return fromExtensions
 
         return File(root, "patches/build")
             .takeIf { it.isDirectory }
@@ -237,8 +237,8 @@ class ExtensionBridgeVerificationTest {
         val root = locateRepoRoot()
         val mpeFiles = findBuiltMpeFiles(root)
         assertTrue(
-            mpeFiles.size >= 15,
-            "Expected >= 15 compiled extension .mpe files across all 14 apps (15 modules) before running :patches:test, found ${mpeFiles.size}: ${mpeFiles.map { it.name }}",
+            mpeFiles.size >= 16,
+            "Expected >= 16 compiled extension .mpe files across all 15 apps (16 modules) before running :patches:test, found ${mpeFiles.size}: ${mpeFiles.map { it.name }}",
         )
         val modules = loadMpeModules(mpeFiles)
         val totalClasses = modules.values.sumOf { it.classes.size }
@@ -257,7 +257,8 @@ class ExtensionBridgeVerificationTest {
         val sharedConstStems = setOf(
             "Constants", "ExtensionClasses", "MessengerConstants", "SpotifyConstants",
             "ThreadsConstants", "SoundCloudConstants", "NetflixConstants", "InstagramConstants",
-            "LocketConstants", "TinderConstants", "PhotosConstants", "DiscordConstants", "FacebookConstants",
+            "LocketConstants", "TinderConstants", "PhotosConstants", "DiscordConstants",
+            "FacebookConstants", "CapCutConstants",
         )
         val dollarSentinel = "\u0001"
 

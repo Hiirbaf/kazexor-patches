@@ -54,6 +54,13 @@ public final class AuroraConfig {
     public static final int THEME_NORDIC_FROST = 13;
     public static final int THEME_COUNT = 14;
 
+    // Five primary Aurora X0R v3.5 appearance modes (§14).
+    public static final int APPEARANCE_FOLLOW_SYSTEM = 0;
+    public static final int APPEARANCE_AURORA_FROST = 1;
+    public static final int APPEARANCE_MIDNIGHT_AURORA = 2;
+    public static final int APPEARANCE_OBSIDIAN_AMOLED = 3;
+    public static final int APPEARANCE_PERSONAL_CUSTOM = 4;
+
     // Surface override modes.
     public static final int SURFACE_AUTO = 0;
     public static final int SURFACE_DARK = 1;
@@ -101,12 +108,15 @@ public final class AuroraConfig {
     public static final String KEY_FAVORITES = "aurora_favorites";
     public static final String KEY_RECENTS = "aurora_recents";
     public static final String KEY_LANGUAGE_MODE = "aurora_language_mode";
+    public static final String KEY_FAVORITE_LANGUAGES = "aurora_favorite_languages";
+    public static final String KEY_RECENT_LANGUAGES = "aurora_recent_languages";
+    public static final String KEY_SAFE_RECOVERY = "aurora_safe_recovery";
 
     private static final ConcurrentHashMap<String, Object> MEM = new ConcurrentHashMap<>();
     private static volatile boolean hydrated;
 
     public int perfMode = PERF_BALANCED;
-    public int themePreset = THEME_APP_SIGNATURE;
+    public int themePreset = THEME_SYSTEM_AURORA;
     public int surfaceMode = SURFACE_AUTO;
     public boolean materialYou = false;
     public int customAccent = 0;
@@ -289,7 +299,7 @@ public final class AuroraConfig {
         int defaultPerf = defaultPerfModeForDevice(Build.VERSION.SDK_INT, isLowRamDevice(context));
         AuroraConfig c = new AuroraConfig();
         c.perfMode = clamp(getInt(KEY_PERF_MODE, defaultPerf), PERF_ULTRA, PERF_CUSTOM);
-        c.themePreset = clamp(getInt(KEY_THEME_PRESET, THEME_APP_SIGNATURE), 0, THEME_COUNT - 1);
+        c.themePreset = clamp(getInt(KEY_THEME_PRESET, THEME_SYSTEM_AURORA), 0, THEME_COUNT - 1);
         c.surfaceMode = clamp(getInt(KEY_SURFACE_MODE, SURFACE_AUTO), SURFACE_AUTO, SURFACE_AMOLED);
         c.materialYou = getBool(KEY_MATERIAL_YOU, false);
         c.customAccent = getInt(KEY_CUSTOM_ACCENT, 0);
@@ -500,7 +510,7 @@ public final class AuroraConfig {
         if (schema != JSON_SCHEMA_VERSION) return null;
         AuroraConfig c = new AuroraConfig();
         c.perfMode = clamp(parseInt(flat.get(KEY_PERF_MODE), PERF_BALANCED), PERF_ULTRA, PERF_CUSTOM);
-        c.themePreset = clamp(parseInt(flat.get(KEY_THEME_PRESET), THEME_APP_SIGNATURE), 0, THEME_COUNT - 1);
+        c.themePreset = clamp(parseInt(flat.get(KEY_THEME_PRESET), THEME_SYSTEM_AURORA), 0, THEME_COUNT - 1);
         c.surfaceMode = clamp(parseInt(flat.get(KEY_SURFACE_MODE), SURFACE_AUTO), SURFACE_AUTO, SURFACE_AMOLED);
         c.materialYou = parseBool(flat.get(KEY_MATERIAL_YOU), false);
         c.customAccent = normalizeOpaqueOrZero(parseInt(flat.get(KEY_CUSTOM_ACCENT), 0));
@@ -530,6 +540,100 @@ public final class AuroraConfig {
         return true;
     }
 
+    /** Returns true when this configuration automatically follows live Android Light/Dark mode. */
+    public boolean isFollowSystem() {
+        return surfaceMode == SURFACE_AUTO
+            && customBg == 0
+            && (themePreset == THEME_SYSTEM_AURORA || themePreset == THEME_MINIMAL_MONO);
+    }
+
+    /** Resolves which of the 5 flagship Aurora X0R v3.5 Appearance Modes best matches this config. */
+    public int resolveAppearanceMode() {
+        if (customAccent != 0 || customSecondary != 0 || customBg != 0 || customSurface != 0) {
+            return APPEARANCE_PERSONAL_CUSTOM;
+        }
+        if (surfaceMode == SURFACE_AMOLED || themePreset == THEME_AMOLED_OBSIDIAN) {
+            return APPEARANCE_OBSIDIAN_AMOLED;
+        }
+        if (isFollowSystem()) {
+            return APPEARANCE_FOLLOW_SYSTEM;
+        }
+        if (surfaceMode == SURFACE_LIGHT
+                || themePreset == THEME_FROSTED_LIGHT
+                || themePreset == THEME_PASTEL_LIGHT
+                || themePreset == THEME_SOLAR_LIGHT_GLASS) {
+            return APPEARANCE_AURORA_FROST;
+        }
+        if (surfaceMode == SURFACE_DARK
+                || themePreset == THEME_FROSTED_DARK
+                || themePreset == THEME_APP_SIGNATURE
+                || themePreset == THEME_AURORA_COSMOS
+                || themePreset == THEME_NORDIC_FROST) {
+            return APPEARANCE_MIDNIGHT_AURORA;
+        }
+        return APPEARANCE_PERSONAL_CUSTOM;
+    }
+
+    /** Applies one of the 5 flagship Aurora X0R v3.5 Appearance Modes cleanly. */
+    public void applyAppearanceMode(int mode) {
+        switch (mode) {
+            case APPEARANCE_FOLLOW_SYSTEM:
+                themePreset = THEME_SYSTEM_AURORA;
+                surfaceMode = SURFACE_AUTO;
+                customAccent = 0;
+                customSecondary = 0;
+                customBg = 0;
+                customSurface = 0;
+                break;
+            case APPEARANCE_AURORA_FROST:
+                themePreset = THEME_FROSTED_LIGHT;
+                surfaceMode = SURFACE_LIGHT;
+                customAccent = 0;
+                customSecondary = 0;
+                customBg = 0;
+                customSurface = 0;
+                break;
+            case APPEARANCE_MIDNIGHT_AURORA:
+                themePreset = THEME_FROSTED_DARK;
+                surfaceMode = SURFACE_DARK;
+                customAccent = 0;
+                customSecondary = 0;
+                customBg = 0;
+                customSurface = 0;
+                break;
+            case APPEARANCE_OBSIDIAN_AMOLED:
+                themePreset = THEME_AMOLED_OBSIDIAN;
+                surfaceMode = SURFACE_AMOLED;
+                customAccent = 0;
+                customSecondary = 0;
+                customBg = 0;
+                customSurface = 0;
+                break;
+            case APPEARANCE_PERSONAL_CUSTOM:
+            default:
+                if (perfMode != PERF_CUSTOM) {
+                    snapshotEffectiveToCustom();
+                }
+                if (customAccent == 0) {
+                    customAccent = 0xFF38BDF8;
+                }
+                break;
+        }
+    }
+
+    public static boolean isSafeRecoveryMode(Context context) {
+        ensureHydrated(context);
+        return getBool(KEY_SAFE_RECOVERY, false);
+    }
+
+    public static void setSafeRecoveryMode(Context context, boolean enabled) {
+        MEM.put(KEY_SAFE_RECOVERY, enabled);
+        SharedPreferences sp = prefs(context);
+        if (sp != null) {
+            sp.edit().putBoolean(KEY_SAFE_RECOVERY, enabled).apply();
+        }
+    }
+
     public static boolean hasLanguageModeStored(Context context) {
         ensureHydrated(context);
         return MEM.containsKey(KEY_LANGUAGE_MODE);
@@ -544,6 +648,61 @@ public final class AuroraConfig {
         String norm = AuroraI18n.normalizeMode(mode);
         putString(context, KEY_LANGUAGE_MODE, norm);
         AuroraI18n.syncActiveLanguageMode(norm);
+        if (!AuroraI18n.LANG_AUTO.equals(norm)) {
+            recordRecentLanguage(context, norm);
+        }
+    }
+
+    public static Set<String> getFavoriteLanguages(Context context) {
+        ensureHydrated(context);
+        String raw = getString(KEY_FAVORITE_LANGUAGES, "");
+        if (raw.isEmpty()) return Collections.emptySet();
+        LinkedHashSet<String> set = new LinkedHashSet<>();
+        for (String part : raw.split(",")) {
+            String t = part.trim();
+            if (!t.isEmpty()) set.add(t);
+        }
+        return Collections.unmodifiableSet(set);
+    }
+
+    public static boolean isFavoriteLanguage(Context context, String code) {
+        return code != null && getFavoriteLanguages(context).contains(code);
+    }
+
+    public static boolean toggleFavoriteLanguage(Context context, String code) {
+        if (code == null || code.trim().isEmpty()) return false;
+        LinkedHashSet<String> set = new LinkedHashSet<>(getFavoriteLanguages(context));
+        boolean added;
+        if (set.contains(code)) {
+            set.remove(code);
+            added = false;
+        } else {
+            set.add(code);
+            added = true;
+        }
+        putString(context, KEY_FAVORITE_LANGUAGES, String.join(",", set));
+        return added;
+    }
+
+    public static List<String> getRecentLanguages(Context context) {
+        ensureHydrated(context);
+        String raw = getString(KEY_RECENT_LANGUAGES, "");
+        if (raw.isEmpty()) return Collections.emptyList();
+        ArrayList<String> list = new ArrayList<>();
+        for (String part : raw.split(",")) {
+            String t = part.trim();
+            if (!t.isEmpty() && !list.contains(t)) list.add(t);
+        }
+        return Collections.unmodifiableList(list);
+    }
+
+    public static void recordRecentLanguage(Context context, String code) {
+        if (code == null || code.trim().isEmpty() || AuroraI18n.LANG_AUTO.equals(code)) return;
+        ArrayList<String> list = new ArrayList<>(getRecentLanguages(context));
+        list.remove(code);
+        list.add(0, code);
+        while (list.size() > 8) list.remove(list.size() - 1);
+        putString(context, KEY_RECENT_LANGUAGES, String.join(",", list));
     }
 
     /** Clears in-memory cache for pure-JVM unit tests. */

@@ -3,7 +3,9 @@ package app.zaxor.aurora;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.ComponentCallbacks;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -1072,6 +1074,55 @@ public final class AuroraComponents {
             }
         });
         return bar;
+    }
+
+    /**
+     * Observes live Android OS Light/Dark mode transitions while {@code dialog} is visible and
+     * invokes {@code onNightModeChanged} on the main thread. Automatically unregisters when the
+     * dialog decor detaches so there are zero Context leaks.
+     */
+    public static void attachLiveSystemThemeObserver(Activity activity, Dialog dialog, Runnable onNightModeChanged) {
+        if (activity == null || dialog == null || onNightModeChanged == null) return;
+        final Context appCtx = activity.getApplicationContext() != null ? activity.getApplicationContext() : activity;
+        final boolean[] lastDark = { AuroraTokens.isSystemDark(activity) };
+        final android.os.Handler mainHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+        final ComponentCallbacks callbacks = new ComponentCallbacks() {
+            @Override
+            public void onConfigurationChanged(Configuration newConfig) {
+                if (newConfig == null) return;
+                boolean nowDark = (newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                if (nowDark != lastDark[0]) {
+                    lastDark[0] = nowDark;
+                    mainHandler.post(() -> {
+                        try {
+                            if (!activity.isFinishing() && !activity.isDestroyed() && dialog.isShowing()) {
+                                onNightModeChanged.run();
+                            }
+                        } catch (Throwable ignored) { }
+                    });
+                }
+            }
+
+            @Override
+            public void onLowMemory() { }
+        };
+        try {
+            appCtx.registerComponentCallbacks(callbacks);
+        } catch (Throwable ignored) {
+            return;
+        }
+        Window dw = dialog.getWindow();
+        if (dw != null && dw.getDecorView() != null) {
+            dw.getDecorView().addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) { }
+                @Override public void onViewDetachedFromWindow(View v) {
+                    v.removeOnAttachStateChangeListener(this);
+                    try {
+                        appCtx.unregisterComponentCallbacks(callbacks);
+                    } catch (Throwable ignored) { }
+                }
+            });
+        }
     }
 
     /** Creates a clean full-screen futuristic Aurora dialog ready for edge-to-edge rendering. */

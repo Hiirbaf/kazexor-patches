@@ -1,0 +1,784 @@
+// extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutSettingsDialog.java
+// Java / Android API 26+ / Aurora X0R v3.5 Cyan-Obsidian Studio Control Hub for CapCut X0R (53 languages + 4 RTL)
+
+package app.zaxor.extension.capcut;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.File;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+import app.zaxor.aurora.AuroraAboutDialog;
+import app.zaxor.aurora.AuroraComponents;
+import app.zaxor.aurora.AuroraConfig;
+import app.zaxor.aurora.AuroraGraphics;
+import app.zaxor.aurora.AuroraHubChrome;
+import app.zaxor.aurora.AuroraI18n;
+import app.zaxor.aurora.AuroraMotion;
+import app.zaxor.aurora.AuroraTokens;
+
+@SuppressWarnings("unused")
+public final class CapCutSettingsDialog extends Dialog {
+    private static final int ACCENT_CYAN = Color.parseColor("#00E5FF");
+    private static final int ACCENT_RECORD = Color.parseColor("#FF2E63");
+    private static final int ACCENT_AMBER = Color.parseColor("#FFD166");
+
+    private final Activity host;
+    private AuroraConfig auroraConfig;
+    private AuroraTokens.AuroraPalette aurora;
+    private LinearLayout rootContainer;
+    private LinearLayout heroHolder;
+    private FrameLayout chipStripHolder;
+    private LinearLayout featureListContainer;
+
+    private String searchQuery = "";
+    private String activeFilter = "ALL";
+
+    public CapCutSettingsDialog(Activity activity) {
+        super(activity, android.R.style.Theme_Material_NoActionBar);
+        this.host = activity;
+    }
+
+    public static AuroraTokens.BrandSpec capcutBrandSpec(Activity host) {
+        return new AuroraTokens.BrandSpec(
+                "CapCut X0R",
+                "Next-Gen Studio, Drafts & Privacy Suite",
+                BuildConfig.BUNDLE_VERSION,
+                AuroraHubChrome.resolveHostVersion(host),
+                ACCENT_CYAN,
+                ACCENT_RECORD,
+                ACCENT_AMBER,
+                "https://github.com/k4z3x0r/kazexor-patches",
+                new String[] {
+                        "Aurora X0R v3.5 Engine (Follow System, 53 Languages, 4 RTL, Support Center Export & Crash Recovery)",
+                        "44 policy-clean non-root patches for CapCut 20.5.0: Editor Ergonomics, Drafts Vault, Safe Cleaner, Audio Guard & Privacy",
+                        "Honest Licensing Boundary: paid Pro/Ultra tiers, paid templates/4K exports, watermarks, and Play Billing remain intact",
+                        "GPL-3.0 credits: kveld9/kveld-extra-morphe-patches & durgesh0505/chiggi_morphe_patches"
+                }
+        );
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        auroraConfig = AuroraConfig.load(host);
+        aurora = AuroraTokens.resolve(host, auroraConfig, capcutBrandSpec(host));
+        Window w = getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(aurora.bgTop));
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN
+                    | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            AuroraMotion.applyWindowChrome(w, aurora, auroraConfig);
+            CapCutAppLock.secureDialog(this);
+        }
+        rootContainer = new LinearLayout(host);
+        rootContainer.setOrientation(LinearLayout.VERTICAL);
+        AuroraMotion.applySafeSystemBarInsets(rootContainer, 0, 0, 0, 680);
+        setContentView(rootContainer);
+        rebuildUi();
+        AuroraComponents.attachLiveSystemThemeObserver(host, this, () -> {
+            if (AuroraConfig.load(host).isFollowSystem()) {
+                rebuildUi();
+            }
+        });
+    }
+
+    public void rebuildUi() {
+        if (rootContainer == null) return;
+        auroraConfig = AuroraConfig.load(host);
+        aurora = AuroraTokens.resolve(host, auroraConfig, capcutBrandSpec(host));
+        AuroraComponents.registerSecureHost(host,
+                CapCutAppLock.isLockEnabled() || CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.PRIVACY_RECENTS_SHIELD));
+        Window w = getWindow();
+        if (w != null) {
+            AuroraMotion.applyWindowChrome(w, aurora, auroraConfig);
+            CapCutAppLock.secureDialog(this);
+        }
+        if (AuroraConfig.hasLanguageModeStored(host)) {
+            String globalLang = AuroraConfig.getLanguageMode(host);
+            if (!globalLang.equals(CapCutSettings.getLanguage())) {
+                CapCutSettings.setLanguage(globalLang);
+            }
+        }
+        AuroraI18n.applyLayoutDirection(rootContainer,
+                AuroraI18n.resolveForAurora(host, CapCutI18n.isVietnamese()));
+        rootContainer.setBackground(AuroraGraphics.makeCanvasBackground(aurora));
+        rootContainer.removeAllViews();
+
+        ScrollView scroll = new ScrollView(host);
+        scroll.setFillViewport(true);
+        scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        LinearLayout body = new LinearLayout(host);
+        body.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(14);
+        body.setPadding(pad, dp(10), pad, dp(28));
+        scroll.addView(body, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        heroHolder = new LinearLayout(host);
+        heroHolder.setOrientation(LinearLayout.VERTICAL);
+        rebuildHeroDashboard();
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.bottomMargin = dp(10);
+        body.addView(heroHolder, hlp);
+
+        if (CapCutLogger.isSafeModeActive()) {
+            body.addView(buildSafeModeBanner());
+        }
+        if (CapCutLogger.isDraftRecoveryNoticePending()) {
+            body.addView(buildDraftRecoveryBanner());
+        }
+
+        body.addView(buildMasterPauseCard());
+        body.addView(AuroraComponents.makeSectionHeading(host, aurora,
+                CapCutI18n.t("Creator Studios & Tools", "Công cụ Dựng phim & Tiện ích")));
+        body.addView(buildQuickStudiosGrid());
+
+        body.addView(AuroraComponents.makeSearchBar(host, aurora,
+                CapCutI18n.t("Search CapCut X0R features...", "Tìm tính năng CapCut X0R..."),
+                searchQuery, new TextWatcher() {
+                    @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+                    @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        searchQuery = s == null ? "" : s.toString();
+                        renderFeatureList();
+                    }
+                    @Override public void afterTextChanged(Editable s) { }
+                }));
+
+        chipStripHolder = new FrameLayout(host);
+        refreshCategoryChips();
+        body.addView(chipStripHolder, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        featureListContainer = new LinearLayout(host);
+        featureListContainer.setOrientation(LinearLayout.VERTICAL);
+        body.addView(featureListContainer, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        renderFeatureList();
+
+        rootContainer.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        CapCutWindowController.applyNightDimmerToDialog(host, this);
+    }
+
+    private void rebuildHeroDashboard() {
+        if (heroHolder == null) return;
+        heroHolder.removeAllViews();
+        View hero = AuroraHubChrome.buildHeroDashboard(
+                host, capcutBrandSpec(host), auroraConfig, aurora,
+                CapCutSettings.getActiveFeatureCount(), CapCutSettings.getAppliedCount(),
+                CapCutI18n.isVietnamese(), this::rebuildUi, this::dismiss);
+        heroHolder.addView(hero, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private View buildSafeModeBanner() {
+        LinearLayout card = makeCard(aurora.danger);
+        TextView msg = new TextView(host);
+        msg.setText(CapCutI18n.t(
+                "CrashGuard Safe Mode is active after repeated crashes. Optional hooks are paused.",
+                "Chế độ An toàn CrashGuard đang bật sau nhiều lần văng app. Các hook phụ đang tạm dừng."));
+        msg.setTextColor(aurora.textPrimary);
+        msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        card.addView(msg);
+        TextView btn = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Exit Safe Mode", "Thoát Chế độ An toàn"), 2, v -> {
+                    CapCutLogger.clearSafeMode();
+                    rebuildUi();
+                });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        card.addView(btn, lp);
+        return card;
+    }
+
+    private View buildDraftRecoveryBanner() {
+        LinearLayout card = makeCard(aurora.warning);
+        TextView msg = new TextView(host);
+        msg.setText(CapCutI18n.t(
+                "Previous editing session ended unexpectedly. Inspect local drafts or export a metadata backup.",
+                "Phiên dựng phim trước bị gián đoạn đột ngột. Kiểm tra thư mục dự án hoặc sao lưu metadata ngay."));
+        msg.setTextColor(aurora.textPrimary);
+        msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        card.addView(msg);
+        TextView btn = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Dismiss Notice", "Đã hiểu"), 1, v -> {
+                    CapCutLogger.clearDraftRecoveryNotice();
+                    rebuildUi();
+                });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        card.addView(btn, lp);
+        return card;
+    }
+
+    private View buildMasterPauseCard() {
+        LinearLayout card = makeCard(0);
+        card.addView(AuroraComponents.makeSwitchRow(host, aurora,
+                CapCutI18n.t("Master Pause (Restore stock behavior)", "Tạm dừng toàn bộ (Chạy như CapCut gốc)"),
+                CapCutI18n.t("Temporarily pause optional hooks without losing toggles. App Lock stays active.",
+                        "Tạm tắt các hook tùy chỉnh mà không mất thiết lập. Khóa ứng dụng vẫn hoạt động."),
+                CapCutSettings.isMasterPaused(),
+                (sw, checked) -> {
+                    CapCutSettings.setMasterPaused(checked);
+                    rebuildHeroDashboard();
+                    CapCutRuntime.refreshActiveWindow();
+                }));
+        return card;
+    }
+
+    private View buildQuickStudiosGrid() {
+        LinearLayout grid = new LinearLayout(host);
+        grid.setOrientation(LinearLayout.VERTICAL);
+
+        CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(host);
+        String[][] items = {
+                { "drafts", CapCutI18n.t("Draft Inspector", "Soi Dự án nháp"),
+                        st.draftCount + " • " + CapCutDraftManager.formatBytes(st.draftsBytes) },
+                { "notes", CapCutI18n.t("Script & Shot Vault", "Sổ kịch bản & Timecode"),
+                        CapCutNotesVault.getNotes().size() + CapCutI18n.t(" notes offline", " ghi chú cục bộ") },
+                { "cleaner", CapCutI18n.t("Safe Cache Cleaner", "Dọn Cache an toàn"),
+                        CapCutDraftManager.formatBytes(st.cacheBytes) },
+                { "backup_drafts", CapCutI18n.t("Backup Draft Meta", "Sao lưu Meta dự án"),
+                        CapCutI18n.t("ZIP export (Projects safe)", "Xuất ZIP an toàn") },
+                { "profiles", CapCutI18n.t("Quick Profiles", "Hồ sơ nhanh"),
+                        CapCutI18n.t("Creator / Privacy / Battery", "Dựng phim / Bảo mật / Pin") },
+                { "display", CapCutI18n.t("Dimmer & Safe Grid", "Lọc đêm & Lưới 9:16"),
+                        CapCutSettings.getDimmerLevel() + "% • " + gridLabel(CapCutSettings.getGridStyle()) },
+                { "audio", CapCutI18n.t("Audio Monitor", "Giám sát Âm thanh"),
+                        "Ear " + CapCutSettings.getEarSafePct() + "% • +" + CapCutSettings.getLoudnessMb() + "mB" },
+                { "applock", CapCutI18n.t("App Lock & PIN", "Khóa & Mã PIN"),
+                        CapCutAppLock.hasPinConfigured()
+                                ? CapCutI18n.t("PIN configured", "Đã đặt PIN")
+                                : CapCutI18n.t("Biometric / PIN", "Vân tay / PIN") },
+                { "diag", CapCutI18n.t("Hook Diagnostics", "Chẩn đoán Hook"),
+                        CapCutLogger.totalHookHits() + CapCutI18n.t(" live hits", " lượt chạy") },
+                { "json", CapCutI18n.t("Settings Backup", "Sao lưu Cài đặt JSON"),
+                        CapCutI18n.t("Export / Import", "Xuất / Nhập") },
+                { "about", CapCutI18n.t("About & GPL", "Thông tin & GPL"),
+                        "v" + BuildConfig.BUNDLE_VERSION }
+        };
+
+        for (int r = 0; r < items.length; r += 2) {
+            LinearLayout row = new LinearLayout(host);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int c = 0; c < 2 && (r + c) < items.length; c++) {
+                final String id = items[r + c][0];
+                LinearLayout tile = AuroraComponents.makeBentoTile(
+                        host, aurora, AuroraGraphics.Icon.SPARKLE, aurora.jewel(r + c),
+                        items[r + c][2], items[r + c][1], null, v -> onStudioTileClicked(id));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                if (c == 0 && (r + 1) < items.length) lp.setMarginEnd(dp(8));
+                row.addView(tile, lp);
+            }
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.bottomMargin = dp(8);
+            grid.addView(row, rlp);
+        }
+        return grid;
+    }
+
+    private void onStudioTileClicked(String id) {
+        switch (id) {
+            case "drafts": showDraftsModal(); break;
+            case "notes": showNotesModal(); break;
+            case "cleaner": showCleanerModal(); break;
+            case "backup_drafts": {
+                File zip = CapCutDraftManager.exportDraftMetadataBackupZip(host);
+                Toast.makeText(host, zip != null
+                        ? CapCutI18n.t("Saved: " + zip.getName(), "Đã lưu: " + zip.getName())
+                        : CapCutI18n.t("Backup failed", "Sao lưu thất bại"), Toast.LENGTH_LONG).show();
+                break;
+            }
+            case "profiles": showProfilesModal(); break;
+            case "display": showDisplayModal(); break;
+            case "audio": showAudioModal(); break;
+            case "applock": showAppLockModal(); break;
+            case "diag": showDiagnosticsModal(); break;
+            case "json": showJsonBackupModal(); break;
+            case "about":
+                AuroraAboutDialog.show(host, capcutBrandSpec(host),
+                        CapCutSettings.getActiveFeatureCount(), CapCutSettings.getAppliedCount(),
+                        CapCutI18n.isVietnamese());
+                break;
+            default: break;
+        }
+    }
+
+    private void refreshCategoryChips() {
+        chipStripHolder.removeAllViews();
+        HorizontalScrollView hsv = new HorizontalScrollView(host);
+        hsv.setHorizontalScrollBarEnabled(false);
+        hsv.setPadding(0, dp(8), 0, dp(8));
+        LinearLayout row = new LinearLayout(host);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+
+        String[][] base = {
+                { "ALL", CapCutI18n.t("All", "Tất cả") },
+                { "ACTIVE", CapCutI18n.t("Active", "Đang bật") },
+                { "INACTIVE", CapCutI18n.t("Inactive", "Đang tắt") },
+                { "FAVORITES", CapCutI18n.t("★ Favorites", "★ Yêu thích") },
+                { "RECENTS", CapCutI18n.t("◷ Recent", "◷ Gần đây") }
+        };
+        for (String[] pair : base) {
+            addFilterChip(row, pair[0], pair[1]);
+        }
+        for (CapCutPatchFeature.Section s : CapCutPatchFeature.Section.values()) {
+            addFilterChip(row, s.name(), CapCutI18n.t(s.titleEn, s.titleVi));
+        }
+        hsv.addView(row);
+        chipStripHolder.addView(hsv);
+    }
+
+    private void addFilterChip(LinearLayout row, String key, String label) {
+        TextView chip = AuroraComponents.makeChip(host, aurora, label, activeFilter.equals(key), aurora.accent, v -> {
+            activeFilter = key;
+            refreshCategoryChips();
+            renderFeatureList();
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(dp(6));
+        row.addView(chip, lp);
+    }
+
+    private void renderFeatureList() {
+        featureListContainer.removeAllViews();
+        String q = AuroraI18n.foldForSearch(searchQuery);
+        Set<String> favs = AuroraConfig.getFavorites(host);
+        List<String> recents = AuroraConfig.getRecents(host);
+        int shown = 0;
+
+        for (CapCutPatchFeature.Section sec : CapCutPatchFeature.Section.values()) {
+            LinearLayout secBox = new LinearLayout(host);
+            secBox.setOrientation(LinearLayout.VERTICAL);
+            int secCount = 0;
+
+            for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
+                if (f.section != sec) continue;
+                boolean active = CapCutSettings.isFeatureActive(f);
+                if ("ACTIVE".equals(activeFilter) && !active) continue;
+                if ("INACTIVE".equals(activeFilter) && active) continue;
+                if ("FAVORITES".equals(activeFilter) && !favs.contains(f.id)) continue;
+                if ("RECENTS".equals(activeFilter) && !recents.contains(f.id)) continue;
+                if (!"ALL".equals(activeFilter) && !"ACTIVE".equals(activeFilter)
+                        && !"INACTIVE".equals(activeFilter) && !"FAVORITES".equals(activeFilter)
+                        && !"RECENTS".equals(activeFilter) && !sec.name().equals(activeFilter)) continue;
+
+                if (!q.isEmpty()) {
+                    String hay = AuroraI18n.foldForSearch(f.titleEn + " " + f.titleVi + " " + f.descEn + " " + f.descVi + " " + f.id);
+                    if (!hay.contains(q)) continue;
+                }
+
+                secBox.addView(buildFeatureCard(f));
+                secCount++;
+                shown++;
+            }
+            if (secCount > 0) {
+                featureListContainer.addView(AuroraComponents.makeSectionHeading(host, aurora,
+                        CapCutI18n.t(sec.titleEn, sec.titleVi) + " (" + secCount + ")"));
+                featureListContainer.addView(secBox);
+            }
+        }
+        if (shown == 0) {
+            TextView empty = new TextView(host);
+            empty.setText(CapCutI18n.t("No matching features found.", "Không tìm thấy tính năng phù hợp."));
+            empty.setTextColor(aurora.textSecondary);
+            empty.setPadding(dp(8), dp(20), dp(8), dp(20));
+            featureListContainer.addView(empty);
+        }
+    }
+
+    private View buildFeatureCard(CapCutPatchFeature f) {
+        LinearLayout card = makeCard(0);
+        boolean applied = CapCutSettings.isApplied(f);
+        String subtitle = f.description() + (f.buildTimeOnly
+                ? CapCutI18n.t(" [Build-time]", " [Lúc vá]")
+                : (applied ? "" : CapCutI18n.t(" [Not patched in this APK]", " [Chưa bật khi vá]")));
+        LinearLayout row = AuroraComponents.makeSwitchRow(host, aurora, f.title(), subtitle,
+                CapCutSettings.isFeatureToggledOn(f), (sw, checked) -> {
+                    if (f.buildTimeOnly) {
+                        sw.setCheckedImmediate(applied);
+                        Toast.makeText(host, CapCutI18n.t("Configured at patch time.", "Tính năng cấu hình lúc vá APK."),
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    CapCutSettings.setFeatureToggled(f, checked);
+                    AuroraConfig.recordRecent(host, f.id);
+                    rebuildHeroDashboard();
+                    CapCutRuntime.refreshActiveWindow();
+                });
+        AuroraComponents.attachCopyFeatureNameOnLongPress(row, f.titleEn, aurora, CapCutSettings.getLanguage());
+        card.addView(row);
+        return card;
+    }
+
+    // --- Quick Studio Modals ---
+
+    private void showDraftsModal() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        List<CapCutDraftManager.DraftSummary> list = CapCutDraftManager.scanLocalDrafts(host);
+        CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(host);
+        StringBuilder sb = new StringBuilder();
+        sb.append(CapCutI18n.t("Free device storage: ", "Bộ nhớ trống: "))
+                .append(CapCutDraftManager.formatBytes(st.freeBytes)).append('\n');
+        sb.append(CapCutI18n.t("Drafts found: ", "Số dự án cục bộ: ")).append(list.size()).append("\n\n");
+        if (list.isEmpty()) {
+            sb.append(CapCutI18n.t("No local drafts detected in app storage yet.", "Chưa phát hiện dự án nháp cục bộ."));
+        } else {
+            for (int i = 0; i < Math.min(15, list.size()); i++) {
+                CapCutDraftManager.DraftSummary d = list.get(i);
+                sb.append("• ").append(d.name).append(" — ")
+                        .append(CapCutDraftManager.formatBytes(d.sizeBytes))
+                        .append(" (").append(d.fileCount).append(" files)\n");
+            }
+        }
+        addModalText(box, CapCutI18n.t("On-Device Draft Inspector", "Soi Dự án nháp cục bộ"), sb.toString());
+        showSimpleModal(box);
+    }
+
+    private void showNotesModal() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        addModalHeader(box, CapCutI18n.t("Local Script & Shot-List Vault", "Sổ kịch bản & Timecode"));
+
+        EditText titleIn = makeModalInput(CapCutI18n.t("Project title", "Tên dự án"));
+        EditText tcIn = makeModalInput(CapCutI18n.t("Timecode (e.g. 00:15)", "Mốc giờ (vd 00:15)"));
+        EditText noteIn = makeModalInput(CapCutI18n.t("Shot note / script cue...", "Ghi chú cảnh quay / lời thoại..."));
+        box.addView(titleIn);
+        box.addView(tcIn);
+        box.addView(noteIn);
+
+        Dialog[] ref = new Dialog[1];
+        TextView addBtn = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Save Note", "Lưu ghi chú"), 0, v -> {
+                    CapCutNotesVault.addNote(titleIn.getText().toString(),
+                            tcIn.getText().toString(), noteIn.getText().toString());
+                    if (ref[0] != null) ref[0].dismiss();
+                    rebuildUi();
+                });
+        box.addView(addBtn);
+
+        List<CapCutNotesVault.ProjectNote> notes = CapCutNotesVault.getNotes();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < Math.min(8, notes.size()); i++) {
+            CapCutNotesVault.ProjectNote n = notes.get(i);
+            sb.append("[").append(n.timecode).append("] ").append(n.projectTitle).append(": ").append(n.body).append('\n');
+        }
+        if (sb.length() > 0) {
+            TextView tv = new TextView(host);
+            tv.setText(sb.toString());
+            tv.setTextColor(aurora.textSecondary);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            tv.setPadding(0, dp(10), 0, dp(6));
+            box.addView(tv);
+        }
+        ref[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
+        ref[0].show();
+    }
+
+    private void showCleanerModal() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(host);
+        addModalText(box, CapCutI18n.t("Safe Storage & Cache Cleaner", "Dọn Cache an toàn"),
+                CapCutI18n.t("Temp caches: " + CapCutDraftManager.formatBytes(st.cacheBytes)
+                                + "\nUser Projects/ drafts are strictly whitelisted and never deleted.",
+                        "Cache tạm: " + CapCutDraftManager.formatBytes(st.cacheBytes)
+                                + "\nThư mục dự án Projects/ được bảo vệ tuyệt đối, không bị xóa."));
+        Dialog[] ref = new Dialog[1];
+        TextView cleanBtn = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Clear Temp Caches Now", "Dọn sạch Cache tạm ngay"), 0, v -> {
+                    long freed = CapCutDraftManager.clearSafeCaches(host);
+                    Toast.makeText(host, CapCutI18n.t("Freed " + CapCutDraftManager.formatBytes(freed),
+                            "Đã giải phóng " + CapCutDraftManager.formatBytes(freed)), Toast.LENGTH_SHORT).show();
+                    if (ref[0] != null) ref[0].dismiss();
+                    rebuildUi();
+                });
+        box.addView(cleanBtn);
+        ref[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
+        ref[0].show();
+    }
+
+    private void showProfilesModal() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        addModalHeader(box, CapCutI18n.t("Quick Profiles (with Undo)", "Hồ sơ nhanh (Có Hoàn tác)"));
+        Dialog[] ref = new Dialog[1];
+        String[][] profs = {
+                { "creator_pro", CapCutI18n.t("Creator Studio Pro", "Dựng phim Chuyên nghiệp") },
+                { "privacy_shield", CapCutI18n.t("Maximum Privacy Shield", "Lá chắn Riêng tư Tối đa") },
+                { "battery_saver", CapCutI18n.t("Cool & Battery Saver", "Mát máy & Tiết kiệm Pin") },
+                { "defaults", CapCutI18n.t("Restore Defaults", "Khôi phục Mặc định") }
+        };
+        for (String[] pr : profs) {
+            TextView b = AuroraComponents.makeButton(host, aurora, pr[1], 1, v -> {
+                CapCutSettings.applyProfile(pr[0]);
+                if (ref[0] != null) ref[0].dismiss();
+                rebuildUi();
+                CapCutRuntime.refreshActiveWindow();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = dp(6);
+            box.addView(b, lp);
+        }
+        TextView undo = AuroraComponents.makeButton(host, aurora, CapCutI18n.t("Undo Last Profile", "Hoàn tác hồ sơ"), 0, v -> {
+            if (CapCutSettings.restoreUndoSnapshot()) {
+                if (ref[0] != null) ref[0].dismiss();
+                rebuildUi();
+            }
+        });
+        box.addView(undo);
+        ref[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
+        ref[0].show();
+    }
+
+    private void showDisplayModal() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        addModalHeader(box, CapCutI18n.t("OLED Dimmer, Grid & Orientation", "Lọc đêm, Lưới & Xoay màn hình"));
+
+        AuroraComponents.AuroraSlider dim = new AuroraComponents.AuroraSlider(
+                host, aurora, 0, 65, 5, CapCutSettings.getDimmerLevel());
+        dim.setUnit("%");
+        dim.setOnSliderChangeListener((v, fromUser) -> {
+            if (fromUser) {
+                CapCutSettings.setDimmerLevel(v);
+                CapCutRuntime.refreshActiveWindow();
+            }
+        });
+        box.addView(dim);
+        box.addView(AuroraComponents.makeSwitchRow(host, aurora,
+                CapCutI18n.t("Warm Amber Tint", "Ám vàng dịu mắt"), null,
+                CapCutSettings.isDimmerWarm(), (sw, c) -> {
+                    CapCutSettings.setDimmerWarm(c);
+                    CapCutRuntime.refreshActiveWindow();
+                }));
+
+        TextView gridBtn = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Cycle Grid: ", "Đổi lưới: ") + gridLabel(CapCutSettings.getGridStyle()), 1, v -> {
+                    CapCutSettings.setGridStyle((CapCutSettings.getGridStyle() + 1) % 3);
+                    ((TextView) v).setText(CapCutI18n.t("Cycle Grid: ", "Đổi lưới: ") + gridLabel(CapCutSettings.getGridStyle()));
+                    CapCutRuntime.refreshActiveWindow();
+                });
+        box.addView(gridBtn);
+        showSimpleModal(box);
+    }
+
+    private void showAudioModal() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        addModalHeader(box, CapCutI18n.t("Studio Audio Controls", "Điều khiển Âm thanh Dựng phim"));
+
+        TextView l1 = new TextView(host);
+        l1.setText(CapCutI18n.t("Ear-health max headphone volume: " + CapCutSettings.getEarSafePct() + "%",
+                "Giới hạn âm lượng tai nghe an toàn: " + CapCutSettings.getEarSafePct() + "%"));
+        l1.setTextColor(aurora.textSecondary);
+        box.addView(l1);
+        AuroraComponents.AuroraSlider ear = new AuroraComponents.AuroraSlider(
+                host, aurora, 40, 95, 5, CapCutSettings.getEarSafePct());
+        ear.setOnSliderChangeListener((v, fromUser) -> {
+            if (fromUser) {
+                CapCutSettings.setEarSafePct(v);
+                l1.setText(CapCutI18n.t("Ear-health max headphone volume: " + v + "%",
+                        "Giới hạn âm lượng tai nghe an toàn: " + v + "%"));
+            }
+        });
+        box.addView(ear);
+
+        TextView l2 = new TextView(host);
+        l2.setText(CapCutI18n.t("Preview loudness boost: +" + CapCutSettings.getLoudnessMb() + " mB",
+                "Khuếch đại nghe thử: +" + CapCutSettings.getLoudnessMb() + " mB"));
+        l2.setTextColor(aurora.textSecondary);
+        box.addView(l2);
+        AuroraComponents.AuroraSlider loud = new AuroraComponents.AuroraSlider(
+                host, aurora, 0, 900, 100, CapCutSettings.getLoudnessMb());
+        loud.setOnSliderChangeListener((v, fromUser) -> {
+            if (fromUser) {
+                CapCutSettings.setLoudnessMb(v);
+                CapCutAudioController.syncPreviewLoudness();
+                l2.setText(CapCutI18n.t("Preview loudness boost: +" + v + " mB",
+                        "Khuếch đại nghe thử: +" + v + " mB"));
+            }
+        });
+        box.addView(loud);
+        showSimpleModal(box);
+    }
+
+    private void showAppLockModal() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        addModalHeader(box, CapCutI18n.t("Biometric & PBKDF2 PIN Lock", "Khóa Sinh trắc học & Mã PIN"));
+        EditText pinIn = makeModalInput(CapCutI18n.t("4-12 digit PIN", "Nhập mã PIN 4-12 số"));
+        pinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        box.addView(pinIn);
+        Dialog[] ref = new Dialog[1];
+        TextView saveBtn = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Save PIN & Enable", "Lưu PIN & Bật khóa"), 0, v -> {
+                    if (CapCutAppLock.setPin(pinIn.getText().toString())) {
+                        CapCutSettings.setFeatureToggled(CapCutPatchFeature.BIOMETRIC_APP_LOCK, true);
+                        Toast.makeText(host, CapCutI18n.t("PIN saved", "Đã lưu mã PIN"), Toast.LENGTH_SHORT).show();
+                        if (ref[0] != null) ref[0].dismiss();
+                        rebuildUi();
+                    } else {
+                        Toast.makeText(host, CapCutI18n.t("Enter 4-12 digits", "Vui lòng nhập 4-12 chữ số"), Toast.LENGTH_SHORT).show();
+                    }
+                });
+        box.addView(saveBtn);
+        ref[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
+        ref[0].show();
+    }
+
+    private void showDiagnosticsModal() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        StringBuilder sb = new StringBuilder();
+        sb.append("Applied patches: ").append(CapCutSettings.getAppliedCount()).append('\n');
+        sb.append("Active features: ").append(CapCutSettings.getActiveFeatureCount()).append('\n');
+        sb.append("Total runtime hits: ").append(CapCutLogger.totalHookHits()).append("\n\n");
+        for (Map.Entry<String, Integer> e : CapCutLogger.snapshotHookHits().entrySet()) {
+            sb.append("• ").append(e.getKey()).append(": ").append(e.getValue()).append('\n');
+        }
+        addModalText(box, CapCutI18n.t("CapCut X0R Hook Diagnostics", "Chẩn đoán Hook CapCut X0R"), sb.toString());
+        showSimpleModal(box);
+    }
+
+    private void showJsonBackupModal() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        addModalHeader(box, CapCutI18n.t("Settings JSON Backup", "Sao lưu Cài đặt JSON"));
+        Dialog[] ref = new Dialog[1];
+        TextView exp = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Copy JSON to Clipboard", "Sao chép JSON vào Clipboard"), 0, v -> {
+                    ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("CapCut X0R Backup", CapCutSettings.exportBackupJson()));
+                        Toast.makeText(host, CapCutI18n.t("Backup copied", "Đã sao chép bản sao lưu"), Toast.LENGTH_SHORT).show();
+                    }
+                });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(8);
+        box.addView(exp, lp);
+
+        TextView imp = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Import JSON from Clipboard", "Nhập JSON từ Clipboard"), 1, v -> {
+                    ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
+                    ClipData clip = cm != null ? cm.getPrimaryClip() : null;
+                    CharSequence txt = (clip != null && clip.getItemCount() > 0) ? clip.getItemAt(0).getText() : null;
+                    int n = CapCutSettings.importBackupJson(txt != null ? txt.toString() : null);
+                    Toast.makeText(host, n >= 0
+                            ? CapCutI18n.t("Restored " + n + " settings", "Đã khôi phục " + n + " cài đặt")
+                            : CapCutI18n.t("Invalid backup JSON", "JSON sao lưu không hợp lệ"), Toast.LENGTH_SHORT).show();
+                    if (n >= 0) {
+                        if (ref[0] != null) ref[0].dismiss();
+                        rebuildUi();
+                    }
+                });
+        box.addView(imp);
+        ref[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
+        ref[0].show();
+    }
+
+    private void showSimpleModal(View box) {
+        Dialog[] ref = new Dialog[1];
+        TextView close = AuroraComponents.makeButton(host, aurora, CapCutI18n.t("Close", "Đóng"), 0, v -> {
+            if (ref[0] != null) ref[0].dismiss();
+            rebuildUi();
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(10);
+        if (box instanceof LinearLayout) ((LinearLayout) box).addView(close, lp);
+        ref[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
+        ref[0].show();
+    }
+
+    private void addModalHeader(LinearLayout box, String title) {
+        TextView h = new TextView(host);
+        h.setText(title);
+        h.setTextColor(aurora.textPrimary);
+        h.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        h.setTypeface(Typeface.DEFAULT_BOLD);
+        h.setPadding(0, 0, 0, dp(8));
+        box.addView(h);
+    }
+
+    private void addModalText(LinearLayout box, String title, String content) {
+        addModalHeader(box, title);
+        TextView t = new TextView(host);
+        t.setText(content);
+        t.setTextColor(aurora.textSecondary);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        t.setPadding(0, 0, 0, dp(8));
+        box.addView(t);
+    }
+
+    private EditText makeModalInput(String hint) {
+        EditText et = new EditText(host);
+        et.setHint(hint);
+        et.setHintTextColor(aurora.textMuted);
+        et.setTextColor(aurora.textPrimary);
+        et.setFilters(new InputFilter[] { new InputFilter.LengthFilter(256) });
+        return et;
+    }
+
+    private LinearLayout makeCard(int glowColor) {
+        LinearLayout card = new LinearLayout(host);
+        card.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(12);
+        card.setPadding(pad, dp(8), pad, dp(8));
+        card.setBackground(AuroraGraphics.makeGlassCard(host, aurora, false, false, glowColor));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(8);
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    private String gridLabel(int style) {
+        if (style == 1) return CapCutI18n.t("Golden Ratio", "Tỷ lệ vàng");
+        if (style == 2) return "9:16 Safe";
+        return "3x3";
+    }
+
+    private int dp(int v) {
+        return AuroraMotion.dp(host, v);
+    }
+}

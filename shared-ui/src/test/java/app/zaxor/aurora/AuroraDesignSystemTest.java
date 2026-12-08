@@ -396,11 +396,11 @@ public class AuroraDesignSystemTest {
     }
 
     @Test
-    public void globalThirtyEightLocaleCatalogRtlAndMultiScriptSearch() {
+    public void globalFiftyThreeLocaleCatalogRtlAndMultiScriptSearch() {
         AuroraGlobalStrings.LocaleInfo[] locales = AuroraI18n.supportedLocales();
-        assertEquals(38, locales.length);
-        assertEquals(38, AuroraGlobalStrings.LOCALE_COUNT);
-        assertEquals(173, AuroraGlobalStrings.KEY_COUNT);
+        assertEquals(53, locales.length);
+        assertEquals(53, AuroraGlobalStrings.LOCALE_COUNT);
+        assertEquals(192, AuroraGlobalStrings.KEY_COUNT);
 
         // Verify 100% key population and safe format interpolation across all 38 locales.
         int rtlCount = 0;
@@ -459,6 +459,110 @@ public class AuroraDesignSystemTest {
         AuroraConfig.setLanguageMode(null, "ar");
         assertTrue(AuroraConfig.hasLanguageModeStored(null));
         assertEquals("ar", AuroraConfig.getLanguageMode(null));
+        // Verify new Section 15 locales normalize cleanly.
+        assertEquals("sk", AuroraI18n.normalizeMode("sk-SK"));
+        assertEquals("sr", AuroraI18n.normalizeMode("sr-RS"));
+        assertEquals("my", AuroraI18n.normalizeMode("my-MM"));
+        assertEquals("km", AuroraI18n.normalizeMode("km-KH"));
+        assertEquals("lo", AuroraI18n.normalizeMode("lo-LA"));
+        assertEquals("ta", AuroraI18n.normalizeMode("ta-IN"));
+        assertEquals("te", AuroraI18n.normalizeMode("te-IN"));
+        assertEquals("mr", AuroraI18n.normalizeMode("mr-IN"));
+        assertEquals("gu", AuroraI18n.normalizeMode("gu-IN"));
+        assertEquals("pa", AuroraI18n.normalizeMode("pa-IN"));
+        assertEquals("kn", AuroraI18n.normalizeMode("kn-IN"));
+        assertEquals("ml", AuroraI18n.normalizeMode("ml-IN"));
+        assertEquals("ne", AuroraI18n.normalizeMode("ne-NP"));
+        assertEquals("si", AuroraI18n.normalizeMode("si-LK"));
+        assertEquals("am", AuroraI18n.normalizeMode("am-ET"));
+    }
+
+    @Test
+    public void auroraV35FiveAppearanceModesFrameStatsErrorRingAndZipExport() throws Exception {
+        // Recommended defaults: FOLLOW SYSTEM + BALANCED.
+        AuroraConfig def = new AuroraConfig();
+        assertEquals(AuroraConfig.THEME_SYSTEM_AURORA, def.themePreset);
+        assertEquals(AuroraConfig.SURFACE_AUTO, def.surfaceMode);
+        assertEquals(AuroraConfig.PERF_BALANCED, def.perfMode);
+        assertTrue(def.isFollowSystem());
+        assertEquals(AuroraConfig.APPEARANCE_FOLLOW_SYSTEM, def.resolveAppearanceMode());
+
+        // 5-Mode Appearance switching.
+        def.applyAppearanceMode(AuroraConfig.APPEARANCE_AURORA_FROST);
+        assertEquals(AuroraConfig.APPEARANCE_AURORA_FROST, def.resolveAppearanceMode());
+        assertFalse(AuroraTokens.resolvePure(true, 0, 0, def, TEST_BRAND).dark);
+
+        def.applyAppearanceMode(AuroraConfig.APPEARANCE_MIDNIGHT_AURORA);
+        assertEquals(AuroraConfig.APPEARANCE_MIDNIGHT_AURORA, def.resolveAppearanceMode());
+        assertTrue(AuroraTokens.resolvePure(false, 0, 0, def, TEST_BRAND).dark);
+
+        def.applyAppearanceMode(AuroraConfig.APPEARANCE_OBSIDIAN_AMOLED);
+        assertEquals(AuroraConfig.APPEARANCE_OBSIDIAN_AMOLED, def.resolveAppearanceMode());
+        assertTrue(AuroraTokens.resolvePure(false, 0, 0, def, TEST_BRAND).amoled);
+
+        def.applyAppearanceMode(AuroraConfig.APPEARANCE_PERSONAL_CUSTOM);
+        assertEquals(AuroraConfig.APPEARANCE_PERSONAL_CUSTOM, def.resolveAppearanceMode());
+
+        def.applyAppearanceMode(AuroraConfig.APPEARANCE_FOLLOW_SYSTEM);
+        assertTrue(def.isFollowSystem());
+        assertFalse(AuroraTokens.resolvePure(false, 0, 0, def, TEST_BRAND).dark);
+        assertTrue(AuroraTokens.resolvePure(true, 0, 0, def, TEST_BRAND).dark);
+
+        // Safe Recovery Mode persistence.
+        assertFalse(AuroraConfig.isSafeRecoveryMode(null));
+        AuroraConfig.setSafeRecoveryMode(null, true);
+        assertTrue(AuroraConfig.isSafeRecoveryMode(null));
+        AuroraConfig.setSafeRecoveryMode(null, false);
+        assertFalse(AuroraConfig.isSafeRecoveryMode(null));
+
+        // Deterministic Choreographer frame-timing aggregator.
+        long[] deltas = new long[] { 8_333_333L, 8_333_333L, 8_500_000L, 18_000_000L, 8_300_000L };
+        AuroraMotion.FrameTimingSample stats = AuroraMotion.computeFrameTimingStats(deltas, 120f);
+        assertEquals(5, stats.sampleCount);
+        assertEquals(1, stats.jankFrames);
+        assertTrue(stats.avgFps > 50f && stats.avgFps <= 126f);
+        assertTrue(stats.p95FrameMs >= 17.9f);
+
+        // Bounded 20-entry redacted Error History ring + JSON & ZIP diagnostic export.
+        AuroraDiagnosticReport.clearRecordedErrorForTests();
+        for (int i = 0; i < 25; i++) {
+            AuroraDiagnosticReport.recordErrorMessage("hook_" + i,
+                "Failed with Authorization: Bearer secret_tok_" + i + " at step " + i);
+        }
+        List<AuroraDiagnosticReport.ErrorEntry> history = AuroraDiagnosticReport.getErrorHistory(null);
+        assertEquals(AuroraDiagnosticReport.MAX_ERROR_HISTORY, history.size());
+        assertEquals("hook_24", history.get(0).tag);
+        assertFalse(history.get(0).excerpt.contains("secret_tok_24"));
+
+        AuroraDiagnosticReport.SupportContext sCtx = new AuroraDiagnosticReport.SupportContext(
+            "CapCut X0R", "com.lemon.lvoverseas.x0r", "20.5.0", "1.67.0",
+            22, 44, "block_telemetry_trackers", "Android 15", 35,
+            "Xiaomi 22081212G", "arm64-v8a", "en", "", "2026-12-08T18:00:00Z");
+        AuroraDiagnosticReport.ReportDraft d = new AuroraDiagnosticReport.ReportDraft();
+        d.summary = "Export preview check";
+        d.includeCrashExcerpt = true;
+        String json = AuroraDiagnosticReport.buildJsonReport(sCtx, d, history);
+        assertTrue(json.contains("\"format\": \"kazexor-diagnostic-v3.5\""));
+        assertTrue(json.contains("com.lemon.lvoverseas.x0r"));
+        assertFalse(json.contains("secret_tok_24"));
+
+        java.io.File tmpZip = java.io.File.createTempFile("aurora_diag_test_", ".zip");
+        try {
+            java.io.File written = AuroraDiagnosticReport.writeDiagnosticZipFile(
+                tmpZip, AuroraDiagnosticReport.buildMarkdownBody(sCtx, d), json, "history ok");
+            assertNotNull(written);
+            assertTrue(written.length() > 80);
+            try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(written)) {
+                assertNotNull(zf.getEntry("report.txt"));
+                assertNotNull(zf.getEntry("report.json"));
+                assertNotNull(zf.getEntry("error_history.txt"));
+            }
+        } finally {
+            //noinspection ResultOfMethodCallIgnored
+            tmpZip.delete();
+        }
+        AuroraDiagnosticReport.clearAllSavedDiagnostics(null);
+        assertTrue(AuroraDiagnosticReport.getErrorHistory(null).isEmpty());
     }
 
     @Test
@@ -647,6 +751,43 @@ public class AuroraDesignSystemTest {
                 assertTrue("textMuted WCAG contrast < 4.5 for preset=" + preset + " mode=" + mode + " (" + cr + ")",
                     cr >= 4.49);
             }
+        }
+    }
+
+    @Test
+    public void universalLocaleRegistryRtlBidiAndLanguagePackOverride() {
+        assertTrue(AuroraLocaleRegistry.TOTAL_DISCOVERED_LOCALES >= 600);
+        java.util.List<AuroraLocaleRegistry.GlobalLocaleEntry> all = AuroraLocaleRegistry.allLocales();
+        assertEquals(AuroraLocaleRegistry.TOTAL_DISCOVERED_LOCALES, all.size());
+
+        // RTL script & language detection across global scripts
+        assertTrue(AuroraLocaleRegistry.isRtlLocale("ar"));
+        assertTrue(AuroraLocaleRegistry.isRtlLocale("fa"));
+        assertTrue(AuroraLocaleRegistry.isRtlLocale("he"));
+        assertTrue(AuroraLocaleRegistry.isRtlLocale("ur"));
+        assertTrue(AuroraLocaleRegistry.isRtlLocale("ckb-Arab"));
+        assertTrue(AuroraLocaleRegistry.isRtlLocale("ff-Adlm"));
+        assertFalse(AuroraLocaleRegistry.isRtlLocale("vi"));
+        assertFalse(AuroraLocaleRegistry.isRtlLocale("ja"));
+
+        // Bidi isolation for mixed-direction strings
+        assertEquals("\u2068v1.66.0\u2069", AuroraI18n.bidiIsolate("v1.66.0", true));
+        assertEquals("v1.66.0", AuroraI18n.bidiIsolate("v1.66.0", false));
+
+        // Locale-aware formatting & NFC normalization
+        assertFalse(AuroraI18n.formatNumber("en", 12345).isEmpty());
+        assertFalse(AuroraI18n.formatPercent("vi", 0.95).isEmpty());
+        assertEquals(0, AuroraI18n.compareLocaleAware("en", "Aurora", "aurora"));
+        assertEquals("\u00e9", AuroraI18n.normalizeNfc("e\u0301"));
+
+        // Data-only language pack in-memory override & cleanup
+        try {
+            java.util.HashMap<String, String> pack = new java.util.HashMap<>();
+            pack.put("close", "CustomClosePack");
+            AuroraLanguagePackManager.registerInMemoryPack("eu", pack);
+            assertEquals("CustomClosePack", AuroraGlobalStrings.get("eu", AuroraGlobalStrings.K_CLOSE));
+        } finally {
+            AuroraLanguagePackManager.clearInMemoryPacks();
         }
     }
 }

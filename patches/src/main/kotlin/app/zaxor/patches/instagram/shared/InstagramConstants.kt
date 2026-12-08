@@ -34,6 +34,10 @@ object InstagramConstants {
     const val APPEARANCE_CLASS = "${EXTENSION_PREFIX}InstagramAppearanceAndSystemHelpers;"
     const val INTERACTION_GUARDS_CLASS = "${EXTENSION_PREFIX}InstagramInteractionGuards;"
     const val SUPERSET_HOOKS_CLASS = "${EXTENSION_PREFIX}InstagramSupersetHooks;"
+    const val WAVE_O_DM_PROFILE_CLASS = "${EXTENSION_PREFIX}InstagramWaveODmProfileHelpers;"
+    const val WAVE_O_FEED_COMMENTS_CLASS = "${EXTENSION_PREFIX}InstagramWaveOFeedCommentsHelpers;"
+    const val WAVE_O_PLAYBACK_STORIES_CLASS = "${EXTENSION_PREFIX}InstagramWaveOPlaybackStoriesHelpers;"
+    const val WAVE_O_SYSTEM_INNOVATIONS_CLASS = "${EXTENSION_PREFIX}InstagramWaveOSystemInnovationsHelpers;"
 
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.instagram.InstagramSettingsActivity"
 

@@ -4,8 +4,8 @@
   "generated_at": "2026-12-08T12:21:06+07:00",
   "repositories_probed": 332,
   "active_external_providers": 107,
-  "portfolio_apps_count": 14,
-  "total_live_kazexor_patches": 1184,
+  "portfolio_apps_count": 15,
+  "total_live_kazexor_patches": 1238,
   "total_unique_external_candidates": 1506,
   "global_status_counts": {
     "ALREADY_IMPLEMENTED": 913,
@@ -10746,7 +10746,7 @@
     "com.google.android.apps.photos": {
       "app_name": "Google Photos",
       "package_name": "com.google.android.apps.photos",
-      "our_patch_count": 30,
+      "our_patch_count": 39,
       "external_providers_count": 13,
       "external_providers": [
         {
@@ -27720,7 +27720,7 @@
     "com.zing.zalo": {
       "app_name": "Zalo",
       "package_name": "com.zing.zalo",
-      "our_patch_count": 131,
+      "our_patch_count": 132,
       "external_providers_count": 6,
       "external_providers": [
         {
@@ -29773,6 +29773,28 @@
             "Hide Timeline ZVideo tab"
           ],
           "rationale": "Equivalent Zalo Video recommendation hiding already implemented"
+        }
+      ]
+    },
+    "com.lemon.lvoverseas": {
+      "app_name": "CapCut",
+      "package_name": "com.lemon.lvoverseas",
+      "our_patch_count": 44,
+      "external_providers_count": 0,
+      "external_providers": [],
+      "candidates": [
+        {
+          "external_patch_name": "CapCut X0R Original Non-Root Suite (44 patches)",
+          "status": "ALREADY_IMPLEMENTED",
+          "primary_provider": "K4Z3X0R/kazexor-patches",
+          "primary_commit_sha": "working-tree",
+          "license": "GPL-3.0",
+          "rationale": "44 original non-root, policy-clean CapCut patches (Aurora X0R v3.5 hub, 120Hz, AMOLED, App Lock, Draft Inspector, Audio/Thermal monitors, Privacy & Telemetry blockers; zero paid-Pro/VIP bypasses).",
+          "kazexor_patch_names": [
+            "Settings menu",
+            "Biometric & PBKDF2 PIN App Lock",
+            "Block telemetry & trackers"
+          ]
         }
       ]
     }

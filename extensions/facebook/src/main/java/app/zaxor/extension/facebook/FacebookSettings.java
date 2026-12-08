@@ -38,6 +38,33 @@ public final class FacebookSettings {
     public static final String KEY_PIN_LOCKOUT_WALL_MS = "facebook_pin_lockout_wall_ms";
     public static final String KEY_PIN_LOCKOUT_DUR_MS = "facebook_pin_lockout_dur_ms";
     public static final String KEY_MUTED_KEYWORDS = "facebook_muted_keywords";
+    public static final String KEY_ALLOW_KEYWORDS = "facebook_allow_keywords";
+    public static final String KEY_BLOCKED_SOURCES = "facebook_blocked_sources";
+    public static final String KEY_BOOKMARK_VAULT_JSON = "facebook_bookmark_vault_json";
+    public static final String KEY_CACHE_BUDGET_MB = "facebook_cache_budget_mb";
+    public static final String KEY_CHAT_BG_HEX = "facebook_chat_bg_hex";
+    public static final String KEY_CHAT_BG_HEX_END = "facebook_chat_bg_hex_end";
+    public static final String KEY_CHOSEN_START_TAB = "facebook_chosen_start_tab";
+    public static final String KEY_CUSTOM_ACCENT_HEX = "facebook_custom_accent_hex";
+    public static final String KEY_DEFAULT_COMMENT_ORDER = "facebook_default_comment_order";
+    public static final String KEY_DEFAULT_VIDEO_QUALITY = "facebook_default_video_quality";
+    public static final String KEY_DOOMSCROLL_MAX_MIN = "facebook_doomscroll_max_min";
+    public static final String KEY_DOOMSCROLL_MAX_REELS = "facebook_doomscroll_max_reels";
+    public static final String KEY_FEED_LENS = "facebook_feed_lens";
+    public static final String KEY_FOLD_TEXT_LINES = "facebook_fold_text_lines";
+    public static final String KEY_FRIENDS_DIFF_JSON = "facebook_friends_diff_json";
+    public static final String KEY_FRIENDS_SNAPSHOT_JSON = "facebook_friends_snapshot_json";
+    public static final String KEY_HIDDEN_TABS = "facebook_hidden_tabs";
+    public static final String KEY_HOME_HEADER_TEXT = "facebook_home_header_text";
+    public static final String KEY_LAUNCHER_ICON_ALIAS = "facebook_launcher_icon_alias";
+    public static final String KEY_QUIET_END_HOUR = "facebook_quiet_end_hour";
+    public static final String KEY_QUIET_START_HOUR = "facebook_quiet_start_hour";
+    public static final String KEY_REEL_HOLD_SPEED_PCT = "facebook_reel_hold_speed_pct";
+    public static final String KEY_REEL_LAST_SPEED_PCT = "facebook_reel_last_speed_pct";
+    public static final String KEY_SLEEP_TIMER_MIN = "facebook_sleep_timer_min";
+    public static final String KEY_SPOILER_RULES = "facebook_spoiler_rules";
+    public static final String KEY_TAB_BAR_POSITION = "facebook_tab_bar_position";
+    public static final String KEY_VIP_AUTHORS = "facebook_vip_authors";
     public static final String BUILD_KEY_CLONE_PACKAGE = "clone_package";
 
     private static final int MAX_BACKUP_JSON_CHARS = 65_536;
@@ -430,5 +457,40 @@ public final class FacebookSettings {
         BUILD_DEFAULTS.clear();
         prefs = null;
         lastProfileUndoSnapshot = null;
+    }
+
+    public static String getStringSetting(String key, String fallback) {
+        if (key == null) return fallback;
+        SharedPreferences sp = prefs;
+        if (sp == null) return fallback;
+        String val = sp.getString(key, fallback);
+        return val != null ? val : fallback;
+    }
+
+    public static void setStringSetting(String key, String value, int maxLen) {
+        if (key == null) return;
+        SharedPreferences sp = prefs;
+        if (sp == null) return;
+        if (value == null) {
+            sp.edit().remove(key).apply();
+            return;
+        }
+        String clean = maxLen > 0 && value.length() > maxLen ? value.substring(0, maxLen) : value;
+        sp.edit().putString(key, clean).apply();
+    }
+
+    public static int getIntSetting(String key, int fallback, int min, int max) {
+        if (key == null) return fallback;
+        SharedPreferences sp = prefs;
+        int raw = sp != null ? sp.getInt(key, fallback) : fallback;
+        return Math.max(min, Math.min(max, raw));
+    }
+
+    public static void setIntSetting(String key, int value, int min, int max) {
+        if (key == null) return;
+        SharedPreferences sp = prefs;
+        if (sp != null) {
+            sp.edit().putInt(key, Math.max(min, Math.min(max, value))).apply();
+        }
     }
 }

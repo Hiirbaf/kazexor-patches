@@ -95,6 +95,7 @@ REQUIRED_PACKAGES: Set[str] = {
     "com.tinder",
     "com.google.android.apps.photos",
     "com.facebook.katana",
+    "com.lemon.lvoverseas",
 }
 
 

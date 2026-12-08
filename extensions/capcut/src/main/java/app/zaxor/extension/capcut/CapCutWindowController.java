@@ -1,0 +1,489 @@
+// extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutWindowController.java
+// Java / Android API 26+ / AMOLED, 120Hz, Color-Grading-Safe Dimmer, Safe-Zone Grid, Orientation, Back Guard & Floating X0R Pill
+
+package app.zaxor.extension.capcut;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.Context;
+import android.content.pm.ActivityInfo;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.PowerManager;
+import android.os.SystemClock;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.Locale;
+import java.util.WeakHashMap;
+
+import app.zaxor.aurora.AuroraConfig;
+import app.zaxor.aurora.AuroraMotion;
+import app.zaxor.aurora.AuroraTokens;
+
+@SuppressWarnings("unused")
+public final class CapCutWindowController {
+    private static final String TAG_DIMMER = "zaxor_capcut_dimmer";
+    private static final String TAG_GRID = "zaxor_capcut_safe_grid";
+    private static final String TAG_PILL = "zaxor_capcut_x0r_pill";
+
+    private static final WeakHashMap<Activity, Boolean> WE_SET_KEEP_ON = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Boolean> WE_SET_SECURE = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Float> SAVED_BRIGHTNESS = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Integer> SAVED_ORIENTATION = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Object> BACK_CALLBACKS = new WeakHashMap<>();
+
+    private static volatile long lastBackPressMs = 0L;
+    private static volatile long exportStartMs = 0L;
+    private static volatile long editSessionStartMs = 0L;
+    private static volatile boolean sessionReminderShown = false;
+
+    private CapCutWindowController() { }
+
+    public static boolean isEditorActivity(Activity a) {
+        if (a == null) return false;
+        String n = a.getClass().getName().toLowerCase(Locale.ROOT);
+        return n.contains("editactivity") || n.contains(".edit.") || n.contains("cutsame")
+                || n.contains("record") || n.contains("camera") || n.contains("preview");
+    }
+
+    public static boolean isExportActivity(Activity a) {
+        if (a == null) return false;
+        String n = a.getClass().getName().toLowerCase(Locale.ROOT);
+        return n.contains("export") || n.contains("publish") || n.contains("render");
+    }
+
+    public static boolean isMainActivity(Activity a) {
+        if (a == null) return false;
+        String n = a.getClass().getName().toLowerCase(Locale.ROOT);
+        return n.endsWith(".mainactivity") || n.contains("homeactivity");
+    }
+
+    public static void applyToActivity(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        if (activity instanceof CapCutSettingsActivity) return;
+        Window w = activity.getWindow();
+        if (w == null) return;
+
+        boolean editor = isEditorActivity(activity);
+        boolean export = isExportActivity(activity);
+
+        // 1. AMOLED pure black chrome
+        if (CapCutSettings.isFeatureActive(CapCutPatchFeature.AMOLED_EDITOR_CANVAS)) {
+            try {
+                w.setStatusBarColor(Color.BLACK);
+                w.setNavigationBarColor(Color.BLACK);
+                CapCutLogger.recordHit("amoled_editor_canvas");
+            } catch (Throwable ignored) { }
+        }
+
+        // 2. 120Hz / adaptive high refresh rate
+        if (CapCutSettings.isFeatureActive(CapCutPatchFeature.HIGH_REFRESH_RATE)) {
+            AuroraConfig cfg = AuroraConfig.load(activity);
+            cfg.highRefreshRate = true;
+            AuroraMotion.applyHighRefreshRate(w, cfg);
+            CapCutLogger.recordHit("high_refresh_rate");
+        }
+
+        // 3. Keep Screen On (Editor & Export wake-lock)
+        boolean wantKeepOn = (editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.KEEP_SCREEN_ON_EDITOR))
+                || (export && CapCutSettings.isFeatureActive(CapCutPatchFeature.EXPORT_WAKELOCK_CHIME));
+        if (wantKeepOn) {
+            w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            WE_SET_KEEP_ON.put(activity, Boolean.TRUE);
+            CapCutLogger.recordHit(export ? "export_wakelock_chime" : "keep_screen_on_editor");
+        } else if (Boolean.TRUE.equals(WE_SET_KEEP_ON.remove(activity))) {
+            w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+
+        // 4. Privacy Recents Shield (FLAG_SECURE)
+        boolean wantSecure = CapCutSettings.isFeatureActive(CapCutPatchFeature.PRIVACY_RECENTS_SHIELD)
+                || CapCutAppLock.isLockEnabled();
+        if (wantSecure) {
+            w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            WE_SET_SECURE.put(activity, Boolean.TRUE);
+            CapCutLogger.recordHit("privacy_recents_shield");
+        } else if (Boolean.TRUE.equals(WE_SET_SECURE.remove(activity))) {
+            w.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
+
+        // 5. Outdoor preview brightness boost (Editor/Preview only, restored cleanly on exit)
+        if (editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.OUTDOOR_BRIGHTNESS_BOOST)) {
+            WindowManager.LayoutParams lp = w.getAttributes();
+            if (lp != null) {
+                if (!SAVED_BRIGHTNESS.containsKey(activity)) {
+                    SAVED_BRIGHTNESS.put(activity, lp.screenBrightness);
+                }
+                lp.screenBrightness = Math.max(0.5f, Math.min(1.0f, CapCutSettings.getBrightnessPct() / 100f));
+                w.setAttributes(lp);
+                CapCutLogger.recordHit("outdoor_brightness_boost");
+            }
+        } else if (SAVED_BRIGHTNESS.containsKey(activity)) {
+            Float prev = SAVED_BRIGHTNESS.remove(activity);
+            WindowManager.LayoutParams lp = w.getAttributes();
+            if (lp != null && prev != null) {
+                lp.screenBrightness = prev;
+                w.setAttributes(lp);
+            }
+        }
+
+        // 6. Editor orientation lock (restorable)
+        if (editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.EDITOR_ORIENTATION_LOCK)) {
+            int mode = CapCutSettings.getOrientationMode();
+            if (mode > 0) {
+                if (!SAVED_ORIENTATION.containsKey(activity)) {
+                    SAVED_ORIENTATION.put(activity, activity.getRequestedOrientation());
+                }
+                int target = mode == 1 ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                        : (mode == 2 ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                        : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                try {
+                    activity.setRequestedOrientation(target);
+                    CapCutLogger.recordHit("editor_orientation_lock");
+                } catch (Throwable ignored) { }
+            }
+        } else if (SAVED_ORIENTATION.containsKey(activity)) {
+            Integer prev = SAVED_ORIENTATION.remove(activity);
+            if (prev != null) {
+                try { activity.setRequestedOrientation(prev); } catch (Throwable ignored) { }
+            }
+        }
+
+        // 7. Color-grading-safe OLED night dimmer (auto-bypassed inside Editor/Preview!)
+        applyNightDimmer(activity, !editor);
+
+        // 8. Framing & social safe-zone grid overlay (Editor only)
+        applySafeZoneGrid(activity, editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.FRAMING_SAFE_ZONE_GRID));
+
+        // 9. Floating X0R Pill (MainActivity & non-fullscreen screens; hidden during editing/export)
+        applyFloatingPill(activity, !editor && !export
+                && CapCutSettings.isFeatureActive(CapCutPatchFeature.FLOATING_SETTINGS_PILL));
+
+        // 10. Editor/Export accidental-exit double-back guard (API 33+ OnBackInvokedCallback)
+        if ((editor || export) && CapCutSettings.isFeatureActive(CapCutPatchFeature.EDITOR_BACK_GUARD)) {
+            installApi33BackGuard(activity);
+        }
+
+        // 11. Export pre-flight guards (low storage + thermal status)
+        if (export) {
+            if (exportStartMs == 0L) exportStartMs = SystemClock.elapsedRealtime();
+            if (CapCutDraftManager.isLowStorageForExport(activity)) {
+                long free = CapCutDraftManager.queryFreeStorageBytes(activity);
+                Toast.makeText(activity,
+                        CapCutI18n.t("Low storage warning: only " + CapCutDraftManager.formatBytes(free) + " free!",
+                                "Cảnh báo bộ nhớ thấp: chỉ còn " + CapCutDraftManager.formatBytes(free) + " trống!"),
+                        Toast.LENGTH_LONG).show();
+            }
+            checkThermalWarning(activity);
+        }
+
+        // 12. Editor session tracking + eye-rest reminder
+        if (editor) {
+            CapCutLogger.markEditorSessionOpen();
+            if (editSessionStartMs == 0L) {
+                editSessionStartMs = SystemClock.elapsedRealtime();
+                sessionReminderShown = false;
+            } else if (!sessionReminderShown && CapCutSettings.isFeatureActive(CapCutPatchFeature.EDIT_SESSION_TIMER)) {
+                long mins = (SystemClock.elapsedRealtime() - editSessionStartMs) / 60_000L;
+                if (mins >= CapCutSettings.getSessionReminderMinutes()) {
+                    sessionReminderShown = true;
+                    CapCutLogger.recordHit("edit_session_timer");
+                    Toast.makeText(activity,
+                            CapCutI18n.t("You have been editing for " + mins + " min — take a quick eye break!",
+                                    "Bạn đã dựng phim liên tục " + mins + " phút — nghỉ mắt một chút nhé!"),
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+        }
+    }
+
+    public static void onActivityDestroyed(Activity activity) {
+        if (activity == null) return;
+        if (isEditorActivity(activity)) {
+            CapCutLogger.markEditorSessionClosedCleanly();
+        }
+        if (isExportActivity(activity) && exportStartMs > 0L) {
+            long sec = Math.max(1L, (SystemClock.elapsedRealtime() - exportStartMs) / 1000L);
+            exportStartMs = 0L;
+            if (CapCutSettings.isFeatureActive(CapCutPatchFeature.EXPORT_WAKELOCK_CHIME) && sec >= 3L) {
+                Toast.makeText(activity.getApplicationContext(),
+                        CapCutI18n.t("Export finished in " + sec + "s",
+                                "Xuất video hoàn tất trong " + sec + " giây"),
+                        Toast.LENGTH_SHORT).show();
+            }
+        }
+        unregisterApi33BackGuard(activity);
+        WE_SET_KEEP_ON.remove(activity);
+        WE_SET_SECURE.remove(activity);
+        SAVED_BRIGHTNESS.remove(activity);
+        SAVED_ORIENTATION.remove(activity);
+    }
+
+    private static void checkThermalWarning(Activity activity) {
+        if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.EXPORT_THERMAL_MONITOR)) return;
+        if (Build.VERSION.SDK_INT < 29) return;
+        try {
+            PowerManager pm = (PowerManager) activity.getSystemService(Context.POWER_SERVICE);
+            if (pm != null && pm.getCurrentThermalStatus() >= PowerManager.THERMAL_STATUS_MODERATE) {
+                CapCutLogger.recordHit("export_thermal_monitor");
+                Toast.makeText(activity,
+                        CapCutI18n.t("Device is warm — thermal throttling may slow export.",
+                                "Thiết bị đang nóng — giới hạn nhiệt có thể làm chậm quá trình xuất."),
+                        Toast.LENGTH_LONG).show();
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private static void applyNightDimmer(Activity activity, boolean allowOnScreen) {
+        ViewGroup decor = getDecor(activity);
+        if (decor == null) return;
+        View existing = decor.findViewWithTag(TAG_DIMMER);
+        int level = CapCutSettings.getDimmerLevel();
+        boolean active = allowOnScreen && level > 0
+                && CapCutSettings.isFeatureActive(CapCutPatchFeature.OLED_NIGHT_DIMMER);
+        if (!active) {
+            if (existing != null) decor.removeView(existing);
+            return;
+        }
+        int alpha = Math.min(180, Math.round(level * 2.55f));
+        int color = CapCutSettings.isDimmerWarm()
+                ? Color.argb(alpha, 38, 18, 0)
+                : Color.argb(alpha, 0, 0, 0);
+        if (existing == null) {
+            View overlay = new View(activity);
+            overlay.setTag(TAG_DIMMER);
+            overlay.setClickable(false);
+            overlay.setFocusable(false);
+            overlay.setBackgroundColor(color);
+            decor.addView(overlay, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else {
+            existing.setBackgroundColor(color);
+        }
+        CapCutLogger.recordHit("oled_night_dimmer");
+    }
+
+    public static void applyNightDimmerToDialog(Activity host, Dialog dialog) {
+        if (host == null || dialog == null || dialog.getWindow() == null) return;
+        View decor = dialog.getWindow().getDecorView();
+        if (!(decor instanceof ViewGroup)) return;
+        ViewGroup vg = (ViewGroup) decor;
+        View existing = vg.findViewWithTag(TAG_DIMMER);
+        int level = CapCutSettings.getDimmerLevel();
+        boolean active = level > 0 && CapCutSettings.isFeatureActive(CapCutPatchFeature.OLED_NIGHT_DIMMER);
+        if (!active) {
+            if (existing != null) vg.removeView(existing);
+            return;
+        }
+        int alpha = Math.min(180, Math.round(level * 2.55f));
+        int color = CapCutSettings.isDimmerWarm()
+                ? Color.argb(alpha, 38, 18, 0)
+                : Color.argb(alpha, 0, 0, 0);
+        if (existing == null) {
+            View overlay = new View(host);
+            overlay.setTag(TAG_DIMMER);
+            overlay.setClickable(false);
+            overlay.setFocusable(false);
+            overlay.setBackgroundColor(color);
+            vg.addView(overlay, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else {
+            existing.setBackgroundColor(color);
+        }
+    }
+
+    private static void applySafeZoneGrid(Activity activity, boolean show) {
+        ViewGroup decor = getDecor(activity);
+        if (decor == null) return;
+        View existing = decor.findViewWithTag(TAG_GRID);
+        if (!show) {
+            if (existing != null) decor.removeView(existing);
+            return;
+        }
+        if (existing != null) {
+            existing.invalidate();
+            return;
+        }
+        View grid = new View(activity) {
+            private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final Paint safe = new Paint(Paint.ANTI_ALIAS_FLAG);
+            {
+                line.setColor(0x6600E5FF);
+                line.setStrokeWidth(Math.max(1f, AuroraMotion.dp(activity, 1f)));
+                safe.setColor(0x88FFD166);
+                safe.setStyle(Paint.Style.STROKE);
+                safe.setStrokeWidth(Math.max(1.5f, AuroraMotion.dp(activity, 1.4f)));
+                setClickable(false);
+                setFocusable(false);
+                setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            }
+
+            @Override
+            protected void onDraw(Canvas c) {
+                float w = getWidth();
+                float h = getHeight();
+                if (w <= 0 || h <= 0) return;
+                // Only draw across upper preview region (top 55%) to avoid covering timeline tracks
+                float top = h * 0.08f;
+                float bot = h * 0.56f;
+                float ph = bot - top;
+                int style = CapCutSettings.getGridStyle();
+                if (style == 1) {
+                    // Golden ratio (0.382 / 0.618)
+                    c.drawLine(w * 0.382f, top, w * 0.382f, bot, line);
+                    c.drawLine(w * 0.618f, top, w * 0.618f, bot, line);
+                    c.drawLine(0f, top + ph * 0.382f, w, top + ph * 0.382f, line);
+                    c.drawLine(0f, top + ph * 0.618f, w, top + ph * 0.618f, line);
+                } else if (style == 2) {
+                    // 9:16 TikTok / Reels / Shorts HUD safe-zone margins
+                    c.drawRect(w * 0.08f, top + ph * 0.14f, w * 0.84f, bot - ph * 0.22f, safe);
+                } else {
+                    // Rule of Thirds (3x3)
+                    c.drawLine(w / 3f, top, w / 3f, bot, line);
+                    c.drawLine((w * 2f) / 3f, top, (w * 2f) / 3f, bot, line);
+                    c.drawLine(0f, top + ph / 3f, w, top + ph / 3f, line);
+                    c.drawLine(0f, top + (ph * 2f) / 3f, w, top + (ph * 2f) / 3f, line);
+                }
+            }
+        };
+        grid.setTag(TAG_GRID);
+        decor.addView(grid, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        CapCutLogger.recordHit("framing_safe_zone_grid");
+    }
+
+    private static void applyFloatingPill(Activity activity, boolean show) {
+        ViewGroup decor = getDecor(activity);
+        if (decor == null) return;
+        View existing = decor.findViewWithTag(TAG_PILL);
+        if (!show) {
+            if (existing != null) decor.removeView(existing);
+            return;
+        }
+        if (existing != null) return;
+
+        TextView pill = new TextView(activity);
+        pill.setTag(TAG_PILL);
+        pill.setText("X0R");
+        pill.setTextColor(0xFFFFFFFF);
+        pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        pill.setTypeface(Typeface.DEFAULT_BOLD);
+        pill.setGravity(Gravity.CENTER);
+        pill.setContentDescription("Open CapCut X0R Settings");
+        int padH = AuroraMotion.dp(activity, 11);
+        int padV = AuroraMotion.dp(activity, 7);
+        pill.setPadding(padH, padV, padH, padV);
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[] { 0xE60B1524, 0xE6007799 });
+        bg.setCornerRadius(AuroraMotion.dp(activity, 18));
+        bg.setStroke(AuroraMotion.dp(activity, 1.2f), 0xCC00E5FF);
+        pill.setBackground(bg);
+        pill.setElevation(AuroraMotion.dp(activity, 6));
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        decor.addView(pill, lp);
+
+        pill.post(() -> {
+            int dw = decor.getWidth();
+            int dh = decor.getHeight();
+            float defX = Math.max(0f, dw - pill.getWidth() - AuroraMotion.dp(activity, 14));
+            float defY = Math.max(AuroraMotion.dp(activity, 90), dh * 0.24f);
+            float sx = CapCutSettings.getPillX(defX);
+            float sy = CapCutSettings.getPillY(defY);
+            pill.setX(Math.max(0f, Math.min(Math.max(0f, dw - pill.getWidth()), sx)));
+            pill.setY(Math.max(AuroraMotion.dp(activity, 48), Math.min(Math.max(0f, dh - pill.getHeight() - AuroraMotion.dp(activity, 64)), sy)));
+        });
+
+        final float[] down = new float[4];
+        final boolean[] moved = { false };
+        pill.setOnTouchListener((v, ev) -> {
+            int act = ev.getActionMasked();
+            if (act == MotionEvent.ACTION_DOWN) {
+                down[0] = ev.getRawX();
+                down[1] = ev.getRawY();
+                down[2] = v.getX();
+                down[3] = v.getY();
+                moved[0] = false;
+                return true;
+            } else if (act == MotionEvent.ACTION_MOVE) {
+                float dx = ev.getRawX() - down[0];
+                float dy = ev.getRawY() - down[1];
+                if (Math.abs(dx) > 10f || Math.abs(dy) > 10f) moved[0] = true;
+                float nx = Math.max(0f, Math.min(decor.getWidth() - v.getWidth(), down[2] + dx));
+                float ny = Math.max(AuroraMotion.dp(activity, 40),
+                        Math.min(decor.getHeight() - v.getHeight() - AuroraMotion.dp(activity, 48), down[3] + dy));
+                v.setX(nx);
+                v.setY(ny);
+                return true;
+            } else if (act == MotionEvent.ACTION_UP) {
+                if (!moved[0]) {
+                    CapCutRuntime.openSettings(activity);
+                } else {
+                    float snapX = (v.getX() + v.getWidth() * 0.5f < decor.getWidth() * 0.5f)
+                            ? AuroraMotion.dp(activity, 8)
+                            : Math.max(0f, decor.getWidth() - v.getWidth() - AuroraMotion.dp(activity, 8));
+                    v.animate().x(snapX).setDuration(140L).start();
+                    CapCutSettings.savePillPos(snapX, v.getY());
+                }
+                return true;
+            }
+            return false;
+        });
+        CapCutLogger.recordHit("floating_settings_pill");
+    }
+
+    private static void installApi33BackGuard(Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || BACK_CALLBACKS.containsKey(activity)) return;
+        try {
+            android.window.OnBackInvokedCallback cb = () -> {
+                long now = SystemClock.elapsedRealtime();
+                if (now - lastBackPressMs < 2000L) {
+                    lastBackPressMs = 0L;
+                    unregisterApi33BackGuard(activity);
+                    activity.finish();
+                } else {
+                    lastBackPressMs = now;
+                    CapCutLogger.recordHit("editor_back_guard");
+                    Toast.makeText(activity,
+                            CapCutI18n.t("Press Back again to exit editor",
+                                    "Bấm Back lần nữa để thoát trình dựng"),
+                            Toast.LENGTH_SHORT).show();
+                }
+            };
+            activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+            BACK_CALLBACKS.put(activity, cb);
+        } catch (Throwable ignored) { }
+    }
+
+    private static void unregisterApi33BackGuard(Activity activity) {
+        if (Build.VERSION.SDK_INT < 33) return;
+        Object cb = BACK_CALLBACKS.remove(activity);
+        if (cb instanceof android.window.OnBackInvokedCallback) {
+            try {
+                activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                        (android.window.OnBackInvokedCallback) cb);
+            } catch (Throwable ignored) { }
+        }
+    }
+
+    private static ViewGroup getDecor(Activity a) {
+        Window w = a != null ? a.getWindow() : null;
+        View v = w != null ? w.getDecorView() : null;
+        return v instanceof ViewGroup ? (ViewGroup) v : null;
+    }
+}

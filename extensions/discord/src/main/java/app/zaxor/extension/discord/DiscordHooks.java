@@ -112,6 +112,42 @@ public final class DiscordHooks {
             result = "opened";
         } else if ("sanitize_url".equals(cmd)) {
             result = sanitizeSingleUrl(arg1);
+        } else if ("monet".equals(cmd)) {
+            result = DiscordNativeWaveO.handleMonetBridge(arg1, arg2);
+        } else if ("font".equals(cmd)) {
+            result = DiscordNativeWaveO.handleFontBridge(arg1, arg2);
+        } else if ("emoji".equals(cmd)) {
+            result = DiscordNativeWaveO.handleEmojiBridge(arg1, arg2);
+        } else if ("compress".equals(cmd)) {
+            DiscordNativeWaveO.handleCompressBridgeAsync(arg1, promiseObj);
+            return true;
+        } else if ("voice_ogg".equals(cmd)) {
+            DiscordNativeWaveO.handleVoiceOggBridgeAsync(arg1, promiseObj);
+            return true;
+        } else if ("trim".equals(cmd)) {
+            boolean doTrim = !"stats".equals(arg1);
+            result = DiscordNativeWaveO.collectMemoryAndExitInfoJson(null, doTrim);
+        } else if ("haptic".equals(cmd)) {
+            DiscordNativeWaveO.triggerHapticPulse(null, arg1);
+            result = "vibrated";
+        } else if ("pip_media".equals(cmd)) {
+            result = DiscordNativeWaveO.handlePipBridge(arg1);
+        } else if ("vault".equals(cmd)) {
+            result = DiscordNativeWaveO.handleVaultBridge(arg1, arg2);
+        } else if ("voice_state".equals(cmd)) {
+            DiscordNativeWaveO.setVoiceCallState("1".equals(arg1) || "true".equals(arg1));
+            result = "updated";
+        } else if ("toast".equals(cmd)) {
+            final android.app.Activity top = DiscordRuntime.getTopActivity();
+            final String text = arg1 != null ? arg1.trim() : "";
+            if (top != null && !top.isFinishing() && !top.isDestroyed() && !text.isEmpty() && text.length() <= 240) {
+                top.runOnUiThread(() -> {
+                    try {
+                        android.widget.Toast.makeText(top, text, android.widget.Toast.LENGTH_SHORT).show();
+                    } catch (Throwable ignored) { }
+                });
+            }
+            result = "shown";
         } else if ("voice_elapsed".equals(cmd)) {
             int secs = 0;
             try {

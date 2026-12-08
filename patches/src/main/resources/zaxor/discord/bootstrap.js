@@ -8,7 +8,14 @@
   var liveCfg = {
     paused: false,
     features: Object.create(null),
-    keywords: []
+    keywords: [],
+    animSpeedPct: 100,
+    metered: false,
+    batteryPct: 100,
+    thermalStatus: 0,
+    powerSave: false,
+    btAudio: "speaker",
+    voiceMutedByKey: false
   };
   for (var bk in BUILD_FEATURES) {
     if (Object.prototype.hasOwnProperty.call(BUILD_FEATURES, bk)) {
@@ -326,6 +333,15 @@
           }
           liveCfg.keywords = out;
         }
+        if (typeof parsed.animSpeedPct === "number" && isFinite(parsed.animSpeedPct)) {
+          liveCfg.animSpeedPct = Math.max(10, Math.min(150, Math.floor(parsed.animSpeedPct)));
+        }
+        if (typeof parsed.metered === "boolean") liveCfg.metered = parsed.metered;
+        if (typeof parsed.batteryPct === "number" && isFinite(parsed.batteryPct)) liveCfg.batteryPct = parsed.batteryPct;
+        if (typeof parsed.thermalStatus === "number" && isFinite(parsed.thermalStatus)) liveCfg.thermalStatus = parsed.thermalStatus;
+        if (typeof parsed.powerSave === "boolean") liveCfg.powerSave = parsed.powerSave;
+        if (typeof parsed.btAudio === "string") liveCfg.btAudio = parsed.btAudio;
+        if (typeof parsed.voiceMutedByKey === "boolean") liveCfg.voiceMutedByKey = parsed.voiceMutedByKey;
       } catch (_) {}
     });
   }
@@ -944,12 +960,893 @@
     if (isOn("dice_and_coin_shortcuts")) out = expandDiceAndCoin(out);
     if (isOn("spoiler_wrap_shortcut")) out = expandSpoilerShortcut(out);
     if (isOn("quick_reply_snippets")) out = expandQuickSnippets(out);
+    if (isOn("custom_text_macros")) out = applyCustomTextMacros(out);
+    if (isOn("quick_text_transforms")) out = applyQuickTextTransform(out);
     if (isOn("emoticons_to_emoji")) out = convertEmoticons(out);
     if (isOn("clamp_repeated_chars")) out = clampRepeatedChars(out);
     if (isOn("caps_lock_guard")) out = normalizeAllCaps(out);
     if (isOn("capitalize_first_letter")) out = capitalizeFirstLetter(out);
     if (!isEdit && isOn("silent_messages_default")) out = applySilentPrefix(out);
     return out;
+  }
+
+  // ==================== Wave O State & Core Pure-ASCII Helpers ====================
+
+  var waveO = {
+    pinnedDmIds: Object.create(null),
+    favoriteChannelIds: Object.create(null),
+    recentChannels: [],
+    hiddenSlotIds: Object.create(null),
+    hiddenMessageIds: Object.create(null),
+    localEditedMessages: Object.create(null),
+    localUserNicknames: Object.create(null),
+    localServerEdits: Object.create(null),
+    userTimezones: Object.create(null),
+    customMacros: Object.create(null),
+    statusPresets: [],
+    reminders: [],
+    watchlistUserIds: Object.create(null),
+    knownFriendIds: Object.create(null),
+    selfRemovedIds: Object.create(null),
+    lastSeenByUser: Object.create(null),
+    goLiveSessions: Object.create(null),
+    focusAllowGuildIds: Object.create(null),
+    channelDensityMap: Object.create(null),
+    channelWallpapers: Object.create(null),
+    iconPackMap: Object.create(null),
+    voiceJoinLeaveLog: [],
+    voiceSessionTotalSec: 0,
+    voiceSleepHandle: null,
+    voiceSleepWarnHandle: null,
+    lateCallNotified: false,
+    startupMarks: [],
+    uploadTimers: Object.create(null),
+    unknownUserQueue: [],
+    unknownUserCache: Object.create(null),
+    unknownUserTimer: null,
+    translationCache: Object.create(null),
+    milestones: { messagesSent: 0, reactionsAdded: 0, voiceSeconds: 0 },
+    expandedFolders: [],
+    liveDraftLength: 0,
+    liveDraftLimit: 2000,
+    composerExpanded: false,
+    pendingWallConfirm: { channelId: null, content: null, atMonoMs: -1 },
+    pendingPiiConfirm: { channelId: null, content: null, atMonoMs: -1 },
+    pendingLeaveGroupConfirm: { channelId: null, atMonoMs: -1 },
+    waveTemplate: "Hey {mention}, welcome to {server}!",
+    quietHoursStartMin: 23 * 60,
+    quietHoursEndMin: 7 * 60,
+    customIdleMs: 600000,
+    gutterWidthMult: 3,
+    doubleTapAction: "reply",
+    maxVoiceVolume: 400,
+    guildFacadeCache: typeof WeakMap === "function" ? new WeakMap() : null,
+    stores: Object.create(null),
+    actions: Object.create(null)
+  };
+
+  function copyStatics(target, source) {
+    if (!target || !source) return target;
+    try {
+      var keys = Object.getOwnPropertyNames(source);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (k === "prototype" || k === "length" || k === "name" || k === "arguments" || k === "caller") continue;
+        if (!Object.prototype.hasOwnProperty.call(target, k)) {
+          try {
+            var d = Object.getOwnPropertyDescriptor(source, k);
+            if (d) Object.defineProperty(target, k, d);
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    return target;
+  }
+
+  function isMeteredSavingActive() {
+    return isOn("metered_data_saver") && !!liveCfg.metered;
+  }
+
+  function isThermalSavingActive() {
+    return isOn("thermal_battery_governor") && (liveCfg.batteryPct <= 15 || liveCfg.thermalStatus >= 2 || !!liveCfg.powerSave);
+  }
+
+  function escapeRegexLiteral(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function formatByteSize(bytes) {
+    if (typeof bytes !== "number" || !isFinite(bytes) || bytes < 0) return "";
+    if (bytes < 1024) return Math.floor(bytes) + " B";
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + " MB";
+    return (bytes / 1073741824).toFixed(2) + " GB";
+  }
+
+  function formatElapsedDuration(totalSec) {
+    var sec = Math.max(0, Math.floor(totalSec || 0));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    var mm = m < 10 ? "0" + m : "" + m;
+    var ss = s < 10 ? "0" + s : "" + s;
+    return h > 0 ? (h + ":" + mm + ":" + ss) : (mm + ":" + ss);
+  }
+
+  function formatExactTimestamp(ts, editedTs) {
+    var d = ts ? new Date(ts) : null;
+    if (!d || isNaN(d.getTime())) return "";
+    function p2(n) { return n < 10 ? "0" + n : "" + n; }
+    var base = p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+    if (editedTs) {
+      var ed = new Date(editedTs);
+      if (!isNaN(ed.getTime())) {
+        base += " (ed " + p2(ed.getHours()) + ":" + p2(ed.getMinutes()) + ":" + p2(ed.getSeconds()) + ")";
+      }
+    }
+    return base;
+  }
+
+  function formatTimeoutRemaining(untilIso, nowMs) {
+    if (!untilIso) return null;
+    var endMs = Date.parse(untilIso);
+    var cur = typeof nowMs === "number" ? nowMs : Date.now();
+    if (!isFinite(endMs) || endMs <= cur) return null;
+    var diffSec = Math.ceil((endMs - cur) / 1000);
+    if (diffSec < 60) return diffSec + "s";
+    if (diffSec < 3600) return Math.ceil(diffSec / 60) + "m";
+    if (diffSec < 86400) return Math.floor(diffSec / 3600) + "h " + Math.floor((diffSec % 3600) / 60) + "m";
+    return Math.floor(diffSec / 86400) + "d " + Math.floor((diffSec % 86400) / 3600) + "h";
+  }
+
+  function formatClientDevices(clientStatus) {
+    if (!clientStatus || typeof clientStatus !== "object") return [];
+    var kinds = ["desktop", "mobile", "web", "embedded"];
+    var out = [];
+    for (var i = 0; i < kinds.length; i++) {
+      var st = clientStatus[kinds[i]];
+      if (st && st !== "offline") out.push({ device: kinds[i], status: String(st) });
+    }
+    return out;
+  }
+
+  function resolveStaffTag(guild, memberRoles, rolesMap, userId) {
+    if (!guild || !userId) return null;
+    if (guild.ownerId && String(guild.ownerId) === String(userId)) return "Owner";
+    if (!Array.isArray(memberRoles) || !rolesMap) return null;
+    var best = null;
+    var rank = 0;
+    for (var i = 0; i < memberRoles.length; i++) {
+      var role = rolesMap[memberRoles[i]];
+      if (!role || role.permissions === undefined) continue;
+      var permNum = parseInt(String(role.permissions), 10);
+      if (!isFinite(permNum)) continue;
+      if ((permNum & 8) !== 0 && rank < 4) { best = "Admin"; rank = 4; }
+      else if ((permNum & 32) !== 0 && rank < 3) { best = "Manager"; rank = 3; }
+      else if (((permNum & 2) !== 0 || (permNum & 4) !== 0 || (permNum & 8192) !== 0) && rank < 2) { best = "Mod"; rank = 2; }
+    }
+    return best;
+  }
+
+  function hasPiiRisk(text) {
+    if (typeof text !== "string" || !text) return null;
+    var sec = hasSecretRisk(text);
+    if (sec) return sec;
+    if (/\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,128}\.[A-Za-z]{2,12}\b/.test(text)) {
+      return "Email address";
+    }
+    if (/(?:^|\s)(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)|\d{2,4})[\s.-]\d{3,4}[\s.-]\d{3,4}(?=$|\s|[.,!?])/.test(text)) {
+      return "Phone number";
+    }
+    return null;
+  }
+
+  function redactForScreenshot(text, aliasState) {
+    if (typeof text !== "string") return "";
+    var out = text;
+    out = out.replace(/mfa\.[A-Za-z0-9_-]{20,}/g, "[REDACTED_TOKEN]");
+    out = out.replace(/[A-Za-z0-9_-]{24,28}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{25,45}/g, "[REDACTED_TOKEN]");
+    out = out.replace(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, "[REDACTED_KEY]");
+    out = out.replace(/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b/g, "[REDACTED_KEY]");
+    out = out.replace(/\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,128}\.[A-Za-z]{2,12}\b/g, "[REDACTED_EMAIL]");
+    out = out.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "[REDACTED_IP]");
+    out = out.replace(/(?:^|\s)(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)|\d{2,4})[\s.-]\d{3,4}[\s.-]\d{3,4}(?=$|\s|[.,!?])/g, " [REDACTED_PHONE]");
+    out = out.replace(/\b(?:\d[ -]?){13,19}\b/g, function (cand) {
+      var d = cand.replace(/[ -]/g, "");
+      return luhnValid(d) ? "[REDACTED_CARD]" : cand;
+    });
+    if (aliasState && typeof aliasState === "object") {
+      out = out.replace(/<@!?(\d{17,20})>/g, function (_, uid) {
+        return "@" + getRedactedAlias(uid, aliasState);
+      });
+    }
+    recordHit("safe_screenshots_redactor");
+    return out;
+  }
+
+  function getRedactedAlias(userId, aliasState) {
+    var st = aliasState || { map: Object.create(null), next: 1 };
+    var key = String(userId || "unknown");
+    if (!st.map[key]) {
+      st.map[key] = "User " + st.next;
+      st.next++;
+    }
+    return st.map[key];
+  }
+
+  function redactRawJsonPii(obj, depth) {
+    var d = depth || 0;
+    if (d > 8 || obj === null || obj === undefined) return obj;
+    if (typeof obj !== "object") return obj;
+    if (Array.isArray(obj)) {
+      var arr = [];
+      for (var i = 0; i < obj.length; i++) arr.push(redactRawJsonPii(obj[i], d + 1));
+      return arr;
+    }
+    var out = {};
+    var keys = Object.keys(obj);
+    for (var k = 0; k < keys.length; k++) {
+      var key = keys[k];
+      var low = key.toLowerCase();
+      if (low === "email" || low === "phone" || low === "token" || low === "password" ||
+          low === "authorization" || low.indexOf("secret") >= 0 || low.indexOf("mfatoken") >= 0) {
+        out[key] = "[REDACTED]";
+      } else {
+        out[key] = redactRawJsonPii(obj[key], d + 1);
+      }
+    }
+    return out;
+  }
+
+  function extractCodeBlocks(text) {
+    if (typeof text !== "string" || text.indexOf("```") < 0) return [];
+    var blocks = [];
+    var idx = 0;
+    var n = text.length;
+    while (idx < n) {
+      var open = text.indexOf("```", idx);
+      if (open < 0) break;
+      var close = text.indexOf("```", open + 3);
+      if (close < 0) break;
+      var raw = text.slice(open + 3, close);
+      var nl = raw.indexOf("\n");
+      var lang = "";
+      var code = raw;
+      if (nl >= 0 && nl <= 24 && /^[A-Za-z0-9_+#.-]*$/.test(raw.slice(0, nl).trim())) {
+        lang = raw.slice(0, nl).trim();
+        code = raw.slice(nl + 1);
+      }
+      blocks.push({ lang: lang, code: code.replace(/\n$/, "") });
+      idx = close + 3;
+    }
+    if (blocks.length > 0) recordHit("copy_code_blocks");
+    return blocks;
+  }
+
+  function formatEmbedsText(embeds) {
+    if (!Array.isArray(embeds) || embeds.length === 0) return "";
+    var out = [];
+    for (var i = 0; i < embeds.length; i++) {
+      var e = embeds[i];
+      if (!e || typeof e !== "object") continue;
+      var lines = [];
+      if (e.author && e.author.name) lines.push(String(e.author.name));
+      if (e.title) lines.push(String(e.title));
+      if (e.description) lines.push(String(e.description));
+      if (Array.isArray(e.fields)) {
+        for (var fi = 0; fi < e.fields.length; fi++) {
+          var f = e.fields[fi];
+          if (f && (f.name || f.value)) lines.push((f.name || "") + ": " + (f.value || ""));
+        }
+      }
+      if (e.url) lines.push(String(e.url));
+      if (lines.length > 0) out.push(lines.join("\n"));
+    }
+    if (out.length > 0) recordHit("copy_message_embeds");
+    return out.join("\n\n");
+  }
+
+  function buildQuoteText(selected) {
+    if (typeof selected !== "string" || !selected.trim()) return "";
+    var lines = selected.split("\n");
+    var quoted = [];
+    for (var i = 0; i < lines.length; i++) quoted.push("> " + lines[i]);
+    recordHit("selective_copy_quote");
+    return quoted.join("\n") + "\n";
+  }
+
+  function extractMessageLinks(msg) {
+    if (!msg || typeof msg !== "object") return [];
+    var seen = Object.create(null);
+    var out = [];
+    function addUrl(u) {
+      if (typeof u !== "string" || !/^https?:\/\//i.test(u)) return;
+      var cleaned = isOn("clean_tracking_links") ? cleanUrl(u) : u;
+      if (!seen[cleaned]) {
+        seen[cleaned] = true;
+        out.push(cleaned);
+      }
+    }
+    if (typeof msg.content === "string" && msg.content.indexOf("http") >= 0) {
+      var m = msg.content.match(/https?:\/\/[^\s<>()]+/gi);
+      if (m) { for (var i = 0; i < m.length; i++) addUrl(m[i]); }
+    }
+    if (Array.isArray(msg.attachments)) {
+      for (var a = 0; a < msg.attachments.length; a++) {
+        if (msg.attachments[a] && msg.attachments[a].url) addUrl(msg.attachments[a].url);
+      }
+    }
+    if (Array.isArray(msg.embeds)) {
+      for (var e = 0; e < msg.embeds.length; e++) {
+        var em = msg.embeds[e];
+        if (!em) continue;
+        if (em.url) addUrl(em.url);
+        if (em.image && em.image.url) addUrl(em.image.url);
+      }
+    }
+    if (out.length > 0) recordHit("message_links_list");
+    return out;
+  }
+
+  function buildWebSearchUrl(engine, text) {
+    var q = encodeURIComponent(String(text || "").trim().slice(0, 500));
+    if (!q) return "";
+    var eng = String(engine || "google").toLowerCase();
+    recordHit("search_message_web");
+    if (eng === "ddg" || eng === "duckduckgo") return "https://duckduckgo.com/?q=" + q;
+    if (eng === "wiki" || eng === "wikipedia") return "https://en.wikipedia.org/w/index.php?search=" + q;
+    if (eng === "yt" || eng === "youtube") return "https://www.youtube.com/results?search_query=" + q;
+    return "https://www.google.com/search?q=" + q;
+  }
+
+  function buildReverseImageUrl(engine, imageUrl) {
+    var u = encodeURIComponent(String(imageUrl || "").trim());
+    if (!u) return "";
+    var eng = String(engine || "lens").toLowerCase();
+    recordHit("reverse_image_search");
+    if (eng === "saucenao") return "https://saucenao.com/search.php?url=" + u;
+    if (eng === "tineye") return "https://tineye.com/search?url=" + u;
+    if (eng === "iqdb") return "https://iqdb.org/?url=" + u;
+    if (eng === "yandex") return "https://yandex.com/images/search?rpt=imageview&url=" + u;
+    return "https://lens.google.com/uploadbyurl?url=" + u;
+  }
+
+  function parseDiscordMessageLink(text) {
+    if (typeof text !== "string" || text.indexOf("/channels/") < 0) return null;
+    var m = /https?:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/channels\/(@me|\d{17,20})\/(\d{17,20})\/(\d{17,20})/i.exec(text);
+    if (!m) return null;
+    recordHit("preview_message_links");
+    return { guildId: m[1], channelId: m[2], messageId: m[3] };
+  }
+
+  function extractInviteCodes(text) {
+    if (typeof text !== "string") return [];
+    var out = [];
+    var seen = Object.create(null);
+    var re = /(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/([A-Za-z0-9-]{2,32})/gi;
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      if (!seen[m[1]]) {
+        seen[m[1]] = true;
+        out.push(m[1]);
+      }
+    }
+    if (out.length > 0) recordHit("invite_link_inspector");
+    return out;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function exportLoadedMessages(messages, format) {
+    var list = Array.isArray(messages) ? messages : [];
+    var fmt = String(format || "txt").toLowerCase();
+    recordHit("offline_chat_exporter");
+    if (fmt === "json") {
+      var safe = [];
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i] || {};
+        safe.push({
+          id: m.id || "",
+          author: (m.author && (m.author.globalName || m.author.username)) || m.authorName || "Unknown",
+          timestamp: m.timestamp || "",
+          content: typeof m.content === "string" ? m.content : ""
+        });
+      }
+      return JSON.stringify({ exportedAt: new Date().toISOString(), count: safe.length, messages: safe }, null, 2);
+    }
+    if (fmt === "html") {
+      var rows = ["<!doctype html><html><head><meta charset=\"utf-8\"><style>body{background:#111;color:#eee;font-family:sans-serif;padding:16px}.m{margin:8px 0;padding:8px;background:#1d1f26;border-radius:8px}.a{font-weight:700;color:#8ea1e1}.t{font-size:12px;color:#999;margin-left:8px}</style></head><body>"];
+      for (var h = 0; h < list.length; h++) {
+        var hm = list[h] || {};
+        var ha = (hm.author && (hm.author.globalName || hm.author.username)) || hm.authorName || "Unknown";
+        rows.push("<div class=\"m\"><span class=\"a\">" + escapeHtml(ha) + "</span><span class=\"t\">" + escapeHtml(hm.timestamp || "") + "</span><div>" + escapeHtml(hm.content || "") + "</div></div>");
+      }
+      rows.push("</body></html>");
+      return rows.join("\n");
+    }
+    var lines = [];
+    for (var t = 0; t < list.length; t++) {
+      var tm = list[t] || {};
+      var ta = (tm.author && (tm.author.globalName || tm.author.username)) || tm.authorName || "Unknown";
+      lines.push("[" + (tm.timestamp || "") + "] " + ta + ": " + (tm.content || ""));
+    }
+    return lines.join("\n");
+  }
+
+  function decodePermissionBits(bitStr) {
+    var PERM_FLAGS = [
+      ["CREATE_INSTANT_INVITE", 1],
+      ["KICK_MEMBERS", 2],
+      ["BAN_MEMBERS", 4],
+      ["ADMINISTRATOR", 8],
+      ["MANAGE_CHANNELS", 16],
+      ["MANAGE_GUILD", 32],
+      ["ADD_REACTIONS", 64],
+      ["VIEW_AUDIT_LOG", 128],
+      ["VIEW_CHANNEL", 1024],
+      ["SEND_MESSAGES", 2048],
+      ["MANAGE_MESSAGES", 8192],
+      ["EMBED_LINKS", 16384],
+      ["ATTACH_FILES", 32768],
+      ["READ_MESSAGE_HISTORY", 65536],
+      ["MENTION_EVERYONE", 131072],
+      ["CONNECT", 1048576],
+      ["SPEAK", 2097152],
+      ["MUTE_MEMBERS", 4194304],
+      ["DEAFEN_MEMBERS", 8388608],
+      ["MOVE_MEMBERS", 16777216],
+      ["MANAGE_NICKNAMES", 134217728],
+      ["MANAGE_ROLES", 268435456],
+      ["MANAGE_WEBHOOKS", 536870912]
+    ];
+    var lowBits = parseInt(String(bitStr || "0"), 10);
+    if (!isFinite(lowBits)) lowBits = 0;
+    var granted = [];
+    var denied = [];
+    var isAdmin = (lowBits & 8) !== 0;
+    for (var i = 0; i < PERM_FLAGS.length; i++) {
+      var ok = isAdmin || (lowBits & PERM_FLAGS[i][1]) !== 0;
+      if (ok) granted.push(PERM_FLAGS[i][0]);
+      else denied.push(PERM_FLAGS[i][0]);
+    }
+    recordHit("permissions_viewer");
+    return { granted: granted, denied: denied };
+  }
+
+  function extractSpotifyTrack(activities) {
+    if (!Array.isArray(activities)) return null;
+    for (var i = 0; i < activities.length; i++) {
+      var a = activities[i];
+      if (!a || a.type !== 2) continue;
+      if (String(a.name || "").toLowerCase() !== "spotify" && !a.sync_id) continue;
+      var cover = "";
+      if (a.assets && typeof a.assets.large_image === "string" && a.assets.large_image.indexOf("spotify:") === 0) {
+        cover = "https://i.scdn.co/image/" + a.assets.large_image.slice(8);
+      }
+      recordHit("copy_spotify_track_art");
+      return {
+        title: a.details || "",
+        artist: a.state || "",
+        album: (a.assets && a.assets.large_text) || "",
+        trackUrl: a.sync_id ? ("https://open.spotify.com/track/" + a.sync_id) : "",
+        coverUrl640: cover
+      };
+    }
+    return null;
+  }
+
+  function buildDiscordTimestamp(dateOrMs, style) {
+    var ms = typeof dateOrMs === "number" ? dateOrMs : Date.parse(String(dateOrMs || ""));
+    if (!isFinite(ms)) ms = Date.now();
+    var sec = Math.floor(ms / 1000);
+    var st = /^(?:t|T|d|D|f|F|R)$/.test(String(style || "")) ? String(style) : "f";
+    recordHit("timestamp_builder_sheet");
+    return "<t:" + sec + ":" + st + ">";
+  }
+
+  function applyCustomTextMacros(text) {
+    if (typeof text !== "string" || !text) return text;
+    var changed = false;
+    var BUILTINS = {
+      "/shrug": "\u00af\\_(\u30c4)_/\u00af",
+      "/tableflip": "(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b",
+      "/unflip": "\u252c\u2500\u252c \u30ce( \u309c-\u309c\u30ce)",
+      "/lenny": "( \u0361\u00b0 \u035c\u0296 \u0361\u00b0)"
+    };
+    var out = transformOutsideCode(text, function (seg) {
+      var s = seg.replace(/(^|\s)(\/(?:shrug|tableflip|unflip|lenny))(?=$|\s)/gi, function (_, pre, cmd) {
+        var rep = BUILTINS[cmd.toLowerCase()];
+        if (!rep) return pre + cmd;
+        changed = true;
+        return pre + rep;
+      });
+      var macroKeys = Object.keys(waveO.customMacros);
+      var limit = Math.min(100, macroKeys.length);
+      for (var mi = 0; mi < limit; mi++) {
+        var mk = macroKeys[mi];
+        if (!mk || mk.length > 48) continue;
+        var re = new RegExp("(^|\\s)" + escapeRegexLiteral(mk) + "(?=$|\\s|[.,!?])", "g");
+        s = s.replace(re, function (_, pre) {
+          changed = true;
+          return pre + waveO.customMacros[mk];
+        });
+      }
+      return s;
+    });
+    if (changed) recordHit("custom_text_macros");
+    return out;
+  }
+
+  function applyQuickTextTransform(text) {
+    if (typeof text !== "string" || text.indexOf("/") !== 0) return text;
+    var m = /^\/(mock|spoilchars|code)\s+([\s\S]+)$/i.exec(text);
+    if (!m) return text;
+    var mode = m[1].toLowerCase();
+    var body = m[2];
+    recordHit("quick_text_transforms");
+    if (mode === "code") return "```\n" + body + "\n```";
+    if (mode === "mock") {
+      var flip = false;
+      var out = "";
+      for (var i = 0; i < body.length; i++) {
+        var ch = body.charAt(i);
+        if (/[a-zA-Z]/.test(ch)) {
+          out += flip ? ch.toUpperCase() : ch.toLowerCase();
+          flip = !flip;
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+    if (mode === "spoilchars") {
+      var sp = [];
+      var cap = Math.min(body.length, 250);
+      for (var j = 0; j < cap; j++) {
+        var c = body.charAt(j);
+        sp.push(c === " " ? " " : ("||" + c + "||"));
+      }
+      return sp.join("");
+    }
+    return text;
+  }
+
+  function maskTranslatableTokens(text) {
+    var tokens = [];
+    var masked = String(text || "").replace(/(```[\s\S]*?```|`[^`\n]+`|https?:\/\/[^\s<>()]+|<[@#a:!?&t][^>\s]+>)/g, function (tok) {
+      var idx = tokens.length;
+      tokens.push(tok);
+      return "[[ZX" + idx + "]]";
+    });
+    return { masked: masked, tokens: tokens };
+  }
+
+  function unmaskTranslatableTokens(text, tokens) {
+    if (!Array.isArray(tokens) || !tokens.length) return text;
+    return String(text || "").replace(/\[\[ZX(\d+)\]\]/g, function (full, idxStr) {
+      var idx = parseInt(idxStr, 10);
+      return (idx >= 0 && idx < tokens.length) ? tokens[idx] : full;
+    });
+  }
+
+  function extractMentionAtCursor(text, cursorPos) {
+    if (typeof text !== "string" || !text || text.length > 4000) return null;
+    var pos = typeof cursorPos === "number" ? cursorPos : 0;
+    if (pos < 0 || pos > text.length) return null;
+    var re = /<@!?(\d{17,20})>/g;
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      if (pos >= m.index && pos <= m.index + m[0].length) {
+        recordHit("clickable_composer_mentions");
+        return { userId: m[1], start: m.index, end: m.index + m[0].length };
+      }
+    }
+    return null;
+  }
+
+  function isInQuietHours(dateObj, startMin, endMin) {
+    var d = dateObj || new Date();
+    var mins = d.getHours() * 60 + d.getMinutes();
+    var s = typeof startMin === "number" ? startMin : waveO.quietHoursStartMin;
+    var e = typeof endMin === "number" ? endMin : waveO.quietHoursEndMin;
+    if (s === e) return false;
+    return s < e ? (mins >= s && mins < e) : (mins >= s || mins < e);
+  }
+
+  function matchesKeywordAlert(content, keywords) {
+    if (typeof content !== "string" || !content) return null;
+    var list = Array.isArray(keywords) ? keywords : liveCfg.keywords;
+    if (!list || !list.length) return null;
+    var maxKw = Math.min(40, list.length);
+    for (var i = 0; i < maxKw; i++) {
+      var kw = String(list[i] || "").trim();
+      if (kw.length < 2 || kw.length > 64) continue;
+      var re = new RegExp("(^|[^A-Za-z0-9_])" + escapeRegexLiteral(kw) + "(?=$|[^A-Za-z0-9_])", "i");
+      if (re.test(content)) {
+        recordHit("keyword_highlight_alerts");
+        return kw;
+      }
+    }
+    return null;
+  }
+
+  function applyBionicReading(text) {
+    if (typeof text !== "string" || !text) return text;
+    recordHit("dyslexia_reading_mode");
+    return transformOutsideCode(text, function (seg) {
+      var parts = seg.split(/(https?:\/\/[^\s<>()]+|<[@#a:!?&t][^>\s]+>|\*\*[^*\n]+\*\*)/g);
+      for (var i = 0; i < parts.length; i += 2) {
+        parts[i] = parts[i].replace(/\b([A-Za-z]{3,})\b/g, function (_, word) {
+          var cut = word.length <= 4 ? 2 : Math.ceil(word.length * 0.45);
+          return "**" + word.slice(0, cut) + "**" + word.slice(cut);
+        });
+      }
+      return parts.join("");
+    });
+  }
+
+  function buildChannelCatchupDigest(messages) {
+    var list = Array.isArray(messages) ? messages : [];
+    var topReacted = [];
+    var links = [];
+    var codeCount = 0;
+    var questions = [];
+    var mentions = [];
+    var seenLinks = Object.create(null);
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      if (!m || typeof m !== "object") continue;
+      var content = typeof m.content === "string" ? m.content : "";
+      var author = (m.author && (m.author.globalName || m.author.username)) || m.authorName || "User";
+      var reactSum = 0;
+      if (Array.isArray(m.reactions)) {
+        for (var r = 0; r < m.reactions.length; r++) {
+          reactSum += (m.reactions[r] && m.reactions[r].count) || 0;
+        }
+      }
+      if (reactSum > 0) topReacted.push({ id: m.id, author: author, count: reactSum, preview: content.slice(0, 120) });
+      if (content.indexOf("```") >= 0) codeCount++;
+      if (content.indexOf("?") >= 0 && questions.length < 10) {
+        questions.push({ id: m.id, author: author, preview: content.slice(0, 120) });
+      }
+      if (voiceState.selfUserId && content.indexOf("<@" + voiceState.selfUserId) >= 0 && mentions.length < 10) {
+        mentions.push({ id: m.id, author: author, preview: content.slice(0, 120) });
+      }
+      if (content.indexOf("http") >= 0) {
+        var found = content.match(/https?:\/\/[^\s<>()]+/gi);
+        if (found) {
+          for (var u = 0; u < found.length && links.length < 20; u++) {
+            if (!seenLinks[found[u]]) {
+              seenLinks[found[u]] = true;
+              links.push(found[u]);
+            }
+          }
+        }
+      }
+    }
+    topReacted.sort(function (a, b) { return b.count - a.count; });
+    recordHit("local_channel_digest");
+    return {
+      totalMessages: list.length,
+      topReacted: topReacted.slice(0, 5),
+      links: links,
+      codeBlocks: codeCount,
+      questions: questions,
+      mentions: mentions
+    };
+  }
+
+  function fuzzyOmniSearch(query, items) {
+    var q = String(query || "").trim().toLowerCase();
+    var list = Array.isArray(items) ? items : [];
+    if (!q) return list.slice(0, 20);
+    var scored = [];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      var label = String((it && (it.name || it.label || it.title)) || "").toLowerCase();
+      if (!label) continue;
+      var score = -1;
+      if (label === q) score = 1000;
+      else if (label.indexOf(q) === 0) score = 800 - label.length;
+      else if (label.indexOf(q) > 0) score = 500 - label.indexOf(q);
+      else {
+        var qi = 0;
+        var span = 0;
+        for (var li = 0; li < label.length && qi < q.length; li++) {
+          if (label.charCodeAt(li) === q.charCodeAt(qi)) { qi++; span += li; }
+        }
+        if (qi === q.length) score = 200 - Math.min(180, span);
+      }
+      if (score >= 0) scored.push({ item: it, score: score });
+    }
+    scored.sort(function (a, b) { return b.score - a.score; });
+    var out = [];
+    for (var s = 0; s < scored.length && s < 20; s++) out.push(scored[s].item);
+    recordHit("mobile_quick_switcher");
+    return out;
+  }
+
+  function renderMarkdownPreview(draft) {
+    var src = String(draft || "");
+    var resolved = src.replace(/<t:(\d{9,12})(?::([tTdDfFR]))?>/g, function (_, secStr) {
+      var ms = parseInt(secStr, 10) * 1000;
+      if (!isFinite(ms)) return _;
+      var d = new Date(ms);
+      return isNaN(d.getTime()) ? _ : d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    });
+    var codeBlocks = extractCodeBlocks(src).length;
+    var spoilers = (src.match(/\|\|[^|\n]+\|\|/g) || []).length;
+    var maskedLinks = (src.match(/\[[^\]\n]+\]\(https?:\/\/[^)\s]+\)/g) || []).length;
+    recordHit("composer_markdown_preview");
+    return {
+      previewText: resolved,
+      charCount: src.length,
+      codeBlocks: codeBlocks,
+      spoilers: spoilers,
+      maskedLinks: maskedLinks
+    };
+  }
+
+  function inspectPastedText(text) {
+    var raw = String(text || "");
+    var cleaned = isOn("clean_tracking_links") ? cleanTextUrls(raw) : raw;
+    var secretOrPii = hasPiiRisk(raw);
+    var looksLikeCode = raw.indexOf("\n") >= 0 &&
+      /(?:function\s+\w+|const\s+\w+\s*=|class\s+\w+|public\s+static|def\s+\w+\(|import\s+\{|SELECT\s+.+\s+FROM\s+)/i.test(raw) &&
+      raw.indexOf("```") < 0;
+    recordHit("clipboard_smart_paste");
+    return {
+      cleanedText: cleaned,
+      trackingStripped: cleaned !== raw,
+      secretOrPiiRisk: secretOrPii,
+      suggestCodeFence: looksLikeCode,
+      codeWrapped: looksLikeCode ? ("```\n" + raw + "\n```") : raw
+    };
+  }
+
+  function applySpoilerToUpload(upload) {
+    if (!upload || typeof upload !== "object") return upload;
+    var out = (Object.isFrozen(upload) || !Object.isExtensible(upload)) ? Object.assign({}, upload) : upload;
+    out.is_spoiler = true;
+    out.spoiler = true;
+    if (typeof out.filename === "string" && out.filename.indexOf("SPOILER_") !== 0) {
+      out.filename = "SPOILER_" + out.filename;
+    }
+    recordHit("auto_spoiler_uploads");
+    return out;
+  }
+
+  function encodeHighlightColorWithMult(rgbInt, mult) {
+    var m = Math.max(1, Math.min(8, Math.floor(mult || 1)));
+    var alpha = m === 1 ? 0xFF : (256 - m);
+    return (((alpha & 0xFF) << 24) | (rgbInt & 0xFFFFFF)) | 0;
+  }
+
+  function recordRecentChannel(channelId) {
+    if (!channelId) return;
+    var cid = String(channelId);
+    var next = [cid];
+    for (var i = 0; i < waveO.recentChannels.length && next.length < 20; i++) {
+      if (waveO.recentChannels[i] !== cid) next.push(waveO.recentChannels[i]);
+    }
+    waveO.recentChannels = next;
+    if (isOn("recent_channels_switcher")) recordHit("recent_channels_switcher");
+  }
+
+  function startVoiceSleepTimer(minutes) {
+    if (waveO.voiceSleepHandle && typeof clearTimeout === "function") {
+      try { clearTimeout(waveO.voiceSleepHandle); } catch (_) {}
+    }
+    if (waveO.voiceSleepWarnHandle && typeof clearTimeout === "function") {
+      try { clearTimeout(waveO.voiceSleepWarnHandle); } catch (_) {}
+    }
+    waveO.voiceSleepHandle = null;
+    waveO.voiceSleepWarnHandle = null;
+    if (!isOn("voice_sleep_timer") || typeof setTimeout !== "function") return false;
+    var mins = Math.max(1, Math.min(120, Math.floor(minutes || 30)));
+    var totalMs = mins * 60000;
+    if (mins >= 2) {
+      waveO.voiceSleepWarnHandle = setTimeout(function () {
+        waveO.voiceSleepWarnHandle = null;
+        if (voiceState.channelId) bridgeCall("toast", "Voice sleep timer: 1 minute remaining", "");
+      }, totalMs - 60000);
+    }
+    waveO.voiceSleepHandle = setTimeout(function () {
+      waveO.voiceSleepHandle = null;
+      if (isOn("voice_sleep_timer") && voiceState.channelId && typeof selectVoiceChannelFn === "function") {
+        recordHit("voice_sleep_timer");
+        try { selectVoiceChannelFn(null); } catch (_) {}
+        bridgeCall("toast", "Voice sleep timer ended call", "");
+      }
+    }, totalMs);
+    recordHit("voice_sleep_timer");
+    return true;
+  }
+
+  function scheduleMessageReminder(channelId, messageId, delayMsVal, preview) {
+    if (!channelId || !messageId) return null;
+    var dueAt = Date.now() + Math.max(1000, Math.floor(delayMsVal || 3600000));
+    var item = {
+      id: channelId + ":" + messageId + ":" + dueAt,
+      channelId: String(channelId),
+      messageId: String(messageId),
+      dueAt: dueAt,
+      preview: String(preview || "").slice(0, 120),
+      fired: false
+    };
+    if (waveO.reminders.length >= 100) waveO.reminders.shift();
+    waveO.reminders.push(item);
+    recordHit("message_reminders");
+    return item;
+  }
+
+  function checkDueReminders(nowMs) {
+    var now = typeof nowMs === "number" ? nowMs : Date.now();
+    var due = [];
+    for (var i = 0; i < waveO.reminders.length; i++) {
+      var r = waveO.reminders[i];
+      if (!r.fired && r.dueAt <= now) {
+        r.fired = true;
+        due.push(r);
+        bridgeCall("toast", "Reminder: " + (r.preview || "Saved message"), "");
+      }
+    }
+    return due;
+  }
+
+  function isGuildAllowedInFocus(guildId) {
+    if (!isOn("focus_workspace_mode")) return true;
+    var keys = Object.keys(waveO.focusAllowGuildIds);
+    if (keys.length === 0) return true;
+    return !!waveO.focusAllowGuildIds[String(guildId)];
+  }
+
+  function isVoiceMutedQuietNow() {
+    if (isOn("quiet_call_notifications") && voiceState.channelId) return true;
+    if (isOn("scheduled_quiet_hours") && isInQuietHours(new Date())) return true;
+    return false;
+  }
+
+  function processUnknownMentionsInContent(content) {
+    if (!isOn("fix_unknown_mentions") || typeof content !== "string" || content.indexOf("<@") < 0) return;
+    var re = /<@!?(\d{17,20})>/g;
+    var m;
+    var userStore = waveO.stores.UserStore;
+    while ((m = re.exec(content)) !== null) {
+      var uid = m[1];
+      if (waveO.unknownUserCache[uid]) continue;
+      if (userStore && typeof userStore.getUser === "function" && userStore.getUser(uid)) {
+        waveO.unknownUserCache[uid] = true;
+        continue;
+      }
+      if (Object.keys(waveO.unknownUserCache).length < 5000) {
+        waveO.unknownUserCache[uid] = "queued";
+        waveO.unknownUserQueue.push(uid);
+      }
+    }
+    if (waveO.unknownUserQueue.length > 0 && !waveO.unknownUserTimer && typeof setTimeout === "function") {
+      waveO.unknownUserTimer = setTimeout(function pumpUnknown() {
+        waveO.unknownUserTimer = null;
+        if (!waveO.unknownUserQueue.length) return;
+        var nextId = waveO.unknownUserQueue.shift();
+        waveO.unknownUserCache[nextId] = true;
+        recordHit("fix_unknown_mentions");
+        try {
+          if (waveO.actions.UserActionCreators && typeof waveO.actions.UserActionCreators.getUser === "function") {
+            waveO.actions.UserActionCreators.getUser(nextId);
+          }
+        } catch (_) {}
+        if (waveO.unknownUserQueue.length > 0) {
+          waveO.unknownUserTimer = setTimeout(pumpUnknown, 400);
+        }
+      }, 400);
+    }
   }
 
   function patchExportObject(exp, modId) {
@@ -979,6 +1876,15 @@
                 pendingInviteConfirm = { channelId: null, content: null, atMonoMs: -1 };
                 pendingMentionConfirm = { channelId: null, content: null, atMonoMs: -1 };
                 lastSentRecord = { channelId: null, content: null, atMonoMs: -1 };
+                waveO.recentChannels = [];
+                waveO.pendingWallConfirm = { channelId: null, content: null, atMonoMs: -1 };
+                waveO.pendingPiiConfirm = { channelId: null, content: null, atMonoMs: -1 };
+                waveO.pendingLeaveGroupConfirm = { channelId: null, atMonoMs: -1 };
+                waveO.lastSeenByUser = Object.create(null);
+                waveO.goLiveSessions = Object.create(null);
+                waveO.voiceJoinLeaveLog = [];
+                waveO.lateCallNotified = false;
+                bridgeCall("voice_state", "0", "");
                 clearVoiceTimer();
                 clearVoiceAutoLeaveTimers();
               } else if (t === "CONNECTION_OPEN" && action.user && action.user.id) {
@@ -1002,7 +1908,66 @@
                   } catch (_) {}
                 }
               } else if (t === "GUILD_DELETE" && action.guild && action.guild.id && !action.guild.unavailable) {
-                delete knownGuilds[String(action.guild.id)];
+                var delGid = String(action.guild.id);
+                if (isOn("removed_connection_alerts") && knownGuilds[delGid] && !waveO.selfRemovedIds[delGid]) {
+                  recordHit("removed_connection_alerts");
+                  bridgeCall("toast", "Removed from server: " + delGid, "");
+                }
+                delete waveO.selfRemovedIds[delGid];
+                delete knownGuilds[delGid];
+              } else if (t === "RELATIONSHIP_REMOVE" && action.relationship && action.relationship.id) {
+                var remUid = String(action.relationship.id);
+                if (isOn("removed_connection_alerts") && !waveO.selfRemovedIds[remUid]) {
+                  recordHit("removed_connection_alerts");
+                  bridgeCall("toast", "Friend relationship removed: " + remUid, "");
+                }
+                delete waveO.selfRemovedIds[remUid];
+              } else if (t === "CHANNEL_SELECT" && action.channelId) {
+                recordRecentChannel(action.channelId);
+                waveO.liveDraftLength = 0;
+              } else if (t === "PRESENCE_UPDATE" && action.user && action.user.id) {
+                var pUid = String(action.user.id);
+                if (isOn("local_activity_trackers")) {
+                  waveO.lastSeenByUser[pUid] = Date.now();
+                  recordHit("local_activity_trackers");
+                }
+                if (isOn("user_activity_notifs") && waveO.watchlistUserIds[pUid] && action.status === "online") {
+                  recordHit("user_activity_notifs");
+                  bridgeCall("toast", (action.user.username || pUid) + " is now online", "");
+                }
+              } else if (t === "MESSAGE_REACTION_ADD" && action.userId && action.userId === voiceState.selfUserId) {
+                if (isOn("local_milestones_social")) {
+                  waveO.milestones.reactionsAdded++;
+                  recordHit("local_milestones_social");
+                }
+              } else if (t === "RTC_CONNECTION_STATE" && action.context === "default") {
+                if (action.state === "RTC_CONNECTED") {
+                  bridgeCall("voice_state", "1", "");
+                  if (isOn("call_haptic_vibration")) {
+                    recordHit("call_haptic_vibration");
+                    bridgeCall("haptic", "light", "");
+                  }
+                  if (isOn("live_voice_call_timer")) recordHit("live_voice_call_timer");
+                } else if (action.state === "DISCONNECTED") {
+                  bridgeCall("voice_state", "0", "");
+                  if (isOn("call_haptic_vibration")) {
+                    recordHit("call_haptic_vibration");
+                    bridgeCall("haptic", "medium", "");
+                  }
+                }
+              } else if (t === "STREAM_CREATE" && action.streamKey && isOn("local_activity_trackers")) {
+                waveO.goLiveSessions[String(action.streamKey)] = Date.now();
+                recordHit("local_activity_trackers");
+              } else if (t === "STREAM_DELETE" && action.streamKey && waveO.goLiveSessions[String(action.streamKey)]) {
+                delete waveO.goLiveSessions[String(action.streamKey)];
+              } else if (t === "TOGGLE_GUILD_FOLDER_EXPAND" && isOn("accordion_server_folders") && action.folderId !== undefined) {
+                var fid = String(action.folderId);
+                if (waveO.expandedFolders.indexOf(fid) >= 0) {
+                  waveO.expandedFolders = waveO.expandedFolders.filter(function (x) { return x !== fid; });
+                } else {
+                  waveO.expandedFolders = [fid];
+                  recordHit("accordion_server_folders");
+                }
               } else if (t === "GUILD_CREATE" && action.guild && action.guild.id) {
                 var gId = String(action.guild.id);
                 seedGuildVoiceStates(action.guild);
@@ -1025,9 +1990,18 @@
                     } catch (_) {}
                   }
                 }
-              } else if (t === "TYPING_START" && isOn("hide_typing_clutter")) {
-                recordHit("hide_typing_clutter");
-                return;
+              } else if (t === "TYPING_START") {
+                if (action.userId && isOn("local_activity_trackers")) {
+                  waveO.lastSeenByUser[String(action.userId)] = Date.now();
+                }
+                if (action.userId && isOn("user_activity_notifs") && waveO.watchlistUserIds[String(action.userId)]) {
+                  recordHit("user_activity_notifs");
+                  bridgeCall("toast", "Watched friend started typing", "");
+                }
+                if (isOn("hide_typing_clutter")) {
+                  recordHit("hide_typing_clutter");
+                  return;
+                }
               } else if (t === "APP_STATE_UPDATE" && action.state === "active") {
                 refreshConfig();
               } else if (isOn("block_analytics") && (t === "TRACK" || t.indexOf("ANALYTICS_") === 0 || t === "IMPRESSION_EVENT")) {
@@ -1040,10 +2014,49 @@
                 }
                 var updatedMsg = action.message;
                 try {
+                  if (updatedMsg && updatedMsg.author && updatedMsg.author.id) {
+                    var aUid = String(updatedMsg.author.id);
+                    if (isOn("local_activity_trackers")) waveO.lastSeenByUser[aUid] = Date.now();
+                    if (t === "MESSAGE_CREATE" && isOn("local_milestones_social") && aUid === voiceState.selfUserId) {
+                      waveO.milestones.messagesSent++;
+                      recordHit("local_milestones_social");
+                    }
+                    if (t === "MESSAGE_CREATE" && isOn("user_activity_notifs") && waveO.watchlistUserIds[aUid]) {
+                      recordHit("user_activity_notifs");
+                      bridgeCall("toast", "New message from " + (updatedMsg.author.username || aUid), "");
+                    }
+                  }
+                  if (t === "MESSAGE_CREATE" && typeof updatedMsg.content === "string") {
+                    processUnknownMentionsInContent(updatedMsg.content);
+                    if (isOn("keyword_highlight_alerts") && (!updatedMsg.author || updatedMsg.author.id !== voiceState.selfUserId)) {
+                      var kwHit = matchesKeywordAlert(updatedMsg.content);
+                      if (kwHit) bridgeCall("toast", "Keyword matched: " + kwHit, "");
+                    }
+                  }
+                } catch (_) {}
+                try {
+                  if (isOn("edit_message_local") && updatedMsg.id && typeof waveO.localEditedMessages[String(updatedMsg.id)] === "string") {
+                    updatedMsg = setPropSafe(updatedMsg, "content", waveO.localEditedMessages[String(updatedMsg.id)]);
+                    recordHit("edit_message_local");
+                  }
+                } catch (_) {}
+                try {
                   if (isOn("reveal_masked_links")) updatedMsg = revealMarkdownLinks(updatedMsg);
                 } catch (_) {}
                 try {
                   if (isOn("local_bookmarks_filter")) updatedMsg = applyKeywordSpoiler(updatedMsg);
+                } catch (_) {}
+                try {
+                  if (isOn("safe_screenshots_redactor") && typeof updatedMsg.content === "string") {
+                    var redTxt = redactForScreenshot(updatedMsg.content);
+                    if (redTxt !== updatedMsg.content) updatedMsg = setPropSafe(updatedMsg, "content", redTxt);
+                  }
+                } catch (_) {}
+                try {
+                  if (isOn("dyslexia_reading_mode") && typeof updatedMsg.content === "string") {
+                    var bioTxt = applyBionicReading(updatedMsg.content);
+                    if (bioTxt !== updatedMsg.content) updatedMsg = setPropSafe(updatedMsg, "content", bioTxt);
+                  }
                 } catch (_) {}
                 if (updatedMsg !== action.message) {
                   outAction = setPropSafe(action, "message", updatedMsg);
@@ -1083,10 +2096,18 @@
                 if (listChanged) {
                   outAction = setPropSafe(action, "messages", outList);
                 }
-              } else if (t === "DRAFT_CHANGE" && isOn("persistent_drafts") && action.channelId) {
-                if (action.draft) draftsMap[action.channelId] = action.draft;
-                else delete draftsMap[action.channelId];
-                recordHit("persistent_drafts");
+              } else if (t === "DRAFT_CHANGE" && action.channelId) {
+                if (isOn("live_char_counter")) {
+                  waveO.liveDraftLength = typeof action.draft === "string" ? action.draft.length : 0;
+                  recordHit("live_char_counter");
+                }
+                if (isOn("persistent_drafts")) {
+                  if (action.draft) draftsMap[action.channelId] = action.draft;
+                  else delete draftsMap[action.channelId];
+                  recordHit("persistent_drafts");
+                }
+              } else if (t === "DRAFT_CLEAR") {
+                waveO.liveDraftLength = 0;
               } else if (t === "VOICE_STATE_UPDATES" && Array.isArray(action.voiceStates)) {
                 for (var vi = 0; vi < action.voiceStates.length; vi++) {
                   var vs = action.voiceStates[vi];
@@ -1103,24 +2124,52 @@
                     voiceState.peersByChannel[vs.channelId][vs.userId] = true;
                   }
                   if (!voiceState.selfUserId || vs.userId !== voiceState.selfUserId) {
-                    if (voiceState.channelId && isOn("leave_empty_voice")) {
+                    if (voiceState.channelId) {
                       var peerLeftOurCh = (prevCh === voiceState.channelId && vs.channelId !== voiceState.channelId);
-                      var peerJoinedOurCh = (vs.channelId === voiceState.channelId);
-                      if (peerJoinedOurCh && voiceState.emptyTimerHandle && typeof clearTimeout === "function") {
-                        try { clearTimeout(voiceState.emptyTimerHandle); } catch (_) {}
-                        voiceState.emptyTimerHandle = null;
-                      } else if (peerLeftOurCh && countOtherVoicePeers(voiceState.channelId) === 0) {
-                        scheduleEmptyVoiceLeave();
+                      var peerJoinedOurCh = (vs.channelId === voiceState.channelId && prevCh !== voiceState.channelId);
+                      if (peerJoinedOurCh && isOn("voice_join_leave_alerts")) {
+                        waveO.voiceJoinLeaveLog.push({ ts: Date.now(), type: "join", userId: String(vs.userId) });
+                        if (waveO.voiceJoinLeaveLog.length > 100) waveO.voiceJoinLeaveLog.shift();
+                        recordHit("voice_join_leave_alerts");
+                        bridgeCall("toast", "User joined voice channel", "");
+                      } else if (peerLeftOurCh && isOn("voice_join_leave_alerts")) {
+                        waveO.voiceJoinLeaveLog.push({ ts: Date.now(), type: "leave", userId: String(vs.userId) });
+                        if (waveO.voiceJoinLeaveLog.length > 100) waveO.voiceJoinLeaveLog.shift();
+                        recordHit("voice_join_leave_alerts");
+                        bridgeCall("toast", "User left voice channel", "");
+                      }
+                      if (peerJoinedOurCh && countOtherVoicePeers(voiceState.channelId) === 1 && isOn("call_haptic_vibration")) {
+                        recordHit("call_haptic_vibration");
+                        bridgeCall("haptic", "double", "");
+                      }
+                      if (isOn("leave_empty_voice")) {
+                        if (vs.channelId === voiceState.channelId && voiceState.emptyTimerHandle && typeof clearTimeout === "function") {
+                          try { clearTimeout(voiceState.emptyTimerHandle); } catch (_) {}
+                          voiceState.emptyTimerHandle = null;
+                        } else if (peerLeftOurCh && countOtherVoicePeers(voiceState.channelId) === 0) {
+                          scheduleEmptyVoiceLeave();
+                        }
                       }
                     }
                     continue;
                   }
                   if (!vs.channelId) {
+                    if (voiceState.joinedMonoMs > 0) {
+                      var callDurSec = Math.max(0, Math.floor((monoNowMs() - voiceState.joinedMonoMs) / 1000));
+                      waveO.voiceSessionTotalSec += callDurSec;
+                      if (isOn("local_milestones_social")) waveO.milestones.voiceSeconds += callDurSec;
+                      if (isOn("voice_call_wellness") && callDurSec >= 5) {
+                        recordHit("voice_call_wellness");
+                        bridgeCall("toast", "Call ended (" + formatElapsedDuration(callDurSec) + " | Session " + formatElapsedDuration(waveO.voiceSessionTotalSec) + ")", "");
+                      }
+                    }
                     voiceState.channelId = null;
                     voiceState.joinedAt = 0;
                     voiceState.joinedMonoMs = 0;
                     voiceState.mutedChannelId = null;
                     voiceState.selfDeaf = false;
+                    waveO.lateCallNotified = false;
+                    bridgeCall("voice_state", "0", "");
                     clearVoiceTimer();
                     clearVoiceAutoLeaveTimers();
                   } else {
@@ -1129,7 +2178,17 @@
                       voiceState.channelId = vs.channelId;
                       voiceState.joinedAt = Date.now();
                       voiceState.joinedMonoMs = monoNowMs();
+                      bridgeCall("voice_state", "1", "");
                       clearVoiceAutoLeaveTimers();
+                      if (isOn("voice_call_wellness")) {
+                        var hr = new Date().getHours();
+                        if (hr >= 0 && hr < 5 && !waveO.lateCallNotified) {
+                          waveO.lateCallNotified = true;
+                          bridgeCall("toast", "Late-night call wellness notice", "");
+                        }
+                        if (vs.selfMute) bridgeCall("toast", "Joined voice with microphone muted", "");
+                        recordHit("voice_call_wellness");
+                      }
                       if (isOn("voice_call_timer_alert")) {
                         recordHit("voice_call_timer_alert");
                         startVoiceTimer();
@@ -1210,19 +2269,90 @@
       });
     }
 
-    // 4. Upload filename anonymizer
+    // 4. Upload filename anonymizer, auto-spoiler, large-upload compression & voice-note OGG hook
     if (typeof exp.uploadFiles === "function") {
       safeWrap(exp, "uploadFiles", function (origUpload) {
         return function (payload) {
+          var outPayload = payload;
           try {
-            if (isOn("anonymous_file_names") && payload && Array.isArray(payload.uploads)) {
+            if (payload && Array.isArray(payload.uploads)) {
+              var changedUploads = false;
+              var nextUploads = [];
               for (var ui = 0; ui < payload.uploads.length; ui++) {
                 var u = payload.uploads[ui];
-                if (u && typeof u.filename === "string") u.filename = anonymizeFilename(u.filename);
+                var curU = u;
+                if (curU && typeof curU === "object") {
+                  if (isOn("anonymous_file_names") && typeof curU.filename === "string") {
+                    var anonName = anonymizeFilename(curU.filename);
+                    if (anonName !== curU.filename) {
+                      curU = setPropSafe(curU, "filename", anonName);
+                      changedUploads = true;
+                    }
+                  }
+                  if (isOn("auto_spoiler_uploads")) {
+                    curU = applySpoilerToUpload(curU);
+                    changedUploads = true;
+                  }
+                  if (isOn("compress_large_uploads") && typeof curU.currentSize === "number" && curU.currentSize > 8388608 && typeof curU.item === "object" && curU.item && typeof curU.item.uri === "string") {
+                    recordHit("compress_large_uploads");
+                    bridgeCall("compress", curU.item.uri, "10485760");
+                  }
+                  if (isOn("audio_to_voice_message") && typeof curU.filename === "string" && /\.(?:mp3|m4a|wav|flac|aac|ogg)$/i.test(curU.filename) && curU.item && typeof curU.item.uri === "string") {
+                    recordHit("audio_to_voice_message");
+                    bridgeCall("voice_ogg", curU.item.uri, "");
+                  }
+                  if (isOn("startup_memory_upload_profiler") && curU.id) {
+                    waveO.uploadTimers[String(curU.id)] = { startMs: monoNowMs(), bytes: curU.currentSize || 0 };
+                    recordHit("startup_memory_upload_profiler");
+                  }
+                }
+                nextUploads.push(curU);
+              }
+              if (changedUploads) {
+                outPayload = setPropSafe(payload, "uploads", nextUploads);
               }
             }
           } catch (_) {}
+          if (outPayload !== payload) return origUpload.call(this, outPayload);
           return origUpload.apply(this, arguments);
+        };
+      });
+    }
+
+    // 4b. Hardened 355/356 upload/attachment payload hooks
+    var uploadPayloadFns = ["getUploadPayload", "getAttachmentPayload", "prepareMessagePayload"];
+    for (var up = 0; up < uploadPayloadFns.length; up++) {
+      if (typeof exp[uploadPayloadFns[up]] === "function") {
+        safeWrap(exp, uploadPayloadFns[up], function (origUp) {
+          return function () {
+            var res = origUp.apply(this, arguments);
+            try {
+              if (res && typeof res === "object") {
+                var outRes = res;
+                if (isOn("anonymous_file_names") && typeof outRes.filename === "string") {
+                  var an = anonymizeFilename(outRes.filename);
+                  if (an !== outRes.filename) outRes = setPropSafe(outRes, "filename", an);
+                }
+                if (isOn("auto_spoiler_uploads") && typeof outRes.filename === "string") {
+                  outRes = applySpoilerToUpload(outRes);
+                }
+                return outRes;
+              }
+            } catch (_) {}
+            return res;
+          };
+        });
+      }
+    }
+
+    if (typeof exp.getPreCompressionFileSize === "function") {
+      safeWrap(exp, "getPreCompressionFileSize", function (origPre) {
+        return function () {
+          var sz = origPre.apply(this, arguments);
+          if (isOn("startup_memory_upload_profiler") && typeof sz === "number" && sz > 0) {
+            recordHit("startup_memory_upload_profiler");
+          }
+          return sz;
         };
       });
     }
@@ -1269,6 +2399,31 @@
                 var risk = hasSecretRisk(content);
                 if (risk) {
                   recordHit("send_safety_guard");
+                  return Promise.resolve();
+                }
+              }
+              if (isOn("pii_send_guard_rail")) {
+                var piiRisk = hasPiiRisk(content);
+                if (piiRisk) {
+                  if (waveO.pendingPiiConfirm.channelId === channelId && waveO.pendingPiiConfirm.content === rawContent &&
+                      waveO.pendingPiiConfirm.atMonoMs >= 0 && (nowMono - waveO.pendingPiiConfirm.atMonoMs <= 4000)) {
+                    waveO.pendingPiiConfirm.atMonoMs = -1;
+                  } else {
+                    waveO.pendingPiiConfirm = { channelId: channelId, content: rawContent, atMonoMs: nowMono };
+                    recordHit("pii_send_guard_rail");
+                    bridgeCall("toast", "PII check (" + piiRisk + "): tap Send again to confirm", "");
+                    return Promise.resolve();
+                  }
+                }
+              }
+              if (isOn("long_message_guard") && content.length > 1200) {
+                if (waveO.pendingWallConfirm.channelId === channelId && waveO.pendingWallConfirm.content === rawContent &&
+                    waveO.pendingWallConfirm.atMonoMs >= 0 && (nowMono - waveO.pendingWallConfirm.atMonoMs <= 4000)) {
+                  waveO.pendingWallConfirm.atMonoMs = -1;
+                } else {
+                  waveO.pendingWallConfirm = { channelId: channelId, content: rawContent, atMonoMs: nowMono };
+                  recordHit("long_message_guard");
+                  bridgeCall("toast", "Long message (" + content.length + " chars): tap Send again", "");
                   return Promise.resolve();
                 }
               }
@@ -1551,8 +2706,8 @@
       if (typeof exp[reducedMotionFns[rm]] === "function") {
         safeWrap(exp, reducedMotionFns[rm], function (origRm) {
           return function () {
-            if (isOn("reduce_chat_animations")) {
-              recordHit("reduce_chat_animations");
+            if (isOn("reduce_chat_animations") || isThermalSavingActive()) {
+              recordHit(isOn("reduce_chat_animations") ? "reduce_chat_animations" : "thermal_battery_governor");
               return true;
             }
             return origRm.apply(this, arguments);
@@ -1561,13 +2716,14 @@
       }
     }
 
-    var stickerAnimFns = ["shouldAnimateStickers", "isStickerAnimationEnabled"];
+    // Hardened 355/356 Sticker Animation hooks (shouldAnimateSticker + legacy aliases)
+    var stickerAnimFns = ["shouldAnimateSticker", "shouldAnimateStickers", "isStickerAnimationEnabled"];
     for (var sa = 0; sa < stickerAnimFns.length; sa++) {
       if (typeof exp[stickerAnimFns[sa]] === "function") {
         safeWrap(exp, stickerAnimFns[sa], function (origSa) {
           return function () {
-            if (isOn("freeze_animated_stickers")) {
-              recordHit("freeze_animated_stickers");
+            if (isOn("freeze_animated_stickers") || isMeteredSavingActive() || isThermalSavingActive()) {
+              recordHit(isOn("freeze_animated_stickers") ? "freeze_animated_stickers" : (isMeteredSavingActive() ? "metered_data_saver" : "thermal_battery_governor"));
               return false;
             }
             return origSa.apply(this, arguments);
@@ -1579,7 +2735,7 @@
     if (typeof exp.getStickerRenderMode === "function") {
       safeWrap(exp, "getStickerRenderMode", function (origMode) {
         return function () {
-          if (isOn("freeze_animated_stickers")) {
+          if (isOn("freeze_animated_stickers") || isMeteredSavingActive() || isThermalSavingActive()) {
             recordHit("freeze_animated_stickers");
             return 0;
           }
@@ -1588,7 +2744,8 @@
       });
     }
 
-    var onboardingFns = ["shouldShowOnboarding", "isOnboardingPromptVisible", "isGuildOnboardingVisible"];
+    // Hardened 355/356 Server Onboarding hooks
+    var onboardingFns = ["shouldShowOnboarding", "isOnboardingPromptVisible", "isGuildOnboardingVisible", "isOnboardingActiveForGuild"];
     for (var ob = 0; ob < onboardingFns.length; ob++) {
       if (typeof exp[onboardingFns[ob]] === "function") {
         safeWrap(exp, onboardingFns[ob], function (origOb) {
@@ -1603,13 +2760,25 @@
       }
     }
 
+    if (typeof exp.openAndWaitForOnboarding === "function") {
+      safeWrap(exp, "openAndWaitForOnboarding", function (origOpenOb) {
+        return function () {
+          if (isOn("hide_server_onboarding")) {
+            recordHit("hide_server_onboarding");
+            return Promise.resolve();
+          }
+          return origOpenOb.apply(this, arguments);
+        };
+      });
+    }
+
     var notifBannerFns = ["showNotification", "displayInAppNotification", "showInAppNotification"];
     for (var nb = 0; nb < notifBannerFns.length; nb++) {
       if (typeof exp[notifBannerFns[nb]] === "function") {
         safeWrap(exp, notifBannerFns[nb], function (origNb) {
           return function () {
-            if (isOn("quiet_call_notifications") && voiceState.channelId) {
-              recordHit("quiet_call_notifications");
+            if (isVoiceMutedQuietNow()) {
+              recordHit(voiceState.channelId ? "quiet_call_notifications" : "scheduled_quiet_hours");
               return;
             }
             return origNb.apply(this, arguments);
@@ -1664,7 +2833,7 @@
       safeWrap(exp, "getMediaProxyUrl", function (origProxy) {
         return function () {
           var res = origProxy.apply(this, arguments);
-          return isOn("full_res_images") ? stripCdnDownscale(res) : res;
+          return (isOn("full_res_images") && !isMeteredSavingActive()) ? stripCdnDownscale(res) : res;
         };
       });
     }
@@ -1703,25 +2872,944 @@
     }
 
     // External browser override for Discord's in-app URL opener (never feeds spotify: into WebView!)
-    if (typeof exp.openUrl === "function") {
-      safeWrap(exp, "openUrl", function (origCustomOpen) {
-        return function (url) {
-          var self = this;
-          var httpUrl = isOn("clean_tracking_links") ? cleanUrl(url) : url;
-          var fallbackOpen = function (u) {
-            if (isOn("open_links_externally") && typeof u === "string" && /^https?:\/\//i.test(u) && typeof linkingOpenUrlFn === "function") {
-              recordHit("open_links_externally");
-              return linkingOpenUrlFn(u);
+    var inAppOpenFns = ["openUrl", "browserManagerOpenUrl"];
+    for (var io = 0; io < inAppOpenFns.length; io++) {
+      if (typeof exp[inAppOpenFns[io]] === "function") {
+        safeWrap(exp, inAppOpenFns[io], function (origCustomOpen) {
+          return function (url) {
+            var self = this;
+            var httpUrl = isOn("clean_tracking_links") ? cleanUrl(url) : url;
+            var fallbackOpen = function (u) {
+              if (isOn("open_links_externally") && typeof u === "string" && /^https?:\/\//i.test(u) && typeof linkingOpenUrlFn === "function") {
+                recordHit("open_links_externally");
+                return linkingOpenUrlFn(u);
+              }
+              return origCustomOpen.call(self, u);
+            };
+            if (isOn("open_spotify_in_app")) {
+              var deepUrl = rewriteSpotifyDeepLink(httpUrl);
+              if (deepUrl !== httpUrl && typeof linkingOpenUrlFn === "function") {
+                return openSpotifyOrFallback(deepUrl, httpUrl, linkingOpenUrlFn, fallbackOpen);
+              }
             }
-            return origCustomOpen.call(self, u);
+            return fallbackOpen(httpUrl);
           };
-          if (isOn("open_spotify_in_app")) {
-            var deepUrl = rewriteSpotifyDeepLink(httpUrl);
-            if (deepUrl !== httpUrl && typeof linkingOpenUrlFn === "function") {
-              return openSpotifyOrFallback(deepUrl, httpUrl, linkingOpenUrlFn, fallbackOpen);
+        });
+      }
+    }
+
+    // ==================== Wave O: Hardened 355/356 Zero-ID & Superset Hooks ====================
+
+    // O1. Dynamic Store & Action Capture (zero hardcoded Metro module IDs)
+    if (typeof exp.getUser === "function" && typeof exp.getCurrentUser === "function" && !waveO.stores.UserStore) {
+      waveO.stores.UserStore = exp;
+    }
+    if (typeof exp.getUser === "function" && typeof exp.fetchProfile === "function" && !waveO.actions.UserActionCreators) {
+      waveO.actions.UserActionCreators = exp;
+    }
+    if (typeof exp.getChannel === "function" && typeof exp.getDMFromUserId === "function" && !waveO.stores.ChannelStore) {
+      waveO.stores.ChannelStore = exp;
+    }
+    if (typeof exp.getChannelId === "function" && typeof exp.getVoiceChannelId === "function" && !waveO.stores.SelectedChannelStore) {
+      waveO.stores.SelectedChannelStore = exp;
+    }
+    if (typeof exp.jumpToMessage === "function" && !waveO.actions.MessageActionCreators) {
+      waveO.actions.MessageActionCreators = exp;
+    }
+    if (typeof exp.bulkAck === "function" && typeof exp.ack === "function" && !waveO.actions.ReadStateActionCreators) {
+      waveO.actions.ReadStateActionCreators = exp;
+    }
+    if (typeof exp.transitionTo === "function" && !waveO.actions.NavigationUtils) {
+      waveO.actions.NavigationUtils = exp;
+    }
+    if (typeof exp.isFriend === "function" && typeof exp.getFriendIDs === "function" && !waveO.stores.RelationshipStore) {
+      waveO.stores.RelationshipStore = exp;
+    }
+    if (typeof exp.getStatus === "function" && typeof exp.getClientStatus === "function" && !waveO.stores.PresenceStore) {
+      waveO.stores.PresenceStore = exp;
+    }
+    if (typeof exp.getNote === "function" && !waveO.stores.NoteStore) {
+      waveO.stores.NoteStore = exp;
+    }
+    if (typeof exp.saveDraft === "function" && typeof exp.clearDraft === "function" && !waveO.actions.DraftActionCreators) {
+      waveO.actions.DraftActionCreators = exp;
+    }
+    if (typeof exp.updateVoiceChannelStatus === "function" && !waveO.actions.VoiceStatusActions) {
+      waveO.actions.VoiceStatusActions = exp;
+    }
+    if (typeof exp.updateGuildIncidentsActions === "function" && !waveO.actions.GuildModActions) {
+      waveO.actions.GuildModActions = exp;
+    }
+    if (exp.RawColors && exp.SemanticColors && !waveO.stores.Colors) {
+      waveO.stores.Colors = exp;
+    }
+
+    // O2. Hardened 355/356 Quest Dock hooks
+    if (typeof exp.useMobileQuestDock === "function") {
+      safeWrap(exp, "useMobileQuestDock", function (origQd) {
+        return function () {
+          if (isOn("hide_quest_banner")) { recordHit("hide_quest_banner"); return null; }
+          return origQd.apply(this, arguments);
+        };
+      });
+    }
+    if (typeof exp.useMobileQuestDockHeight === "function") {
+      safeWrap(exp, "useMobileQuestDockHeight", function (origQdh) {
+        return function () {
+          if (isOn("hide_quest_banner")) { recordHit("hide_quest_banner"); return 0; }
+          return origQdh.apply(this, arguments);
+        };
+      });
+    }
+    var questBoolFns = ["useIsMobileQuestDockRendered", "useIsMobileQuestDockVisibleToUser"];
+    for (var qb = 0; qb < questBoolFns.length; qb++) {
+      if (typeof exp[questBoolFns[qb]] === "function") {
+        safeWrap(exp, questBoolFns[qb], function (origQb) {
+          return function () {
+            if (isOn("hide_quest_banner")) { recordHit("hide_quest_banner"); return false; }
+            return origQb.apply(this, arguments);
+          };
+        });
+      }
+    }
+
+    // O3. Hardened 355/356 Quiet Replies hooks (createPendingReply / createShallowPendingReply)
+    var pendingReplyFns = ["createPendingReply", "createShallowPendingReply"];
+    for (var pr = 0; pr < pendingReplyFns.length; pr++) {
+      if (typeof exp[pendingReplyFns[pr]] === "function") {
+        safeWrap(exp, pendingReplyFns[pr], function (origPr) {
+          return function (arg) {
+            if (isOn("quiet_replies_default") && arg && typeof arg === "object" && arg.shouldMention !== false) {
+              recordHit("quiet_replies_default");
+              var nextArg = setPropSafe(arg, "shouldMention", false);
+              var args = Array.prototype.slice.call(arguments);
+              args[0] = nextArg;
+              return origPr.apply(this, args);
+            }
+            return origPr.apply(this, arguments);
+          };
+        });
+      }
+    }
+
+    // O4. Hardened 355/356 Full-Res Image & Media Source hooks (respecting Metered Data Saver!)
+    var fullResUrlFns = ["getMobileOptimizedSrc", "getSrcWithWidthAndHeight"];
+    for (var fu = 0; fu < fullResUrlFns.length; fu++) {
+      if (typeof exp[fullResUrlFns[fu]] === "function") {
+        safeWrap(exp, fullResUrlFns[fu], function (origFu) {
+          return function () {
+            var res = origFu.apply(this, arguments);
+            if (isOn("full_res_images") && !isMeteredSavingActive()) {
+              if (typeof res === "string") return stripCdnDownscale(res);
+              if (res && typeof res === "object" && typeof res.src === "string") {
+                return setPropSafe(res, "src", stripCdnDownscale(res.src));
+              }
+            }
+            return res;
+          };
+        });
+      }
+    }
+
+    var avatarFullResFns = ["getUserAvatarURL", "getGuildMemberAvatarURL", "getUserBannerURL"];
+    for (var av = 0; av < avatarFullResFns.length; av++) {
+      if (typeof exp[avatarFullResFns[av]] === "function") {
+        safeWrap(exp, avatarFullResFns[av], function (origAv) {
+          return function () {
+            var res = origAv.apply(this, arguments);
+            if (isOn("full_res_images") && !isMeteredSavingActive() && typeof res === "string" && res.indexOf("cdn.discordapp.com") >= 0) {
+              var nextAv = res.replace(/([?&])size=\d+/i, "$1size=4096");
+              if (nextAv !== res) recordHit("full_res_images");
+              return nextAv;
+            }
+            return res;
+          };
+        });
+      }
+    }
+
+    var mediaExtractFns = ["extractMediaFromAttachment", "extractMediaSourcesFromMessage"];
+    for (var me = 0; me < mediaExtractFns.length; me++) {
+      if (typeof exp[mediaExtractFns[me]] === "function") {
+        safeWrap(exp, mediaExtractFns[me], function (origMe) {
+          return function () {
+            var res = origMe.apply(this, arguments);
+            if (isOn("full_res_images") && !isMeteredSavingActive() && res) {
+              if (Array.isArray(res)) {
+                return res.map(function (item) {
+                  if (item && typeof item === "object" && typeof item.url === "string") {
+                    return setPropSafe(item, "url", stripCdnDownscale(item.url));
+                  }
+                  return item;
+                });
+              }
+              if (typeof res === "object" && typeof res.url === "string") {
+                return setPropSafe(res, "url", stripCdnDownscale(res.url));
+              }
+            }
+            return res;
+          };
+        });
+      }
+    }
+
+    // O5. Hardened 355/356 In-App Browser Support hook
+    if (typeof exp.useBrowserManagerSupportsInAppBrowser === "function") {
+      safeWrap(exp, "useBrowserManagerSupportsInAppBrowser", function (origBr) {
+        return function () {
+          if (isOn("open_links_externally")) { recordHit("open_links_externally"); return false; }
+          return origBr.apply(this, arguments);
+        };
+      });
+    }
+
+    // O6. Hardened 355/356 BioText / UserProfileBio component hooks
+    var bioCompNames = ["BioText", "UserProfileBio"];
+    for (var bc = 0; bc < bioCompNames.length; bc++) {
+      var bName = bioCompNames[bc];
+      if (typeof exp[bName] === "function") {
+        safeWrap(exp, bName, function (OrigBio) {
+          var WrappedBio = function (props) {
+            var nextProps = props;
+            if (props && typeof props === "object" && (isOn("always_expand_bios") || isOn("copy_profile_bios"))) {
+              nextProps = Object.assign({}, props);
+              if (isOn("always_expand_bios")) {
+                delete nextProps.lineClamp;
+                delete nextProps.numberOfLines;
+                nextProps.shouldTruncate = false;
+                recordHit("always_expand_bios");
+              }
+              if (isOn("copy_profile_bios")) {
+                nextProps.selectable = true;
+                recordHit("copy_profile_bios");
+              }
+            }
+            return OrigBio.call(this, nextProps);
+          };
+          return copyStatics(WrappedBio, OrigBio);
+        });
+      }
+    }
+
+    // O7. Hardened 355/356 Channel Stream filter (hide_blocked_messages + hide_single_message_local)
+    if (typeof exp.createChannelStream === "function") {
+      safeWrap(exp, "createChannelStream", function (origStream) {
+        return function () {
+          var res = origStream.apply(this, arguments);
+          if (!Array.isArray(res)) return res;
+          var dropBlocked = isOn("hide_blocked_messages");
+          var dropLocal = isOn("hide_single_message_local") && Object.keys(waveO.hiddenMessageIds).length > 0;
+          if (!dropBlocked && !dropLocal) return res;
+          var out = [];
+          var dropped = false;
+          for (var si = 0; si < res.length; si++) {
+            var row = res[si];
+            if (dropBlocked && row && (row.type === "MESSAGE_GROUP_BLOCKED" || row.type === "MESSAGE_GROUP_IGNORED")) {
+              recordHit("hide_blocked_messages");
+              dropped = true;
+              continue;
+            }
+            if (dropLocal && row && row.content && row.content.id && waveO.hiddenMessageIds[String(row.content.id)]) {
+              recordHit("hide_single_message_local");
+              dropped = true;
+              continue;
+            }
+            out.push(row);
+          }
+          return dropped ? out : res;
+        };
+      });
+    }
+
+    // O8. Hardened 355/356 Call Idle / AFK Prevention hooks
+    if (typeof exp.shouldDisableCallIdleDisconnect === "function") {
+      safeWrap(exp, "shouldDisableCallIdleDisconnect", function (origIdle) {
+        return function () {
+          if (isOn("prevent_afk_disconnect")) { recordHit("prevent_afk_disconnect"); return true; }
+          return origIdle.apply(this, arguments);
+        };
+      });
+    }
+    if (exp.CallIdleManager && typeof exp.CallIdleManager === "object") {
+      var cimFns = ["_initialize", "initialize"];
+      for (var ci = 0; ci < cimFns.length; ci++) {
+        if (typeof exp.CallIdleManager[cimFns[ci]] === "function") {
+          safeWrap(exp.CallIdleManager, cimFns[ci], function (origCim) {
+            return function () {
+              if (isOn("prevent_afk_disconnect")) { recordHit("prevent_afk_disconnect"); return; }
+              return origCim.apply(this, arguments);
+            };
+          });
+        }
+      }
+    }
+
+    // O9. Hardened 355/356 Notification, DND Banners, Quiet Hours, Focus Mode & Voice Sound Suppression
+    if (typeof exp.shouldNotify === "function") {
+      safeWrap(exp, "shouldNotify", function (origSn) {
+        return function (msg, chId, isDnd) {
+          if (isVoiceMutedQuietNow()) {
+            recordHit(voiceState.channelId ? "quiet_call_notifications" : "scheduled_quiet_hours");
+            return false;
+          }
+          if (isOn("focus_workspace_mode") && msg && msg.guild_id && !isGuildAllowedInFocus(msg.guild_id)) {
+            recordHit("focus_workspace_mode");
+            return false;
+          }
+          var origVal = origSn.apply(this, arguments);
+          if (!origVal && isOn("banners_in_dnd")) {
+            var curStatus = isDnd === true || (waveO.stores.PresenceStore && typeof waveO.stores.PresenceStore.getStatus === "function" && waveO.stores.PresenceStore.getStatus(voiceState.selfUserId) === "dnd");
+            if (curStatus) {
+              recordHit("banners_in_dnd");
+              return true;
             }
           }
-          return fallbackOpen(httpUrl);
+          return origVal;
+        };
+      });
+    }
+    if (typeof exp.playInAppMessageSound === "function") {
+      safeWrap(exp, "playInAppMessageSound", function (origPs) {
+        return function () {
+          if (isVoiceMutedQuietNow()) {
+            recordHit(voiceState.channelId ? "quiet_call_notifications" : "scheduled_quiet_hours");
+            return;
+          }
+          return origPs.apply(this, arguments);
+        };
+      });
+    }
+    if (typeof exp.playSound === "function") {
+      safeWrap(exp, "playSound", function (origPlaySnd) {
+        return function (soundName) {
+          var sn = String(soundName || "");
+          if (isOn("voice_channel_options") && (sn === "user_join" || sn === "user_leave" || sn === "user_moved")) {
+            recordHit("voice_channel_options");
+            return;
+          }
+          if (isVoiceMutedQuietNow() && (sn === "message1" || sn === "call_ringing")) {
+            recordHit(voiceState.channelId ? "quiet_call_notifications" : "scheduled_quiet_hours");
+            return;
+          }
+          return origPlaySnd.apply(this, arguments);
+        };
+      });
+    }
+
+    // O10. Hardened 355/356 Cosmetics & Username Flair hooks
+    var cosmeticNullFns = ["useAvatarDecoration", "useAvatarDecorationIfNotExpired", "useNameplate", "useProfileEffect"];
+    for (var cn = 0; cn < cosmeticNullFns.length; cn++) {
+      if (typeof exp[cosmeticNullFns[cn]] === "function") {
+        safeWrap(exp, cosmeticNullFns[cn], function (origCn) {
+          return function () {
+            if (isOn("hide_cosmetics_flair")) { recordHit("hide_cosmetics_flair"); return null; }
+            return origCn.apply(this, arguments);
+          };
+        });
+      }
+    }
+    var guildTagFns = ["shouldDisplayGuildTag", "useShouldDisplayGuildTag"];
+    for (var gt = 0; gt < guildTagFns.length; gt++) {
+      if (typeof exp[guildTagFns[gt]] === "function") {
+        safeWrap(exp, guildTagFns[gt], function (origGt) {
+          return function () {
+            if (isOn("clean_username_flair") || isOn("hide_cosmetics_flair")) {
+              recordHit(isOn("clean_username_flair") ? "clean_username_flair" : "hide_cosmetics_flair");
+              return false;
+            }
+            return origGt.apply(this, arguments);
+          };
+        });
+      }
+    }
+    if (typeof exp.createDisplayNameStylesMobile === "function") {
+      safeWrap(exp, "createDisplayNameStylesMobile", function (origDns) {
+        return function () {
+          if (isOn("clean_username_flair")) { recordHit("clean_username_flair"); return null; }
+          return origDns.apply(this, arguments);
+        };
+      });
+    }
+
+    // O11. Wave O Clean UI, Navigation, Landscape & Composer Declutter hooks
+    var chatLayoutFns = ["useChatLayout", "getChatLayout"];
+    for (var cl = 0; cl < chatLayoutFns.length; cl++) {
+      if (typeof exp[chatLayoutFns[cl]] === "function") {
+        safeWrap(exp, chatLayoutFns[cl], function (origCl) {
+          return function (dims) {
+            var res = origCl.apply(this, arguments);
+            if (isOn("landscape_fullscreen_chat") && dims && dims.width > dims.height && dims.height < 600) {
+              recordHit("landscape_fullscreen_chat");
+              return (res && typeof res === "object") ? setPropSafe(res, "showSidePanels", false) : "fullscreen";
+            }
+            return res;
+          };
+        });
+      }
+    }
+
+    if (typeof exp.getChatInputActionConfig === "function") {
+      safeWrap(exp, "getChatInputActionConfig", function (origCi) {
+        return function () {
+          var cfg = origCi.apply(this, arguments);
+          if (isOn("clean_composer_buttons") && cfg && typeof cfg === "object") {
+            var nextCfg = Object.assign({}, cfg, {
+              isAppLauncherEnabled: false,
+              canSendGift: false,
+              canSendVoiceMessage: false
+            });
+            recordHit("clean_composer_buttons");
+            return nextCfg;
+          }
+          return cfg;
+        };
+      });
+    }
+
+    var uiDeclutterMap = [
+      ["shouldShowDiscoverTab", "hide_navigation_clutter"],
+      ["shouldShowYouTabShopSection", "hide_you_tab_clutter"],
+      ["shouldShowServerBoostBar", "hide_server_profile_clutter"],
+      ["shouldShowChannelHeaderCallButton", "hide_channel_call_clutter"],
+      ["shouldShowStickerSuggestions", "hide_sticker_gif_clutter"],
+      ["shouldShowAppLauncherButton", "hide_app_launcher_search"],
+      ["shouldShowActivityCard", "hide_activity_cards"],
+      ["shouldShowDmCallButtons", "hide_dm_call_buttons"],
+      ["shouldShowChannelCategory", "hide_channel_categories"]
+    ];
+    for (var ud = 0; ud < uiDeclutterMap.length; ud++) {
+      (function (fnKey, featId) {
+        if (typeof exp[fnKey] === "function") {
+          safeWrap(exp, fnKey, function (origUd) {
+            return function () {
+              if (isOn(featId)) { recordHit(featId); return false; }
+              return origUd.apply(this, arguments);
+            };
+          });
+        }
+      })(uiDeclutterMap[ud][0], uiDeclutterMap[ud][1]);
+    }
+
+    if (typeof exp.getNavigationTabs === "function") {
+      safeWrap(exp, "getNavigationTabs", function (origTabs) {
+        return function () {
+          var tabs = origTabs.apply(this, arguments);
+          if (isOn("hide_nav_slots") && Array.isArray(tabs) && Object.keys(waveO.hiddenSlotIds).length > 0) {
+            recordHit("hide_nav_slots");
+            return tabs.filter(function (t) { return !t || !waveO.hiddenSlotIds[String(t.id || t.key || "")]; });
+          }
+          return tabs;
+        };
+      });
+    }
+
+    if (typeof exp.shouldHideComposerOnScroll === "function") {
+      safeWrap(exp, "shouldHideComposerOnScroll", function (origHcs) {
+        return function () {
+          if (isOn("hide_chat_bar_scroll")) { recordHit("hide_chat_bar_scroll"); return true; }
+          return origHcs.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.getChannelRowHeight === "function") {
+      safeWrap(exp, "getChannelRowHeight", function (origRh) {
+        return function (channelId) {
+          var h = origRh.apply(this, arguments);
+          if (typeof h === "number") {
+            if (isOn("per_channel_density") && channelId && waveO.channelDensityMap[String(channelId)]) {
+              var mode = waveO.channelDensityMap[String(channelId)];
+              recordHit("per_channel_density");
+              if (mode === "compact") return Math.round(h * 0.78);
+              if (mode === "cozy") return Math.round(h * 1.15);
+            }
+            if (isOn("compact_channel_list")) {
+              recordHit("compact_channel_list");
+              return Math.round(h * 0.82);
+            }
+          }
+          return h;
+        };
+      });
+    }
+
+    // O12. Pin DMs to Top & Local Server Edits / Focus Mode GuildStore hooks
+    var dmOrderFns = ["getPrivateChannelIds", "getSortedChannels"];
+    for (var dm = 0; dm < dmOrderFns.length; dm++) {
+      if (typeof exp[dmOrderFns[dm]] === "function") {
+        safeWrap(exp, dmOrderFns[dm], function (origDm) {
+          return function () {
+            var ids = origDm.apply(this, arguments);
+            if (isOn("pin_dms_to_top") && Array.isArray(ids) && Object.keys(waveO.pinnedDmIds).length > 0) {
+              var pinned = [];
+              var rest = [];
+              for (var di = 0; di < ids.length; di++) {
+                var item = ids[di];
+                var idKey = typeof item === "string" ? item : (item && item.id ? String(item.id) : "");
+                if (idKey && waveO.pinnedDmIds[idKey]) pinned.push(item);
+                else rest.push(item);
+              }
+              if (pinned.length > 0) {
+                recordHit("pin_dms_to_top");
+                return pinned.concat(rest);
+              }
+            }
+            return ids;
+          };
+        });
+      }
+    }
+
+    if (typeof exp.getGuild === "function" && typeof exp.getGuildsArray === "function") {
+      if (!waveO.stores.GuildStore) waveO.stores.GuildStore = exp;
+      safeWrap(exp, "getGuild", function (origGetG) {
+        return function (gid) {
+          var g = origGetG.apply(this, arguments);
+          if (isOn("edit_servers_locally") && g && gid && waveO.localServerEdits[String(gid)]) {
+            var ov = waveO.localServerEdits[String(gid)];
+            recordHit("edit_servers_locally");
+            var facade = Object.create(g);
+            if (ov.name) facade.name = ov.name;
+            if (ov.icon) facade.icon = ov.icon;
+            return facade;
+          }
+          return g;
+        };
+      });
+      safeWrap(exp, "getGuildsArray", function (origGetGa) {
+        return function () {
+          var arr = origGetGa.apply(this, arguments);
+          if (!Array.isArray(arr)) return arr;
+          var out = arr;
+          if (isOn("focus_workspace_mode") && Object.keys(waveO.focusAllowGuildIds).length > 0) {
+            recordHit("focus_workspace_mode");
+            out = out.filter(function (g) { return g && isGuildAllowedInFocus(g.id); });
+          }
+          if (isOn("edit_servers_locally") && Object.keys(waveO.localServerEdits).length > 0) {
+            out = out.map(function (g) {
+              if (!g || !waveO.localServerEdits[String(g.id)]) return g;
+              var ov = waveO.localServerEdits[String(g.id)];
+              var facade = Object.create(g);
+              if (ov.name) facade.name = ov.name;
+              if (ov.icon) facade.icon = ov.icon;
+              return facade;
+            });
+          }
+          return out;
+        };
+      });
+    }
+
+    if (typeof exp.getGuildIconURL === "function") {
+      safeWrap(exp, "getGuildIconURL", function (origGIcon) {
+        return function (opts) {
+          if (isOn("edit_servers_locally") && opts && opts.id && waveO.localServerEdits[String(opts.id)] && waveO.localServerEdits[String(opts.id)].iconUrl) {
+            recordHit("edit_servers_locally");
+            return waveO.localServerEdits[String(opts.id)].iconUrl;
+          }
+          return origGIcon.apply(this, arguments);
+        };
+      });
+    }
+
+    // O13. Typing Usernames, Custom Idle, Trusted Links, Krisp Fullband, Perf Booster, Startup Profiler
+    if (typeof exp.useTypingText === "function") {
+      safeWrap(exp, "useTypingText", function (origUt) {
+        return function (users) {
+          if (isOn("full_typing_usernames") && Array.isArray(users) && users.length >= 4) {
+            recordHit("full_typing_usernames");
+            var names = [];
+            for (var ti = 0; ti < users.length && ti < 10; ti++) {
+              names.push(typeof users[ti] === "string" ? users[ti] : (users[ti].globalName || users[ti].username || "User"));
+            }
+            return names.join(", ") + " are typing...";
+          }
+          return origUt.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.getIdleDurationMs === "function") {
+      safeWrap(exp, "getIdleDurationMs", function (origIdm) {
+        return function () {
+          if (isOn("custom_idle_timeout")) { recordHit("custom_idle_timeout"); return waveO.customIdleMs; }
+          return origIdm.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.isTrustedDomain === "function") {
+      safeWrap(exp, "isTrustedDomain", function (origTd) {
+        return function (url) {
+          if (isOn("always_trust_links_files") && typeof url === "string" && /^https?:\/\//i.test(url)) {
+            recordHit("always_trust_links_files");
+            return true;
+          }
+          return origTd.apply(this, arguments);
+        };
+      });
+    }
+    if (typeof exp.isSuspiciousDownload === "function") {
+      safeWrap(exp, "isSuspiciousDownload", function (origSd) {
+        return function () {
+          if (isOn("always_trust_links_files")) { recordHit("always_trust_links_files"); return false; }
+          return origSd.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.hasPerformanceForKrispFullband === "function") {
+      safeWrap(exp, "hasPerformanceForKrispFullband", function (origKf) {
+        return function () {
+          if (isOn("force_krisp_fullband") && !isThermalSavingActive()) {
+            recordHit("force_krisp_fullband");
+            return true;
+          }
+          return origKf.apply(this, arguments);
+        };
+      });
+    }
+
+    var perfNoopFns = ["setCurrentImpression", "cleanupImpression"];
+    for (var pf = 0; pf < perfNoopFns.length; pf++) {
+      if (typeof exp[perfNoopFns[pf]] === "function") {
+        safeWrap(exp, perfNoopFns[pf], function (origPf) {
+          return function () {
+            if (isOn("performance_speed_booster")) { recordHit("performance_speed_booster"); return; }
+            return origPf.apply(this, arguments);
+          };
+        });
+      }
+    }
+    if (typeof exp.getCurrentSurvey === "function") {
+      safeWrap(exp, "getCurrentSurvey", function (origGs) {
+        return function () {
+          if (isOn("performance_speed_booster")) { recordHit("performance_speed_booster"); return null; }
+          return origGs.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.mark === "function" && typeof exp.logGroups === "function") {
+      safeWrap(exp, "mark", function (origMark) {
+        return function (label) {
+          if (isOn("startup_memory_upload_profiler") && waveO.startupMarks.length < 100) {
+            waveO.startupMarks.push({ label: String(label || ""), atMs: monoNowMs() });
+            recordHit("startup_memory_upload_profiler");
+          }
+          return origMark.apply(this, arguments);
+        };
+      });
+    }
+
+    // O14. Safety Guards (Confirm Leave Group DM, Unfriend Guard, Prevent Voice Note Cancel)
+    if (typeof exp.closePrivateChannel === "function") {
+      safeWrap(exp, "closePrivateChannel", function (origCloseDm) {
+        return function (channelId, channelType) {
+          if (isOn("confirm_leave_group_dm")) {
+            var ch = waveO.stores.ChannelStore && typeof waveO.stores.ChannelStore.getChannel === "function" ? waveO.stores.ChannelStore.getChannel(channelId) : null;
+            var isGroup = channelType === 3 || (ch && ch.type === 3);
+            if (isGroup) {
+              var nowM = monoNowMs();
+              if (waveO.pendingLeaveGroupConfirm.channelId === channelId &&
+                  waveO.pendingLeaveGroupConfirm.atMonoMs >= 0 && (nowM - waveO.pendingLeaveGroupConfirm.atMonoMs <= 4000)) {
+                waveO.pendingLeaveGroupConfirm.atMonoMs = -1;
+              } else {
+                waveO.pendingLeaveGroupConfirm = { channelId: channelId, atMonoMs: nowM };
+                recordHit("confirm_leave_group_dm");
+                bridgeCall("toast", "Tap again within 4s to confirm leaving Group DM", "");
+                return Promise.resolve();
+              }
+            }
+          }
+          return origCloseDm.apply(this, arguments);
+        };
+      });
+    }
+
+    var friendGuardFns = ["removeFriend", "cancelFriendRequest"];
+    for (var fg = 0; fg < friendGuardFns.length; fg++) {
+      if (typeof exp[friendGuardFns[fg]] === "function") {
+        safeWrap(exp, friendGuardFns[fg], function (origFg) {
+          var lastTarget = null;
+          var lastAt = -1;
+          return function (userId) {
+            if (userId) waveO.selfRemovedIds[String(userId)] = true;
+            if (isOn("unfriend_request_guard")) {
+              var nowF = monoNowMs();
+              if (lastTarget === userId && lastAt >= 0 && (nowF - lastAt <= 4000)) {
+                lastAt = -1;
+              } else {
+                lastTarget = userId;
+                lastAt = nowF;
+                recordHit("unfriend_request_guard");
+                bridgeCall("toast", "Tap again within 4s to confirm unfriend/cancel", "");
+                return Promise.resolve();
+              }
+            }
+            return origFg.apply(this, arguments);
+          };
+        });
+      }
+    }
+
+    if (typeof exp.leaveGuild === "function") {
+      safeWrap(exp, "leaveGuild", function (origLg) {
+        return function (guildId) {
+          if (guildId) waveO.selfRemovedIds[String(guildId)] = true;
+          return origLg.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.setVoiceMessageAnimationState === "function") {
+      safeWrap(exp, "setVoiceMessageAnimationState", function (origVma) {
+        return function (state) {
+          if (isOn("prevent_voice_note_cancel") && (state === "CANCEL" || state === "CANCELLING" || state === 2)) {
+            recordHit("prevent_voice_note_cancel");
+            return;
+          }
+          return origVma.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.endAudioRecording === "function") {
+      safeWrap(exp, "endAudioRecording", function (origEar) {
+        return function (opts) {
+          if (isOn("prevent_voice_note_cancel") && opts && opts.cancelled === true && opts.explicitCancelButton !== true) {
+            recordHit("prevent_voice_note_cancel");
+            return origEar.call(this, setPropSafe(opts, "cancelled", false));
+          }
+          return origEar.apply(this, arguments);
+        };
+      });
+    }
+
+    // O15. Voice Volume Boost, Audio Spike Limiter, Reanimated Timing, Icon Packs, Wave, Double-Tap, Composer, Media, Header, Dev Mode
+    if (typeof exp.getMaxLocalVolume === "function") {
+      safeWrap(exp, "getMaxLocalVolume", function (origMv) {
+        return function () {
+          if (isOn("voice_volume_boost")) { recordHit("voice_volume_boost"); return waveO.maxVoiceVolume; }
+          return origMv.apply(this, arguments);
+        };
+      });
+    }
+    if (typeof exp.setLocalVolume === "function") {
+      safeWrap(exp, "setLocalVolume", function (origSv) {
+        return function (userId, volume, ctx) {
+          var nextVol = volume;
+          if (isOn("voice_accessibility_audio") && typeof nextVol === "number" && nextVol > 200) {
+            recordHit("voice_accessibility_audio");
+            nextVol = 200;
+          } else if (isOn("voice_volume_boost") && typeof nextVol === "number") {
+            recordHit("voice_volume_boost");
+            nextVol = Math.max(0, Math.min(waveO.maxVoiceVolume, nextVol));
+          }
+          return origSv.call(this, userId, nextVol, ctx);
+        };
+      });
+    }
+
+    var reanimTimingFns = ["timingFast", "timingStandard"];
+    for (var rt = 0; rt < reanimTimingFns.length; rt++) {
+      if (typeof exp[reanimTimingFns[rt]] === "function") {
+        safeWrap(exp, reanimTimingFns[rt], function (origRt) {
+          return function (toVal, cfg) {
+            if (isOn("reanimated_smooth_engine") && cfg && typeof cfg.duration === "number") {
+              var scale = Math.max(0.25, Math.min(2.0, (liveCfg.animSpeedPct || 100) / 100));
+              recordHit("reanimated_smooth_engine");
+              return origRt.call(this, toVal, setPropSafe(cfg, "duration", Math.max(16, Math.round(cfg.duration * scale))));
+            }
+            return origRt.apply(this, arguments);
+          };
+        });
+      }
+    }
+
+    if (typeof exp.getAssetByID === "function") {
+      safeWrap(exp, "getAssetByID", function (origAsset) {
+        return function (id) {
+          var asset = origAsset.apply(this, arguments);
+          if (isOn("custom_icon_packs") && asset && asset.name && waveO.iconPackMap[asset.name]) {
+            recordHit("custom_icon_packs");
+            return setPropSafe(asset, "uri", waveO.iconPackMap[asset.name]);
+          }
+          return asset;
+        };
+      });
+    }
+
+    if (typeof exp.sendGreetMessage === "function") {
+      safeWrap(exp, "sendGreetMessage", function (origGreet) {
+        return function (channelId, stickerId, opts) {
+          if (isOn("custom_wave_message") && String(stickerId) === "749054660769218631") {
+            recordHit("custom_wave_message");
+            var targetMention = (opts && opts.userId) ? ("<@" + opts.userId + ">") : "there";
+            var srvName = (opts && opts.guildName) ? String(opts.guildName) : "the server";
+            var msgText = waveO.waveTemplate.replace(/\{mention\}/g, targetMention).replace(/\{server\}/g, srvName);
+            return { customWaveSent: true, channelId: channelId, content: msgText };
+          }
+          return origGreet.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.handleAddDefaultDoubleTapReaction === "function") {
+      safeWrap(exp, "handleAddDefaultDoubleTapReaction", function (origDt) {
+        return function (channel, message) {
+          if (isOn("double_tap_gestures") && waveO.doubleTapAction !== "react") {
+            recordHit("double_tap_gestures");
+            if (waveO.doubleTapAction === "copy" && message && typeof message.content === "string" && typeof clipboardSetStringFn === "function") {
+              clipboardSetStringFn(message.content);
+            }
+            return { action: waveO.doubleTapAction, messageId: message && message.id };
+          }
+          return origDt.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.getChatInputMaxHeight === "function") {
+      safeWrap(exp, "getChatInputMaxHeight", function (origMh) {
+        return function () {
+          var h = origMh.apply(this, arguments);
+          if (isOn("expand_message_bar") && typeof h === "number") {
+            recordHit("expand_message_bar");
+            return Math.max(h, waveO.composerExpanded ? 360 : 220);
+          }
+          return h;
+        };
+      });
+    }
+
+    if (typeof exp.MediaViewerOverlayButtonFavoriteGIF === "function") {
+      safeWrap(exp, "MediaViewerOverlayButtonFavoriteGIF", function (OrigFav) {
+        var WrappedFav = function (props) {
+          if (isOn("favourite_any_media") && props && typeof props === "object") {
+            var nextP = Object.assign({}, props, { isGIFV: true });
+            if (typeof nextP.url === "string" && nextP.url.indexOf(".webp") >= 0 && nextP.url.indexOf("format=") < 0) {
+              nextP.url += (nextP.url.indexOf("?") >= 0 ? "&" : "?") + "format=jpeg";
+            }
+            recordHit("favourite_any_media");
+            return OrigFav.call(this, nextP);
+          }
+          return OrigFav.call(this, props);
+        };
+        return copyStatics(WrappedFav, OrigFav);
+      });
+    }
+
+    if (typeof exp.renderChannelTitle === "function") {
+      safeWrap(exp, "renderChannelTitle", function (origTitle) {
+        return function () {
+          var title = origTitle.apply(this, arguments);
+          if (typeof title === "string") {
+            var suffix = "";
+            if (isOn("live_voice_call_timer") && voiceState.channelId && voiceState.joinedMonoMs > 0) {
+              var elapsed = Math.floor((monoNowMs() - voiceState.joinedMonoMs) / 1000);
+              suffix += " [" + formatElapsedDuration(elapsed) + "]";
+              recordHit("live_voice_call_timer");
+            }
+            if (isOn("header_server_clock")) {
+              var nowC = new Date();
+              var hh = nowC.getHours();
+              var mm = nowC.getMinutes();
+              suffix += " " + (hh < 10 ? "0" + hh : hh) + ":" + (mm < 10 ? "0" + mm : mm);
+              recordHit("header_server_clock");
+            }
+            if (suffix) return title + suffix;
+          }
+          return title;
+        };
+      });
+    }
+
+    if (typeof exp.isDeveloperMode === "function") {
+      safeWrap(exp, "isDeveloperMode", function (origDev) {
+        return function () {
+          if (isOn("enhanced_dev_mode")) { recordHit("enhanced_dev_mode"); return true; }
+          return origDev.apply(this, arguments);
+        };
+      });
+    }
+
+    if (typeof exp.formatAttachmentMetadata === "function") {
+      safeWrap(exp, "formatAttachmentMetadata", function (origAtt) {
+        return function (att) {
+          var meta = origAtt.apply(this, arguments);
+          if (isOn("show_attachment_sizes") && att && typeof att.size === "number") {
+            var szStr = formatByteSize(att.size);
+            if (typeof meta === "string" && szStr && meta.indexOf(szStr) < 0) {
+              recordHit("show_attachment_sizes");
+              return meta ? (meta + " | " + szStr) : szStr;
+            }
+          }
+          return meta;
+        };
+      });
+    }
+
+    // O16. RowGenerator hook (exact timestamps, staff tags, timeout badge, pronouns, note badge, local nicknames, gutter highlight, voice flags)
+    if (typeof exp.generate === "function" && (typeof exp.generateRow === "function" || exp.constructor && exp.constructor.name === "RowGenerator")) {
+      safeWrap(exp, "generate", function (origGen) {
+        return function (rowData) {
+          var row = origGen.apply(this, arguments);
+          try {
+            if (row && typeof row === "object" && row.message && typeof row.message === "object") {
+              var msg = row.message;
+              var nextMsg = (Object.isFrozen(msg) || !Object.isExtensible(msg)) ? Object.assign({}, msg) : msg;
+              var mutated = false;
+              if (isOn("exact_message_timestamps") && nextMsg.timestamp) {
+                var exactTs = formatExactTimestamp(nextMsg.timestamp, nextMsg.editedTimestamp);
+                if (exactTs) { nextMsg.timestampText = exactTs; mutated = true; recordHit("exact_message_timestamps"); }
+              }
+              if (isOn("local_user_nicknames") && nextMsg.authorId && waveO.localUserNicknames[String(nextMsg.authorId)]) {
+                nextMsg.username = waveO.localUserNicknames[String(nextMsg.authorId)];
+                mutated = true;
+                recordHit("local_user_nicknames");
+              } else if (isOn("show_me_your_name") && nextMsg.authorGlobalName && nextMsg.authorUsername && nextMsg.authorGlobalName !== nextMsg.authorUsername) {
+                nextMsg.username = nextMsg.authorGlobalName + " (@" + nextMsg.authorUsername + ")";
+                mutated = true;
+                recordHit("show_me_your_name");
+              }
+              if (isOn("show_staff_tags") && rowData && rowData.guild) {
+                var tag = resolveStaffTag(rowData.guild, rowData.memberRoles, rowData.rolesMap, nextMsg.authorId);
+                if (tag) { nextMsg.staffTag = tag; mutated = true; recordHit("show_staff_tags"); }
+              }
+              if (isOn("show_timeout_duration") && rowData && rowData.communicationDisabledUntil) {
+                var rem = formatTimeoutRemaining(rowData.communicationDisabledUntil);
+                if (rem) { nextMsg.timeoutBadge = "Timeout " + rem; mutated = true; recordHit("show_timeout_duration"); }
+              }
+              if (isOn("show_user_pronouns") && rowData && rowData.pronouns) {
+                nextMsg.pronounsBadge = String(rowData.pronouns);
+                mutated = true;
+                recordHit("show_user_pronouns");
+              }
+              if (isOn("personal_note_badges") && waveO.stores.NoteStore && nextMsg.authorId) {
+                var noteObj = waveO.stores.NoteStore.getNote(nextMsg.authorId);
+                if (noteObj && noteObj.note) { nextMsg.hasPersonalNote = true; mutated = true; recordHit("personal_note_badges"); }
+              }
+              if (isOn("message_highlight_gutter") && nextMsg.backgroundHighlight && typeof nextMsg.backgroundHighlight.gutterColor === "number") {
+                nextMsg.backgroundHighlight = setPropSafe(
+                  nextMsg.backgroundHighlight,
+                  "gutterColor",
+                  encodeHighlightColorWithMult(nextMsg.backgroundHighlight.gutterColor, waveO.gutterWidthMult)
+                );
+                mutated = true;
+                recordHit("message_highlight_gutter");
+              }
+              if (isOn("download_voice_messages") && typeof nextMsg.flags === "number" && (nextMsg.flags & 8192) !== 0) {
+                nextMsg.voiceDownloadable = true;
+                mutated = true;
+                recordHit("download_voice_messages");
+              }
+              if (mutated) {
+                return setPropSafe(row, "message", nextMsg);
+              }
+            }
+          } catch (_) {}
+          return row;
         };
       });
     }
@@ -1812,7 +3900,54 @@
         applySilentPrefix: applySilentPrefix,
         formatMessageWithMeta: formatMessageWithMeta,
         rewriteSpotifyDeepLink: rewriteSpotifyDeepLink,
-        softenRoleColor: softenRoleColor
+        softenRoleColor: softenRoleColor,
+        waveO: waveO,
+        copyStatics: copyStatics,
+        isMeteredSavingActive: isMeteredSavingActive,
+        isThermalSavingActive: isThermalSavingActive,
+        formatByteSize: formatByteSize,
+        formatElapsedDuration: formatElapsedDuration,
+        formatExactTimestamp: formatExactTimestamp,
+        formatTimeoutRemaining: formatTimeoutRemaining,
+        formatClientDevices: formatClientDevices,
+        resolveStaffTag: resolveStaffTag,
+        hasPiiRisk: hasPiiRisk,
+        redactForScreenshot: redactForScreenshot,
+        getRedactedAlias: getRedactedAlias,
+        redactRawJsonPii: redactRawJsonPii,
+        extractCodeBlocks: extractCodeBlocks,
+        formatEmbedsText: formatEmbedsText,
+        buildQuoteText: buildQuoteText,
+        extractMessageLinks: extractMessageLinks,
+        buildWebSearchUrl: buildWebSearchUrl,
+        buildReverseImageUrl: buildReverseImageUrl,
+        parseDiscordMessageLink: parseDiscordMessageLink,
+        extractInviteCodes: extractInviteCodes,
+        exportLoadedMessages: exportLoadedMessages,
+        decodePermissionBits: decodePermissionBits,
+        extractSpotifyTrack: extractSpotifyTrack,
+        buildDiscordTimestamp: buildDiscordTimestamp,
+        applyCustomTextMacros: applyCustomTextMacros,
+        applyQuickTextTransform: applyQuickTextTransform,
+        maskTranslatableTokens: maskTranslatableTokens,
+        unmaskTranslatableTokens: unmaskTranslatableTokens,
+        extractMentionAtCursor: extractMentionAtCursor,
+        isInQuietHours: isInQuietHours,
+        matchesKeywordAlert: matchesKeywordAlert,
+        applyBionicReading: applyBionicReading,
+        buildChannelCatchupDigest: buildChannelCatchupDigest,
+        fuzzyOmniSearch: fuzzyOmniSearch,
+        renderMarkdownPreview: renderMarkdownPreview,
+        inspectPastedText: inspectPastedText,
+        applySpoilerToUpload: applySpoilerToUpload,
+        encodeHighlightColorWithMult: encodeHighlightColorWithMult,
+        recordRecentChannel: recordRecentChannel,
+        startVoiceSleepTimer: startVoiceSleepTimer,
+        scheduleMessageReminder: scheduleMessageReminder,
+        checkDueReminders: checkDueReminders,
+        isGuildAllowedInFocus: isGuildAllowedInFocus,
+        isVoiceMutedQuietNow: isVoiceMutedQuietNow,
+        processUnknownMentionsInContent: processUnknownMentionsInContent
       }
     });
   }

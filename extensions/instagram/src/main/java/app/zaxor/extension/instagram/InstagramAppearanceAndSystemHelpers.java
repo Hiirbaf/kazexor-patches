@@ -1374,6 +1374,9 @@ public final class InstagramAppearanceAndSystemHelpers {
             return;
         }
         onTouchCoords(event.getActionMasked(), event.getRawX(), event.getRawY(), nowElapsed());
+        InstagramWaveOFeedCommentsHelpers.onTouchEventResetAutoScroll();
+        InstagramWaveOSystemInnovationsHelpers.onOledTouchActivity();
+        InstagramWaveOSystemInnovationsHelpers.onReelsEdgeGestureTouch(InstagramRuntime.getCurrentResumedActivity(), event);
     }
 
     private static float getTapMaxDragPxSq() {

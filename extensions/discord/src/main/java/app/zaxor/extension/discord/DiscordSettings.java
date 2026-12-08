@@ -293,6 +293,13 @@ public final class DiscordSettings {
             root.put("version", BuildConfig.BUNDLE_VERSION);
             root.put("paused", isMasterPaused() || DiscordLogger.isSafeModeActive());
             root.put("keywords", getKeywordFilters());
+            root.put("animSpeedPct", getAnimSpeedPct());
+            root.put("metered", DiscordNativeWaveO.isNetworkMetered(null));
+            root.put("batteryPct", DiscordNativeWaveO.getBatteryPercent(null));
+            root.put("thermalStatus", DiscordNativeWaveO.getThermalStatus(null));
+            root.put("powerSave", DiscordNativeWaveO.isPowerSaveMode(null));
+            root.put("btAudio", DiscordNativeWaveO.describeActiveAudioOutput(null));
+            root.put("voiceMutedByKey", DiscordNativeWaveO.isVoiceMutedByKey());
             JSONObject feats = new JSONObject();
             for (DiscordPatchFeature f : DiscordPatchFeature.values()) {
                 if (f == DiscordPatchFeature.BIOMETRIC_APP_LOCK || f == DiscordPatchFeature.PRIVACY_RECENTS_SHIELD) {

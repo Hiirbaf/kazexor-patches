@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/photos/shared/PhotosConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Photos X0R constants & 29 Feature IDs
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Photos X0R constants & 39 Feature IDs
 
 package app.zaxor.patches.photos.shared
 
@@ -72,21 +72,28 @@ internal object PhotosFeatureId {
     const val HIDE_MEMORIES_NAGS = "hide_memories_nags"
     const val HIDE_PRINT_SHOP_OFFERS = "hide_print_shop_offers"
     const val REMOVE_TELEMETRY = "remove_telemetry"
+    const val AUTO_DOWNLOAD_AI_MODELS = "auto_download_ai_models"
+    const val RESTORE_MADE_FOR_YOU = "restore_made_for_you"
 
-    // Camera & Local Media (5)
+    // Camera & Local Media (7)
     const val ONLY_REAL_CAMERA_DCIM = "only_real_camera_dcim"
     const val ENABLE_DCIM_BACKUP_CONTROL = "enable_dcim_backup_control"
     const val FIX_DCIM_CLASSIFICATION = "fix_dcim_classification"
     const val INDEPENDENT_MEDIA_SCANNER = "independent_media_scanner"
     const val LIFT_200MB_MEDIA_CAP = "lift_200mb_media_cap"
+    const val UPLOAD_PHOTOS_ONLY = "upload_photos_only"
+    const val TIMELINE_FOLDER_FILTER = "timeline_folder_filter"
 
-    // Viewer & Display (6)
+    // Viewer & Display (9)
     const val AMOLED_DARK_THEME = "amoled_dark_theme"
     const val VIEWER_MAX_BRIGHTNESS = "viewer_max_brightness"
     const val KEEP_SCREEN_ON_VIEWER = "keep_screen_on_viewer"
     const val HIGH_REFRESH_RATE = "high_refresh_rate"
     const val OLED_NIGHT_DIMMER = "oled_night_dimmer"
     const val DISABLE_HAPTICS = "disable_haptics"
+    const val FLOATING_TAB_BAR = "floating_tab_bar"
+    const val STORY_FONTS_MEMORY_CAROUSEL = "story_fonts_memory_carousel"
+    const val EXYNOS_VIDEO_COMPAT = "exynos_video_compat"
 
     // Privacy & Security (6)
     const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
@@ -96,7 +103,7 @@ internal object PhotosFeatureId {
     const val DOUBLE_BACK_EXIT = "double_back_exit"
     const val CACHE_DIAGNOSTICS_CLEANER = "cache_diagnostics_cleaner"
 
-    // MicroG & System (7)
+    // MicroG & System (9)
     const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
     const val FIX_SELECTED_ACCOUNT = "fix_selected_account"
     const val GMSCORE_SUPPORT = "gmscore_support"
@@ -104,4 +111,7 @@ internal object PhotosFeatureId {
     const val CUSTOM_APP_NAME = "custom_app_name"
     const val DISABLE_PLAY_AUTO_UPDATES = "disable_play_auto_updates"
     const val CRASH_HANDLER_LOGS = "crash_handler_logs"
+    const val PHOTOS_TOOLKIT = "photos_toolkit"
+    const val PHENOTYPE_FLAG_MANAGER = "phenotype_flag_manager"
+    const val SPOOF_FEATURES = "spoof_features"
 }

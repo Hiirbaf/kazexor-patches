@@ -1,0 +1,275 @@
+{
+  "generated_at": "2026-12-08T10:40:54Z",
+  "applications": [
+    {
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "priority": true,
+      "kazexor_live_patch_count": 128,
+      "morphe_total_collections": 21,
+      "morphe_external_collections": 20,
+      "morphe_total_external_patch_defs": 347,
+      "morphe_unique_external_names": 154,
+      "store_meta": {
+        "name": "Instagram",
+        "category": "Social & Communication",
+        "firstSeen": 1773758654000,
+        "iconUrl": "https://play-lh.googleusercontent.com/yHi59jmO_lVamcyJ1i3rM1_E8bAiAspShnGjjURq05ipQQSUksO3QVEsXTegRSqul038-4YNA7O644XAcx251Q=s128-rw",
+        "description": "Create &amp; share photos, stories, &amp; reels with friends you love",
+        "installs": 7909407927
+      }
+    },
+    {
+      "package": "com.discord",
+      "app_name": "Discord",
+      "priority": true,
+      "kazexor_live_patch_count": 74,
+      "morphe_total_collections": 12,
+      "morphe_external_collections": 11,
+      "morphe_total_external_patch_defs": 685,
+      "morphe_unique_external_names": 248,
+      "store_meta": {
+        "name": "Discord",
+        "category": "Social & Communication",
+        "firstSeen": 1788648118660,
+        "iconUrl": "https://play-lh.googleusercontent.com/w2DdjDHGSj3DQElQQM0_J3PsNsALS-WD3CBeH0aXOYceR-F3aT02gFonhoFzz-Tc9ec8Dx9cLqh48-tzIFcP=s128-rw",
+        "description": "Group Chat That’s Fun &amp; Games",
+        "installs": 709204342
+      }
+    },
+    {
+      "package": "com.facebook.katana",
+      "app_name": "Facebook",
+      "priority": true,
+      "kazexor_live_patch_count": 53,
+      "morphe_total_collections": 7,
+      "morphe_external_collections": 6,
+      "morphe_total_external_patch_defs": 63,
+      "morphe_unique_external_names": 63,
+      "store_meta": {
+        "name": "Facebook",
+        "category": "Social & Communication",
+        "firstSeen": 1787675763757,
+        "iconUrl": "https://play-lh.googleusercontent.com/12KEJDhgk6oyE1VgmfCuFzFrQripZ_endElbvEhU1rZawQgV3RI-v3II8fDslI1sdC_WKBkmtxS3jxuIihk33Q=s128-rw",
+        "description": "A little connection can go a long way",
+        "installs": 12244308128
+      }
+    },
+    {
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "priority": true,
+      "kazexor_live_patch_count": 0,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 2,
+      "morphe_total_external_patch_defs": 36,
+      "morphe_unique_external_names": 28,
+      "store_meta": {
+        "name": "CapCut",
+        "category": "Photography & Design",
+        "firstSeen": 1794201300702,
+        "iconUrl": "https://play-lh.googleusercontent.com/M78HyakHaxKrjoeqYx41E9DXfVYYtx67nvc7Ks4G4zFQeaAJdGCi8gzzGSrHIwlrmnJS6zD9S4fAXqdEwfuHQAQ=s128-rw",
+        "description": "Capture the moment and Cut",
+        "installs": 2060426739
+      }
+    },
+    {
+      "package": "com.facebook.orca",
+      "app_name": "Messenger",
+      "priority": false,
+      "kazexor_live_patch_count": 167,
+      "morphe_total_collections": 7,
+      "morphe_external_collections": 6,
+      "morphe_total_external_patch_defs": 176,
+      "morphe_unique_external_names": 167,
+      "store_meta": {
+        "name": "Messenger",
+        "category": "Social & Communication",
+        "firstSeen": 1772792232000,
+        "iconUrl": "https://play-lh.googleusercontent.com/cuRpiGqvAMkcbAOibD-AKCBagAunUkspQUWC_jVZF2Hob_ODdmkefnZeqkofW1idFQHhgZgnLIjsqT-2v7JKBw=s128-rw",
+        "description": "Useful. Social. Expressive.",
+        "installs": 7980860555
+      }
+    },
+    {
+      "package": "com.locket.Locket",
+      "app_name": "Locket Widget",
+      "priority": false,
+      "kazexor_live_patch_count": 137,
+      "morphe_total_collections": 3,
+      "morphe_external_collections": 2,
+      "morphe_total_external_patch_defs": 133,
+      "morphe_unique_external_names": 119,
+      "store_meta": {
+        "name": "Locket Widget",
+        "category": "Social & Communication",
+        "firstSeen": 1794756640260,
+        "iconUrl": "https://play-lh.googleusercontent.com/MQtmse1-bW3IeWEuE-O8_Wy7W88TX06chguC34wE6R9HL1ft5l2zJ0YB8gRX0z-w_Bka1OObCwO4UuNVbPMvKg=s128-rw",
+        "description": "Best friends first",
+        "installs": 36987053
+      }
+    },
+    {
+      "package": "com.zing.zalo",
+      "app_name": "Zalo",
+      "priority": false,
+      "kazexor_live_patch_count": 131,
+      "morphe_total_collections": 8,
+      "morphe_external_collections": 7,
+      "morphe_total_external_patch_defs": 165,
+      "morphe_unique_external_names": 153,
+      "store_meta": {
+        "name": "Zalo",
+        "category": "Social & Communication",
+        "firstSeen": 1789159250185,
+        "iconUrl": "https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=s128-rw",
+        "description": "Fast. Stable. Private.​",
+        "installs": 246381259
+      }
+    },
+    {
+      "package": "com.google.android.apps.maps",
+      "app_name": "Google Maps",
+      "priority": false,
+      "kazexor_live_patch_count": 102,
+      "morphe_total_collections": 17,
+      "morphe_external_collections": 16,
+      "morphe_total_external_patch_defs": 225,
+      "morphe_unique_external_names": 87,
+      "store_meta": {
+        "name": "Google Maps",
+        "category": "Maps & Navigation",
+        "firstSeen": 1790380203810,
+        "iconUrl": "https://play-lh.googleusercontent.com/B8pdO_2K5nBsF0g1h6dKwV_jQFLP-XombGDEQGtJT-mw1EUKCKJpa9lBGCF4rP_MwCsozSXyvI3z19g9R3J4=s128-rw",
+        "description": "Real-time GPS navigation &amp; local suggestions for food, events, &amp; activities",
+        "installs": 22754720515
+      }
+    },
+    {
+      "package": "com.soundcloud.android",
+      "app_name": "SoundCloud",
+      "priority": false,
+      "kazexor_live_patch_count": 74,
+      "morphe_total_collections": 8,
+      "morphe_external_collections": 7,
+      "morphe_total_external_patch_defs": 40,
+      "morphe_unique_external_names": 18,
+      "store_meta": {
+        "name": "SoundCloud",
+        "category": "Music & Audio",
+        "firstSeen": 1781370927449,
+        "iconUrl": "https://play-lh.googleusercontent.com/rfmCNUApzYntPTdAVmor5vpaOGxIUJWNlpED2pwKcDuCTUaf_2vJlOALNzX1PiejSgZIuAT8k0F5xIBU58JG3g=s128-rw",
+        "description": "The biggest catalog in music, with the deepest DJ sets, mixes and playlists",
+        "installs": 465345347
+      }
+    },
+    {
+      "package": "com.instagram.barcelona",
+      "app_name": "Threads",
+      "priority": false,
+      "kazexor_live_patch_count": 69,
+      "morphe_total_collections": 3,
+      "morphe_external_collections": 2,
+      "morphe_total_external_patch_defs": 10,
+      "morphe_unique_external_names": 6,
+      "store_meta": {
+        "name": "Threads",
+        "category": "Social & Communication",
+        "firstSeen": 1781844054721,
+        "iconUrl": "https://play-lh.googleusercontent.com/6PzXaP0KaRU4DifAfsXKbWNVA3JPrP9uklvEh5EDhzPRdPfHV4tzszhAavQa4bq0YGdbnphBucz9vEUXiu1Ebg=s128-rw",
+        "description": "Connect and share ideas",
+        "installs": 704054646
+      }
+    },
+    {
+      "package": "com.netflix.mediaclient",
+      "app_name": "Netflix",
+      "priority": false,
+      "kazexor_live_patch_count": 68,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "morphe_total_external_patch_defs": 12,
+      "morphe_unique_external_names": 12,
+      "store_meta": {
+        "name": "Netflix",
+        "category": "Video",
+        "firstSeen": 1794824772074,
+        "iconUrl": "https://play-lh.googleusercontent.com/fXVS45nukV1x9PYVSKHkCQK0QGCOishIvAOxIZS3sgRem8HS7l9l94_Ggj-WZPrTLePRdNYN4pp4SPAQL7oS0PU=s128-rw",
+        "description": "Netflix is the leading subscription service for watching TV episodes and movies.",
+        "installs": 3647681145
+      }
+    },
+    {
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "priority": false,
+      "kazexor_live_patch_count": 59,
+      "morphe_total_collections": 17,
+      "morphe_external_collections": 16,
+      "morphe_total_external_patch_defs": 61,
+      "morphe_unique_external_names": 35,
+      "store_meta": {
+        "name": "Spotify",
+        "category": "Music & Audio",
+        "firstSeen": 1793137176890,
+        "iconUrl": "https://play-lh.googleusercontent.com/IzQgYCcnCFCD08GR-3bdtcT8xzOvrNkC84avGT5CwTX2VIqmTmKKJcP_Cd4JoBOdmCMlTndlOzV6hrthg2fOWA=s128-rw",
+        "description": "Listen to songs, play podcasts, create playlists and discover music you'll love",
+        "installs": 3182125940
+      }
+    },
+    {
+      "package": "com.chess",
+      "app_name": "Chess.com",
+      "priority": false,
+      "kazexor_live_patch_count": 52,
+      "morphe_total_collections": 7,
+      "morphe_external_collections": 6,
+      "morphe_total_external_patch_defs": 125,
+      "morphe_unique_external_names": 36,
+      "store_meta": {
+        "name": "Chess.com",
+        "category": "Games",
+        "firstSeen": 1782804287706,
+        "iconUrl": "https://play-lh.googleusercontent.com/JO7Z75U1oypXpNTAklroO5emKWePni0sK9zn1E_nRgqmbAHoMxz1oQHDfSTpcycdht92dTBejkpEDXttGeCWN74=s128-rw",
+        "description": "Play chess online with friends! Learn chess tactics, puzzles &amp; analysis!",
+        "installs": 152050131
+      }
+    },
+    {
+      "package": "com.tinder",
+      "app_name": "Tinder",
+      "priority": false,
+      "kazexor_live_patch_count": 40,
+      "morphe_total_collections": 3,
+      "morphe_external_collections": 2,
+      "morphe_total_external_patch_defs": 28,
+      "morphe_unique_external_names": 28,
+      "store_meta": {
+        "name": "Tinder",
+        "category": "Social & Communication",
+        "firstSeen": 1789999384932,
+        "iconUrl": "https://play-lh.googleusercontent.com/VaExVMyjnrd9PkIAKchSBK6Eo7zb4A2rriDbD3pUvmveAy46StPS-Hs5mYVIP9upZV4YCJxRoQRnj77FAaQd2A=s128-rw",
+        "description": "Online dating app to swipe &amp; chat your way from new friend to forever person.",
+        "installs": 529339998
+      }
+    },
+    {
+      "package": "com.google.android.apps.photos",
+      "app_name": "Google Photos",
+      "priority": false,
+      "kazexor_live_patch_count": 30,
+      "morphe_total_collections": 9,
+      "morphe_external_collections": 8,
+      "morphe_total_external_patch_defs": 45,
+      "morphe_unique_external_names": 27,
+      "store_meta": {
+        "name": "Google Photos",
+        "category": "Photography & Design",
+        "firstSeen": 1772712732000,
+        "iconUrl": "https://play-lh.googleusercontent.com/kErBTF4VcGwhtKbCr80Bs2R1lNZiYkHbKcf1i3ZF6dg_5LqDAlCI4wU-nzwvo7PAbxeBXM_tv1hc11gr4aIIW-Q=s128-rw",
+        "description": "The home for your memories. Relive, share, and organize your photos.",
+        "installs": 14902245111
+      }
+    }
+  ]
+}

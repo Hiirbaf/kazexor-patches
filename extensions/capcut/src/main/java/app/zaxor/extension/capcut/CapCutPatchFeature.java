@@ -1,0 +1,343 @@
+// extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutPatchFeature.java
+// Java / Android API 26+ / 43 CapCut X0R Toggleable Features (1-to-1 sync with CapCutFeatureId.ALL)
+
+package app.zaxor.extension.capcut;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public enum CapCutPatchFeature {
+    // --- Timeline & Editing Ergonomics (12) ---
+    KEEP_SCREEN_ON_EDITOR(
+            "keep_screen_on_editor", Section.EDITOR, true, false,
+            "Keep screen on in editor", "Giữ màn hình luôn sáng khi dựng phim",
+            "Holds FLAG_KEEP_SCREEN_ON inside Editor, Timeline, Preview, and Export screens so edits never sleep.",
+            "Giữ màn hình sáng liên tục trong trình dựng phim, xem trước và xuất video."
+    ),
+    HIGH_REFRESH_RATE(
+            "high_refresh_rate", Section.EDITOR, true, false,
+            "120Hz / adaptive high refresh rate", "Tần số quét cao 120Hz mượt mà",
+            "Requests the highest supported display refresh rate (90/120/144Hz) for ultra-fluid timeline scrubbing.",
+            "Ưu tiên tần số quét cao nhất (90/120/144Hz) giúp kéo timeline siêu mượt."
+    ),
+    EDITOR_BACK_GUARD(
+            "editor_back_guard", Section.EDITOR, true, false,
+            "Accidental-exit editor back guard", "Chống thoát nhầm khi đang dựng phim",
+            "Requires double-back inside Editor and Export windows so edge-swipes never abort edits or renders.",
+            "Yêu cầu bấm Back 2 lần khi đang ở trình dựng hoặc xuất video để tránh thoát nhầm."
+    ),
+    EXPORT_WAKELOCK_CHIME(
+            "export_wakelock_chime", Section.EDITOR, true, false,
+            "Export wake-lock & completion chime", "Giữ thức khi xuất & báo xong",
+            "Tracks active export duration, keeps screen awake during renders, and triggers a gentle completion pulse.",
+            "Theo dõi thời lượng xuất video, giữ sáng màn hình và báo nhẹ khi xuất xong."
+    ),
+    EDITOR_ORIENTATION_LOCK(
+            "editor_orientation_lock", Section.EDITOR, false, false,
+            "Editor orientation & landscape lock", "Khóa xoay ngang/dọc trình dựng",
+            "Locks Editor windows to Portrait, Landscape, or Sensor Landscape for wide multi-track timelines.",
+            "Khóa hướng dọc hoặc ngang cho trình dựng phim để kéo nhiều track thoải mái hơn."
+    ),
+    DISABLE_HAPTICS(
+            "disable_haptics", Section.EDITOR, false, false,
+            "Disable haptic feedback", "Tắt rung phản hồi xúc giác",
+            "Silences View haptic feedback and Vibrator pulses during repetitive timeline scrubbing and trimming.",
+            "Tắt phản hồi rung khi kéo cắt ghép timeline để tiết kiệm pin và đỡ mỏi tay."
+    ),
+    AMOLED_EDITOR_CANVAS(
+            "amoled_editor_canvas", Section.EDITOR, true, false,
+            "AMOLED pure black editor canvas", "Nền đen thuần AMOLED cho trình dựng",
+            "Applies pure #000000 OLED window, status bar, and navigation bar chrome across dark editor screens.",
+            "Áp dụng nền đen tuyền #000000 chuẩn OLED cho thanh trạng thái và khung trình dựng."
+    ),
+    OLED_NIGHT_DIMMER(
+            "oled_night_dimmer", Section.EDITOR, true, false,
+            "Color-grading safe OLED night dimmer", "Lọc dịu mắt ban đêm (An toàn chỉnh màu)",
+            "Adjustable night screen filter that automatically pauses inside Editor/Preview so color grading stays accurate.",
+            "Bộ lọc giảm chói ban đêm tự động tạm tắt trong khung chỉnh màu để không lệch tông màu."
+    ),
+    OUTDOOR_BRIGHTNESS_BOOST(
+            "outdoor_brightness_boost", Section.EDITOR, false, false,
+            "Outdoor preview brightness boost", "Tăng sáng khung xem trước ngoài trời",
+            "Raises window brightness inside Editor and Preview screens and restores system brightness on exit.",
+            "Tự tăng độ sáng khi xem trước video ngoài trời và trả về độ sáng hệ thống khi thoát."
+    ),
+    FRAMING_SAFE_ZONE_GRID(
+            "framing_safe_zone_grid", Section.EDITOR, false, false,
+            "Framing & social safe-zone grid overlay", "Lưới bố cục & vùng an toàn TikTok/Reels",
+            "Touch-passthrough preview-only Rule of Thirds & 9:16 social HUD safe-zone guide (never baked into exports).",
+            "Hiển thị lưới 1/3 và khung vùng an toàn 9:16 chỉ để căn bố cục (không dính vào video xuất)."
+    ),
+    DEFAULT_STARTUP_EDIT_TAB(
+            "default_startup_edit_tab", Section.EDITOR, false, false,
+            "Default startup tab (Projects / Edit)", "Mở thẳng tab Dự án khi khởi động",
+            "Opens CapCut directly into the local Edit/Projects workspace instead of Discover/Template feeds.",
+            "Mở thẳng vào không gian Dự án/Chỉnh sửa thay vì màn hình Mẫu gợi ý."
+    ),
+    CLEAN_HOME_BADGES(
+            "clean_home_badges", Section.EDITOR, false, false,
+            "Clean Home badges & red dots", "Ẩn chấm đỏ thông báo thừa",
+            "Hides distracting unread red dots and promotional counters on navigation tabs.",
+            "Ẩn các chấm đỏ và bộ đếm thông báo gây mất tập trung trên thanh điều hướng."
+    ),
+
+    // --- Drafts, Projects & Storage (10) ---
+    PROJECT_NOTES_VAULT(
+            "project_notes_vault", Section.DRAFTS, true, false,
+            "Local project notes & shot-list vault", "Sổ kịch bản & ghi chú timecode cục bộ",
+            "Offline per-project script, teleprompter cues, timecode markers, and shot checklist with JSON export.",
+            "Lưu kịch bản, mốc timecode và danh sách cảnh quay hoàn toàn offline kèm xuất JSON."
+    ),
+    DRAFT_METADATA_INSPECTOR(
+            "draft_metadata_inspector", Section.DRAFTS, true, false,
+            "On-device draft metadata inspector", "Soi thông số dự án nháp trên máy",
+            "Read-only symlink-safe scanner of local Projects/ displaying disk footprint, counts, and missing assets.",
+            "Quét an toàn thư mục dự án nháp cục bộ để xem dung lượng, số media và cảnh báo file thiếu."
+    ),
+    SAFE_DRAFT_BACKUP_EXPORT(
+            "safe_draft_backup_export", Section.DRAFTS, true, false,
+            "Safe local draft backup & export", "Sao lưu metadata dự án nháp (ZIP)",
+            "Exports local draft metadata and creator notes as a timestamped ZIP archive using non-root private storage.",
+            "Xuất bản sao lưu metadata dự án và ghi chú thành file ZIP an toàn không cần root."
+    ),
+    GRANULAR_STORAGE_CLEANER(
+            "granular_storage_cleaner", Section.DRAFTS, true, false,
+            "Granular storage & cache cleaner", "Dọn bộ nhớ đệm thông minh (Bảo vệ nháp)",
+            "Analyzes and clears Thumbnail, Gecko, and Scratch caches while strictly protecting Projects/ user drafts.",
+            "Dọn sạch cache ảnh thu nhỏ, web và file tạm trong khi khóa bảo vệ tuyệt đối thư mục Projects/."
+    ),
+    NOMEDIA_CACHE_GUARD(
+            "nomedia_cache_guard", Section.DRAFTS, true, false,
+            "Prevent Gallery temp-cache pollution (.nomedia)", "Chống rác ảnh tạm vào Thư viện (.nomedia)",
+            "Maintains .nomedia markers inside CapCut external temp caches so preview frames never flood Gallery.",
+            "Tự tạo tệp .nomedia trong thư mục cache tạm để khung xem trước không làm rác Thư viện ảnh."
+    ),
+    PRE_EXPORT_STORAGE_GUARD(
+            "pre_export_storage_guard", Section.DRAFTS, true, false,
+            "Pre-export low-storage safety guard", "Cảnh báo thiếu bộ nhớ trước khi xuất",
+            "Checks free device storage via StatFs before rendering and warns early when space drops below 1.5 GB.",
+            "Kiểm tra dung lượng trống trước khi xuất video để tránh lỗi hết bộ nhớ ở 99%."
+    ),
+    EXPORT_THERMAL_MONITOR(
+            "export_thermal_monitor", Section.DRAFTS, true, false,
+            "Thermal throttling monitor during export", "Cảnh báo quá nhiệt khi xuất video",
+            "Monitors Android PowerManager thermal status (API 29+) during long renders to warn before throttling.",
+            "Theo dõi trạng thái nhiệt độ máy khi render video dài và cảnh báo sớm khi máy nóng."
+    ),
+    EDIT_SESSION_TIMER(
+            "edit_session_timer", Section.DRAFTS, false, false,
+            "Edit session timer & eye-rest reminder", "Đồng hồ phiên dựng & nhắc nghỉ mắt",
+            "Tracks local editing session duration and surfaces gentle 45/60/90-minute eye-rest reminders.",
+            "Đo thời gian ngồi dựng phim cục bộ và nhắc nghỉ mắt nhẹ nhàng theo mốc 45/60/90 phút."
+    ),
+    REMOVE_EXTRA_LANGUAGE_ASSETS(
+            "remove_extra_language_assets", Section.DRAFTS, false, true,
+            "Remove extra language assets", "Gỡ gói ngôn ngữ thừa (Giảm dung lượng APK)",
+            "Build-time slimmer pruning unused assets/locales/*.json while preserving English and chosen locales.",
+            "Gỡ bỏ các file assets/locales/*.json không dùng lúc vá để giảm kích thước APK."
+    ),
+    REMOVE_UNUSED_AD_NATIVE_LIB(
+            "remove_unused_ad_native_lib", Section.DRAFTS, false, true,
+            "Remove unused native ad crash library", "Gỡ thư viện quảng cáo gốc thừa",
+            "Build-time slimmer zeroing libapplovin-native-crash-reporter.so without breaking editing codecs.",
+            "Vô hiệu hóa thư viện ad-SDK libapplovin-native-crash-reporter.so mà không ảnh hưởng codec."
+    ),
+
+    // --- Audio, Playback & Monitoring (5) ---
+    HEADPHONE_DISCONNECT_AUTOPAUSE(
+            "headphone_disconnect_autopause", Section.AUDIO, true, false,
+            "Headphone disconnect auto-pause", "Tự dừng phát khi rút tai nghe",
+            "Listens to ACTION_AUDIO_BECOMING_NOISY (API 33+ NOT_EXPORTED) to pause previews if headphones unplug.",
+            "Tự động tạm dừng phát tiếng ngay khi tai nghe bị ngắt kết nối để tránh phát ra loa ngoài."
+    ),
+    EAR_HEALTH_VOLUME_GUARD(
+            "ear_health_volume_guard", Section.AUDIO, false, false,
+            "Studio ear-health volume safety guard", "Bảo vệ thính lực khi đeo tai nghe",
+            "Clamps headphone media volume to a safe studio threshold (default 75%) when entering Editor/Preview.",
+            "Giới hạn âm lượng tai nghe ở ngưỡng an toàn (mặc định 75%) khi vào phòng dựng phim."
+    ),
+    PREVIEW_LOUDNESS_MONITOR(
+            "preview_loudness_monitor", Section.AUDIO, false, false,
+            "Audio preview loudness monitor", "Tăng âm lượng nghe thử (Không đổi file xuất)",
+            "Session-local LoudnessEnhancer (+0 to +900 mB) for monitoring quiet speech without altering exported gain.",
+            "Khuếch đại âm thanh nghe thử tại chỗ (tối đa +900 mB) mà không làm méo âm lượng video xuất."
+    ),
+    BLUETOOTH_A2DP_LATENCY_BADGE(
+            "bluetooth_a2dp_latency_badge", Section.AUDIO, true, false,
+            "Bluetooth A2DP latency awareness badge", "Cảnh báo độ trễ tai nghe Bluetooth A2DP",
+            "Detects active Bluetooth A2DP audio output on entering Editor and warns about 100-250ms beat-sync lag.",
+            "Phát hiện tai nghe Bluetooth A2DP khi dựng phim để cảnh báo độ trễ nhịp âm thanh 100-250ms."
+    ),
+    BACKGROUND_PREVIEW_AUTOPAUSE(
+            "background_preview_autopause", Section.AUDIO, true, false,
+            "Auto-pause preview on app background", "Tự dừng phát khi ẩn ứng dụng",
+            "Pauses active preview playback cleanly when switching away from CapCut to another app.",
+            "Tự động tạm dừng âm thanh xem trước khi chuyển sang ứng dụng khác."
+    ),
+
+    // --- Privacy, Network & Anti-Clutter (9) ---
+    BLOCK_TELEMETRY_TRACKERS(
+            "block_telemetry_trackers", Section.PRIVACY, true, false,
+            "Block telemetry & trackers", "Chặn theo dõi & telemetry nâng cao",
+            "Disables analytics/tracking SDKs (AppMeasurement, AppsFlyer, AppLog, APM, Pitaya) while preserving core signing and cloud.",
+            "Chặn các SDK theo dõi (AppLog, AppsFlyer, APM, Pitaya) nhưng giữ nguyên dịch vụ đăng nhập & đám mây."
+    ),
+    ALLOW_FUNCTIONAL_HOSTS(
+            "allow_functional_hosts", Section.PRIVACY, true, false,
+            "Allow functional network hosts", "Bảo vệ kết nối máy chủ CapCut chính thức",
+            "Allowlists official capcutapi.com, ibyteimg.com, and tiktokcdn-us.com domains against Helios HTTP 410 drops.",
+            "Đảm bảo các tên miền máy chủ CapCut chính thức không bị Helios chặn nhầm (lỗi 410)."
+    ),
+    USE_ALTERNATE_API_ENDPOINTS(
+            "use_alternate_api_endpoints", Section.PRIVACY, false, true,
+            "Use alternate API endpoints (v2-boot)", "Dùng máy chủ API dự phòng v2-boot",
+            "Build-time opt-in routing CapCut's 4 official functional API hosts to -v2-boot.capcutapi.com for congested networks.",
+            "Chuyển 4 máy chủ API chức năng chính thức sang tuyến v2-boot khi mạng bị nghẽn."
+    ),
+    VPN_PROXY_COMPATIBILITY(
+            "vpn_proxy_compatibility", Section.PRIVACY, false, false,
+            "VPN & proxy compatibility", "Tương thích VPN & Proxy mượt mà",
+            "Suppresses false VPN/proxy warnings (isWifiProxy, checkIsVpnOn, hasTransport) while preserving real network routing.",
+            "Loại bỏ cảnh báo giả khi bật VPN/Proxy bảo mật mà không can thiệp định tuyến mạng."
+    ),
+    SUPPRESS_LOGIN_NAGS(
+            "suppress_login_nags", Section.PRIVACY, false, false,
+            "Suppress cold-start & export login nags", "Ẩn bảng nhắc đăng nhập khi mở & xuất",
+            "Suppresses repetitive cold-start and post-export login prompts while keeping real account login 100% functional.",
+            "Ẩn hộp thoại giục đăng nhập lặp lại nhưng vẫn giữ nguyên chức năng đăng nhập tài khoản thật."
+    ),
+    HIDE_STARTUP_SPLASH_ADS(
+            "hide_startup_splash_ads", Section.PRIVACY, false, false,
+            "Hide startup splash ads", "Ẩn quảng cáo màn hình chờ khởi động",
+            "Skips non-reward cold/hot startup splash ads while strictly preserving rewarded ads and paid entitlements.",
+            "Bỏ qua quảng cáo màn hình chờ mở app (giữ nguyên toàn bộ luồng bản quyền & tài khoản)."
+    ),
+    SANITIZE_SHARED_LINKS(
+            "sanitize_shared_links", Section.PRIVACY, true, false,
+            "Sanitize shared & copied links", "Làm sạch tham số theo dõi trong link",
+            "Strips utm_*, fbclid, tt_from, share_app_id, u_code, and sec_uid tracking params from shared/copied links.",
+            "Tự động gỡ mã theo dõi (utm_*, fbclid, tt_from, u_code...) khi chia sẻ hoặc sao chép liên kết."
+    ),
+    BIOMETRIC_APP_LOCK(
+            "biometric_app_lock", Section.PRIVACY, false, false,
+            "Biometric & PBKDF2 PIN App Lock", "Khóa ứng dụng vân tay & mã PIN bảo mật",
+            "Protects private video drafts with Android BiometricPrompt + salted 100k PBKDF2-HMAC-SHA256 PIN and lockout.",
+            "Bảo vệ dự án video riêng tư bằng sinh trắc học hoặc mã PIN băm PBKDF2 chống dò mật khẩu."
+    ),
+    PRIVACY_RECENTS_SHIELD(
+            "privacy_recents_shield", Section.PRIVACY, false, false,
+            "Privacy Recents shield (FLAG_SECURE)", "Ẩn màn hình đa nhiệm (FLAG_SECURE)",
+            "Applies per-window FLAG_SECURE to mask unreleased edits in Android Recents and block unauthorized screenshots.",
+            "Che mờ khung xem trước dự án chưa phát hành trong màn hình đa nhiệm Android."
+    ),
+
+    // --- System, Diagnostics & Coexistence (7) ---
+    SUPPRESS_FORCED_UPDATE_POPUPS(
+            "suppress_forced_update_popups", Section.SYSTEM, false, false,
+            "Suppress forced update popups", "Chặn thông báo bắt ép cập nhật",
+            "Prevents server-driven forced upgrade dialogs from interrupting active editing sessions.",
+            "Ngăn hộp thoại ép cập nhật phiên bản làm gián đoạn quá trình dựng phim."
+    ),
+    FLOATING_SETTINGS_PILL(
+            "floating_settings_pill", Section.SYSTEM, true, false,
+            "Floating X0R quick-access pill", "Nút nổi X0R truy cập nhanh",
+            "Draggable DecorView pill with saved position and edge-snap (zero overlay permission, auto-hides in preview).",
+            "Nút nổi X0R kéo thả lưu vị trí không cần quyền vẽ đè hệ thống."
+    ),
+    CRASH_HANDLER_LOGS(
+            "crash_handler_logs", Section.SYSTEM, true, false,
+            "Global crash handler & redacted logs", "Ghi nhận sự cố tự ẩn dữ liệu nhạy cảm",
+            "Installs non-root CrashGuard UncaughtExceptionHandler + API 30+ exit diagnostics with automatic Safe Mode.",
+            "Tự động ghi log sự cố đã che thông tin nhạy cảm và kích hoạt Chế độ An toàn nếu văng liên tiếp."
+    ),
+    DRAFT_CRASH_RECOVERY_NOTICE(
+            "draft_crash_recovery_notice", Section.SYSTEM, true, false,
+            "Draft crash recovery notice", "Cảnh báo khôi phục nháp sau sự cố",
+            "Tracks active editing sessions and surfaces an immediate recovery banner if the prior session terminated abnormally.",
+            "Ghi nhớ phiên dựng phim đang mở và hiện thông báo hỗ trợ khôi phục ngay sau sự cố bất thường."
+    ),
+    DISABLE_PLAY_AUTO_UPDATES(
+            "disable_play_auto_updates", Section.SYSTEM, false, true,
+            "Disable Play Store auto-updates", "Chặn Google Play tự ghi đè bản vá",
+            "Build-time versionCode bump to Int.MAX_VALUE while answering the real versionCode on in-app PackageInfo queries.",
+            "Ngăn CH Play tự động cập nhật đè lên bản CapCut X0R trong khi vẫn báo đúng mã phiên bản nội bộ."
+    ),
+    CUSTOM_LAUNCHER_APP_NAME(
+            "custom_launcher_app_name", Section.SYSTEM, false, true,
+            "Custom launcher app name", "Đổi tên hiển thị ngoài màn hình chính",
+            "Build-time manifest patch customizing the launcher display label (default 'CapCut X0R').",
+            "Tùy chỉnh tên ứng dụng ngoài màn hình chính (mặc định 'CapCut X0R')."
+    ),
+    CHANGE_PACKAGE_NAME(
+            "change_package_name", Section.SYSTEM, false, true,
+            "Change package name (Side-by-side install)", "Đổi tên gói (Cài song song bản gốc)",
+            "Renames package ID, custom permissions, and ContentProvider authorities so CapCut X0R coexists with stock CapCut.",
+            "Đổi mã gói và quyền/provider để cài CapCut X0R song song mượt mà cạnh bản gốc."
+    );
+
+    public enum Section {
+        EDITOR("Timeline & Editor", "Trình dựng & Timeline"),
+        DRAFTS("Drafts & Storage", "Dự án & Bộ nhớ"),
+        AUDIO("Audio & Playback", "Âm thanh & Phát lại"),
+        PRIVACY("Privacy & Network", "Quyền riêng tư & Mạng"),
+        SYSTEM("System & Coexistence", "Hệ thống & Cài song song");
+
+        public final String titleEn;
+        public final String titleVi;
+
+        Section(String titleEn, String titleVi) {
+            this.titleEn = titleEn;
+            this.titleVi = titleVi;
+        }
+    }
+
+    public final String id;
+    public final Section section;
+    public final boolean defaultEnabled;
+    public final boolean buildTimeOnly;
+    public final String titleEn;
+    public final String titleVi;
+    public final String descEn;
+    public final String descVi;
+
+    CapCutPatchFeature(
+            String id,
+            Section section,
+            boolean defaultEnabled,
+            boolean buildTimeOnly,
+            String titleEn,
+            String titleVi,
+            String descEn,
+            String descVi) {
+        this.id = id;
+        this.section = section;
+        this.defaultEnabled = defaultEnabled;
+        this.buildTimeOnly = buildTimeOnly;
+        this.titleEn = titleEn;
+        this.titleVi = titleVi;
+        this.descEn = descEn;
+        this.descVi = descVi;
+    }
+
+    private static final Map<String, CapCutPatchFeature> BY_ID;
+    static {
+        Map<String, CapCutPatchFeature> map = new LinkedHashMap<>();
+        for (CapCutPatchFeature f : values()) {
+            map.put(f.id, f);
+        }
+        BY_ID = Collections.unmodifiableMap(map);
+    }
+
+    public static CapCutPatchFeature byId(String id) {
+        return id == null ? null : BY_ID.get(id);
+    }
+
+    public String title() {
+        return CapCutI18n.t(titleEn, titleVi);
+    }
+
+    public String description() {
+        return CapCutI18n.t(descEn, descVi);
+    }
+}

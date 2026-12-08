@@ -200,8 +200,60 @@ def validate_threads_tsv(root: pathlib.Path) -> Dict[str, Any]:
     return {"errors": errors, "warnings": warnings, "files": files_checked}
 
 
+def validate_universal_deliverables(root: pathlib.Path) -> Dict[str, Any]:
+    docs_l10n = root / "docs" / "l10n"
+    errors: List[str] = []
+    warnings: List[str] = []
+    required_files = [
+        "global-language-registry.json",
+        "global-locale-registry.json",
+        "language-discovery-report.json",
+        "language-support-matrix.json",
+        "locale-fallback-registry.json",
+        "font-coverage-report.json",
+        "rtl-validation.json",
+        "unsupported-locales.json",
+        "terminology-glossary.json",
+        "translation-memory.json",
+        "translation-completeness.json",
+        "translation-quality-report.json",
+        "missing-translations.json",
+        "language-pack-manifest.json",
+    ]
+    checked = 0
+    for fname in required_files:
+        p = docs_l10n / fname
+        if not p.is_file():
+            errors.append(f"Missing universal localization deliverable: docs/l10n/{fname}")
+            continue
+        try:
+            json.loads(p.read_text(encoding="utf-8"))
+            checked += 1
+        except Exception as exc:
+            errors.append(f"Invalid JSON in docs/l10n/{fname}: {exc}")
+
+    # Verify SHA-256 of language packs in language-pack-manifest.json
+    manifest_p = docs_l10n / "language-pack-manifest.json"
+    packs_ok = 0
+    if manifest_p.is_file():
+        import hashlib
+        pm = json.loads(manifest_p.read_text(encoding="utf-8"))
+        for entry in pm.get("packs", []):
+            pf = root / entry.get("file", "")
+            if not pf.is_file():
+                errors.append(f"Missing language pack: {entry.get('file')}")
+                continue
+            digest = hashlib.sha256(pf.read_bytes()).hexdigest()
+            if digest != entry.get("sha256"):
+                errors.append(f"SHA-256 mismatch for {entry.get('file')}")
+            else:
+                packs_ok += 1
+
+    return {"errors": errors, "warnings": warnings, "deliverables_checked": checked, "packs_verified": packs_ok}
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="KazeXor Aurora X0R v3.0 Localization & RTL Quality Gate")
+    parser = argparse.ArgumentParser(description="KazeXor Aurora X0R Universal Localization & RTL Quality Gate")
     parser.add_argument("--root", default=".", help="Repository root directory")
     parser.add_argument("--strict", action="store_true", help="Fail on any warning as well as error")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON output")
@@ -210,9 +262,10 @@ def main() -> int:
     root = pathlib.Path(args.root).resolve()
     aurora = validate_aurora_catalog(root)
     threads = validate_threads_tsv(root)
+    universal = validate_universal_deliverables(root)
 
-    all_errors = aurora["errors"] + threads["errors"]
-    all_warnings = aurora["warnings"] + threads["warnings"]
+    all_errors = aurora["errors"] + threads["errors"] + universal["errors"]
+    all_warnings = aurora["warnings"] + threads["warnings"] + universal["warnings"]
 
     payload = {
         "status": "PASS" if (not all_errors and (not args.strict or not all_warnings)) else "FAIL",
@@ -221,9 +274,15 @@ def main() -> int:
         "aurora_keys_per_locale": aurora["keys"],
         "aurora_total_strings": aurora.get("total_strings", 0),
         "threads_tsv_files": threads["files"],
+        "universal_deliverables": universal["deliverables_checked"],
+        "verified_packs_sha256": universal["packs_verified"],
         "errors": all_errors,
         "warnings": all_warnings,
     }
+
+    release_val_path = root / "docs" / "l10n" / "localization-release-validation.json"
+    if (root / "docs" / "l10n").is_dir():
+        release_val_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -233,6 +292,7 @@ def main() -> int:
             f"{payload['aurora_locales']} locales ({len(payload['aurora_rtl_locales'])} RTL: "
             f"{','.join(payload['aurora_rtl_locales'])}) x {payload['aurora_keys_per_locale']} keys = "
             f"{payload['aurora_total_strings']} verified strings; "
+            f"deliverables={payload['universal_deliverables']}/14, packs_sha256={payload['verified_packs_sha256']}; "
             f"threads_tsv={payload['threads_tsv_files']}; "
             f"errors={len(all_errors)}, warnings={len(all_warnings)}"
         )

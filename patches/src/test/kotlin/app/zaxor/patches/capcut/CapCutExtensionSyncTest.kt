@@ -1,0 +1,137 @@
+package app.zaxor.patches.capcut
+
+import app.morphe.patcher.patch.Patch
+import app.zaxor.patches.capcut.audio.*
+import app.zaxor.patches.capcut.drafts.*
+import app.zaxor.patches.capcut.editor.*
+import app.zaxor.patches.capcut.privacy.*
+import app.zaxor.patches.capcut.settings.capcutSettingsMenuPatch
+import app.zaxor.patches.capcut.shared.CapCutConstants
+import app.zaxor.patches.capcut.shared.CapCutFeatureId
+import app.zaxor.patches.capcut.system.*
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class CapCutExtensionSyncTest {
+    private val allPatches: List<Patch> = listOf(
+        // Settings (1)
+        capcutSettingsMenuPatch,
+        // Timeline & Editing (12)
+        capcutKeepScreenOnEditorPatch,
+        capcutHighRefreshRatePatch,
+        capcutEditorBackGuardPatch,
+        capcutExportWakeLockChimePatch,
+        capcutEditorOrientationLockPatch,
+        capcutDisableHapticsPatch,
+        capcutAmoledEditorCanvasPatch,
+        capcutOledNightDimmerPatch,
+        capcutOutdoorBrightnessBoostPatch,
+        capcutFramingSafeZoneGridPatch,
+        capcutDefaultStartupEditTabPatch,
+        capcutCleanHomeBadgesPatch,
+        // Drafts & Storage (10)
+        capcutProjectNotesVaultPatch,
+        capcutDraftMetadataInspectorPatch,
+        capcutSafeDraftBackupExportPatch,
+        capcutGranularStorageCleanerPatch,
+        capcutNoMediaCacheGuardPatch,
+        capcutPreExportStorageGuardPatch,
+        capcutExportThermalMonitorPatch,
+        capcutEditSessionTimerPatch,
+        capcutRemoveExtraLanguageAssetsPatch,
+        capcutRemoveUnusedAdNativeLibPatch,
+        // Audio & Playback (5)
+        capcutHeadphoneDisconnectAutoPausePatch,
+        capcutEarHealthVolumeGuardPatch,
+        capcutPreviewLoudnessMonitorPatch,
+        capcutBluetoothA2dpLatencyBadgePatch,
+        capcutBackgroundPreviewAutoPausePatch,
+        // Privacy & Network (9)
+        capcutBlockTelemetryTrackersPatch,
+        capcutAllowFunctionalHostsPatch,
+        capcutUseAlternateApiEndpointsPatch,
+        capcutVpnProxyCompatibilityPatch,
+        capcutSuppressLoginNagsPatch,
+        capcutHideStartupSplashAdsPatch,
+        capcutSanitizeSharedLinksPatch,
+        capcutBiometricAppLockPatch,
+        capcutPrivacyRecentsShieldPatch,
+        // System & Coexistence (7)
+        capcutSuppressForcedUpdatePopupsPatch,
+        capcutFloatingSettingsPillPatch,
+        capcutCrashHandlerLogsPatch,
+        capcutDraftCrashRecoveryNoticePatch,
+        capcutDisablePlayAutoUpdatesPatch,
+        capcutCustomLauncherAppNamePatch,
+        capcutChangePackageNamePatch,
+    )
+
+    private fun locateRepoRoot(): File {
+        var dir: File? = File(System.getProperty("user.dir")).absoluteFile
+        while (dir != null) {
+            if (File(dir, "settings.gradle.kts").isFile && File(dir, "patches").isDirectory) return dir
+            dir = dir.parentFile
+        }
+        error("Could not locate repo root")
+    }
+
+    @Test
+    fun `capcut patch suite has 44 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
+        assertEquals(44, allPatches.size)
+        val names = allPatches.mapNotNull { it.name }
+        assertEquals(44, names.size, "Every CapCut patch must declare a non-null name")
+        assertEquals(names.toSet().size, names.size, "Duplicate CapCut patch names detected")
+
+        val versions = CapCutConstants.COMPATIBILITY_CAPCUT.targets.mapNotNull { it.version }
+        assertTrue("20.5.0" in versions, "CapCut must target verified official 20.5.0")
+        assertEquals("com.lemon.lvoverseas", CapCutConstants.PACKAGE_NAME)
+
+        val root = locateRepoRoot()
+        val javaEnum = File(root, "extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutPatchFeature.java").readText()
+        val enumIds = Regex(""""([a-z0-9_]+)",\s*Section\.""").findAll(javaEnum).map { it.groupValues[1] }.toSet()
+        assertEquals(CapCutFeatureId.ALL.toSet(), enumIds, "CapCutFeatureId.ALL must match CapCutPatchFeature 1-to-1")
+    }
+
+    @Test
+    fun `capcut sources strictly exclude prohibited entitlement bypasses cracking and forbidden permissions`() {
+        val root = locateRepoRoot()
+        val dirs = listOf(
+            File(root, "patches/src/main/kotlin/app/zaxor/patches/capcut"),
+            File(root, "extensions/capcut/src/main"),
+        )
+        val forbidden = listOf(
+            "HiddenApiBypass",
+            "LSPosed",
+            "XposedBridge",
+            "Runtime.getRuntime().exec",
+            "ProcessBuilder",
+            "SYSTEM_ALERT_WINDOW",
+            "MANAGE_EXTERNAL_STORAGE",
+            "QUERY_ALL_PACKAGES",
+            "WRITE_SETTINGS",
+            "SubscribeImpl",
+            "PayVipImpl",
+            "UserVipInfo",
+            "UserDetailInfo",
+            "WatermarkBusinessFunction",
+            "TemplateExportUltraHdUtils",
+            "CutSamePurchaseViewModel",
+            "BillingClientImpl",
+            "RewardShowResult",
+            "CrackingInterceptor",
+            "com.pgl.ssdk",
+            "LX/",
+        )
+        for (dir in dirs) {
+            for (f in dir.walkTopDown().filter { it.isFile && (it.extension == "kt" || it.extension == "java" || it.extension == "xml") }) {
+                val txt = f.readText()
+                for (tok in forbidden) {
+                    assertFalse(txt.contains(tok), "Forbidden token '$tok' found in ${f.relativeTo(root)}")
+                }
+            }
+        }
+    }
+}

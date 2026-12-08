@@ -329,20 +329,24 @@ final class LocketPatchesDialog extends Dialog {
                 LocketTheme.COLOR_GOLD_TINT,
                 LocketI18n.tr("Ngôn ngữ giao diện", "Interface language"),
                 LocketI18n.tr(
-                        "Tự động theo máy hoặc chọn cố định Tiếng Việt / English",
-                        "Follow system language or choose Vietnamese / English"
+                        "Tự động theo máy hoặc chọn ngôn ngữ toàn cầu (Universal Language Center)",
+                        "Follow system or choose any supported global language & region"
                 ),
                 LocketPatchFeature.ToggleMode.LIVE,
-                LocketPatchesSettings.getLanguage().chipLabel(),
-                () -> LocketOptionPickerDialog.forLanguage(
+                app.zaxor.aurora.AuroraI18n.chipLabel(app.zaxor.aurora.AuroraConfig.getLanguageMode(hostActivity)),
+                () -> app.zaxor.aurora.AuroraLanguagePickerDialog.show(
                         hostActivity,
-                        theme,
-                        () -> {
+                        LocketTheme.brandSpec(hostActivity),
+                        app.zaxor.aurora.AuroraConfig.getLanguageMode(hostActivity),
+                        chosen -> {
+                            LocketI18n.Language mapped = LocketI18n.Language.fromId(chosen);
+                            LocketPatchesSettings.setLanguage(hostActivity, mapped);
+                            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(chosen);
                             LocketPatchesEntry.refreshLauncherShortcuts(hostActivity);
                             dismiss();
                             LocketPatchesEntry.show(hostActivity);
                         }
-                ).show()
+                )
         );
         registerSearchEntry(
                 (View) langChip.getParent(),

@@ -1,0 +1,170 @@
+// patches/src/main/kotlin/app/zaxor/patches/capcut/shared/CapCutConstants.kt
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical CapCut X0R constants & 43 Feature IDs (44 patches)
+
+package app.zaxor.patches.capcut.shared
+
+import app.morphe.patcher.patch.ApkFileType
+import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.FormFactor
+import app.morphe.patcher.patch.SupportedAbi
+
+internal object CapCutConstants {
+    const val PACKAGE_NAME = "com.lemon.lvoverseas"
+    const val EXTENSION_FILE = "extensions/capcut.mpe"
+    const val EXTENSION_PREFIX = "Lapp/zaxor/extension/capcut/"
+
+    /**
+     * Verified official CapCut signing certificate SHA-256 (CN=lemon, O=bytedance).
+     * Cryptographically verified against official com.lemon.lvoverseas 20.5.0 (vc 20501600) & 20.3.0.
+     */
+    const val CAPCUT_SIGNATURE_SHA256 =
+        "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+
+    const val RUNTIME_CLASS = "Lapp/zaxor/extension/capcut/CapCutRuntime;"
+    const val SETTINGS_CLASS = "Lapp/zaxor/extension/capcut/CapCutSettings;"
+    const val HOOKS_CLASS = "Lapp/zaxor/extension/capcut/CapCutHooks;"
+    const val PRIVACY_BRIDGE_CLASS = "Lapp/zaxor/extension/capcut/CapCutPrivacyBridge;"
+    const val WINDOW_CONTROLLER_CLASS = "Lapp/zaxor/extension/capcut/CapCutWindowController;"
+    const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.capcut.CapCutSettingsActivity"
+
+    const val CATEGORY_SETTINGS = "Settings"
+    const val CATEGORY_EDITOR = "Timeline & Editing"
+    const val CATEGORY_DRAFTS = "Drafts & Storage"
+    const val CATEGORY_AUDIO = "Audio & Playback"
+    const val CATEGORY_PRIVACY = "Privacy & Network"
+    const val CATEGORY_SYSTEM = "System & Coexistence"
+
+    val COMPATIBILITY_CAPCUT = Compatibility(
+        name = "CapCut",
+        packageName = PACKAGE_NAME,
+        description = "Customize CapCut with CapCut X0R (44 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (53 languages + 4 RTL), 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector & ZIP Backup, Projects-protected Cache Cleaner, .nomedia guard, pre-export Storage & Thermal monitors, headphone auto-pause, ear-health & loudness audio monitor, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0x00E5FF,
+        formFactor = FormFactor.MOBILE,
+        signatures = setOf(CAPCUT_SIGNATURE_SHA256),
+        targets = listOf(
+            AppTarget(
+                version = "20.5.0",
+                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 20501600),
+                minSdk = 26,
+            ),
+            AppTarget(
+                version = "20.3.0",
+                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 20300002),
+                minSdk = 26,
+            ),
+            AppTarget(
+                version = "20.0.0",
+                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 20001600),
+                minSdk = 26,
+            ),
+            AppTarget(
+                version = null,
+                isExperimental = true,
+                minSdk = 26,
+            ),
+        ),
+    )
+}
+
+internal object CapCutFeatureId {
+    // Timeline & Editing Ergonomics (12)
+    const val KEEP_SCREEN_ON_EDITOR = "keep_screen_on_editor"
+    const val HIGH_REFRESH_RATE = "high_refresh_rate"
+    const val EDITOR_BACK_GUARD = "editor_back_guard"
+    const val EXPORT_WAKELOCK_CHIME = "export_wakelock_chime"
+    const val EDITOR_ORIENTATION_LOCK = "editor_orientation_lock"
+    const val DISABLE_HAPTICS = "disable_haptics"
+    const val AMOLED_EDITOR_CANVAS = "amoled_editor_canvas"
+    const val OLED_NIGHT_DIMMER = "oled_night_dimmer"
+    const val OUTDOOR_BRIGHTNESS_BOOST = "outdoor_brightness_boost"
+    const val FRAMING_SAFE_ZONE_GRID = "framing_safe_zone_grid"
+    const val DEFAULT_STARTUP_EDIT_TAB = "default_startup_edit_tab"
+    const val CLEAN_HOME_BADGES = "clean_home_badges"
+
+    // Drafts, Projects & Storage (10)
+    const val PROJECT_NOTES_VAULT = "project_notes_vault"
+    const val DRAFT_METADATA_INSPECTOR = "draft_metadata_inspector"
+    const val SAFE_DRAFT_BACKUP_EXPORT = "safe_draft_backup_export"
+    const val GRANULAR_STORAGE_CLEANER = "granular_storage_cleaner"
+    const val NOMEDIA_CACHE_GUARD = "nomedia_cache_guard"
+    const val PRE_EXPORT_STORAGE_GUARD = "pre_export_storage_guard"
+    const val EXPORT_THERMAL_MONITOR = "export_thermal_monitor"
+    const val EDIT_SESSION_TIMER = "edit_session_timer"
+    const val REMOVE_EXTRA_LANGUAGE_ASSETS = "remove_extra_language_assets"
+    const val REMOVE_UNUSED_AD_NATIVE_LIB = "remove_unused_ad_native_lib"
+
+    // Audio, Playback & Monitoring (5)
+    const val HEADPHONE_DISCONNECT_AUTOPAUSE = "headphone_disconnect_autopause"
+    const val EAR_HEALTH_VOLUME_GUARD = "ear_health_volume_guard"
+    const val PREVIEW_LOUDNESS_MONITOR = "preview_loudness_monitor"
+    const val BLUETOOTH_A2DP_LATENCY_BADGE = "bluetooth_a2dp_latency_badge"
+    const val BACKGROUND_PREVIEW_AUTOPAUSE = "background_preview_autopause"
+
+    // Privacy, Network & Anti-Clutter (9)
+    const val BLOCK_TELEMETRY_TRACKERS = "block_telemetry_trackers"
+    const val ALLOW_FUNCTIONAL_HOSTS = "allow_functional_hosts"
+    const val USE_ALTERNATE_API_ENDPOINTS = "use_alternate_api_endpoints"
+    const val VPN_PROXY_COMPATIBILITY = "vpn_proxy_compatibility"
+    const val SUPPRESS_LOGIN_NAGS = "suppress_login_nags"
+    const val HIDE_STARTUP_SPLASH_ADS = "hide_startup_splash_ads"
+    const val SANITIZE_SHARED_LINKS = "sanitize_shared_links"
+    const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
+    const val PRIVACY_RECENTS_SHIELD = "privacy_recents_shield"
+
+    // System, Diagnostics & Coexistence (7)
+    const val SUPPRESS_FORCED_UPDATE_POPUPS = "suppress_forced_update_popups"
+    const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
+    const val CRASH_HANDLER_LOGS = "crash_handler_logs"
+    const val DRAFT_CRASH_RECOVERY_NOTICE = "draft_crash_recovery_notice"
+    const val DISABLE_PLAY_AUTO_UPDATES = "disable_play_auto_updates"
+    const val CUSTOM_LAUNCHER_APP_NAME = "custom_launcher_app_name"
+    const val CHANGE_PACKAGE_NAME = "change_package_name"
+
+    val ALL: List<String> = listOf(
+        KEEP_SCREEN_ON_EDITOR,
+        HIGH_REFRESH_RATE,
+        EDITOR_BACK_GUARD,
+        EXPORT_WAKELOCK_CHIME,
+        EDITOR_ORIENTATION_LOCK,
+        DISABLE_HAPTICS,
+        AMOLED_EDITOR_CANVAS,
+        OLED_NIGHT_DIMMER,
+        OUTDOOR_BRIGHTNESS_BOOST,
+        FRAMING_SAFE_ZONE_GRID,
+        DEFAULT_STARTUP_EDIT_TAB,
+        CLEAN_HOME_BADGES,
+        PROJECT_NOTES_VAULT,
+        DRAFT_METADATA_INSPECTOR,
+        SAFE_DRAFT_BACKUP_EXPORT,
+        GRANULAR_STORAGE_CLEANER,
+        NOMEDIA_CACHE_GUARD,
+        PRE_EXPORT_STORAGE_GUARD,
+        EXPORT_THERMAL_MONITOR,
+        EDIT_SESSION_TIMER,
+        REMOVE_EXTRA_LANGUAGE_ASSETS,
+        REMOVE_UNUSED_AD_NATIVE_LIB,
+        HEADPHONE_DISCONNECT_AUTOPAUSE,
+        EAR_HEALTH_VOLUME_GUARD,
+        PREVIEW_LOUDNESS_MONITOR,
+        BLUETOOTH_A2DP_LATENCY_BADGE,
+        BACKGROUND_PREVIEW_AUTOPAUSE,
+        BLOCK_TELEMETRY_TRACKERS,
+        ALLOW_FUNCTIONAL_HOSTS,
+        USE_ALTERNATE_API_ENDPOINTS,
+        VPN_PROXY_COMPATIBILITY,
+        SUPPRESS_LOGIN_NAGS,
+        HIDE_STARTUP_SPLASH_ADS,
+        SANITIZE_SHARED_LINKS,
+        BIOMETRIC_APP_LOCK,
+        PRIVACY_RECENTS_SHIELD,
+        SUPPRESS_FORCED_UPDATE_POPUPS,
+        FLOATING_SETTINGS_PILL,
+        CRASH_HANDLER_LOGS,
+        DRAFT_CRASH_RECOVERY_NOTICE,
+        DISABLE_PLAY_AUTO_UPDATES,
+        CUSTOM_LAUNCHER_APP_NAME,
+        CHANGE_PACKAGE_NAME,
+    )
+}

@@ -24,6 +24,7 @@ import sys
 from typing import Dict, List, Tuple
 
 REQUIRED_APPS: Dict[str, Tuple[str, ...]] = {
+    "capcut": ("extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutSettingsDialog.java",),
     "chess": ("extensions/chess/src/main/java/app/zaxor/extension/chess/settings/ChessX0RSettingsActivity.java",),
     "discord": ("extensions/discord/src/main/java/app/zaxor/extension/discord/DiscordSettingsDialog.java",),
     "facebook": ("extensions/facebook/src/main/java/app/zaxor/extension/facebook/FacebookSettingsDialog.java",),
@@ -196,8 +197,8 @@ def main() -> int:
         print(json.dumps(payload, indent=2))
     else:
         print(
-            f"[support_center_gate] {status} — {len(app_coverage)}/14 apps verified "
-            f"(Support Center + 38-Language Picker + RTL + Redaction + Truthful Telegram); "
+            f"[support_center_gate] {status} — {len(app_coverage)}/{len(REQUIRED_APPS)} apps verified "
+            f"(Support Center + 53-Language Picker + RTL + Redaction + Truthful Telegram); "
             f"errors={len(errors)}, warnings={len(warnings)}"
         )
         for w in warnings:
