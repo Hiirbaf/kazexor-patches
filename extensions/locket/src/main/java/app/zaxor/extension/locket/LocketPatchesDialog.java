@@ -2844,7 +2844,7 @@ final class LocketPatchesDialog extends Dialog {
             hostActivity.startActivity(launch);
         }
         hostActivity.finishAffinity();
-        Process.killProcess(Process.myPid());
+        app.zaxor.aurora.AuroraMotion.killProcessCleanly();
     }
 
     private void attachSwipeToDismiss(View handle) {

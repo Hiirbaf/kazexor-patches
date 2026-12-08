@@ -558,12 +558,12 @@ public final class SoundCloudLyrics {
         String t = cleanQueryTitle(currentTitle);
         String a = currentArtist == null ? "" : currentArtist.trim();
         if (t.isEmpty()) return a;
-        if (a.isEmpty() || t.toLowerCase().contains(a.toLowerCase())) return t;
+        if (a.isEmpty() || t.toLowerCase(java.util.Locale.ROOT).contains(a.toLowerCase(java.util.Locale.ROOT))) return t;
         return t + " " + a;
     }
 
     private static LyricsResult fetchFromLrclib(String query) {
-        String key = query.toLowerCase();
+        String key = query.toLowerCase(java.util.Locale.ROOT);
         LyricsResult cached = CACHE.get(key);
         if (cached != null) return cached;
         HttpURLConnection conn = null;

@@ -1,5 +1,5 @@
 // extensions/facebook/src/main/java/app/zaxor/extension/facebook/FacebookSettingsDialog.java
-// Java / Android API 26+ / Bilingual (VI/EN) Aurora X0R v2 Meta Blue Control Hub for Facebook X0R (39 Features)
+// Java / Android API 26+ / Trilingual (EN/VI/TR) Aurora X0R v2.1 Meta Blue Control Hub for Facebook X0R (24 Features)
 
 package app.zaxor.extension.facebook;
 
@@ -73,8 +73,8 @@ public final class FacebookSettingsDialog extends Dialog {
                 ACCENT_CYAN,
                 "https://github.com/K4Z3X0R/kazexor-patches",
                 new String[]{
-                        "Aurora X0R v2 UI Engine (14 WCAG Themes, 0.25x AGSL, Bento Ring Gauge & 120Hz)",
-                        "40 non-root patches for Facebook 589.0.0.103.55 (Ads, Reels, Stories, Meta AI, Privacy & Coexistence)",
+                        "Aurora X0R v2.1 UI Engine (14 WCAG Themes, 0.25x AGSL, Bento Ring Gauge, EN/VI/TR & 120Hz)",
+                        "24 zero-stub non-root patches for Facebook 589.0.0.103.55 (Ads, Reels, Stories, Meta AI, Privacy & Coexistence)",
                         "GPL-3.0 credits: SysAdminDoc/Hushfacebook, Just-a-lurker, Prophet1218, andrewliang25 & MorpheApp"
                 }
         );
@@ -190,7 +190,7 @@ public final class FacebookSettingsDialog extends Dialog {
         topRow.setOrientation(LinearLayout.HORIZONTAL);
         topRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView lbl = new TextView(host);
-        lbl.setText(vi ? "Tạm dừng Facebook X0R (Giữ Khóa & Coexist)" : "Master Pause (Keeps Lock & Coexist)");
+        lbl.setText(FacebookI18n.t("Tạm dừng Facebook X0R (Giữ Khóa & Coexist)", "Master Pause (Keeps Lock & Coexist)"));
         lbl.setTextColor(aurora.textPrimary);
         lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         lbl.setTypeface(Typeface.DEFAULT_BOLD);
@@ -206,29 +206,30 @@ public final class FacebookSettingsDialog extends Dialog {
         LinearLayout profRow = new LinearLayout(host);
         profRow.setOrientation(LinearLayout.HORIZONTAL);
         profRow.setPadding(0, dp(10), 0, 0);
-        profRow.addView(AuroraComponents.makeButton(host, aurora, vi ? "Bảng tin sạch" : "Clean Feed", 1, v -> {
+        profRow.addView(AuroraComponents.makeButton(host, aurora, FacebookI18n.t("Bảng tin sạch", "Clean Feed"), 1, v -> {
             FacebookSettings.applyQuickProfile("clean_feed");
             rebuildUi();
         }));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sp.leftMargin = dp(6);
-        profRow.addView(AuroraComponents.makeButton(host, aurora, vi ? "Tàng hình" : "Ghost", 1, v -> {
+        profRow.addView(AuroraComponents.makeButton(host, aurora, FacebookI18n.t("Tàng hình", "Ghost"), 1, v -> {
             FacebookSettings.applyQuickProfile("ghost_privacy");
             rebuildUi();
         }), sp);
-        profRow.addView(AuroraComponents.makeButton(host, aurora, vi ? "Mặc định" : "Default", 1, v -> {
+        profRow.addView(AuroraComponents.makeButton(host, aurora, FacebookI18n.t("Mặc định", "Default"), 1, v -> {
             FacebookSettings.applyQuickProfile("recommended");
             rebuildUi();
         }), sp);
-        profRow.addView(AuroraComponents.makeButton(host, aurora, vi ? "VI→EN" : "EN→VI", 0, v -> {
-            FacebookSettings.setLanguage(vi ? "en" : "vi");
+        profRow.addView(AuroraComponents.makeButton(host, aurora,
+                app.zaxor.aurora.AuroraI18n.chipLabel(FacebookSettings.getLanguage()), 0, v -> {
+            FacebookSettings.setLanguage(app.zaxor.aurora.AuroraI18n.cycleMode(FacebookSettings.getLanguage()));
             rebuildUi();
         }), sp);
         card.addView(profRow);
 
         if (FacebookSettings.hasProfileUndo()) {
             TextView undo = AuroraComponents.makeButton(host, aurora,
-                    vi ? "Hoàn tác hồ sơ vừa áp" : "Undo last profile", 2, v -> {
+                    FacebookI18n.t("Hoàn tác hồ sơ vừa áp", "Undo last profile"), 2, v -> {
                         FacebookSettings.undoLastQuickProfile();
                         rebuildUi();
                     });
@@ -240,18 +241,18 @@ public final class FacebookSettingsDialog extends Dialog {
     }
 
     private View buildToolsCard() {
-        boolean vi = FacebookI18n.isVietnamese();
+        String eff = FacebookI18n.effectiveLang();
         LinearLayout card = makeCard();
         TextView hdr = new TextView(host);
-        hdr.setText(vi ? "TIỆN ÍCH, CHẨN ĐOÁN & SAO LƯU" : "TOOLS, DIAGNOSTICS & BACKUP");
+        hdr.setText(FacebookI18n.t("TIỆN ÍCH, CHẨN ĐOÁN & SAO LƯU", "TOOLS, DIAGNOSTICS & BACKUP"));
         hdr.setTextColor(aurora.accent);
         hdr.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
         hdr.setTypeface(Typeface.DEFAULT_BOLD);
         card.addView(hdr);
 
         TextView hits = new TextView(host);
-        hits.setText((vi ? "Lượt chặn phiên này: " : "Session hook hits: ") + FacebookLogger.getTotalHits()
-                + " · " + FacebookLogger.formatHitsSummary());
+        hits.setText(app.zaxor.aurora.AuroraI18n.t(eff, "Session hook hits: ", "Lượt chặn phiên này: ", "Oturum kanca sayısı: ")
+                + FacebookLogger.getTotalHits() + " · " + FacebookLogger.formatHitsSummary());
         hits.setTextColor(aurora.textSecondary);
         hits.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         hits.setPadding(0, dp(4), 0, dp(8));
@@ -261,10 +262,12 @@ public final class FacebookSettingsDialog extends Dialog {
         row.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sp.leftMargin = dp(6);
-        row.addView(AuroraComponents.makeButton(host, aurora, vi ? "Dọn Cache" : "Clean Cache", 1, v ->
+        row.addView(AuroraComponents.makeButton(host, aurora, FacebookI18n.t("Dọn Cache", "Clean Cache"), 1, v ->
                 FacebookRuntime.cleanCachesAsync(host, freed ->
-                        Toast.makeText(host, (vi ? "Giải phóng " : "Freed ") + (freed / 1024) + " KB", Toast.LENGTH_SHORT).show())));
-        row.addView(AuroraComponents.makeButton(host, aurora, vi ? "Xuất JSON" : "Copy JSON", 1, v -> {
+                        Toast.makeText(host,
+                                app.zaxor.aurora.AuroraI18n.t(eff, "Freed ", "Giải phóng ", "Temizlendi: ") + (freed / 1024) + " KB",
+                                Toast.LENGTH_SHORT).show())));
+        row.addView(AuroraComponents.makeButton(host, aurora, FacebookI18n.t("Xuất JSON", "Copy JSON"), 1, v -> {
             ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
                 ClipData clip = ClipData.newPlainText("facebook_x0r_backup", FacebookSettings.exportSettingsToJson());
@@ -274,15 +277,20 @@ public final class FacebookSettingsDialog extends Dialog {
                     clip.getDescription().setExtras(extras);
                 }
                 cm.setPrimaryClip(clip);
-                Toast.makeText(host, vi ? "Đã sao chép JSON (ẩn xem trước)!" : "Copied JSON backup (sensitive)!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(host,
+                        app.zaxor.aurora.AuroraI18n.t(eff, "Copied JSON backup (sensitive)!", "Đã sao chép JSON (ẩn xem trước)!", "JSON yedeği kopyalandı (hassas)!"),
+                        Toast.LENGTH_SHORT).show();
             }
         }), sp);
-        row.addView(AuroraComponents.makeButton(host, aurora, vi ? "Nhập JSON" : "Import JSON", 1, v -> {
+        row.addView(AuroraComponents.makeButton(host, aurora, FacebookI18n.t("Nhập JSON", "Import JSON"), 1, v -> {
             ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
                 CharSequence txt = cm.getPrimaryClip().getItemAt(0).coerceToText(host);
                 int n = FacebookSettings.importSettingsFromJson(txt != null ? txt.toString() : "");
-                Toast.makeText(host, n >= 0 ? ((vi ? "Đã nhập " : "Imported ") + n) : (vi ? "JSON lỗi / quá 64KB" : "Invalid / >64KB JSON"), Toast.LENGTH_SHORT).show();
+                String msg = n >= 0
+                        ? (app.zaxor.aurora.AuroraI18n.t(eff, "Imported ", "Đã nhập ", "İçe aktarıldı: ") + n)
+                        : app.zaxor.aurora.AuroraI18n.t(eff, "Invalid / >64KB JSON", "JSON lỗi / quá 64KB", "Geçersiz / >64KB JSON");
+                Toast.makeText(host, msg, Toast.LENGTH_SHORT).show();
                 if (n >= 0) rebuildUi();
             }
         }), sp);
@@ -296,20 +304,23 @@ public final class FacebookSettingsDialog extends Dialog {
         r2p.topMargin = dp(8);
 
         row2.addView(AuroraComponents.makeButton(host, aurora,
-                FacebookAppLock.hasPinConfigured() ? (vi ? "Đổi / Xóa PIN" : "Change / Clear PIN") : (vi ? "Đặt mã PIN" : "Set PIN"),
+                FacebookAppLock.hasPinConfigured()
+                        ? FacebookI18n.t("Đổi / Xóa PIN", "Change / Clear PIN")
+                        : FacebookI18n.t("Đặt mã PIN", "Set PIN"),
                 2, v -> showPinSetupModal()));
 
         int curTimeout = FacebookSettings.getLockTimeoutSec();
         row2.addView(AuroraComponents.makeButton(host, aurora,
-                (vi ? "Khóa sau: " : "Lock: ") + curTimeout + "s", 2, v -> {
+                app.zaxor.aurora.AuroraI18n.t(eff, "Lock: ", "Khóa sau: ", "Kilit: ") + curTimeout + "s", 2, v -> {
                     int next = curTimeout == 0 ? 30 : (curTimeout == 30 ? 60 : (curTimeout == 60 ? 300 : 0));
                     FacebookSettings.setLockTimeoutSec(next);
                     rebuildUi();
                 }), sp);
 
         boolean shieldOn = FacebookSettings.isRecentsShieldEnabled();
+        String onOffShield = shieldOn ? FacebookI18n.t("BẬT", "ON") : FacebookI18n.t("TẮT", "OFF");
         row2.addView(AuroraComponents.makeButton(host, aurora,
-                (vi ? "Khiên Đa nhiệm: " : "Recents Shield: ") + (shieldOn ? "ON" : "OFF"), 2, v -> {
+                app.zaxor.aurora.AuroraI18n.t(eff, "Recents Shield: ", "Khiên Đa nhiệm: ", "Son Uygulamalar Kalkanı: ") + onOffShield, 2, v -> {
                     FacebookSettings.setRecentsShieldEnabled(!shieldOn);
                     FacebookWindowController.applyRecentsShield(host);
                     FacebookAppLock.secureDialog(this);
@@ -318,7 +329,7 @@ public final class FacebookSettingsDialog extends Dialog {
 
         int dimPct = FacebookSettings.getDimmerIntensityPct();
         row2.addView(AuroraComponents.makeButton(host, aurora,
-                (vi ? "Lọc OLED: " : "Dimmer: ") + dimPct + "%", 2, v -> {
+                app.zaxor.aurora.AuroraI18n.t(eff, "Dimmer: ", "Lọc OLED: ", "OLED Karartma: ") + dimPct + "%", 2, v -> {
                     int next = dimPct == 0 ? 20 : (dimPct == 20 ? 40 : (dimPct == 40 ? 60 : 0));
                     FacebookSettings.setDimmerIntensityPct(next);
                     FacebookWindowController.applyDimmerToDialog(this);
@@ -326,15 +337,16 @@ public final class FacebookSettingsDialog extends Dialog {
                 }), sp);
 
         boolean autoNight = FacebookSettings.isDimmerAutoNight();
+        String onOffNight = autoNight ? FacebookI18n.t("BẬT", "ON") : FacebookI18n.t("TẮT", "OFF");
         row2.addView(AuroraComponents.makeButton(host, aurora,
-                (vi ? "Tự bật đêm: " : "Auto-Night: ") + (autoNight ? "ON" : "OFF"), 2, v -> {
+                app.zaxor.aurora.AuroraI18n.t(eff, "Auto-Night: ", "Tự bật đêm: ", "Otomatik Gece: ") + onOffNight, 2, v -> {
                     FacebookSettings.setDimmerAutoNight(!autoNight);
                     FacebookWindowController.applyDimmerToDialog(this);
                     rebuildUi();
                 }), sp);
 
         row2.addView(AuroraComponents.makeButton(host, aurora,
-                vi ? "Từ khóa ẩn" : "Muted Keywords", 2, v -> showKeywordsModal()), sp);
+                FacebookI18n.t("Từ khóa ẩn", "Muted Keywords"), 2, v -> showKeywordsModal()), sp);
 
         ctrlScroll.addView(row2);
         card.addView(ctrlScroll, r2p);
@@ -342,13 +354,13 @@ public final class FacebookSettingsDialog extends Dialog {
     }
 
     private void showPinSetupModal() {
-        boolean vi = FacebookI18n.isVietnamese();
+        String eff = FacebookI18n.effectiveLang();
         LinearLayout box = new LinearLayout(host);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(20), dp(14), dp(20), dp(8));
 
         EditText p1 = new EditText(host);
-        p1.setHint(vi ? "Mã PIN mới (4-16 số)" : "New PIN (4-16 digits)");
+        p1.setHint(app.zaxor.aurora.AuroraI18n.t(eff, "New PIN (4-16 digits)", "Mã PIN mới (4-16 số)", "Yeni PIN (4-16 rakam)"));
         p1.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         p1.setImeOptions(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         p1.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
@@ -356,7 +368,7 @@ public final class FacebookSettingsDialog extends Dialog {
         box.addView(p1);
 
         EditText p2 = new EditText(host);
-        p2.setHint(vi ? "Nhập lại mã PIN xác nhận" : "Confirm new PIN");
+        p2.setHint(app.zaxor.aurora.AuroraI18n.t(eff, "Confirm new PIN", "Nhập lại mã PIN xác nhận", "Yeni PIN kodunu onayla"));
         p2.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         p2.setImeOptions(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         p2.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
@@ -364,32 +376,34 @@ public final class FacebookSettingsDialog extends Dialog {
         box.addView(p2);
 
         AlertDialog.Builder b = new AlertDialog.Builder(host)
-                .setTitle(vi ? "Thiết lập Mã PIN Facebook X0R" : "Configure Facebook X0R PIN")
+                .setTitle(app.zaxor.aurora.AuroraI18n.t(eff, "Configure Facebook X0R PIN", "Thiết lập Mã PIN Facebook X0R", "Facebook X0R PIN Ayarla"))
                 .setView(box)
-                .setPositiveButton(vi ? "Lưu PIN" : "Save PIN", (d, w) -> {
+                .setPositiveButton(FacebookI18n.t("Lưu PIN", "Save PIN"), (d, w) -> {
                     String a = p1.getText().toString();
                     String c = p2.getText().toString();
                     if (a.length() < 4 || a.length() > 16) {
-                        Toast.makeText(host, vi ? "PIN phải từ 4-16 chữ số" : "PIN must be 4-16 digits", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(host, app.zaxor.aurora.AuroraI18n.t(eff, "PIN must be 4-16 digits", "PIN phải từ 4-16 chữ số", "PIN 4-16 rakam olmalıdır"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     if (!a.equals(c)) {
-                        Toast.makeText(host, vi ? "PIN xác nhận không khớp" : "PIN confirmation does not match", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(host, app.zaxor.aurora.AuroraI18n.t(eff, "PIN confirmation does not match", "PIN xác nhận không khớp", "PIN doğrulaması eşleşmiyor"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     FacebookAppLock.saveNewPinAsync(a, ok -> {
-                        Toast.makeText(host, ok ? (vi ? "Đã lưu mã PIN PBKDF2-100k!" : "Saved PBKDF2-100k PIN!") : "Error", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(host, ok
+                                ? app.zaxor.aurora.AuroraI18n.t(eff, "Saved PBKDF2-100k PIN!", "Đã lưu mã PIN PBKDF2-100k!", "PBKDF2-100k PIN kaydedildi!")
+                                : app.zaxor.aurora.AuroraI18n.t(eff, "Error", "Lỗi", "Hata"), Toast.LENGTH_SHORT).show();
                         rebuildUi();
                     });
                 })
-                .setNegativeButton(vi ? "Hủy" : "Cancel", null);
+                .setNegativeButton(FacebookI18n.t("Hủy", "Cancel"), null);
         if (FacebookAppLock.hasPinConfigured()) {
-            b.setNeutralButton(vi ? "Xóa PIN" : "Clear PIN", (d, w) ->
+            b.setNeutralButton(FacebookI18n.t("Xóa PIN", "Clear PIN"), (d, w) ->
                     FacebookAppLock.clearPinAsync(ok -> {
                         if (!FacebookAppLock.canEnableAppLock(host)) {
                             FacebookSettings.setFeatureToggledOn(FacebookPatchFeature.BIOMETRIC_APP_LOCK, false);
                         }
-                        Toast.makeText(host, vi ? "Đã xóa mã PIN" : "PIN cleared", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(host, app.zaxor.aurora.AuroraI18n.t(eff, "PIN cleared", "Đã xóa mã PIN", "PIN silindi"), Toast.LENGTH_SHORT).show();
                         rebuildUi();
                     }));
         }
@@ -399,19 +413,19 @@ public final class FacebookSettingsDialog extends Dialog {
     }
 
     private void showKeywordsModal() {
-        boolean vi = FacebookI18n.isVietnamese();
+        String eff = FacebookI18n.effectiveLang();
         EditText input = new EditText(host);
-        input.setHint(vi ? "VD: spoiler, quảng cáo, drama (cách nhau dấu phẩy)" : "e.g. spoiler, promo, crypto (comma-separated)");
+        input.setHint(app.zaxor.aurora.AuroraI18n.t(eff, "e.g. spoiler, promo, crypto (comma-separated)", "VD: spoiler, quảng cáo, drama (cách nhau dấu phẩy)", "Örn: spoiler, reklam, kripto (virgülle ayırın)"));
         input.setText(FacebookSettings.getMutedKeywords());
         input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(512)});
         AlertDialog dlg = new AlertDialog.Builder(host)
-                .setTitle(vi ? "Từ khóa ẩn bài viết" : "Muted Feed Keywords")
+                .setTitle(app.zaxor.aurora.AuroraI18n.t(eff, "Muted Feed Keywords", "Từ khóa ẩn bài viết", "Sessize Alınan Akış Kelimeleri"))
                 .setView(input)
-                .setPositiveButton(vi ? "Lưu" : "Save", (d, w) -> {
+                .setPositiveButton(FacebookI18n.t("Lưu", "Save"), (d, w) -> {
                     FacebookSettings.setMutedKeywords(input.getText().toString());
-                    Toast.makeText(host, vi ? "Đã lưu danh sách từ khóa!" : "Saved muted keywords!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(host, app.zaxor.aurora.AuroraI18n.t(eff, "Saved muted keywords!", "Đã lưu danh sách từ khóa!", "Sessize alınan kelimeler kaydedildi!"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton(vi ? "Hủy" : "Cancel", null)
+                .setNegativeButton(FacebookI18n.t("Hủy", "Cancel"), null)
                 .create();
         FacebookAppLock.secureDialog(dlg);
         dlg.show();
@@ -444,11 +458,12 @@ public final class FacebookSettingsDialog extends Dialog {
     private void rebuildFeatureList() {
         if (featuresHost == null) return;
         featuresHost.removeAllViews();
-        boolean vi = FacebookI18n.isVietnamese();
+        String eff = FacebookI18n.effectiveLang();
+        String foldedQ = app.zaxor.aurora.AuroraI18n.foldForSearch(searchQuery);
         for (FacebookPatchFeature.Section section : FacebookPatchFeature.Section.values()) {
             LinearLayout secCard = makeCard();
             TextView secHdr = new TextView(host);
-            secHdr.setText(section.title(vi));
+            secHdr.setText(FacebookI18n.t(section.title(true), section.title(false)));
             secHdr.setTextColor(aurora.accent);
             secHdr.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
             secHdr.setTypeface(Typeface.DEFAULT_BOLD);
@@ -457,11 +472,12 @@ public final class FacebookSettingsDialog extends Dialog {
             int count = 0;
             for (FacebookPatchFeature f : FacebookPatchFeature.values()) {
                 if (f.section != section) continue;
-                String title = f.title(vi);
-                String desc = f.description(vi);
-                if (!searchQuery.isEmpty() && !title.toLowerCase(Locale.ROOT).contains(searchQuery)
-                        && !desc.toLowerCase(Locale.ROOT).contains(searchQuery) && !f.id.contains(searchQuery)) {
-                    continue;
+                String title = FacebookI18n.t(f.title(true), f.title(false));
+                String desc = FacebookI18n.t(f.description(true), f.description(false));
+                if (!foldedQ.isEmpty()) {
+                    String hay = app.zaxor.aurora.AuroraI18n.foldForSearch(
+                            title + " " + desc + " " + f.title(true) + " " + f.title(false) + " " + f.id);
+                    if (!hay.contains(foldedQ)) continue;
                 }
                 boolean applied = FacebookSettings.isApplied(f);
                 LinearLayout row = new LinearLayout(host);
@@ -469,6 +485,7 @@ public final class FacebookSettingsDialog extends Dialog {
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setPadding(0, dp(7), 0, dp(7));
                 row.setAlpha(applied ? 1.0f : 0.48f);
+                AuroraComponents.attachCopyFeatureNameOnLongPress(row, title, aurora, FacebookSettings.getLanguage());
 
                 LinearLayout col = new LinearLayout(host);
                 col.setOrientation(LinearLayout.VERTICAL);
@@ -480,7 +497,7 @@ public final class FacebookSettingsDialog extends Dialog {
                 col.addView(tvT);
 
                 TextView tvD = new TextView(host);
-                tvD.setText(applied ? desc : ((vi ? "[Chưa chọn khi vá] " : "[Not patched] ") + desc));
+                tvD.setText(applied ? desc : (app.zaxor.aurora.AuroraI18n.t(eff, "[Not patched] ", "[Chưa chọn khi vá] ", "[Yamalanmadı] ") + desc));
                 tvD.setTextColor(aurora.textSecondary);
                 tvD.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
                 col.addView(tvD);
@@ -488,7 +505,7 @@ public final class FacebookSettingsDialog extends Dialog {
 
                 if (f.buildTimeOnly) {
                     TextView badge = new TextView(host);
-                    badge.setText(applied ? (vi ? "ĐÃ VÁ" : "PATCHED") : (vi ? "CHƯA VÁ" : "OFF"));
+                    badge.setText(applied ? FacebookI18n.t("ĐÃ VÁ", "PATCHED") : FacebookI18n.t("CHƯA VÁ", "OFF"));
                     badge.setTextColor(applied ? aurora.accent : aurora.textSecondary);
                     badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
                     badge.setTypeface(Typeface.DEFAULT_BOLD);
@@ -503,8 +520,10 @@ public final class FacebookSettingsDialog extends Dialog {
                         if (f == FacebookPatchFeature.BIOMETRIC_APP_LOCK && checked && !FacebookAppLock.canEnableAppLock(host)) {
                             sw.setChecked(false);
                             Toast.makeText(host,
-                                    vi ? "Hãy đặt Mã PIN trước (hoặc bật Vân tay Android 11+) để tránh tự khóa!"
-                                            : "Set a PIN first (or enroll Android 11+ Biometrics) before enabling App Lock!",
+                                    app.zaxor.aurora.AuroraI18n.t(eff,
+                                            "Set a PIN first (or enroll Android 11+ Biometrics) before enabling App Lock!",
+                                            "Hãy đặt Mã PIN trước (hoặc bật Vân tay Android 11+) để tránh tự khóa!",
+                                            "Uygulama Kilidini açmadan önce PIN belirleyin (veya Android 11+ Biyometri ekleyin)!"),
                                     Toast.LENGTH_LONG).show();
                             showPinSetupModal();
                             return;

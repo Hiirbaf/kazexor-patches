@@ -613,11 +613,10 @@ public final class ChessX0RSettingsActivity extends Activity {
         pills.setPadding(0, dp(10), 0, 0);
 
         String langMode = ChessI18n.getLanguageMode();
-        String langText = ChessI18n.LANG_VI.equals(langMode) ? "VI" : (ChessI18n.LANG_EN.equals(langMode) ? "EN" : "Auto VI/EN");
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(langMode);
+        String langText = app.zaxor.aurora.AuroraI18n.chipLabel(langMode);
         pills.addView(heroPill(StudioIcons.IC_GLOBE, langText, v -> {
-            String next = ChessI18n.LANG_AUTO.equals(langMode) ? ChessI18n.LANG_VI
-                : (ChessI18n.LANG_VI.equals(langMode) ? ChessI18n.LANG_EN : ChessI18n.LANG_AUTO);
-            ChessI18n.setLanguageMode(next);
+            ChessI18n.setLanguageMode(app.zaxor.aurora.AuroraI18n.cycleMode(langMode));
             render();
         }));
         pills.addView(heroPill(StudioIcons.IC_SPARKLES, "Aurora Studio", v -> {
@@ -630,12 +629,10 @@ public final class ChessX0RSettingsActivity extends Activity {
                 "https://github.com/K4Z3X0R/kazexor-patches",
                 new String[] {
                     "Chess X0R Royal Atelier v2 + Aurora X0R Shared Theme Studio",
-                    "12 futuristic themes, AGSL shaders, Adaptive Visual Performance & 120Hz physics",
+                    "14 futuristic themes, AGSL shaders, Adaptive Visual Performance & 120Hz physics",
                     "100% Non-Root Fair-Play Suite with Stockfish, Game Review & Biometric App Lock"
                 });
-            boolean viUi = ChessI18n.LANG_VI.equals(ChessI18n.getLanguageMode())
-                || (ChessI18n.LANG_AUTO.equals(ChessI18n.getLanguageMode())
-                    && Locale.getDefault().getLanguage().startsWith("vi"));
+            boolean viUi = ChessI18n.isVietnamese();
             AuroraThemeStudioDialog.show(this, brand, viUi, () -> {
                 syncAuroraConfigToStudio();
                 render();

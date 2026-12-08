@@ -414,7 +414,7 @@ public final class ZaxorPrefs {
     public static final String CHAT_QUICK_JUMP = "chat_quick_jump";
     /** Global Master Pause: temporarily pauses non-security Zalo X0R tweaks (Biometric Lock stays immune). */
     public static final String MASTER_PAUSE = "zaxor_master_pause";
-    /** In-app UI language override for Zalo X0R: "" (Auto), "vi" (Tiếng Việt), or "en" (English). */
+    /** In-app UI language override for Zalo X0R: "" (Auto), "vi" (Tiếng Việt), "tr" (Türkçe), or "en" (English). */
     public static final String LANGUAGE_OVERRIDE = "zaxor_language_override";
     public static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
@@ -455,8 +455,8 @@ public final class ZaxorPrefs {
 
     public static String normalizeLanguageOverride(String raw) {
         if (raw == null) return "";
-        String norm = raw.trim().toLowerCase(java.util.Locale.US);
-        if ("vi".equals(norm) || "en".equals(norm)) return norm;
+        String norm = raw.trim().toLowerCase(java.util.Locale.ROOT);
+        if ("vi".equals(norm) || "tr".equals(norm) || "en".equals(norm)) return norm;
         return "";
     }
 

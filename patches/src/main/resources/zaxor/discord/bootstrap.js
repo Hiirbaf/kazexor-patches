@@ -19,19 +19,78 @@
   var hits = Object.create(null);
   var hookedModules = Object.create(null);
   var quietSeen = typeof WeakSet === "function" ? new WeakSet() : null;
-  var voiceState = { joinedAt: 0, channelId: null, mutedChannelId: null, selfUserId: null };
+  var wrappedFns = typeof WeakSet === "function" ? new WeakSet() : null;
+  var voiceState = { joinedAt: 0, joinedMonoMs: 0, channelId: null, mutedChannelId: null, selfUserId: null, timerHandle: null, alerted60m: false };
   var draftsMap = Object.create(null);
   var voiceMuteFn = null;
+  var collapseFoldersFn = null;
   var linkingOpenUrlFn = null;
   var cachedFileModule = null;
   var initialSyncFired = false;
   var lastCfgRefreshMs = 0;
 
+  function monoNowMs() {
+    try {
+      if (G.performance && typeof G.performance.now === "function") {
+        var t = Math.floor(G.performance.now());
+        if (isFinite(t) && t >= 0) return t;
+      }
+    } catch (_) {}
+    return Date.now();
+  }
+
+  function stopVoiceTimerHandle() {
+    if (voiceState.timerHandle && typeof clearInterval === "function") {
+      try { clearInterval(voiceState.timerHandle); } catch (_) {}
+    }
+    voiceState.timerHandle = null;
+  }
+
+  function clearVoiceTimer() {
+    stopVoiceTimerHandle();
+    voiceState.alerted60m = false;
+  }
+
+  function startVoiceTimer() {
+    clearVoiceTimer();
+    if (!isOn("voice_call_timer_alert") || typeof setInterval !== "function") return;
+    voiceState.timerHandle = setInterval(function () {
+      if (!voiceState.channelId || !voiceState.joinedMonoMs) {
+        clearVoiceTimer();
+        return;
+      }
+      var elapsedSec = Math.floor((monoNowMs() - voiceState.joinedMonoMs) / 1000);
+      if (elapsedSec >= 3600 && !voiceState.alerted60m) {
+        voiceState.alerted60m = true;
+        stopVoiceTimerHandle();
+        recordHit("voice_call_timer_alert");
+        bridgeCall("voice_elapsed", String(elapsedSec), voiceState.channelId || "");
+      }
+    }, 30000);
+  }
+
+  function safeStoreListen(store, listener) {
+    if (!store || typeof listener !== "function") return function () {};
+    try {
+      if (typeof store.addChangeListener === "function") {
+        store.addChangeListener(listener);
+        return function () {
+          try {
+            if (typeof store.removeChangeListener === "function") store.removeChangeListener(listener);
+          } catch (_) {}
+        };
+      }
+    } catch (_) {}
+    return function () {};
+  }
+
   function safeWrap(obj, key, makeWrapper) {
     try {
       var orig = obj[key];
       if (typeof orig !== "function") return false;
+      if (wrappedFns && wrappedFns.has(orig)) return false;
       var wrapped = makeWrapper(orig);
+      if (wrappedFns) wrappedFns.add(wrapped);
       var desc = Object.getOwnPropertyDescriptor(obj, key);
       if (desc && !desc.writable && desc.configurable) {
         Object.defineProperty(obj, key, { configurable: true, enumerable: !!desc.enumerable, writable: true, value: wrapped });
@@ -212,13 +271,14 @@
     if (typeof text !== "string" || text.indexOf("@") < 0) return text;
     var nowSec = Math.floor(Date.now() / 1000);
     var changed = false;
-    var out = text.replace(/@now\b/g, function () {
+    var out = text.replace(/@now\b/gi, function () {
       changed = true;
       return "<t:" + nowSec + ":R>";
-    }).replace(/@\+(\d+)([mhd])\b/g, function (_, nStr, unit) {
+    }).replace(/@(?:\+|in\s+)(\d+)([mhd])\b/gi, function (full, nStr, unit) {
       var n = parseInt(nStr, 10);
-      if (!isFinite(n) || n <= 0) return _;
-      var mult = unit === "d" ? 86400 : (unit === "h" ? 3600 : 60);
+      if (!isFinite(n) || n <= 0) return full;
+      var u = unit.toLowerCase();
+      var mult = u === "d" ? 86400 : (u === "h" ? 3600 : 60);
       changed = true;
       return "<t:" + (nowSec + n * mult) + ":R>";
     });
@@ -256,6 +316,18 @@
     }
     if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(text)) {
       return "Private cryptographic key";
+    }
+    if (/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/.test(text)) {
+      return "AWS access key ID";
+    }
+    if (/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b/.test(text) || /\bgithub_pat_[A-Za-z0-9_]{22,}\b/.test(text)) {
+      return "GitHub personal access token";
+    }
+    if (/\bsk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{20,}\b/.test(text)) {
+      return "API secret key";
+    }
+    if (/\bBearer\s+[A-Za-z0-9._~+/=-]{20,}\b/i.test(text)) {
+      return "Bearer authorization token";
     }
     var cardMatches = text.match(/\b(?:\d[ -]?){13,19}\b/g);
     if (cardMatches) {
@@ -326,10 +398,26 @@
     return "media_" + rnd + ext;
   }
 
+  function divideDecimalString(decStr, divisor) {
+    var rem = 0;
+    var quot = 0;
+    for (var i = 0; i < decStr.length; i++) {
+      var d = decStr.charCodeAt(i) - 48;
+      if (d < 0 || d > 9) return NaN;
+      rem = rem * 10 + d;
+      var q = Math.floor(rem / divisor);
+      quot = quot * 10 + q;
+      rem = rem - q * divisor;
+    }
+    return quot;
+  }
+
   function decodeSnowflakeDate(id) {
     if (typeof id !== "string" || !/^\d{17,20}$/.test(id)) return null;
     try {
-      var ms = Math.floor(Number(id) / 4194304) + 1420070400000;
+      var offsetMs = divideDecimalString(id, 4194304);
+      if (!isFinite(offsetMs) || offsetMs < 0) return null;
+      var ms = offsetMs + 1420070400000;
       if (!isFinite(ms)) return null;
       return new Date(ms).toISOString().slice(0, 10);
     } catch (_) {
@@ -362,7 +450,7 @@
 
   function revealMarkdownLinks(msg) {
     if (!msg || typeof msg.content !== "string" || msg.content.indexOf("](") < 0) return;
-    msg.content = msg.content.replace(/\[([^\]]+)\]\(<?(https?:\/\/[^>\s)]+)>?(?:\s+"[^"]*")?\)/gi, function (full, label, url) {
+    msg.content = msg.content.replace(/\[([^\]\[\r\n]{1,512})\]\(<?(https?:\/\/[^>\s)]+)>?(?:\s+"[^"]*")?\)/gi, function (full, label, url) {
       var host = extractHost(url);
       if (!host || label.toLowerCase().indexOf(host) >= 0) return full;
       recordHit("reveal_masked_links");
@@ -385,10 +473,18 @@
               draftsMap = Object.create(null);
               voiceState.selfUserId = null;
               voiceState.channelId = null;
+              voiceState.joinedAt = 0;
+              voiceState.joinedMonoMs = 0;
+              clearVoiceTimer();
             } else if (t === "CONNECTION_OPEN" && action.user && action.user.id) {
               voiceState.selfUserId = action.user.id;
               refreshConfig();
-              if (isOn("collapse_folders_on_launch")) recordHit("collapse_folders_on_launch");
+              if (isOn("collapse_folders_on_launch") && typeof collapseFoldersFn === "function") {
+                try {
+                  collapseFoldersFn();
+                  recordHit("collapse_folders_on_launch");
+                } catch (_) {}
+              }
             } else if (t === "APP_STATE_UPDATE" && action.state === "active") {
               refreshConfig();
             } else if (isOn("block_analytics") && (t === "TRACK" || t.indexOf("ANALYTICS_") === 0 || t === "IMPRESSION_EVENT")) {
@@ -421,15 +517,21 @@
             } else if (t === "VOICE_STATE_UPDATES" && Array.isArray(action.voiceStates)) {
               for (var vi = 0; vi < action.voiceStates.length; vi++) {
                 var vs = action.voiceStates[vi];
-                if (!vs || (voiceState.selfUserId && vs.userId && vs.userId !== voiceState.selfUserId)) continue;
+                if (!vs || !voiceState.selfUserId || vs.userId !== voiceState.selfUserId) continue;
                 if (!vs.channelId) {
                   voiceState.channelId = null;
                   voiceState.joinedAt = 0;
+                  voiceState.joinedMonoMs = 0;
                   voiceState.mutedChannelId = null;
+                  clearVoiceTimer();
                 } else if (vs.sessionId && voiceState.channelId !== vs.channelId) {
                   voiceState.channelId = vs.channelId;
                   voiceState.joinedAt = Date.now();
-                  if (isOn("voice_call_timer_alert")) recordHit("voice_call_timer_alert");
+                  voiceState.joinedMonoMs = monoNowMs();
+                  if (isOn("voice_call_timer_alert")) {
+                    recordHit("voice_call_timer_alert");
+                    startVoiceTimer();
+                  }
                   if (isOn("auto_mute_voice_join") && voiceState.mutedChannelId !== vs.channelId && !vs.selfMute && typeof voiceMuteFn === "function") {
                     voiceState.mutedChannelId = vs.channelId;
                     try {
@@ -459,16 +561,16 @@
     if (typeof exp.call === "function" && typeof exp.stopRinging === "function" && !exp.__zaxorCallGuard) {
       exp.__zaxorCallGuard = true;
       var origCall = exp.call;
-      var lastCallTap = 0;
+      var lastCallTap = -1;
       exp.call = function () {
         if (isOn("confirm_calls_reactions")) {
-          var now = Date.now();
-          if (now - lastCallTap > 3500) {
+          var now = monoNowMs();
+          if (lastCallTap < 0 || (now - lastCallTap > 3500)) {
             lastCallTap = now;
             recordHit("confirm_calls_reactions");
             return;
           }
-          lastCallTap = 0;
+          lastCallTap = -1;
         }
         return origCall.apply(this, arguments);
       };
@@ -643,16 +745,64 @@
       });
     }
 
+    if (typeof exp.collapseAllFolders === "function" && !collapseFoldersFn) {
+      collapseFoldersFn = function () { exp.collapseAllFolders(); };
+    }
+
+    var upsellUiFns = ["shouldShowNitroUpsell", "isNitroUpsellVisible", "canShowUpsell", "shouldShowShopTab"];
+    for (var uu = 0; uu < upsellUiFns.length; uu++) {
+      var uName = upsellUiFns[uu];
+      if (typeof exp[uName] === "function") {
+        safeWrap(exp, uName, function (origUpsell) {
+          return function () {
+            if (isOn("hide_nitro_upsells")) {
+              recordHit("hide_nitro_upsells");
+              return false;
+            }
+            return origUpsell.apply(this, arguments);
+          };
+        });
+      }
+    }
+
+    if (typeof exp.shouldTruncateBio === "function") {
+      safeWrap(exp, "shouldTruncateBio", function (origTrunc) {
+        return function () {
+          if (isOn("always_expand_bios")) {
+            recordHit("always_expand_bios");
+            return false;
+          }
+          return origTrunc.apply(this, arguments);
+        };
+      });
+    }
+
     if (typeof exp.getUserProfile === "function") {
       safeWrap(exp, "getUserProfile", function (origProf) {
         return function (userId) {
           var p = origProf.apply(this, arguments);
-          if (p && typeof userId === "string" && isOn("snowflake_creation_dates") && !p._zaxorDateAdded) {
-            var created = decodeSnowflakeDate(userId);
-            if (created) {
-              recordHit("snowflake_creation_dates");
+          try {
+            if (p && typeof p === "object") {
+              var outP = (Object.isFrozen(p) || !Object.isExtensible(p)) ? Object.assign({}, p) : p;
+              if (typeof userId === "string" && isOn("snowflake_creation_dates") && !outP._zaxorDateAdded) {
+                var created = decodeSnowflakeDate(userId);
+                if (created) {
+                  var badge = "Created " + created;
+                  if (typeof outP.bio === "string" && outP.bio.indexOf(badge) < 0) {
+                    outP.bio = outP.bio.length > 0 ? (outP.bio + "\n" + badge) : badge;
+                  }
+                  outP._zaxorDateAdded = true;
+                  recordHit("snowflake_creation_dates");
+                }
+              }
+              if (isOn("always_expand_bios") && !outP._zaxorBioExpanded) {
+                outP._zaxorBioExpanded = true;
+                if (outP.truncated === true) outP.truncated = false;
+                recordHit("always_expand_bios");
+              }
+              return outP;
             }
-          }
+          } catch (_) {}
           return p;
         };
       });
@@ -760,6 +910,34 @@
       });
     } catch (_) {}
   }
+
+  /*__ZAXOR_TEST_HOOKS_START__*/
+  if (G.__ZAXOR_ENABLE_TEST_HOOKS__ === true && typeof G.__ZAXOR_NODE_TEST_ENV__ === "boolean") {
+    Object.defineProperty(G, "__ZAXOR_DISCORD_TEST__", {
+      configurable: true,
+      enumerable: false,
+      value: {
+        liveCfg: liveCfg,
+        hits: hits,
+        voiceState: voiceState,
+        cleanUrl: cleanUrl,
+        cleanTextUrls: cleanTextUrls,
+        fixSocialEmbeds: fixSocialEmbeds,
+        expandTimestamps: expandTimestamps,
+        hasSecretRisk: hasSecretRisk,
+        splitMessageText: splitMessageText,
+        stripCdnDownscale: stripCdnDownscale,
+        anonymizeFilename: anonymizeFilename,
+        decodeSnowflakeDate: decodeSnowflakeDate,
+        applyKeywordSpoiler: applyKeywordSpoiler,
+        revealMarkdownLinks: revealMarkdownLinks,
+        patchExportObject: patchExportObject,
+        safeStoreListen: safeStoreListen,
+        clearVoiceTimer: clearVoiceTimer
+      }
+    });
+  }
+  /*__ZAXOR_TEST_HOOKS_END__*/
 
   if (typeof setTimeout === "function") {
     try {

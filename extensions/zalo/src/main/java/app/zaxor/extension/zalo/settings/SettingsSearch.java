@@ -16,13 +16,10 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 import app.zaxor.aurora.AuroraComponents;
 import app.zaxor.aurora.AuroraConfig;
@@ -39,23 +36,18 @@ import app.zaxor.extension.zalo.ui.ZaloUi;
 public final class SettingsSearch {
     private SettingsSearch() { }
 
-    private static final Pattern COMBINING_MARKS = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
     private static final int SEARCH_HIDDEN_KEY = 0x7E4E5A11;
     private static final int SEARCH_KEYWORDS_KEY = 0x7E4E5A12;
     private static final int FEATURE_ID_KEY = 0x7E4E5A13;
 
-    /** Normalizes text for accent-insensitive Vietnamese + English search (strips diacritics, maps đ -> d). */
+    /** Normalizes text for accent-insensitive Vietnamese, Turkish & English search (maps đ/Đ -> d, ı/İ -> i). */
     public static String normalize(String text) {
-        if (text == null || text.isEmpty()) return "";
-        String lower = text.toLowerCase(Locale.ROOT)
-            .replace('\u0111', 'd')
-            .replace('\u0110', 'd');
-        String decomposed = Normalizer.normalize(lower, Normalizer.Form.NFD);
-        String stripped = COMBINING_MARKS.matcher(decomposed).replaceAll("");
-        StringBuilder out = new StringBuilder(stripped.length());
+        String folded = app.zaxor.aurora.AuroraI18n.foldForSearch(text);
+        if (folded.isEmpty()) return "";
+        StringBuilder out = new StringBuilder(folded.length());
         boolean prevSpace = true;
-        for (int i = 0; i < stripped.length(); i++) {
-            char c = stripped.charAt(i);
+        for (int i = 0; i < folded.length(); i++) {
+            char c = folded.charAt(i);
             if (Character.isWhitespace(c)) {
                 if (!prevSpace) {
                     out.append(' ');
@@ -127,8 +119,10 @@ public final class SettingsSearch {
         final Runnable[] refreshRef = new Runnable[1];
         final Runnable[] applyQueryRef = new Runnable[1];
 
+        boolean turkish = !vietnamese && app.zaxor.extension.zalo.shared.ZaloEnv.isTurkish(context);
         View searchPill = AuroraComponents.makeSearchBar(context, p,
-            vietnamese ? "Tìm 130+ cài đặt Zalo X0R…" : "Search 130+ Zalo X0R settings…",
+            vietnamese ? "Tìm 130+ cài đặt Zalo X0R…"
+                : (turkish ? "130+ Zalo X0R ayarında ara…" : "Search 130+ Zalo X0R settings…"),
             "",
             new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
@@ -162,7 +156,8 @@ public final class SettingsSearch {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView emptyView = ZaloUi.text(context,
-            vietnamese ? "Không tìm thấy cài đặt phù hợp." : "No matching settings found.",
+            vietnamese ? "Không tìm thấy cài đặt phù hợp."
+                : (turkish ? "Eşleşen ayar bulunamadı." : "No matching settings found."),
             darkMode);
         emptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         emptyView.setTextColor(p.textSecondary);

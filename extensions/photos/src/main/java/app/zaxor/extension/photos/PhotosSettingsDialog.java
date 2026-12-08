@@ -180,10 +180,7 @@ public final class PhotosSettingsDialog extends Dialog {
     }
 
     private String currentLangLabel() {
-        String lang = PhotosSettings.getLanguage();
-        if ("vi".equals(lang)) return "VI";
-        if ("en".equals(lang)) return "EN";
-        return "AUTO";
+        return app.zaxor.aurora.AuroraI18n.chipLabel(PhotosSettings.getLanguage());
     }
 
     private View buildSafeModeBanner() {
@@ -351,9 +348,7 @@ public final class PhotosSettingsDialog extends Dialog {
 
         TextView langChip = AuroraComponents.makeChip(host, aurora,
                 "Aa " + currentLangLabel(), false, aurora.accentSecondary, v -> {
-                    String cur = PhotosSettings.getLanguage();
-                    String next = "vi".equals(cur) ? "en" : ("en".equals(cur) ? "auto" : "vi");
-                    PhotosSettings.setLanguage(next);
+                    PhotosSettings.setLanguage(app.zaxor.aurora.AuroraI18n.cycleMode(PhotosSettings.getLanguage()));
                     rebuildUi();
                 });
         row.addView(langChip, new LinearLayout.LayoutParams(

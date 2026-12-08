@@ -3,7 +3,7 @@
 
 package app.zaxor.extension.discord;
 
-import java.util.Locale;
+import app.zaxor.aurora.AuroraI18n;
 
 public final class DiscordI18n {
     private DiscordI18n() {
@@ -11,13 +11,19 @@ public final class DiscordI18n {
 
     public static boolean isVietnamese() {
         String lang = DiscordSettings.getLanguage();
-        if ("vi".equalsIgnoreCase(lang)) return true;
-        if ("en".equalsIgnoreCase(lang)) return false;
-        Locale loc = Locale.getDefault();
-        return loc != null && "vi".equalsIgnoreCase(loc.getLanguage());
+        AuroraI18n.syncActiveLanguageMode(lang);
+        return AuroraI18n.isVietnamese(lang);
+    }
+
+    public static boolean isTurkish() {
+        String lang = DiscordSettings.getLanguage();
+        AuroraI18n.syncActiveLanguageMode(lang);
+        return AuroraI18n.isTurkish(lang);
     }
 
     public static String t(String vi, String en) {
-        return isVietnamese() ? vi : en;
+        String lang = DiscordSettings.getLanguage();
+        AuroraI18n.syncActiveLanguageMode(lang);
+        return AuroraI18n.selectEnViOrTr(lang, en, vi);
     }
 }

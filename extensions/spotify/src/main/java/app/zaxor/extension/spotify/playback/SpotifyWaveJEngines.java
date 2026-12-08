@@ -534,13 +534,20 @@ public final class SpotifyWaveJEngines {
         final TextView queueLabel = makeLabel(activity,
                 SpotifyI18n.t("Queue Time: tap Refresh to read", "Thời lượng hàng đợi: bấm Làm mới để đọc"),
                 12.5f, 0xFF1ED760, true);
+        queueLabel.setContentDescription(queueLabel.getText());
         body.addView(queueLabel);
         TextView refreshQueueBtn = makeChip(activity, d,
                 SpotifyI18n.t("⏱ Calculate Queue Remaining Time", "⏱ Tính thời lượng hàng đợi"),
                 0xFF1E2823, Color.WHITE);
+        refreshQueueBtn.setContentDescription(SpotifyI18n.t("Calculate queue remaining time", "Tính thời lượng hàng đợi"));
         refreshQueueBtn.setOnClickListener(v -> {
-            queueLabel.setText(SpotifyI18n.t("Reading queue...", "Đang đọc hàng đợi..."));
-            fetchQueueTimeAsync(res -> MAIN.post(() -> queueLabel.setText(res)));
+            String reading = SpotifyI18n.t("Reading queue...", "Đang đọc hàng đợi...");
+            queueLabel.setText(reading);
+            queueLabel.setContentDescription(reading);
+            fetchQueueTimeAsync(res -> MAIN.post(() -> {
+                queueLabel.setText(res);
+                queueLabel.setContentDescription(res);
+            }));
         });
         body.addView(withTop(refreshQueueBtn, dp(d, 6)));
 

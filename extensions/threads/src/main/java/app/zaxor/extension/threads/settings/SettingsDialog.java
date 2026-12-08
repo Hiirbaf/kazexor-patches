@@ -316,7 +316,8 @@ public final class SettingsDialog extends DialogFragment {
         actionPlace.gravity = Gravity.END;
         labels.addView(pauseAction, actionPlace);
 
-        boolean vi = java.util.Locale.getDefault().getLanguage().startsWith("vi");
+        String effLang = ScreenColors.resolveEffectiveAuroraLang();
+        boolean vi = app.zaxor.aurora.AuroraI18n.LANG_VI.equals(effLang);
         Runnable onAuroraChanged = () -> {
             android.app.Activity act = getActivity();
             if (act != null && !act.isFinishing() && !act.isDestroyed()) {
@@ -336,7 +337,9 @@ public final class SettingsDialog extends DialogFragment {
             refreshWindowEffects();
         };
         FrameLayout studioBtn = AuroraComponents.makeIconButton(getContext(), ap, AuroraGraphics.Icon.PALETTE,
-                ap.accentInk, vi ? "Mở Aurora Theme Studio" : "Open Aurora Theme Studio", v -> {
+                ap.accentInk,
+                app.zaxor.aurora.AuroraI18n.t(effLang, "Open Aurora Theme Studio", "Mở Aurora Theme Studio", "Aurora Tema Stüdyosunu Aç"),
+                v -> {
                     if (getActivity() != null) {
                         AuroraThemeStudioDialog.show(getActivity(), ScreenColors.brandSpec(getContext()), vi, onAuroraChanged);
                     }
@@ -348,7 +351,8 @@ public final class SettingsDialog extends DialogFragment {
         FrameLayout modeBtn = AuroraComponents.makeIconButton(getContext(), ap,
                 ap.dark ? AuroraGraphics.Icon.SUN : AuroraGraphics.Icon.MOON,
                 AuroraTokens.ensureReadableInk(ap.accentSecondary, ap.chipBg, 4.5),
-                vi ? "Đổi chế độ Sáng/Tối/AMOLED" : "Cycle Surface Mode", v -> {
+                app.zaxor.aurora.AuroraI18n.t(effLang, "Cycle Surface Mode", "Đổi chế độ Sáng/Tối/AMOLED", "Yüzey Modunu Değiştir"),
+                v -> {
                     AuroraConfig.cycleSurfaceMode(getContext());
                     onAuroraChanged.run();
                 });
@@ -357,7 +361,9 @@ public final class SettingsDialog extends DialogFragment {
         bar.addView(modeBtn, mdLp);
 
         FrameLayout infoBtn = AuroraComponents.makeIconButton(getContext(), ap, AuroraGraphics.Icon.INFO,
-                ap.textPrimary, vi ? "Thông tin & Nhật ký" : "About & Changelog", v -> {
+                ap.textPrimary,
+                app.zaxor.aurora.AuroraI18n.t(effLang, "About & Changelog", "Thông tin & Nhật ký", "Hakkında ve Değişiklikler"),
+                v -> {
                     if (getActivity() != null) {
                         int active = 0;
                         int total = 0;

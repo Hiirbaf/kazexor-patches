@@ -151,10 +151,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
     }
 
     private boolean isViUi() {
-        String lang = SoundCloudSettings.getLanguage();
-        if ("vi".equalsIgnoreCase(lang)) return true;
-        if ("en".equalsIgnoreCase(lang)) return false;
-        return Locale.getDefault().getLanguage().startsWith("vi");
+        return SoundCloudI18n.isVietnamese();
     }
 
     public static void dismissActive() {
@@ -1866,17 +1863,11 @@ public final class SoundCloudSettingsDialog extends Dialog {
     }
 
     private String langBadge() {
-        String lang = SoundCloudSettings.getLanguage();
-        if ("vi".equalsIgnoreCase(lang)) return "VI";
-        if ("en".equalsIgnoreCase(lang)) return "EN";
-        return "AUTO";
+        return app.zaxor.aurora.AuroraI18n.chipLabel(SoundCloudSettings.getLanguage());
     }
 
     private void cycleLanguage() {
-        String cur = SoundCloudSettings.getLanguage();
-        if ("auto".equalsIgnoreCase(cur)) SoundCloudSettings.setLanguage("vi");
-        else if ("vi".equalsIgnoreCase(cur)) SoundCloudSettings.setLanguage("en");
-        else SoundCloudSettings.setLanguage("auto");
+        SoundCloudSettings.setLanguage(app.zaxor.aurora.AuroraI18n.cycleMode(SoundCloudSettings.getLanguage()));
     }
 
     private String audioSummary() {

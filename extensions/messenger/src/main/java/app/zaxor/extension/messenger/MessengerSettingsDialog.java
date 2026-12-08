@@ -2120,6 +2120,7 @@ public final class MessengerSettingsDialog {
         String[][] langs = {
                 {"auto", MessengerI18n.t("Tự động", "Auto")},
                 {"vi", "Tiếng Việt"},
+                {"tr", "Türkçe"},
                 {"en", "English"}
         };
         for (final String[] l : langs) {

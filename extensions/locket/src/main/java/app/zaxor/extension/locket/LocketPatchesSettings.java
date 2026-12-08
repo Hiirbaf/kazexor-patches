@@ -233,6 +233,7 @@ public final class LocketPatchesSettings {
 
     public static void setLanguage(Context context, LocketI18n.Language language) {
         LocketI18n.Language target = language != null ? language : LocketI18n.Language.AUTO;
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(target.id);
         init(context);
         SharedPreferences prefs = preferences();
         if (prefs != null && !prefs.edit().putString(KEY_LANGUAGE, target.id).commit()) {

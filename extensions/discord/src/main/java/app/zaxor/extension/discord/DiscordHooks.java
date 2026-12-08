@@ -112,6 +112,28 @@ public final class DiscordHooks {
             result = "opened";
         } else if ("sanitize_url".equals(cmd)) {
             result = sanitizeSingleUrl(arg1);
+        } else if ("voice_elapsed".equals(cmd)) {
+            int secs = 0;
+            try {
+                if (arg1 != null) secs = Math.max(0, Integer.parseInt(arg1.trim()));
+            } catch (NumberFormatException ignored) { }
+            int mins = Math.max(1, secs / 60);
+            DiscordLogger.recordHit("js:voice_elapsed");
+            DiscordLogger.info("Voice call elapsed milestone: " + mins + "m");
+            final android.app.Activity top = DiscordRuntime.getTopActivity();
+            if (top != null && !top.isFinishing() && !top.isDestroyed()) {
+                final String msg = app.zaxor.aurora.AuroraI18n.t(
+                        app.zaxor.aurora.AuroraI18n.resolveEffective(DiscordSettings.getLanguage()),
+                        "Voice call active for " + mins + " min",
+                        "Đã gọi thoại được " + mins + " phút",
+                        "Sesli arama " + mins + " dakikadır aktif");
+                top.runOnUiThread(() -> {
+                    try {
+                        android.widget.Toast.makeText(top, msg, android.widget.Toast.LENGTH_SHORT).show();
+                    } catch (Throwable ignored) { }
+                });
+            }
+            result = "notified";
         }
         resolveReactPromise(promiseObj, result);
         return true;

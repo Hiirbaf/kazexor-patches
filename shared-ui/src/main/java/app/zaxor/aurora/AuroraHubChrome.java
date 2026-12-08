@@ -23,7 +23,7 @@ import java.util.Set;
 /**
  * Reusable futuristic Dashboard Control Center chrome (Living Aurora Hero Banner, real active/applied
  * progress gauge, 1-tap Aurora Studio / Surface Cycle / About actions, Bento quick-metrics strip,
- * and Smart Filter chips for All / Active / Inactive / Favorites / Recents) shared across all 11 apps.
+ * and Smart Filter chips for All / Active / Inactive / Favorites / Recents) shared across all 14 apps.
  */
 public final class AuroraHubChrome {
     private AuroraHubChrome() { }
@@ -68,6 +68,7 @@ public final class AuroraHubChrome {
             AuroraConfig config, AuroraTokens.AuroraPalette p,
             int activeCount, int appliedCount, boolean vi,
             Runnable onThemeChanged, Runnable onOptionalClose, boolean showTopActions) {
+        String lang = AuroraI18n.resolveForAurora(vi);
         AuroraGraphics.AuroraHeroContainer hero = new AuroraGraphics.AuroraHeroContainer(activity, p);
         LinearLayout col = new LinearLayout(activity);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -138,7 +139,8 @@ public final class AuroraHubChrome {
         }
         if (showTopActions && onOptionalClose != null) {
             FrameLayout closeBtn = AuroraComponents.makeIconButton(activity, p,
-                AuroraGraphics.Icon.CLOSE, p.textSecondary, vi ? "Đóng" : "Close", v -> onOptionalClose.run());
+                AuroraGraphics.Icon.CLOSE, p.textSecondary,
+                AuroraI18n.t(lang, "Close", "Đóng", "Kapat"), v -> onOptionalClose.run());
             topRow.addView(closeBtn, new LinearLayout.LayoutParams(btnSz, btnSz));
         }
         col.addView(topRow);
@@ -154,14 +156,20 @@ public final class AuroraHubChrome {
 
         TextView statText = new TextView(activity);
         statText.setText(denom > 0
-            ? (vi ? activeCount + " / " + denom + " tính năng đang bật" : activeCount + " / " + denom + " features active")
-            : (vi ? activeCount + " tính năng đang bật" : activeCount + " active features"));
+            ? AuroraI18n.t(lang,
+                activeCount + " / " + denom + " features active",
+                activeCount + " / " + denom + " tính năng đang bật",
+                activeCount + " / " + denom + " özellik etkin")
+            : AuroraI18n.t(lang,
+                activeCount + " active features",
+                activeCount + " tính năng đang bật",
+                activeCount + " etkin özellik"));
         statText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         statText.setTypeface(Typeface.DEFAULT_BOLD);
         statText.setTextColor(p.heroTextPrimary);
         statsRow.addView(statText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        String modeTag = AuroraConfig.perfModeLabel(config.perfMode, false);
+        String modeTag = AuroraConfig.perfModeLabel(config.perfMode, AuroraI18n.LANG_EN);
         TextView perfPill = new TextView(activity);
         perfPill.setText(hero.isAgslActive() ? (modeTag + " • AGSL") : modeTag);
         perfPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
@@ -190,7 +198,7 @@ public final class AuroraHubChrome {
         brLp.topMargin = AuroraMotion.dp(activity, 10);
 
         TextView chipStudio = AuroraComponents.makeChip(activity, p,
-            "✦ " + AuroraConfig.themePresetName(config.themePreset, vi),
+            "✦ " + AuroraConfig.themePresetName(config.themePreset, lang),
             false, 0, v -> AuroraThemeStudioDialog.show(activity, brand, vi, onThemeChanged));
         LinearLayout.LayoutParams c1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         c1.rightMargin = AuroraMotion.dp(activity, 8);
@@ -200,7 +208,7 @@ public final class AuroraHubChrome {
             FrameLayout modeBtn = AuroraComponents.makeIconButton(activity, p,
                 p.dark ? AuroraGraphics.Icon.SUN : AuroraGraphics.Icon.MOON,
                 AuroraTokens.ensureReadableInk(p.accentSecondary, p.chipBg, 4.5),
-                vi ? "Đổi chế độ Sáng/Tối/AMOLED" : "Cycle Surface Mode", v -> {
+                AuroraI18n.t(lang, "Cycle Surface Mode", "Đổi chế độ Sáng/Tối/AMOLED", "Yüzey Modunu Değiştir"), v -> {
                     AuroraConfig.cycleSurfaceMode(activity);
                     if (onThemeChanged != null) onThemeChanged.run();
                 });
@@ -209,7 +217,8 @@ public final class AuroraHubChrome {
             bentoRow.addView(modeBtn, bLp);
 
             FrameLayout studioBtn = AuroraComponents.makeIconButton(activity, p,
-                AuroraGraphics.Icon.PALETTE, p.accentInk, vi ? "Mở Aurora Theme Studio" : "Open Aurora Theme Studio", v -> {
+                AuroraGraphics.Icon.PALETTE, p.accentInk,
+                AuroraI18n.t(lang, "Open Aurora Theme Studio", "Mở Aurora Theme Studio", "Aurora Tema Stüdyosunu Aç"), v -> {
                     AuroraThemeStudioDialog.show(activity, brand, vi, onThemeChanged);
                 });
             LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(btnSz, btnSz);
@@ -217,7 +226,8 @@ public final class AuroraHubChrome {
             bentoRow.addView(studioBtn, sLp);
 
             FrameLayout infoBtn = AuroraComponents.makeIconButton(activity, p,
-                AuroraGraphics.Icon.INFO, p.textPrimary, vi ? "Thông tin & Nhật ký" : "About & Changelog", v -> {
+                AuroraGraphics.Icon.INFO, p.textPrimary,
+                AuroraI18n.t(lang, "About & Changelog", "Thông tin & Nhật ký", "Hakkında ve Değişiklikler"), v -> {
                     AuroraAboutDialog.show(activity, brand, activeCount, appliedCount, vi);
                 });
             bentoRow.addView(infoBtn, new LinearLayout.LayoutParams(btnSz, btnSz));
@@ -247,13 +257,14 @@ public final class AuroraHubChrome {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(0, AuroraMotion.dp(ctx, 4), 0, AuroraMotion.dp(ctx, 4));
 
+        String lang = AuroraI18n.resolveForAurora(vi);
         int inactiveCount = Math.max(0, totalCount - activeCount);
         String[][] items = {
-            { FILTER_ALL, (vi ? "Tất cả" : "All") + (totalCount > 0 ? " (" + totalCount + ")" : "") },
-            { FILTER_ACTIVE, (vi ? "Đang bật" : "Active") + " (" + activeCount + ")" },
-            { FILTER_INACTIVE, (vi ? "Đang tắt" : "Inactive") + " (" + inactiveCount + ")" },
-            { FILTER_FAVORITES, (vi ? "★ Yêu thích" : "★ Favorites") + " (" + favCount + ")" },
-            { FILTER_RECENTS, (vi ? "◷ Gần đây" : "◷ Recent") + " (" + recentCount + ")" }
+            { FILTER_ALL, AuroraI18n.t(lang, "All", "Tất cả", "Tümü") + (totalCount > 0 ? " (" + totalCount + ")" : "") },
+            { FILTER_ACTIVE, AuroraI18n.t(lang, "Active", "Đang bật", "Etkin") + " (" + activeCount + ")" },
+            { FILTER_INACTIVE, AuroraI18n.t(lang, "Inactive", "Đang tắt", "Kapalı") + " (" + inactiveCount + ")" },
+            { FILTER_FAVORITES, AuroraI18n.t(lang, "★ Favorites", "★ Yêu thích", "★ Favoriler") + " (" + favCount + ")" },
+            { FILTER_RECENTS, AuroraI18n.t(lang, "◷ Recent", "◷ Gần đây", "◷ Son") + " (" + recentCount + ")" }
         };
         for (int i = 0; i < items.length; i++) {
             final String fid = items[i][0];

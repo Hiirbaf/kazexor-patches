@@ -536,33 +536,64 @@ public final class AuroraConfig {
     }
 
     public static String perfModeLabel(int mode, boolean vi) {
+        return perfModeLabel(mode, AuroraI18n.resolveForAurora(vi));
+    }
+
+    public static String perfModeLabel(int mode, String lang) {
+        String eff = AuroraI18n.resolveEffective(lang);
         switch (mode) {
-            case PERF_ULTRA: return vi ? "ULTRA • Tối đa" : "ULTRA";
-            case PERF_BALANCED: return vi ? "BALANCED • Cân bằng" : "BALANCED";
-            case PERF_PERFORMANCE: return vi ? "PERFORMANCE • Tốc độ" : "PERFORMANCE";
-            case PERF_MINIMAL: return vi ? "MINIMAL • Tối giản" : "MINIMAL";
-            case PERF_CUSTOM: return vi ? "CUSTOM • Tự chỉnh" : "CUSTOM";
-            default: return "BALANCED";
+            case PERF_ULTRA:
+                return AuroraI18n.t(eff, "ULTRA", "ULTRA • Tối đa", "ULTRA • Maksimum");
+            case PERF_BALANCED:
+                return AuroraI18n.t(eff, "BALANCED", "BALANCED • Cân bằng", "BALANCED • Dengeli");
+            case PERF_PERFORMANCE:
+                return AuroraI18n.t(eff, "PERFORMANCE", "PERFORMANCE • Tốc độ", "PERFORMANCE • Hızlı");
+            case PERF_MINIMAL:
+                return AuroraI18n.t(eff, "MINIMAL", "MINIMAL • Tối giản", "MINIMAL • Sade");
+            case PERF_CUSTOM:
+                return AuroraI18n.t(eff, "CUSTOM", "CUSTOM • Tự chỉnh", "CUSTOM • Özel");
+            default:
+                return "BALANCED";
         }
     }
 
     public static String themePresetName(int preset, boolean vi) {
+        return themePresetName(preset, AuroraI18n.resolveForAurora(vi));
+    }
+
+    public static String themePresetName(int preset, String lang) {
+        String eff = AuroraI18n.resolveEffective(lang);
         switch (preset) {
-            case THEME_SYSTEM_AURORA: return vi ? "Đồng bộ hệ thống" : "System Aurora";
-            case THEME_APP_SIGNATURE: return vi ? "Bản sắc X0R" : "App Signature";
-            case THEME_AURORA_COSMOS: return vi ? "Cực quang Vũ trụ" : "Aurora Cosmos";
-            case THEME_AMOLED_OBSIDIAN: return vi ? "AMOLED Đen Tuyền" : "AMOLED Obsidian";
-            case THEME_FROSTED_DARK: return vi ? "Kính mờ Đêm" : "Frosted Glass Dark";
-            case THEME_FROSTED_LIGHT: return vi ? "Kính mờ Sáng" : "Frosted Glass Light";
-            case THEME_CYBER_NEON: return vi ? "Cyber Neon" : "Cyber Neon";
-            case THEME_HOLOGRAPHIC: return vi ? "Lăng kính Holo" : "Holographic Prism";
-            case THEME_LUXURY_GOLD: return vi ? "Carbon Vàng Sang" : "Luxury Carbon Gold";
-            case THEME_VIBRANT_SPECTRUM: return vi ? "Đa sắc Rực rỡ" : "Vibrant Spectrum";
-            case THEME_PASTEL_LIGHT: return vi ? "Pastel Nhẹ nhàng" : "Soft Pastel Light";
-            case THEME_MINIMAL_MONO: return vi ? "Đơn sắc Tối giản" : "Minimal Monochrome";
-            case THEME_SOLAR_LIGHT_GLASS: return vi ? "Kính Nắng Hoàng Kim" : "Solar Light Glass";
-            case THEME_NORDIC_FROST: return vi ? "Băng Tinh Bắc Âu" : "Nordic Frost";
-            default: return "Aurora";
+            case THEME_SYSTEM_AURORA:
+                return AuroraI18n.t(eff, "System Aurora", "Đồng bộ hệ thống", "Sistem Aurora");
+            case THEME_APP_SIGNATURE:
+                return AuroraI18n.t(eff, "App Signature", "Bản sắc X0R", "X0R İmzası");
+            case THEME_AURORA_COSMOS:
+                return AuroraI18n.t(eff, "Aurora Cosmos", "Cực quang Vũ trụ", "Aurora Kozmos");
+            case THEME_AMOLED_OBSIDIAN:
+                return AuroraI18n.t(eff, "AMOLED Obsidian", "AMOLED Đen Tuyền", "AMOLED Saf Siyah");
+            case THEME_FROSTED_DARK:
+                return AuroraI18n.t(eff, "Frosted Glass Dark", "Kính mờ Đêm", "Buzlu Cam Koyu");
+            case THEME_FROSTED_LIGHT:
+                return AuroraI18n.t(eff, "Frosted Glass Light", "Kính mờ Sáng", "Buzlu Cam Açık");
+            case THEME_CYBER_NEON:
+                return "Cyber Neon";
+            case THEME_HOLOGRAPHIC:
+                return AuroraI18n.t(eff, "Holographic Prism", "Lăng kính Holo", "Holografik Prizma");
+            case THEME_LUXURY_GOLD:
+                return AuroraI18n.t(eff, "Luxury Carbon Gold", "Carbon Vàng Sang", "Lüks Karbon Altın");
+            case THEME_VIBRANT_SPECTRUM:
+                return AuroraI18n.t(eff, "Vibrant Spectrum", "Đa sắc Rực rỡ", "Canlı Spektrum");
+            case THEME_PASTEL_LIGHT:
+                return AuroraI18n.t(eff, "Soft Pastel Light", "Pastel Nhẹ nhàng", "Yumuşak Pastel Açık");
+            case THEME_MINIMAL_MONO:
+                return AuroraI18n.t(eff, "Minimal Monochrome", "Đơn sắc Tối giản", "Minimal Monokrom");
+            case THEME_SOLAR_LIGHT_GLASS:
+                return AuroraI18n.t(eff, "Solar Light Glass", "Kính Nắng Hoàng Kim", "Güneş Camı Açık");
+            case THEME_NORDIC_FROST:
+                return AuroraI18n.t(eff, "Nordic Frost", "Băng Tinh Bắc Âu", "İskandinav Buz");
+            default:
+                return "Aurora";
         }
     }
 

@@ -1468,7 +1468,7 @@ public final class LiquidGlassTabBar {
                 ColorMatrix cm = new ColorMatrix();
                 cm.setSaturation(1.5f);
                 RenderEffect chain = RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(cm));
-                if (blurPx > 0f) {
+                if (blurPx > 0f && app.zaxor.aurora.AuroraGraphics.isGpuBlurOperational()) {
                     chain = RenderEffect.createChainEffect(
                             RenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP), chain);
                 }

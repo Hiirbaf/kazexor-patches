@@ -22,12 +22,13 @@ private val photosDefaultLanguageOption = stringOption(
     values = mapOf(
         "Auto (Follow System)" to "auto",
         "Tiếng Việt" to "vi",
+        "Türkçe" to "tr",
         "English" to "en",
     ),
     title = "Default settings language",
     description = "Initial language for the Photos X0R in-app Aurora X0R v2 control hub (switchable live anytime).",
     required = true,
-) { it in setOf("auto", "vi", "en") }
+) { it in setOf("auto", "vi", "tr", "en") }
 
 @Suppress("unused")
 val photosSettingsMenuPatch = patch(

@@ -341,7 +341,11 @@ public final class SoundCloudSettings {
     // ---- Domain getters ----
 
     public static String getLanguage() { return getString(KEY_LANGUAGE, "auto"); }
-    public static void setLanguage(String lang) { putString(KEY_LANGUAGE, lang == null ? "auto" : lang); }
+    public static void setLanguage(String lang) {
+        String clean = app.zaxor.aurora.AuroraI18n.normalizeMode(lang);
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(clean);
+        putString(KEY_LANGUAGE, clean);
+    }
 
     public static boolean isEqEnabled() { return isActive("software_equalizer") && getBoolean(KEY_EQ_ENABLED, false); }
     public static void setEqEnabled(boolean enabled) { putBoolean(KEY_EQ_ENABLED, enabled); }
@@ -725,6 +729,9 @@ public final class SoundCloudSettings {
                         safe = ("portrait".equals(raw) || "landscape".equals(raw)) ? raw : "auto";
                     } else if (KEY_WARM_TINT_MODE.equals(k)) {
                         safe = ("warm".equals(raw) || "amber".equals(raw)) ? raw : "off";
+                    } else if (KEY_LANGUAGE.equals(k)) {
+                        safe = app.zaxor.aurora.AuroraI18n.normalizeMode(raw);
+                        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(safe);
                     } else {
                         if (raw.length() > MAX_BACKUP_STRING_CHARS) continue;
                         safe = raw;

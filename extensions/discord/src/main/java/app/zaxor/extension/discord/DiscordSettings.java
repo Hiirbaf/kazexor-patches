@@ -186,7 +186,8 @@ public final class DiscordSettings {
     }
 
     public static void setLanguage(String lang) {
-        if (!"auto".equals(lang) && !"vi".equals(lang) && !"en".equals(lang)) return;
+        if (!"auto".equals(lang) && !"vi".equals(lang) && !"tr".equals(lang) && !"en".equals(lang)) return;
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(lang);
         SharedPreferences sp = prefs;
         if (sp != null) sp.edit().putString(KEY_LANGUAGE, lang).apply();
     }
@@ -464,8 +465,12 @@ public final class DiscordSettings {
                         Object v = strings.opt(k);
                         if (v instanceof String) {
                             String sv = (String) v;
-                            if (KEY_LANGUAGE.equals(k) && ("auto".equals(sv) || "vi".equals(sv) || "en".equals(sv))) {
-                                ed.putString(k, sv);
+                            if (KEY_LANGUAGE.equals(k)) {
+                                String nl = sv.trim().toLowerCase(java.util.Locale.ROOT);
+                                if ("auto".equals(nl) || "vi".equals(nl) || "tr".equals(nl) || "en".equals(nl)) {
+                                    ed.putString(k, nl);
+                                    app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(nl);
+                                }
                             } else if (KEY_KEYWORD_FILTERS.equals(k) && sv.length() <= 1024) {
                                 ed.putString(k, sv.trim());
                             }

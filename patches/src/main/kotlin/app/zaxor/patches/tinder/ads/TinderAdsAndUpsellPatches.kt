@@ -324,7 +324,7 @@ val removePlanBannersPatch = patch(
 @Suppress("unused")
 val removeUpsellDialogsPatch = patch(
     name = "Remove upsell dialogs",
-    description = "Dismisses MyLikes Platinum, Boost, Primetime Boost, Headless Purchase, and Secret Admirer upsell popups automatically.",
+    description = "Dismisses Boost, Primetime Boost, Headless Purchase, Secret Admirer, and legacy MyLikes Platinum (17.45.0) upsell popups automatically.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_TINDER)
@@ -336,13 +336,17 @@ val removeUpsellDialogsPatch = patch(
         markTinderFeatureApplied(TinderFeatureId.REMOVE_UPSELL_DIALOGS)
 
         // Surface 1: MyLikes upsell dialog (located via R.layout.my_likes_upsell_dialog).
+        // Present in Tinder 17.45.0; Tinder 17.46.1+ removed the legacy XML layout completely.
+        // Fail-loud if the layout exists but its DialogFragment cannot be located; skip cleanly when
+        // removed in newer builds while keeping Surfaces 2–5 strictly mandatory.
         val myLikesLayoutId = resolveTinderPublicResourceId("layout", "my_likes_upsell_dialog")
-            ?: throw PatchException("Tinder: Could not resolve R.layout.my_likes_upsell_dialog.")
-        val myLikesFrag = findTinderClasses { cls ->
-            cls.methods.any { it.name == "onCreateView" && it.containsIntLiteral(myLikesLayoutId) }
-        }.singleOrNull()
-            ?: throw PatchException("Tinder: Could not locate MyLikes upsell DialogFragment.")
-        hookTinderDismissDialogOnCreateView(myLikesFrag, "shouldBlockUpsellDialogs")
+        if (myLikesLayoutId != null) {
+            val myLikesFrag = findTinderClasses { cls ->
+                cls.methods.any { it.name == "onCreateView" && it.containsIntLiteral(myLikesLayoutId) }
+            }.singleOrNull()
+                ?: throw PatchException("Tinder: Could not locate MyLikes upsell DialogFragment.")
+            hookTinderDismissDialogOnCreateView(myLikesFrag, "shouldBlockUpsellDialogs")
+        }
 
         // Surface 2: SecretAdmirerUpsellDialogFragment (unobfuscated).
         hookTinderDismissDialogOnCreateView(

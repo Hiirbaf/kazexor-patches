@@ -26,12 +26,13 @@ private val discordDefaultLanguageOption = stringOption(
     values = mapOf(
         "Auto (Follow System)" to "auto",
         "Tiếng Việt" to "vi",
+        "Türkçe" to "tr",
         "English" to "en",
     ),
     title = "Default settings language",
     description = "Initial language for the Discord X0R in-app Aurora X0R v2 control hub (switchable live anytime).",
     required = true,
-) { it in setOf("auto", "vi", "en") }
+) { it in setOf("auto", "vi", "tr", "en") }
 
 private val discordHbcRuntimeResourcePatch = rawResourcePatch {
     finalize {
@@ -57,7 +58,11 @@ private val discordHbcRuntimeResourcePatch = rawResourcePatch {
             }
             append('}')
         }
-        val preparedJs = rawBootstrap.replace("/*__ZAXOR_FEATURES__*/{}", featureJson)
+        val strippedBootstrap = rawBootstrap.replace(
+            Regex("""/\*__ZAXOR_TEST_HOOKS_START__\*/[\s\S]*?/\*__ZAXOR_TEST_HOOKS_END__\*/"""),
+            "",
+        )
+        val preparedJs = strippedBootstrap.replace("/*__ZAXOR_FEATURES__*/{}", featureJson)
 
         val injected = DiscordHbcEngine.injectPrelude(bundleFile, preparedJs)
         val metaFile = get("assets/zaxor/discord_build.json", false)

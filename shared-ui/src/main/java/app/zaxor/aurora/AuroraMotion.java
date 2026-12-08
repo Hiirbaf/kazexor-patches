@@ -594,4 +594,64 @@ public final class AuroraMotion {
         int a = Math.max(0, Math.min(255, Math.round(Color.alpha(color) * alphaFraction)));
         return (a << 24) | (color & 0x00FFFFFF);
     }
+
+    /**
+     * Terminates the current host process without triggering Breakpad/Crashpad main-thread ANRs
+     * (dispatches {@code Os.kill(myPid, SIGKILL)} on a daemon thread, inspired by
+     * SysAdminDoc/HushFacebook@08dce2f5, GPL-3.0).
+     */
+    public static void killProcessCleanly() {
+        killProcessCleanly(0L);
+    }
+
+    private static void killProcessCleanly(final long delayMs) {
+        Runnable terminate = () -> {
+            if (delayMs > 0L) {
+                try { Thread.sleep(delayMs); } catch (InterruptedException ignored) { }
+            }
+            try {
+                android.system.Os.kill(android.os.Process.myPid(), android.system.OsConstants.SIGKILL);
+            } catch (Throwable ignored) { }
+            try {
+                android.os.Process.killProcess(android.os.Process.myPid());
+            } catch (Throwable ignored) { }
+        };
+        try {
+            Thread killer = new Thread(terminate, "aurora-clean-kill");
+            killer.setDaemon(true);
+            killer.start();
+        } catch (Throwable oom) {
+            terminate.run();
+        }
+    }
+
+    /** Relaunches the current application's launcher intent cleanly and terminates the old process. */
+    public static void restartAppCleanly(Context context) {
+        if (context == null) {
+            killProcessCleanly();
+            return;
+        }
+        boolean launched = false;
+        try {
+            Context app = context.getApplicationContext();
+            if (app == null) app = context;
+            android.content.Intent launch = app.getPackageManager()
+                .getLaunchIntentForPackage(app.getPackageName());
+            if (launch != null) {
+                android.content.Intent restartIntent = launch.getComponent() != null
+                    ? android.content.Intent.makeRestartActivityTask(launch.getComponent())
+                    : launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                        | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                if (context instanceof android.app.Activity) {
+                    android.app.Activity act = (android.app.Activity) context;
+                    act.startActivity(restartIntent);
+                    act.finishAffinity();
+                } else {
+                    app.startActivity(restartIntent);
+                }
+                launched = true;
+            }
+        } catch (Throwable ignored) { }
+        killProcessCleanly(launched ? 120L : 0L);
+    }
 }

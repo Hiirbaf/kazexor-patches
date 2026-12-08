@@ -3,16 +3,16 @@
 
 package app.zaxor.extension.locket;
 
-import java.text.Normalizer;
 import java.util.Locale;
 
+import app.zaxor.aurora.AuroraI18n;
+
 /**
- * Provides seamless bilingual Vietnamese and English UI strings across all Zaxor Locket dialogs,
- * feature toggles, option pickers, and toasts.
+ * Provides seamless trilingual Vietnamese, Turkish, and English UI strings across all Zaxor Locket
+ * dialogs, feature toggles, option pickers, and toasts (GitHub Issue #14).
  *
- * <p>Defaults to {@link Language#AUTO}, which automatically renders Vietnamese when the device
- * locale is {@code vi} and English otherwise, while letting users force either language live from
- * the top of the settings sheet.
+ * <p>Defaults to {@link Language#AUTO}, which automatically renders Vietnamese on {@code vi} devices,
+ * Turkish on {@code tr} devices, and English otherwise, while letting users switch live from settings.
  */
 @SuppressWarnings("unused")
 public final class LocketI18n {
@@ -20,6 +20,7 @@ public final class LocketI18n {
     public enum Language {
         AUTO("auto"),
         VI("vi"),
+        TR("tr"),
         EN("en");
 
         public final String id;
@@ -32,7 +33,7 @@ public final class LocketI18n {
             if (id == null) {
                 return AUTO;
             }
-            String norm = id.trim().toLowerCase(Locale.US);
+            String norm = id.trim().toLowerCase(Locale.ROOT);
             for (Language l : values()) {
                 if (l.id.equals(norm)) {
                     return l;
@@ -45,11 +46,15 @@ public final class LocketI18n {
             switch (this) {
                 case VI:
                     return "Tiếng Việt";
+                case TR:
+                    return "Türkçe";
                 case EN:
                     return "English";
                 case AUTO:
                 default:
-                    return isVietnamese() ? "Tự động (VI)" : "Auto (EN)";
+                    if (isVietnamese()) return "Tự động (VI)";
+                    if (isTurkish()) return "Otomatik (TR)";
+                    return "Auto (EN)";
             }
         }
 
@@ -57,6 +62,8 @@ public final class LocketI18n {
             switch (this) {
                 case VI:
                     return "Tiếng Việt";
+                case TR:
+                    return "Türkçe";
                 case EN:
                     return "English";
                 case AUTO:
@@ -72,6 +79,11 @@ public final class LocketI18n {
                             "Luôn hiển thị toàn bộ cài đặt bằng tiếng Việt",
                             "Always display all patch settings in Vietnamese"
                     );
+                case TR:
+                    return tr(
+                            "Luôn hiển thị toàn bộ cài đặt bằng tiếng Thổ Nhĩ Kỳ (Türkçe)",
+                            "Always display all patch settings in Turkish (Türkçe)"
+                    );
                 case EN:
                     return tr(
                             "Luôn hiển thị toàn bộ cài đặt bằng tiếng Anh",
@@ -80,8 +92,8 @@ public final class LocketI18n {
                 case AUTO:
                 default:
                     return tr(
-                            "Tự động chọn Tiếng Việt khi máy dùng tiếng Việt, ngược lại dùng English",
-                            "Automatically uses Vietnamese on Vietnamese devices and English otherwise"
+                            "Tự động chọn Tiếng Việt / Türkçe / English theo ngôn ngữ máy",
+                            "Automatically selects Vietnamese, Turkish, or English based on device language"
                     );
             }
         }
@@ -93,45 +105,35 @@ public final class LocketI18n {
     /** Returns {@code true} when Vietnamese should be displayed for the active language setting. */
     public static boolean isVietnamese() {
         Language lang = LocketPatchesSettings.getLanguage();
-        if (lang == Language.VI) {
-            return true;
-        }
-        if (lang == Language.EN) {
-            return false;
-        }
-        Locale def = Locale.getDefault();
-        String code = def == null ? "" : def.getLanguage();
-        return code != null && code.toLowerCase(Locale.US).startsWith("vi");
+        AuroraI18n.syncActiveLanguageMode(lang.id);
+        return AuroraI18n.isVietnamese(lang.id);
     }
 
-    /** Selects Vietnamese or English text based on the active language setting. */
+    /** Returns {@code true} when Turkish should be displayed for the active language setting. */
+    public static boolean isTurkish() {
+        Language lang = LocketPatchesSettings.getLanguage();
+        AuroraI18n.syncActiveLanguageMode(lang.id);
+        return AuroraI18n.isTurkish(lang.id);
+    }
+
+    /** Selects Vietnamese, Turkish, or English text based on the active language setting. */
     public static String tr(String vi, String en) {
-        return isVietnamese() ? vi : en;
+        Language lang = LocketPatchesSettings.getLanguage();
+        AuroraI18n.syncActiveLanguageMode(lang.id);
+        return AuroraI18n.selectEnViOrTr(lang.id, en, vi);
     }
 
-    /** Normalizes text to lowercase ASCII without Vietnamese diacritics for bilingual search. */
+    /** Normalizes text to lowercase ASCII without Vietnamese/Turkish diacritics for trilingual search. */
     public static String normalizeSearch(String input) {
-        if (input == null || input.isEmpty()) {
-            return "";
-        }
-        String lower = input.toLowerCase(Locale.US)
-                .replace('đ', 'd')
-                .replace('Đ', 'd');
-        String nfd = Normalizer.normalize(lower, Normalizer.Form.NFD);
-        StringBuilder out = new StringBuilder(nfd.length());
-        for (int i = 0; i < nfd.length(); i++) {
-            char c = nfd.charAt(i);
-            int type = Character.getType(c);
-            if (type != Character.NON_SPACING_MARK) {
-                out.append(c);
-            }
-        }
-        return out.toString();
+        return AuroraI18n.foldForSearch(input);
     }
 
     public static String sectionHeader(LocketPatchFeature.Section section) {
         if (section == null) {
             return "";
+        }
+        if (isTurkish()) {
+            return AuroraI18n.translateEnToTr(section.header);
         }
         if (!isVietnamese()) {
             return section.header;
@@ -154,6 +156,14 @@ public final class LocketI18n {
         if (mode == null) {
             return "";
         }
+        if (isTurkish()) {
+            switch (mode) {
+                case LIVE: return "CANLI";
+                case RESTART: return "YENİDEN BAŞLAT";
+                case PATCH_TIME: return "YAMA ANI";
+                default: return mode.label;
+            }
+        }
         if (!isVietnamese()) {
             return mode.label;
         }
@@ -172,6 +182,9 @@ public final class LocketI18n {
     public static String logModeLabel(LocketPatchesLogger.LogMode mode) {
         if (mode == null) {
             return "";
+        }
+        if (isTurkish()) {
+            return AuroraI18n.translateEnToTr(mode.label);
         }
         if (!isVietnamese()) {
             return mode.label;
@@ -192,6 +205,9 @@ public final class LocketI18n {
         if (mode == null) {
             return "";
         }
+        if (isTurkish()) {
+            return AuroraI18n.translateEnToTr(mode.description);
+        }
         if (!isVietnamese()) {
             return mode.description;
         }
@@ -210,6 +226,9 @@ public final class LocketI18n {
     public static String featureTitle(LocketPatchFeature feature) {
         if (feature == null) {
             return "";
+        }
+        if (isTurkish()) {
+            return AuroraI18n.translateEnToTr(feature.title);
         }
         if (!isVietnamese()) {
             return feature.title;
@@ -496,6 +515,9 @@ public final class LocketI18n {
         if (feature == null) {
             return "";
         }
+        if (isTurkish()) {
+            return AuroraI18n.translateEnToTr(feature.subtitle);
+        }
         if (!isVietnamese()) {
             return feature.subtitle;
         }
@@ -780,6 +802,9 @@ public final class LocketI18n {
     public static String optionTitle(LocketPatchOption option) {
         if (option == null) {
             return "";
+        }
+        if (isTurkish()) {
+            return AuroraI18n.translateEnToTr(option.title);
         }
         if (!isVietnamese()) {
             return option.title;
@@ -1124,6 +1149,9 @@ public final class LocketI18n {
         if (option == null) {
             return "";
         }
+        if (isTurkish()) {
+            return AuroraI18n.translateEnToTr(option.subtitle);
+        }
         if (!isVietnamese()) {
             return option.subtitle;
         }
@@ -1466,6 +1494,9 @@ public final class LocketI18n {
     public static String presetLabel(LocketPatchOption option, LocketPatchOption.Preset preset) {
         if (preset == null) {
             return "";
+        }
+        if (isTurkish()) {
+            return AuroraI18n.translateEnToTr(preset.label);
         }
         if (!isVietnamese() || option == null) {
             return preset.label;
@@ -2068,8 +2099,23 @@ public final class LocketI18n {
     }
 
     public static String unitLabel(String rawUnit) {
-        if (!isVietnamese() || rawUnit == null || rawUnit.isEmpty()) {
-            return rawUnit == null ? "" : rawUnit;
+        if (rawUnit == null || rawUnit.isEmpty()) {
+            return "";
+        }
+        if (isTurkish()) {
+            switch (rawUnit) {
+                case "s": return "sn";
+                case "min": return "dk";
+                case "h": return "sa";
+                case "lines": return "satır";
+                case "chars": return "karakter";
+                case "mo": return "ay";
+                case "d": return "gün";
+                default: return rawUnit;
+            }
+        }
+        if (!isVietnamese()) {
+            return rawUnit;
         }
         switch (rawUnit) {
             case "s":

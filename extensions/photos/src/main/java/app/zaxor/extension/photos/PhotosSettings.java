@@ -184,19 +184,15 @@ public final class PhotosSettings {
         SharedPreferences sp = prefs;
         String def = BUILD_DEFAULTS.getOrDefault(KEY_LANGUAGE, "auto");
         String val = sp != null ? sp.getString(KEY_LANGUAGE, def) : def;
-        if ("vi".equals(val) || "en".equals(val) || "auto".equals(val)) {
-            return val;
-        }
-        return "auto";
+        return app.zaxor.aurora.AuroraI18n.normalizeMode(val);
     }
 
     public static void setLanguage(String lang) {
-        if (!"vi".equals(lang) && !"en".equals(lang) && !"auto".equals(lang)) {
-            lang = "auto";
-        }
+        String clean = app.zaxor.aurora.AuroraI18n.normalizeMode(lang);
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(clean);
         SharedPreferences sp = prefs;
         if (sp != null) {
-            sp.edit().putString(KEY_LANGUAGE, lang).apply();
+            sp.edit().putString(KEY_LANGUAGE, clean).apply();
         }
     }
 
@@ -474,8 +470,12 @@ public final class PhotosSettings {
                         Object val = strings.opt(k);
                         if (val instanceof String) {
                             String sv = (String) val;
-                            if (KEY_LANGUAGE.equals(k) && ("auto".equals(sv) || "vi".equals(sv) || "en".equals(sv))) {
-                                ed.putString(k, sv);
+                            if (KEY_LANGUAGE.equals(k)) {
+                                String nl = sv.trim().toLowerCase(java.util.Locale.ROOT);
+                                if ("auto".equals(nl) || "vi".equals(nl) || "tr".equals(nl) || "en".equals(nl)) {
+                                    ed.putString(k, nl);
+                                    app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(nl);
+                                }
                             }
                         }
                     }

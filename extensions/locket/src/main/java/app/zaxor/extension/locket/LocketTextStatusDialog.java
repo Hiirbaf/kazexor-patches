@@ -273,7 +273,7 @@ final class LocketTextStatusDialog extends Dialog {
         final TextView[] sizeChips = new TextView[SIZES.length];
         for (int i = 0; i < SIZES.length; i++) {
             final String sz = SIZES[i];
-            TextView b = buildMiniChip(sz.toUpperCase());
+            TextView b = buildMiniChip(sz.toUpperCase(java.util.Locale.ROOT));
             sizeChips[i] = b;
             b.setOnClickListener(v -> {
                 selectedSize = sz;

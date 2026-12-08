@@ -176,7 +176,11 @@ public final class BackupManager {
                 }
             } else if (STRING_KEYS.contains(k)) {
                 if (val instanceof String && ((String) val).length() <= 4096) {
-                    out.put(k, val);
+                    if (app.zaxor.extension.chess.ChessI18n.PREF_LANGUAGE.equals(k)) {
+                        out.put(k, app.zaxor.aurora.AuroraI18n.normalizeMode((String) val));
+                    } else {
+                        out.put(k, val);
+                    }
                 }
             } else if (STRING_SET_KEYS.contains(k)) {
                 if (val instanceof JSONArray) {
@@ -202,6 +206,7 @@ public final class BackupManager {
         Map<String, Object> parsed = parseBackupJson(json);
         SharedPreferences.Editor ed = prefs.edit();
         int count = 0;
+        String importedLang = null;
         for (Map.Entry<String, Object> e : parsed.entrySet()) {
             String k = e.getKey();
             Object v = e.getValue();
@@ -210,7 +215,13 @@ public final class BackupManager {
             else if (v instanceof Integer) { ed.putInt(k, (Integer) v); count++; }
             else if (v instanceof Long) { ed.putLong(k, (Long) v); count++; }
             else if (v instanceof Double) { ed.putFloat(k, ((Double) v).floatValue()); count++; }
-            else if (v instanceof String) { ed.putString(k, (String) v); count++; }
+            else if (v instanceof String) {
+                ed.putString(k, (String) v);
+                if (app.zaxor.extension.chess.ChessI18n.PREF_LANGUAGE.equals(k)) {
+                    importedLang = (String) v;
+                }
+                count++;
+            }
             else if (v instanceof Set<?>) {
                 Set<String> strSet = new HashSet<>();
                 for (Object item : (Set<?>) v) {
@@ -221,6 +232,9 @@ public final class BackupManager {
             }
         }
         ed.commit();
+        if (importedLang != null) {
+            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(importedLang);
+        }
         return count;
     }
 

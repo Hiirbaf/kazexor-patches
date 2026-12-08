@@ -841,7 +841,9 @@ public final class AuroraComponents {
         input.setFilters(new InputFilter[] { new InputFilter.LengthFilter(128) });
         bar.addView(input, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        FrameLayout clearBtn = makeIconButton(ctx, p, AuroraGraphics.Icon.CLOSE, p.textSecondary, "Clear", v -> {
+        String clearLabel = AuroraI18n.t(AuroraI18n.resolveEffective(AuroraI18n.getActiveLanguageMode()),
+            "Clear", "Xóa", "Temizle");
+        FrameLayout clearBtn = makeIconButton(ctx, p, AuroraGraphics.Icon.CLOSE, p.textSecondary, clearLabel, v -> {
             input.setText("");
         });
         int clrSize = AuroraMotion.dp(ctx, 40);
@@ -920,5 +922,36 @@ public final class AuroraComponents {
         tv.setPadding(AuroraMotion.dp(ctx, 4), AuroraMotion.dp(ctx, 14),
             AuroraMotion.dp(ctx, 4), AuroraMotion.dp(ctx, 6));
         return tv;
+    }
+
+    /**
+     * Attaches a long-press listener to any settings row so users can copy the exact feature/patch
+     * name for quick support or issue reporting (inspired by SysAdminDoc/HushFacebook@02864a2c, GPL-3.0).
+     */
+    public static void attachCopyFeatureNameOnLongPress(View row, String featureName,
+            AuroraTokens.AuroraPalette palette, String lang) {
+        if (row == null || featureName == null || featureName.trim().isEmpty()) return;
+        final String clean = featureName.trim();
+        row.setLongClickable(true);
+        row.setOnLongClickListener(v -> {
+            try {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                    v.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("X0R Feature", clean));
+                    AuroraMotion.hapticTick(v, palette);
+                    if (android.os.Build.VERSION.SDK_INT < 33) {
+                        String eff = AuroraI18n.resolveEffective(lang);
+                        String msg = AuroraI18n.t(eff,
+                            "Copied: " + clean,
+                            "Đã chép: " + clean,
+                            "Kopyalandı: " + clean);
+                        android.widget.Toast.makeText(v.getContext(), msg, android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                    return true;
+                }
+            } catch (Throwable ignored) { }
+            return false;
+        });
     }
 }

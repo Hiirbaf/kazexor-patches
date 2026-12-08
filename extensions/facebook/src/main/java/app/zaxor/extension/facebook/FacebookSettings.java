@@ -198,8 +198,10 @@ public final class FacebookSettings {
 
     public static void setLanguage(String lang) {
         if (lang == null) return;
+        String safe = app.zaxor.aurora.AuroraI18n.normalizeMode(lang);
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(safe);
         SharedPreferences sp = prefs;
-        if (sp != null) sp.edit().putString(KEY_LANGUAGE, lang).apply();
+        if (sp != null) sp.edit().putString(KEY_LANGUAGE, safe).apply();
     }
 
     public static int getDimmerIntensityPct() {
@@ -405,7 +407,12 @@ public final class FacebookSettings {
                     imported++;
                 } else if (EXPORTABLE_STRING_KEYS.contains(k) && v instanceof String) {
                     String sv = (String) v;
-                    if (KEY_LANGUAGE.equals(k) && !("auto".equals(sv) || "vi".equals(sv) || "en".equals(sv))) continue;
+                    if (KEY_LANGUAGE.equals(k)) {
+                        String nl = sv.trim().toLowerCase(java.util.Locale.ROOT);
+                        if (!("auto".equals(nl) || "vi".equals(nl) || "tr".equals(nl) || "en".equals(nl))) continue;
+                        sv = nl;
+                        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(nl);
+                    }
                     if (KEY_MUTED_KEYWORDS.equals(k) && sv.length() > 512) sv = sv.substring(0, 512);
                     ed.putString(k, sv);
                     imported++;

@@ -371,6 +371,7 @@ public final class SpotifyTrackBookmarks {
             final long delta = deltas[i];
             final String lbl = labels[i];
             TextView btn = makeChip(activity, d, lbl, 0xFF1E2823, Color.WHITE);
+            btn.setContentDescription(SpotifyI18n.t("Seek " + lbl, "Tua " + lbl));
             btn.setGravity(Gravity.CENTER);
             btn.setOnClickListener(v -> {
                 SpotifyEsperanto.PlayerState stBefore = SpotifyPlayerBridge.lastState();
@@ -434,8 +435,10 @@ public final class SpotifyTrackBookmarks {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         arlp.topMargin = dp(d, 8);
         TextView listBox = makeLabel(activity, buildBookmarkSummary(activity), 11.8f, 0xFFD0DCD4, false);
+        listBox.setContentDescription(SpotifyI18n.t("Saved track bookmarks", "Danh sách mốc bài hát đã lưu"));
         TextView saveNow = makeChip(activity, d, SpotifyI18n.t("Save current position", "Lưu mốc hiện tại"),
                 0xFF1E2823, Color.WHITE);
+        saveNow.setContentDescription(saveNow.getText());
         saveNow.setGravity(Gravity.CENTER);
         saveNow.setOnClickListener(v -> {
             boolean ok = saveCurrentBookmark(activity);

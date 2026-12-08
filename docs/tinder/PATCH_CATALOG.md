@@ -1,8 +1,8 @@
 # Tinder X0R — Complete Patch Catalog (`PATCH_CATALOG.md`)
 
 > **Application:** Tinder (`com.tinder`) · **Brand:** `Tinder X0R`  
-> **Primary Verified Target:** `17.45.0` (`versionCode = 17450019`, `arm64-v8a`, `minSdk = 32`, `targetSdk = 36`) + Experimental wildcard target (`minSdk = 32`)  
-> **Total Scale:** **`36` Non-Root Morphe Patches** (`25` Default-ON · `11` Opt-In OFF) — `Settings menu` + `35` canonical Feature IDs (`TinderPatchFeature` ↔ `TinderFeatureId` 1:1 synced by `TinderExtensionSyncTest`)  
+> **Primary Verified Target:** **`17.46.1`** (`versionCode = 17460123`, `arm64-v8a`, `minSdk = 32`, `targetSdk = 36`) · **Compat:** `17.45.0` (`versionCode = 17450019`) + Experimental wildcard target (`minSdk = 32`)  
+> **Total Scale:** **`40` Non-Root Morphe Patches** (`27` Default-ON · `13` Opt-In OFF) — `Settings menu` + `39` canonical Feature IDs (`TinderPatchFeature` ↔ `TinderFeatureId` 1:1 synced by `TinderExtensionSyncTest`)  
 > **Non-Root Guarantee:** 100% pure DEX/manifest/resource non-root runtime — zero `su`, Magisk, KernelSU, LSPosed, Xposed, `hiddenapibypass`, `SYSTEM_ALERT_WINDOW`, `WRITE_SETTINGS`, `QUERY_ALL_PACKAGES`, or `MANAGE_EXTERNAL_STORAGE`.
 
 ---
@@ -17,7 +17,7 @@ Tinder enforces paid subscriptions (`Tinder Plus` / `Gold` / `Platinum` / `Selec
 
 | # | Patch Name | Default | Patch Options | Live Toggle | Summary |
 | :---: | :--- | :---: | :--- | :---: | :--- |
-| 1 | **Settings menu** | ON | `defaultLanguage` (`Auto` / `Tiếng Việt` / `English`) | Hub | Embeds Obsidian-Flame `Tinder X0R` bilingual VI/EN Control Hub (non-exported `TinderSettingsActivity`, `zaxor-tinder://settings` internal deep link, dynamic launcher shortcut, native Settings Legal row, 8 interactive Studios, diacritic-free search, `Master Pause`, Quick Profiles + atomic Undo, allowlisted JSON backup/restore via Clipboard & SAF). |
+| 1 | **Settings menu** | ON | `defaultLanguage` (`Auto` / `Tiếng Việt` / `Türkçe` / `English`) | Hub | Embeds Obsidian-Flame `Tinder X0R` trilingual EN/VI/TR Aurora X0R v2.1 Control Hub (non-exported `TinderSettingsActivity`, `zaxor-tinder://settings` internal deep link, dynamic launcher shortcut, native Settings Legal row, 8 interactive Studios, diacritic-free search, `Master Pause`, Quick Profiles + atomic Undo, allowlisted JSON backup/restore via Clipboard & SAF). |
 
 ---
 
@@ -42,7 +42,7 @@ Tinder enforces paid subscriptions (`Tinder Plus` / `Gold` / `Platinum` / `Selec
 | 9 | **Remove sponsored chat messages** | `remove_sponsored_messages` | ON | Yes | Hooks `/7214/mat.tinder` sponsored chat message loaders cleanly without disturbing regular conversation observers. |
 | 10 | **Remove offer notification pill** | `remove_offer_pill` | ON | Yes | Suppresses floating Gold/Platinum promo discount pills on the swipe deck and match list. |
 | 11 | **Remove plan banners & upgrade cards** | `remove_plan_banners` | ON | Yes | Hides Gold/Platinum/Plus promo cards across Profile, Settings, Discovery Prefs (`R.layout.view_discovery_prefs_tinder_plus`), and Likes You tab CTA. |
-| 12 | **Remove upsell dialogs** | `remove_upsell_dialogs` | ON | Yes | Dismisses MyLikes Platinum, Boost, Primetime Boost, Headless Purchase (`finishUpsellActivityIfBlocked`), and Secret Admirer upsell dialogs/activities cleanly on the Main Looper. |
+| 12 | **Remove upsell dialogs** | `remove_upsell_dialogs` | ON | Yes | Dismisses Boost, Primetime Boost, Headless Purchase (`finishUpsellActivityIfBlocked`), Secret Admirer, and legacy `17.45.0` MyLikes Platinum (`my_likes_upsell_dialog`, removed in `17.46.1+`) upsell dialogs/activities cleanly on the Main Looper. |
 | 13 | **Disable Likes You Gold upsell modal** | `disable_likes_you_upsell` | ON | Yes | Intercepts the `likes_you_gold_upsell_bottom_sheet` trigger while keeping Likes tab navigation stable. |
 | 14 | **Disable Watch-an-Ad rewarded video sheets** | `disable_rewarded_video_sheets` | ON | Yes | Automatically dismisses Bouncer and Rewind rewarded-video bottom sheets. |
 | 15 | **Disable paywall flow** | `disable_paywall_flow` | OFF | Yes | Short-circuits `LaunchPaywallFlow` (`getVALUE_PAYWALL_DETAILS`); opt-in OFF by default so users can still open official upgrade screens unless explicitly enabled. |

@@ -199,9 +199,7 @@ public final class NetflixSettingsDialog {
             searchRow.addView(searchBar, sbLp);
 
             TextView langBtn = AuroraComponents.makeChip(ctx, p, langLabel(), false, p.accent, v -> {
-                String cur = NetflixSettings.getLanguage();
-                String next = NetflixI18n.LANG_AUTO.equals(cur) ? NetflixI18n.LANG_VI
-                        : (NetflixI18n.LANG_VI.equals(cur) ? NetflixI18n.LANG_EN : NetflixI18n.LANG_AUTO);
+                String next = app.zaxor.aurora.AuroraI18n.cycleMode(NetflixSettings.getLanguage());
                 NetflixSettings.setLanguage(next);
                 renderAllRef[0].run();
             });
@@ -294,14 +292,7 @@ public final class NetflixSettingsDialog {
     }
 
     private static String langLabel() {
-        String l = NetflixSettings.getLanguage();
-        if (NetflixI18n.LANG_VI.equals(l)) {
-            return "VI";
-        }
-        if (NetflixI18n.LANG_EN.equals(l)) {
-            return "EN";
-        }
-        return "AUTO";
+        return app.zaxor.aurora.AuroraI18n.chipLabel(NetflixSettings.getLanguage());
     }
 
     private static void buildBody(final Activity activity, final AuroraTokens.AuroraPalette p,
@@ -381,7 +372,10 @@ public final class NetflixSettingsDialog {
                 if ("FAV".equals(filter) && (favs == null || !favs.contains(fid))) continue;
                 if ("RECENT".equals(filter) && (recents == null || !recents.contains(fid))) continue;
                 if (!q.isEmpty()) {
-                    String hay = NetflixI18n.fold(f.titleVi + " " + f.titleEn + " " + f.descVi + " " + f.descEn);
+                    String trT = app.zaxor.aurora.AuroraI18n.translateEnToTr(f.titleEn);
+                    String trD = app.zaxor.aurora.AuroraI18n.translateEnToTr(f.descEn);
+                    String hay = NetflixI18n.fold(f.titleVi + " " + f.titleEn + " " + trT
+                            + " " + f.descVi + " " + f.descEn + " " + trD);
                     if (!hay.contains(q)) continue;
                 }
                 matched.add(f);

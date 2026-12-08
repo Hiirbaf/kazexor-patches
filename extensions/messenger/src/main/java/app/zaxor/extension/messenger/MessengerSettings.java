@@ -179,9 +179,8 @@ public final class MessengerSettings {
     }
 
     public static void setLanguage(String lang) {
-        String clean = ("vi".equalsIgnoreCase(lang) || "en".equalsIgnoreCase(lang))
-                ? lang.toLowerCase(Locale.ROOT)
-                : "auto";
+        String clean = app.zaxor.aurora.AuroraI18n.normalizeMode(lang);
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(clean);
         putString(KEY_LANGUAGE, clean);
     }
 

@@ -1,5 +1,5 @@
 // extensions/tinder/src/main/java/app/zaxor/extension/tinder/TinderSettingsDialog.java
-// Java / Android API 26+ / Bilingual (VI/EN) Obsidian-Flame Control Hub for Tinder X0R
+// Java / Android API 26+ / Trilingual (EN/VI/TR) Obsidian-Flame Control Hub for Tinder X0R
 
 package app.zaxor.extension.tinder;
 
@@ -80,8 +80,8 @@ public final class TinderSettingsDialog extends Dialog {
                 ACCENT_GOLD,
                 "https://github.com/K4Z3X0R/kazexor-patches",
                 new String[]{
-                        "Aurora X0R Next-Gen UI Engine (14 Themes, 0.25× AGSL, Bento Ring Gauge & Adaptive 120Hz)",
-                        "40 non-root patches for Tinder 17.45.0 with Swipe Stats, Match Notes, Openers, Focus Guard & App Lock",
+                        "Aurora X0R v2.1 UI Engine (14 Themes, 0.25× AGSL, Bento Ring Gauge, EN/VI/TR & 120Hz)",
+                        "40 non-root patches for Tinder 17.46.1 / 17.45.0 with Swipe Stats, Match Notes, Openers, Focus Guard & App Lock",
                         "Honest Client-Side Boundary: server-validated Gold/Platinum & blurred Likes You remain server-side",
                         "GPL-3.0 credits: WaggBR, Kirby1997, AWTMODS, MorpheApp & SysAdminDoc"
                 }
@@ -89,10 +89,7 @@ public final class TinderSettingsDialog extends Dialog {
     }
 
     private boolean isViUi() {
-        String lang = TinderSettings.getLanguage();
-        if ("vi".equals(lang)) return true;
-        if ("en".equals(lang)) return false;
-        return Locale.getDefault().getLanguage().startsWith("vi");
+        return TinderI18n.isVietnamese();
     }
 
     @Override
@@ -198,10 +195,7 @@ public final class TinderSettingsDialog extends Dialog {
     }
 
     private String currentLangLabel() {
-        String lang = TinderSettings.getLanguage();
-        if ("vi".equals(lang)) return "VI";
-        if ("en".equals(lang)) return "EN";
-        return "AUTO";
+        return app.zaxor.aurora.AuroraI18n.chipLabel(TinderSettings.getLanguage());
     }
 
     private void updateHeaderBadgeText() {
@@ -388,9 +382,7 @@ public final class TinderSettingsDialog extends Dialog {
 
         TextView langChip = AuroraComponents.makeChip(host, aurora,
                 "Aa " + currentLangLabel(), false, aurora.accentSecondary, v -> {
-                    String cur = TinderSettings.getLanguage();
-                    String next = "vi".equals(cur) ? "en" : ("en".equals(cur) ? "auto" : "vi");
-                    TinderSettings.setLanguage(next);
+                    TinderSettings.setLanguage(app.zaxor.aurora.AuroraI18n.cycleMode(TinderSettings.getLanguage()));
                     rebuildUi();
                 });
         row.addView(langChip, new LinearLayout.LayoutParams(

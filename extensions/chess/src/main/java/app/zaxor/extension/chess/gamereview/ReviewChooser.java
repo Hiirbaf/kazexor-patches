@@ -238,7 +238,7 @@ public final class ReviewChooser {
     }
 
     private static boolean isReview(Object value) {
-        return value != null && value.getClass().getName().toLowerCase().contains("gamereview");
+        return value != null && value.getClass().getName().toLowerCase(java.util.Locale.ROOT).contains("gamereview");
     }
 
     private static Method callerMethod(StackTraceElement caller, Object first, Object second, Object third) {

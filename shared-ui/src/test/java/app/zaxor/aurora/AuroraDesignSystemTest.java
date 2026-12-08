@@ -25,11 +25,15 @@ public class AuroraDesignSystemTest {
     @Before
     public void setUp() {
         AuroraConfig.clearForTests();
+        AuroraI18n.clearForTests();
+        AuroraGraphics.resetGpuBlurProbeForTests();
     }
 
     @After
     public void tearDown() {
         AuroraConfig.clearForTests();
+        AuroraI18n.clearForTests();
+        AuroraGraphics.resetGpuBlurProbeForTests();
     }
 
     @Test
@@ -330,5 +334,64 @@ public class AuroraDesignSystemTest {
         assertEquals("Android 16", AuroraConfig.androidReleaseLabel(36));
         assertEquals("Android 17", AuroraConfig.androidReleaseLabel(37));
         assertEquals("Android 18", AuroraConfig.androidReleaseLabel(38));
+    }
+
+    @Test
+    public void trilingualAuroraI18nTurkishModeSearchFoldingAndDictionary() {
+        // 4-way deterministic cycle: auto -> vi -> tr -> en -> auto.
+        assertEquals(AuroraI18n.LANG_VI, AuroraI18n.cycleMode(AuroraI18n.LANG_AUTO));
+        assertEquals(AuroraI18n.LANG_TR, AuroraI18n.cycleMode(AuroraI18n.LANG_VI));
+        assertEquals(AuroraI18n.LANG_EN, AuroraI18n.cycleMode(AuroraI18n.LANG_TR));
+        assertEquals(AuroraI18n.LANG_AUTO, AuroraI18n.cycleMode(AuroraI18n.LANG_EN));
+
+        // Normalization & Turkish Locale.ROOT resilience.
+        assertEquals(AuroraI18n.LANG_TR, AuroraI18n.normalizeMode(" TR "));
+        assertEquals(AuroraI18n.LANG_VI, AuroraI18n.normalizeMode("vi"));
+        assertEquals(AuroraI18n.LANG_EN, AuroraI18n.normalizeMode("EN"));
+        assertEquals(AuroraI18n.LANG_AUTO, AuroraI18n.normalizeMode("unknown"));
+
+        // Chip & display labels.
+        assertEquals("TR", AuroraI18n.chipLabel(AuroraI18n.LANG_TR));
+        assertEquals("Türkçe", AuroraI18n.displayLabel(AuroraI18n.LANG_TR));
+
+        // Active language sync bridges legacy boolean vi callers cleanly.
+        AuroraI18n.syncActiveLanguageMode(AuroraI18n.LANG_TR);
+        assertEquals(AuroraI18n.LANG_TR, AuroraI18n.resolveForAurora(false));
+        assertEquals(AuroraI18n.LANG_VI, AuroraI18n.resolveForAurora(true));
+        assertEquals("ULTRA • Maksimum", AuroraConfig.perfModeLabel(AuroraConfig.PERF_ULTRA, false));
+        assertEquals("AMOLED Saf Siyah", AuroraConfig.themePresetName(AuroraConfig.THEME_AMOLED_OBSIDIAN, false));
+
+        // All 14 themes & 5 perf modes have non-empty Turkish names.
+        for (int i = 0; i < AuroraConfig.THEME_COUNT; i++) {
+            assertFalse("TR theme name empty for " + i, AuroraConfig.themePresetName(i, AuroraI18n.LANG_TR).isEmpty());
+        }
+        for (int m = AuroraConfig.PERF_ULTRA; m <= AuroraConfig.PERF_CUSTOM; m++) {
+            assertFalse("TR perf label empty for " + m, AuroraConfig.perfModeLabel(m, AuroraI18n.LANG_TR).isEmpty());
+        }
+
+        // Vietnamese + Turkish diacritic-insensitive search folding.
+        assertEquals("istanbul", AuroraI18n.foldForSearch("İstanbul"));
+        assertEquals("isik", AuroraI18n.foldForSearch("Işık"));
+        assertEquals("guncelleme", AuroraI18n.foldForSearch("Güncelleme"));
+        assertEquals("sifre", AuroraI18n.foldForSearch("Şifre"));
+        assertEquals("cok guzel", AuroraI18n.foldForSearch("Çok Güzel"));
+        assertEquals("dang bat", AuroraI18n.foldForSearch("Đang bật"));
+
+        // Exact + prefix Turkish dictionary translations preserve URLs and format tokens.
+        assertEquals("Gizlilik ve Güvenlik", AuroraI18n.selectEnViOrTr(AuroraI18n.LANG_TR, "Privacy & Security", "Quyền riêng tư"));
+        assertEquals("Gizlilik ve Güvenlik", AuroraI18n.translateEnToTr("Privacy & Security"));
+        assertTrue(AuroraI18n.translateEnToTr("Hide sponsored posts").contains("Gizle"));
+        assertEquals("https://github.com/K4Z3X0R/kazexor-patches",
+            AuroraI18n.translateEnToTr("https://github.com/K4Z3X0R/kazexor-patches"));
+
+        // Edge cases: never throw StringIndexOutOfBoundsException or mangle non-numeric Wait phrases.
+        assertEquals("Restored settings", AuroraTrDictionary.translate("Restored settings"));
+        assertEquals("12 ayar geri yüklendi", AuroraTrDictionary.translate("Restored 12 settings"));
+        assertEquals("Wait for updates", AuroraTrDictionary.translate("Wait for updates"));
+        assertEquals("30 sn bekleyin", AuroraTrDictionary.translate("Wait 30s"));
+        assertEquals("Eşleşen ayar bulunamadı.", AuroraTrDictionary.translate("No matching settings found."));
+
+        // Pure-JVM GPU blur probe safely returns false without throwing.
+        assertFalse(AuroraGraphics.isGpuBlurOperational());
     }
 }

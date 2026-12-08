@@ -87,6 +87,14 @@ def strip_comments(text: str) -> str:
     return _COMMENT_OR_STRING_RE.sub(_repl, text)
 
 
+def strip_comments_and_strings(text: str) -> str:
+    """Strips //, /* */, and quoted string/char literals for pure code AST/regex checks."""
+    def _repl(m: re.Match[str]) -> str:
+        tok = m.group(0)
+        return "\n" * tok.count("\n")
+    return _COMMENT_OR_STRING_RE.sub(_repl, text)
+
+
 def check_elf_16kb(path: pathlib.Path) -> Dict[str, Any]:
     data = path.read_bytes()
     if len(data) < 64 or data[:4] != b"\x7fELF":
@@ -220,6 +228,7 @@ def run_gate(root: pathlib.Path) -> Dict[str, Any]:
         root / "extensions",
         root / "patches" / "src" / "main",
     ]
+    bare_case_re = re.compile(r'\.(?:toLowerCase|toUpperCase)\s*\(\s*\)')
     scanned_files = 0
     for base in prod_dirs:
         if not base.exists():
@@ -256,6 +265,13 @@ def run_gate(root: pathlib.Path) -> Dict[str, Any]:
                         blockers.append({"check": name, "file": rel, "match": m.group(0)})
                 if p.suffix == ".java":
                     scan_android_compat_heuristics(rel, code, blockers, warnings)
+                    code_no_strings = strip_comments_and_strings(raw)
+                    if bare_case_re.search(code_no_strings):
+                        blockers.append({
+                            "check": "I18N_BARE_CASE_FOLD",
+                            "file": rel,
+                            "match": "Bare .toLowerCase()/.toUpperCase() without Locale.ROOT breaks Turkish I/i",
+                        })
 
     # Repo-wide secret scan (including scripts/, .github/, feedback-worker/, gradle, json, toml, yaml, tests)
     secret_scanned_files = 0

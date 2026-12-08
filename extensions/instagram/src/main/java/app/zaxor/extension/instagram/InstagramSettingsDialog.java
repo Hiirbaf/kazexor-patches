@@ -271,7 +271,7 @@ public final class InstagramSettingsDialog {
 
         TextView langBtn = AuroraComponents.makeChip(activity, p, langLabel(), false, p.accent, v -> {
             String cur = InstagramSettings.getLanguage();
-            String next = "auto".equals(cur) ? "vi" : ("vi".equals(cur) ? "en" : "auto");
+            String next = app.zaxor.aurora.AuroraI18n.cycleMode(cur);
             InstagramSettings.setLanguage(next);
             InstagramRuntime.refreshLocalizedUi(true);
             renderHub(activity, root, dialog, state);
@@ -484,10 +484,14 @@ public final class InstagramSettingsDialog {
                 continue;
             }
             if (!foldedQuery.isEmpty()) {
+                String trTitle = app.zaxor.aurora.AuroraI18n.translateEnToTr(f.titleEn);
+                String trDesc = app.zaxor.aurora.AuroraI18n.translateEnToTr(f.descEn);
                 boolean match = InstagramI18n.containsFolded(f.titleVi, foldedQuery)
                         || InstagramI18n.containsFolded(f.titleEn, foldedQuery)
+                        || InstagramI18n.containsFolded(trTitle, foldedQuery)
                         || InstagramI18n.containsFolded(f.descVi, foldedQuery)
                         || InstagramI18n.containsFolded(f.descEn, foldedQuery)
+                        || InstagramI18n.containsFolded(trDesc, foldedQuery)
                         || InstagramI18n.containsFolded(f.id, foldedQuery);
                 if (!match) {
                     continue;
@@ -501,7 +505,9 @@ public final class InstagramSettingsDialog {
             list.add(f);
         }
 
-        Locale uiLocale = InstagramI18n.isVietnamese() ? new Locale("vi", "VN") : Locale.US;
+        Locale uiLocale = InstagramI18n.isVietnamese()
+                ? new Locale("vi", "VN")
+                : (InstagramI18n.isTurkish() ? Locale.forLanguageTag("tr") : Locale.US);
 
         if (grouped.isEmpty()) {
             TextView empty = new TextView(activity);
@@ -1446,14 +1452,7 @@ public final class InstagramSettingsDialog {
     }
 
     private static String langLabel() {
-        String l = InstagramSettings.getLanguage();
-        if ("vi".equals(l)) {
-            return "VI";
-        }
-        if ("en".equals(l)) {
-            return "EN";
-        }
-        return "AUTO";
+        return app.zaxor.aurora.AuroraI18n.chipLabel(InstagramSettings.getLanguage());
     }
 
     private static void copyToClipboard(Context ctx, String label, String text) {

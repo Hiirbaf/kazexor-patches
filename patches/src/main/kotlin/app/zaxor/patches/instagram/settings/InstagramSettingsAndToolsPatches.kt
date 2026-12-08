@@ -50,12 +50,13 @@ private val defaultLanguageOption = stringOption(
     values = mapOf(
         "Auto (Follow System)" to "auto",
         "Tiếng Việt" to "vi",
+        "Türkçe" to "tr",
         "English" to "en",
     ),
     title = "Default settings language",
     description = "Initial language for the Instagram X0R in-app control hub (switchable live anytime).",
     required = true,
-) { it in setOf("auto", "vi", "en") }
+) { it in setOf("auto", "vi", "tr", "en") }
 
 private val instagramSettingsManifestPatch = resourcePatch {
     execute {

@@ -2,7 +2,7 @@
 
 [Tiếng Việt](#vi) · [English](#en) · [Danh sách bản vá (`PATCHES.md`)](PATCHES.md) · [Releases](https://github.com/k4z3x0r/kazexor-patches/releases)
 
-Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **14 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger**, **Chess.com**, **Threads**, **Instagram**, **Spotify**, **Tinder**, **Discord**, **Google Photos** và **Facebook**, tất cả đều tích hợp trung tâm cài đặt song ngữ **Aurora X0R v2** trực tiếp trong ứng dụng.
+Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **14 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger**, **Chess.com**, **Threads**, **Instagram**, **Spotify**, **Tinder**, **Discord**, **Google Photos** và **Facebook**, tất cả đều tích hợp trung tâm cài đặt đa ngôn ngữ (**Tiếng Việt / English / Türkçe** — Issue #14) **Aurora X0R v2.1** trực tiếp trong ứng dụng.
 
 <a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
@@ -25,7 +25,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | 10 | <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="24" height="24" align="absmiddle" alt=""> [**SoundCloud**](PATCHES.md#soundcloud-comsoundcloudandroid) | 72 | `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, `2026.10.28-release`, `2026.09.09-release`, `2026.08.26-release` | [`com.soundcloud.android`](https://play.google.com/store/apps/details?id=com.soundcloud.android) |
 | 11 | <img src="https://publicmetadata.co.uk/com.spotify.music" width="24" height="24" align="absmiddle" alt=""> [**Spotify**](PATCHES.md#spotify-comspotifymusic) | 58 | `9.2.6.2785`, `9.2.4.2659`, `9.2.4.2644` | [`com.spotify.music`](https://play.google.com/store/apps/details?id=com.spotify.music) |
 | 12 | <img src="https://publicmetadata.co.uk/com.instagram.barcelona" width="24" height="24" align="absmiddle" alt=""> [**Threads**](PATCHES.md#threads-cominstagrambarcelona) | 69 | `457.0.0.57.74` | [`com.instagram.barcelona`](https://play.google.com/store/apps/details?id=com.instagram.barcelona) |
-| 13 | <img src="https://publicmetadata.co.uk/com.tinder" width="24" height="24" align="absmiddle" alt=""> [**Tinder**](PATCHES.md#tinder-comtinder) | 40 | `17.45.0` | [`com.tinder`](https://play.google.com/store/apps/details?id=com.tinder) |
+| 13 | <img src="https://publicmetadata.co.uk/com.tinder" width="24" height="24" align="absmiddle" alt=""> [**Tinder**](PATCHES.md#tinder-comtinder) | 40 | `17.46.1`, `17.45.0` | [`com.tinder`](https://play.google.com/store/apps/details?id=com.tinder) |
 | 14 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 131 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
@@ -35,7 +35,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 
 ## Tiếng Việt
 
-**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 14 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
+**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 14 ứng dụng đều đi kèm màn hình cài đặt đa ngôn ngữ (**Tiếng Việt / English / Türkçe**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu Việt/Thổ Nhĩ Kỳ, nhấn giữ tên tính năng để sao chép, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
 
 ### Cài đặt qua Morphe Manager
 
@@ -57,7 +57,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | **Threads** | `Threads X0R` | `com.instagram.barcelona` | `457.0.0.57.74` (`512708498` / `512708510`) | `arm64-v8a` / `x86_64` split `.xapk` |
 | **Instagram** | `Instagram X0R` | `com.instagram.android` | `457.0.0.55.73` (`386314341`) | `arm64-v8a` split `.xapk` |
 | **Spotify** | `Spotify X0R` | `com.spotify.music` | `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` | Universal `.apk` / `arm64-v8a` `.apks` |
-| **Tinder** | `Tinder X0R` | `com.tinder` | `17.45.0` (`17450019`) | `arm64-v8a` split `.apks` / `.apkm` |
+| **Tinder** | `Tinder X0R` | `com.tinder` | **`17.46.1` (`17460123`)**, `17.45.0` (`17450019`) | `arm64-v8a` split `.xapk` / `.apks` / `.apkm` |
 | **Discord** | `Discord X0R` | `com.discord` | `356.11 - Stable` (`356011`) | `arm64-v8a` split `.xapk` / `.apkm` |
 | **Google Photos** | `Photos X0R` | `com.google.android.apps.photos` | `8.3.0.1035852144` (`52801740`) | Universal `.apk` / `.apkm` |
 | **Facebook** | `Facebook X0R` | `com.facebook.katana` | `589.0.0.103.55` (`707827228`) | `arm64-v8a` split `.xapk` / `.apkm` |
@@ -211,7 +211,7 @@ https://github.com/K4Z3X0R/kazexor-patches
 | **Threads** | `Threads X0R` | `com.instagram.barcelona` | `457.0.0.57.74` (`512708498` / `512708510`) | `arm64-v8a` / `x86_64` split `.xapk` |
 | **Instagram** | `Instagram X0R` | `com.instagram.android` | `457.0.0.55.73` (`386314341`) | `arm64-v8a` split `.xapk` |
 | **Spotify** | `Spotify X0R` | `com.spotify.music` | `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` | Universal `.apk` / `arm64-v8a` `.apks` |
-| **Tinder** | `Tinder X0R` | `com.tinder` | `17.45.0` (`17450019`) | `arm64-v8a` split `.apks` / `.apkm` |
+| **Tinder** | `Tinder X0R` | `com.tinder` | **`17.46.1` (`17460123`)**, `17.45.0` (`17450019`) | `arm64-v8a` split `.xapk` / `.apks` / `.apkm` |
 | **Discord** | `Discord X0R` | `com.discord` | `356.11 - Stable` (`356011`) | `arm64-v8a` split `.xapk` / `.apkm` |
 | **Google Photos** | `Photos X0R` | `com.google.android.apps.photos` | `8.3.0.1035852144` (`52801740`) | Universal `.apk` / `.apkm` |
 | **Facebook** | `Facebook X0R` | `com.facebook.katana` | `589.0.0.103.55` (`707827228`) | `arm64-v8a` split `.xapk` / `.apkm` |

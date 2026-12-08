@@ -620,7 +620,7 @@ public final class ZaxorMapsPrefs {
             Object langObj = root.opt("language");
             if (langObj instanceof String) {
                 String lang = ((String) langObj).trim().toLowerCase(Locale.ROOT);
-                if ("auto".equals(lang) || "vi".equals(lang) || "en".equals(lang)) {
+                if ("auto".equals(lang) || "vi".equals(lang) || "tr".equals(lang) || "en".equals(lang)) {
                     MapsI18n.setLanguageMode(ctx, lang);
                     count++;
                 }

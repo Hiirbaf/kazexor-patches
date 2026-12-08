@@ -245,9 +245,10 @@ public final class DiscordSettingsDialog extends Dialog {
         lTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         langRow.addView(lTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        String curLang = DiscordSettings.getLanguage();
         TextView langBtn = AuroraComponents.makeButton(host, aurora,
-                DiscordI18n.isVietnamese() ? "VI → EN" : "EN → VI", 1, v -> {
-                    DiscordSettings.setLanguage(DiscordI18n.isVietnamese() ? "en" : "vi");
+                app.zaxor.aurora.AuroraI18n.displayLabel(curLang), 1, v -> {
+                    DiscordSettings.setLanguage(app.zaxor.aurora.AuroraI18n.cycleMode(DiscordSettings.getLanguage()));
                     rebuildUi();
                 });
         langRow.addView(langBtn);
@@ -379,9 +380,12 @@ public final class DiscordSettingsDialog extends Dialog {
                 if (activeFilter == FILTER_FAVORITES && !favs.contains(f.id)) continue;
                 if (activeFilter == FILTER_RECENTS && !recents.contains(f.id)) continue;
                 if (!searchQuery.isEmpty()) {
-                    String hay = (f.titleVi + " " + f.titleEn + " " + f.descVi + " " + f.descEn + " " + f.id)
-                            .toLowerCase(Locale.ROOT);
-                    if (!hay.contains(searchQuery)) continue;
+                    String foldedQ = app.zaxor.aurora.AuroraI18n.foldForSearch(searchQuery);
+                    String trT = app.zaxor.aurora.AuroraI18n.translateEnToTr(f.titleEn);
+                    String trD = app.zaxor.aurora.AuroraI18n.translateEnToTr(f.descEn);
+                    String hay = app.zaxor.aurora.AuroraI18n.foldForSearch(
+                            f.titleVi + " " + f.titleEn + " " + trT + " " + f.descVi + " " + f.descEn + " " + trD + " " + f.id);
+                    if (!hay.contains(foldedQ)) continue;
                 }
                 secWrap.addView(buildFeatureCard(f, vi, applied, enabled));
                 added++;
@@ -389,7 +393,8 @@ public final class DiscordSettingsDialog extends Dialog {
 
             if (added > 0) {
                 TextView sh = new TextView(host);
-                sh.setText(sec.title(vi).toUpperCase(Locale.ROOT) + " (" + added + ")");
+                Locale displayLoc = DiscordI18n.isTurkish() ? Locale.forLanguageTag("tr") : Locale.ROOT;
+                sh.setText(DiscordI18n.t(sec.titleVi, sec.titleEn).toUpperCase(displayLoc) + " (" + added + ")");
                 sh.setTextColor(aurora.accent);
                 sh.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
                 sh.setTypeface(Typeface.DEFAULT_BOLD);
@@ -404,6 +409,9 @@ public final class DiscordSettingsDialog extends Dialog {
         LinearLayout card = makeCard();
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
+        String featTitle = DiscordI18n.t(f.titleVi, f.titleEn);
+        String featDesc = DiscordI18n.t(f.descVi, f.descEn);
+        AuroraComponents.attachCopyFeatureNameOnLongPress(card, featTitle, aurora, DiscordSettings.getLanguage());
 
         View star = AuroraHubChrome.makeFavoriteStarButton(host, aurora, f.id, () -> {
             if (activeFilter == FILTER_FAVORITES) rebuildFeatureList();
@@ -417,14 +425,14 @@ public final class DiscordSettingsDialog extends Dialog {
         txt.setOrientation(LinearLayout.VERTICAL);
         txt.setPadding(dp(4), 0, dp(10), 0);
         TextView t = new TextView(host);
-        t.setText(f.title(vi));
+        t.setText(featTitle);
         t.setTextColor(applied ? aurora.textPrimary : aurora.textSecondary);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         txt.addView(t);
 
         TextView d = new TextView(host);
-        d.setText(applied ? f.description(vi)
+        d.setText(applied ? featDesc
                 : DiscordI18n.t("Chưa chọn khi vá APK", "Not selected when patching APK"));
         d.setTextColor(aurora.textSecondary);
         d.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
@@ -444,7 +452,7 @@ public final class DiscordSettingsDialog extends Dialog {
         final boolean isSec = f == DiscordPatchFeature.BIOMETRIC_APP_LOCK
                 || f == DiscordPatchFeature.PRIVACY_RECENTS_SHIELD;
         final AuroraComponents.AuroraSwitch sw = new AuroraComponents.AuroraSwitch(host, aurora, enabled);
-        sw.setContentDescription(f.title(vi));
+        sw.setContentDescription(featTitle);
         sw.setOnCheckedChangeListener((btn, checked) -> {
             if (f == DiscordPatchFeature.BIOMETRIC_APP_LOCK && checked && !DiscordAppLock.isDeviceAuthAvailable(host)) {
                 sw.setCheckedImmediate(false);

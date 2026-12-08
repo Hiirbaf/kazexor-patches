@@ -268,8 +268,11 @@ public final class SpotifySettings {
     }
 
     public static void setLanguage(String lang) {
-        if ("vi".equalsIgnoreCase(lang) || "en".equalsIgnoreCase(lang) || "auto".equalsIgnoreCase(lang)) {
-            putString(KEY_LANGUAGE, lang.toLowerCase(Locale.ROOT));
+        if ("vi".equalsIgnoreCase(lang) || "tr".equalsIgnoreCase(lang)
+                || "en".equalsIgnoreCase(lang) || "auto".equalsIgnoreCase(lang)) {
+            String clean = lang.toLowerCase(Locale.ROOT);
+            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(clean);
+            putString(KEY_LANGUAGE, clean);
         }
     }
 
@@ -750,9 +753,10 @@ public final class SpotifySettings {
                 } else if (KEY_LANGUAGE.equals(k)) {
                     if (val instanceof String) {
                         String s = ((String) val).trim().toLowerCase(java.util.Locale.ROOT);
-                        if ("auto".equals(s) || "vi".equals(s) || "en".equals(s)) {
+                        if ("auto".equals(s) || "vi".equals(s) || "tr".equals(s) || "en".equals(s)) {
                             MEMORY_PREFS.put(k, s);
                             if (ed != null) ed.putString(k, s);
+                            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(s);
                             count++;
                         }
                     }

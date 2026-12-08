@@ -163,10 +163,7 @@ public final class InstagramSettings {
         String key = pair.substring(0, eq).trim();
         String value = pair.substring(eq + 1).trim();
         if ("ig_language".equals(key) || "defaultLanguage".equals(key)) {
-            String norm = value.toLowerCase(Locale.US);
-            if ("vi".equals(norm) || "en".equals(norm) || "auto".equals(norm)) {
-                buildDefaultLanguage = norm;
-            }
+            buildDefaultLanguage = app.zaxor.aurora.AuroraI18n.normalizeMode(value);
         }
     }
 
@@ -706,8 +703,9 @@ public final class InstagramSettings {
         if (lang == null) {
             return false;
         }
-        String norm = lang.trim().toLowerCase(Locale.US);
-        if ("vi".equals(norm) || "en".equals(norm) || "auto".equals(norm)) {
+        String norm = lang.trim().toLowerCase(Locale.ROOT);
+        if ("vi".equals(norm) || "tr".equals(norm) || "en".equals(norm) || "auto".equals(norm)) {
+            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(norm);
             putString(KEY_LANGUAGE, norm);
             return true;
         }
@@ -1096,8 +1094,8 @@ public final class InstagramSettings {
 
     private static boolean validateImportString(String key, String s) {
         if (KEY_LANGUAGE.equals(key)) {
-            String n = s.trim().toLowerCase(Locale.US);
-            return "vi".equals(n) || "en".equals(n) || "auto".equals(n);
+            String n = s.trim().toLowerCase(Locale.ROOT);
+            return "vi".equals(n) || "tr".equals(n) || "en".equals(n) || "auto".equals(n);
         }
         if (KEY_CUSTOM_SHARE_DOMAIN.equals(key)) {
             String c = s.trim().toLowerCase(Locale.US);

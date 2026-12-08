@@ -1463,8 +1463,13 @@ public final class CustomizationActivity extends Activity {
 
     /** Backup, Language, Reset & Live Diagnostics. */
     private void buildToolsPage(LinearLayout body) {
-        final String[] langCodes = {app.zaxor.extension.maps.MapsI18n.LANG_AUTO, app.zaxor.extension.maps.MapsI18n.LANG_VI, app.zaxor.extension.maps.MapsI18n.LANG_EN};
-        final String[] langLabels = {t("Tự động theo hệ thống", "Auto (Follow system)"), "Tiếng Việt", "English"};
+        final String[] langCodes = {
+                app.zaxor.extension.maps.MapsI18n.LANG_AUTO,
+                app.zaxor.extension.maps.MapsI18n.LANG_VI,
+                app.zaxor.extension.maps.MapsI18n.LANG_TR,
+                app.zaxor.extension.maps.MapsI18n.LANG_EN
+        };
+        final String[] langLabels = {t("Tự động theo hệ thống", "Auto (Follow system)"), "Tiếng Việt", "Türkçe", "English"};
         String curLang = app.zaxor.extension.maps.MapsI18n.getLanguageMode(this);
         int curLangIdx = 0;
         for (int i = 0; i < langCodes.length; i++) if (langCodes[i].equals(curLang)) curLangIdx = i;

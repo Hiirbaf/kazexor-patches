@@ -3,20 +3,32 @@
 
 package app.zaxor.extension.facebook;
 
-import java.util.Locale;
+import app.zaxor.aurora.AuroraI18n;
 
 public final class FacebookI18n {
     private FacebookI18n() {}
 
     public static boolean isVietnamese() {
         String lang = FacebookSettings.getLanguage();
-        if ("vi".equalsIgnoreCase(lang)) return true;
-        if ("en".equalsIgnoreCase(lang)) return false;
-        Locale def = Locale.getDefault();
-        return def != null && "vi".equalsIgnoreCase(def.getLanguage());
+        AuroraI18n.syncActiveLanguageMode(lang);
+        return AuroraI18n.isVietnamese(lang);
+    }
+
+    public static boolean isTurkish() {
+        String lang = FacebookSettings.getLanguage();
+        AuroraI18n.syncActiveLanguageMode(lang);
+        return AuroraI18n.isTurkish(lang);
+    }
+
+    public static String effectiveLang() {
+        String lang = FacebookSettings.getLanguage();
+        AuroraI18n.syncActiveLanguageMode(lang);
+        return AuroraI18n.resolveEffective(lang);
     }
 
     public static String t(String vi, String en) {
-        return isVietnamese() ? vi : en;
+        String lang = FacebookSettings.getLanguage();
+        AuroraI18n.syncActiveLanguageMode(lang);
+        return AuroraI18n.selectEnViOrTr(lang, en, vi);
     }
 }

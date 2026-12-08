@@ -2070,26 +2070,31 @@ public final class ZaxorSettingsPage {
         ZaloUi.setRowNote(ZaloUi.rowTitle(pauseRow), pauseTitle, pauseNote, darkMode);
         SettingsSearch.tagKeywords(pauseRow, "master pause tam dung tat ca goc stock");
 
-        // In-app language switcher (Auto / Tiếng Việt / English)
-        String langTitle = vietnamese ? "Ngôn ngữ giao diện Zalo X0R" : "Zalo X0R UI language";
+        // In-app language switcher (Auto / Tiếng Việt / Türkçe / English)
+        String langTitle = vietnamese ? "Ngôn ngữ giao diện Zalo X0R"
+            : (ZaloEnv.isTurkish(context) ? "Zalo X0R Arayüz Dili" : "Zalo X0R UI language");
         View langRow = ZaloUi.row(context, langTitle, ZaloUi.zdsIcon(context, "globe", darkMode),
             true, darkMode, null);
         Runnable refreshLang = () -> {
             String cur = ZaxorPrefs.languageOverride(context);
             String val = "vi".equals(cur) ? "Tiếng Việt"
-                : ("en".equals(cur) ? "English" : (vietnamese ? "Tự động theo Zalo / hệ thống" : "Auto (follow Zalo / system)"));
+                : ("tr".equals(cur) ? "Türkçe"
+                    : ("en".equals(cur) ? "English"
+                        : (vietnamese ? "Tự động theo Zalo / hệ thống"
+                            : (ZaloEnv.isTurkish(context) ? "Otomatik (Zalo / sistem)" : "Auto (follow Zalo / system)"))));
             ZaloUi.setRowNote(ZaloUi.rowTitle(langRow), langTitle, val, ZaloUi.secondaryText(darkMode));
         };
         refreshLang.run();
         langRow.setOnClickListener(view -> {
             String cur = ZaxorPrefs.languageOverride(context);
-            String next = cur.isEmpty() ? "vi" : ("vi".equals(cur) ? "en" : "");
+            String next = cur.isEmpty() ? "vi" : ("vi".equals(cur) ? "tr" : ("tr".equals(cur) ? "en" : ""));
             ZaxorPrefs.of(context).edit().putString(ZaxorPrefs.LANGUAGE_OVERRIDE, next).commit();
+            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(next.isEmpty() ? app.zaxor.aurora.AuroraI18n.LANG_AUTO : next);
             refreshLang.run();
             page.dismiss();
             show(context, darkMode, state);
         });
-        SettingsSearch.tagKeywords(langRow, "language ngon ngu tieng viet english auto vi en");
+        SettingsSearch.tagKeywords(langRow, "language ngon ngu dil tieng viet turkce turkish english auto vi tr en");
         list.addView(langRow);
 
         String title = vietnamese ? "Đổi tên mục cài đặt" : "Rename settings entry";

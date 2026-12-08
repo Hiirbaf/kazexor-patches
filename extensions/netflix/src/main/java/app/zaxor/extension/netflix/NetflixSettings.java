@@ -299,7 +299,9 @@ public final class NetflixSettings {
     }
 
     public static void setLanguage(String lang) {
-        putString(KEY_LANGUAGE, lang == null ? NetflixI18n.LANG_AUTO : lang);
+        String clean = app.zaxor.aurora.AuroraI18n.normalizeMode(lang);
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(clean);
+        putString(KEY_LANGUAGE, clean);
     }
 
     public static boolean isSkipIntros() {
@@ -661,11 +663,11 @@ public final class NetflixSettings {
 
     public static String getSubtitleColor() {
         String raw = getString(KEY_SUB_COLOR, defaultString(KEY_SUB_COLOR, "white"));
-        return (raw == null || raw.trim().isEmpty()) ? "white" : raw.trim().toLowerCase();
+        return (raw == null || raw.trim().isEmpty()) ? "white" : raw.trim().toLowerCase(Locale.ROOT);
     }
 
     public static void setSubtitleColor(String color) {
-        putString(KEY_SUB_COLOR, (color == null || color.trim().isEmpty()) ? "white" : color.trim().toLowerCase());
+        putString(KEY_SUB_COLOR, (color == null || color.trim().isEmpty()) ? "white" : color.trim().toLowerCase(Locale.ROOT));
     }
 
     public static int getSubtitleSizePercent() {
@@ -682,20 +684,20 @@ public final class NetflixSettings {
 
     public static String getSubtitleBgOpacity() {
         String raw = getString(KEY_SUB_BG_OPACITY, defaultString(KEY_SUB_BG_OPACITY, "NONE"));
-        return (raw == null || raw.trim().isEmpty()) ? "NONE" : raw.trim().toUpperCase();
+        return (raw == null || raw.trim().isEmpty()) ? "NONE" : raw.trim().toUpperCase(Locale.ROOT);
     }
 
     public static void setSubtitleBgOpacity(String opacity) {
-        putString(KEY_SUB_BG_OPACITY, (opacity == null || opacity.trim().isEmpty()) ? "NONE" : opacity.trim().toUpperCase());
+        putString(KEY_SUB_BG_OPACITY, (opacity == null || opacity.trim().isEmpty()) ? "NONE" : opacity.trim().toUpperCase(Locale.ROOT));
     }
 
     public static String getSubtitleEdgeStyle() {
         String raw = getString(KEY_SUB_EDGE, defaultString(KEY_SUB_EDGE, "DROP_SHADOW"));
-        return (raw == null || raw.trim().isEmpty()) ? "DROP_SHADOW" : raw.trim().toUpperCase();
+        return (raw == null || raw.trim().isEmpty()) ? "DROP_SHADOW" : raw.trim().toUpperCase(Locale.ROOT);
     }
 
     public static void setSubtitleEdgeStyle(String edge) {
-        putString(KEY_SUB_EDGE, (edge == null || edge.trim().isEmpty()) ? "DROP_SHADOW" : edge.trim().toUpperCase());
+        putString(KEY_SUB_EDGE, (edge == null || edge.trim().isEmpty()) ? "DROP_SHADOW" : edge.trim().toUpperCase(Locale.ROOT));
     }
 
     public static int getPersistentSpeedX100() {
@@ -850,32 +852,32 @@ public final class NetflixSettings {
 
     public static String getPrefAudioLang() {
         String raw = getString(KEY_PREF_AUDIO_LANG, defaultString(KEY_PREF_AUDIO_LANG, "default"));
-        return (raw == null || raw.trim().isEmpty()) ? "default" : raw.trim().toLowerCase();
+        return (raw == null || raw.trim().isEmpty()) ? "default" : raw.trim().toLowerCase(Locale.ROOT);
     }
 
     public static void setPrefAudioLang(String lang) {
-        putString(KEY_PREF_AUDIO_LANG, (lang == null || lang.trim().isEmpty()) ? "default" : lang.trim().toLowerCase());
+        putString(KEY_PREF_AUDIO_LANG, (lang == null || lang.trim().isEmpty()) ? "default" : lang.trim().toLowerCase(Locale.ROOT));
     }
 
     public static String getPrefSubLang() {
         String raw = getString(KEY_PREF_SUB_LANG, defaultString(KEY_PREF_SUB_LANG, "default"));
-        return (raw == null || raw.trim().isEmpty()) ? "default" : raw.trim().toLowerCase();
+        return (raw == null || raw.trim().isEmpty()) ? "default" : raw.trim().toLowerCase(Locale.ROOT);
     }
 
     public static void setPrefSubLang(String lang) {
-        putString(KEY_PREF_SUB_LANG, (lang == null || lang.trim().isEmpty()) ? "default" : lang.trim().toLowerCase());
+        putString(KEY_PREF_SUB_LANG, (lang == null || lang.trim().isEmpty()) ? "default" : lang.trim().toLowerCase(Locale.ROOT));
     }
 
     // ---- Wave 5 Getters / Setters ----
 
     public static String getAudioDspPreset() {
         String raw = getString(KEY_AUDIO_DSP_PRESET, defaultString(KEY_AUDIO_DSP_PRESET, NetflixAudioDsp.PRESET_OFF));
-        return (raw == null || raw.trim().isEmpty()) ? NetflixAudioDsp.PRESET_OFF : raw.trim().toLowerCase();
+        return (raw == null || raw.trim().isEmpty()) ? NetflixAudioDsp.PRESET_OFF : raw.trim().toLowerCase(Locale.ROOT);
     }
 
     public static void setAudioDspPreset(String preset) {
         putString(KEY_AUDIO_DSP_PRESET, (preset == null || preset.trim().isEmpty())
-                ? NetflixAudioDsp.PRESET_OFF : preset.trim().toLowerCase());
+                ? NetflixAudioDsp.PRESET_OFF : preset.trim().toLowerCase(Locale.ROOT));
     }
 
     public static int getSubtitleBottomMarginPct() {
@@ -889,11 +891,11 @@ public final class NetflixSettings {
 
     public static String getSubtitleFontFamily() {
         String raw = getString(KEY_SUB_FONT_FAMILY, defaultString(KEY_SUB_FONT_FAMILY, "default"));
-        return (raw == null || raw.trim().isEmpty()) ? "default" : raw.trim().toLowerCase();
+        return (raw == null || raw.trim().isEmpty()) ? "default" : raw.trim().toLowerCase(Locale.ROOT);
     }
 
     public static void setSubtitleFontFamily(String font) {
-        putString(KEY_SUB_FONT_FAMILY, (font == null || font.trim().isEmpty()) ? "default" : font.trim().toLowerCase());
+        putString(KEY_SUB_FONT_FAMILY, (font == null || font.trim().isEmpty()) ? "default" : font.trim().toLowerCase(Locale.ROOT));
     }
 
     public static String getCustomCarrierName() {
@@ -919,12 +921,12 @@ public final class NetflixSettings {
 
     public static String getPlayerOrientationMode() {
         String raw = getString(KEY_PLAYER_ORIENTATION_MODE, defaultString(KEY_PLAYER_ORIENTATION_MODE, NetflixRotationLock.ORIENT_DEFAULT));
-        return (raw == null || raw.trim().isEmpty()) ? NetflixRotationLock.ORIENT_DEFAULT : raw.trim().toLowerCase();
+        return (raw == null || raw.trim().isEmpty()) ? NetflixRotationLock.ORIENT_DEFAULT : raw.trim().toLowerCase(Locale.ROOT);
     }
 
     public static void setPlayerOrientationMode(String mode) {
         putString(KEY_PLAYER_ORIENTATION_MODE, (mode == null || mode.trim().isEmpty())
-                ? NetflixRotationLock.ORIENT_DEFAULT : mode.trim().toLowerCase());
+                ? NetflixRotationLock.ORIENT_DEFAULT : mode.trim().toLowerCase(Locale.ROOT));
     }
 
     public static int getNightDimPercent() {
@@ -938,12 +940,12 @@ public final class NetflixSettings {
 
     public static String getNightTintMode() {
         String raw = getString(KEY_NIGHT_TINT_MODE, defaultString(KEY_NIGHT_TINT_MODE, NetflixPlayerToolbox.TINT_WARM));
-        return (raw == null || raw.trim().isEmpty()) ? NetflixPlayerToolbox.TINT_OFF : raw.trim().toLowerCase();
+        return (raw == null || raw.trim().isEmpty()) ? NetflixPlayerToolbox.TINT_OFF : raw.trim().toLowerCase(Locale.ROOT);
     }
 
     public static void setNightTintMode(String tint) {
         putString(KEY_NIGHT_TINT_MODE, (tint == null || tint.trim().isEmpty())
-                ? NetflixPlayerToolbox.TINT_OFF : tint.trim().toLowerCase());
+                ? NetflixPlayerToolbox.TINT_OFF : tint.trim().toLowerCase(Locale.ROOT));
     }
 
     public static boolean isShowPlayerToolboxPill() {
@@ -956,22 +958,22 @@ public final class NetflixSettings {
 
     public static String getRefreshRateMode() {
         String raw = getString(KEY_REFRESH_RATE_MODE, defaultString(KEY_REFRESH_RATE_MODE, NetflixLifecycleController.HZ_SMART));
-        return (raw == null || raw.trim().isEmpty()) ? NetflixLifecycleController.HZ_AUTO : raw.trim().toLowerCase();
+        return (raw == null || raw.trim().isEmpty()) ? NetflixLifecycleController.HZ_AUTO : raw.trim().toLowerCase(Locale.ROOT);
     }
 
     public static void setRefreshRateMode(String mode) {
         putString(KEY_REFRESH_RATE_MODE, (mode == null || mode.trim().isEmpty())
-                ? NetflixLifecycleController.HZ_AUTO : mode.trim().toLowerCase());
+                ? NetflixLifecycleController.HZ_AUTO : mode.trim().toLowerCase(Locale.ROOT));
     }
 
     public static String getProxyType() {
         String raw = getString(KEY_PROXY_TYPE, defaultString(KEY_PROXY_TYPE, NetflixProxyRouter.TYPE_SOCKS));
-        return (raw == null || raw.trim().isEmpty()) ? NetflixProxyRouter.TYPE_SOCKS : raw.trim().toLowerCase();
+        return (raw == null || raw.trim().isEmpty()) ? NetflixProxyRouter.TYPE_SOCKS : raw.trim().toLowerCase(Locale.ROOT);
     }
 
     public static void setProxyType(String type) {
         putString(KEY_PROXY_TYPE, (type == null || type.trim().isEmpty())
-                ? NetflixProxyRouter.TYPE_SOCKS : type.trim().toLowerCase());
+                ? NetflixProxyRouter.TYPE_SOCKS : type.trim().toLowerCase(Locale.ROOT));
     }
 
     public static String getProxyHost() {
@@ -1016,7 +1018,7 @@ public final class NetflixSettings {
         if (host.isEmpty() || port <= 0) {
             return "";
         }
-        return getProxyType().toUpperCase() + " " + host + ":" + port;
+        return getProxyType().toUpperCase(Locale.ROOT) + " " + host + ":" + port;
     }
 
     // ---- Local Watch Statistics ----
@@ -1403,7 +1405,7 @@ public final class NetflixSettings {
                 NetflixAudioDsp.PRESET_DIALOGUE,
                 NetflixAudioDsp.PRESET_CINEMA_BASS
         );
-        m.put(KEY_LANGUAGE, setOf(NetflixI18n.LANG_AUTO, NetflixI18n.LANG_VI, NetflixI18n.LANG_EN));
+        m.put(KEY_LANGUAGE, setOf(NetflixI18n.LANG_AUTO, NetflixI18n.LANG_VI, NetflixI18n.LANG_TR, NetflixI18n.LANG_EN));
         m.put(KEY_AUDIO_DSP_PRESET, dspPresets);
         m.put(KEY_AUDIO_PROF_BT_DSP, dspPresets);
         m.put(KEY_AUDIO_PROF_WIRED_DSP, dspPresets);
@@ -1451,7 +1453,7 @@ public final class NetflixSettings {
         String clean = sb.toString().trim();
         Set<String> allowed = STRING_ENUM_ALLOWLISTS.get(key);
         if (allowed != null) {
-            String lower = clean.toLowerCase(Locale.US);
+            String lower = clean.toLowerCase(Locale.ROOT);
             return allowed.contains(lower) ? lower : null;
         }
         return clean;
@@ -1521,6 +1523,7 @@ public final class NetflixSettings {
             int count = 0;
             int inspected = 0;
             int maxInspect = MAX_BACKUP_KEYS * 2;
+            String importedLang = null;
             Iterator<String> keys = settings.keys();
             while (keys.hasNext() && count < MAX_BACKUP_KEYS && inspected < maxInspect) {
                 inspected++;
@@ -1560,6 +1563,9 @@ public final class NetflixSettings {
                             if (batch != null) {
                                 batch.putString(k, clean);
                             }
+                            if (KEY_LANGUAGE.equals(k)) {
+                                importedLang = clean;
+                            }
                             count++;
                         }
                     }
@@ -1567,6 +1573,9 @@ public final class NetflixSettings {
             }
             if (batch != null && count > 0) {
                 batch.commit();
+            }
+            if (importedLang != null) {
+                app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(importedLang);
             }
             return count;
         } catch (Throwable t) {

@@ -3,38 +3,37 @@
 
 package app.zaxor.extension.tinder;
 
-import java.text.Normalizer;
-import java.util.Locale;
-import java.util.regex.Pattern;
+import app.zaxor.aurora.AuroraI18n;
 
 @SuppressWarnings("unused")
 public final class TinderI18n {
-
-    private static final Pattern COMBINING_MARKS = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
 
     private TinderI18n() {
     }
 
     public static boolean isVietnamese() {
         String pref = TinderSettings.getLanguage();
-        if ("vi".equalsIgnoreCase(pref)) return true;
-        if ("en".equalsIgnoreCase(pref)) return false;
-        Locale loc = Locale.getDefault();
-        return loc != null && "vi".equalsIgnoreCase(loc.getLanguage());
+        AuroraI18n.syncActiveLanguageMode(pref);
+        return AuroraI18n.isVietnamese(pref);
+    }
+
+    public static boolean isTurkish() {
+        String pref = TinderSettings.getLanguage();
+        AuroraI18n.syncActiveLanguageMode(pref);
+        return AuroraI18n.isTurkish(pref);
     }
 
     public static String t(String en, String vi) {
-        return isVietnamese() ? vi : en;
+        String pref = TinderSettings.getLanguage();
+        AuroraI18n.syncActiveLanguageMode(pref);
+        return AuroraI18n.selectEnViOrTr(pref, en, vi);
     }
 
     /**
-     * Folds Vietnamese diacritics (including đ/Đ) and lowercases text for instant diacritic-free live search.
+     * Folds Vietnamese & Turkish diacritics (including đ/Đ and ı/İ) and lowercases text for search.
      */
     public static String foldForSearch(String input) {
-        if (input == null || input.isEmpty()) return "";
-        String replaced = input.replace('đ', 'd').replace('Đ', 'd');
-        String normalized = Normalizer.normalize(replaced, Normalizer.Form.NFD);
-        return COMBINING_MARKS.matcher(normalized).replaceAll("").toLowerCase(Locale.ROOT).trim();
+        return AuroraI18n.foldForSearch(input);
     }
 
     public static boolean matchesQuery(String foldedQuery, String... fields) {

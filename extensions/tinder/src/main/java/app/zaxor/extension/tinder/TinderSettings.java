@@ -128,12 +128,11 @@ public final class TinderSettings {
     }
 
     public static void setLanguage(String lang) {
-        if (!"auto".equals(lang) && !"vi".equals(lang) && !"en".equals(lang)) {
-            lang = "auto";
-        }
+        String clean = app.zaxor.aurora.AuroraI18n.normalizeMode(lang);
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(clean);
         SharedPreferences p = prefs;
         if (p != null) {
-            p.edit().putString(KEY_LANGUAGE, lang).commit();
+            p.edit().putString(KEY_LANGUAGE, clean).commit();
         }
     }
 
@@ -396,8 +395,8 @@ public final class TinderSettings {
                 }
             }
 
-            String lang = root.optString(KEY_LANGUAGE, "");
-            boolean validLang = "auto".equals(lang) || "vi".equals(lang) || "en".equals(lang);
+            String lang = root.optString(KEY_LANGUAGE, "").trim().toLowerCase(java.util.Locale.ROOT);
+            boolean validLang = "auto".equals(lang) || "vi".equals(lang) || "tr".equals(lang) || "en".equals(lang);
             Object dimObj = root.opt(KEY_DIMMER_LEVEL);
             Integer dimmer = (dimObj instanceof Integer)
                     ? Math.max(0, Math.min(65, (Integer) dimObj))
@@ -411,7 +410,10 @@ public final class TinderSettings {
 
             if (p != null) {
                 SharedPreferences.Editor ed = p.edit();
-                if (validLang) ed.putString(KEY_LANGUAGE, lang);
+                if (validLang) {
+                    ed.putString(KEY_LANGUAGE, lang);
+                    app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(lang);
+                }
                 if (dimmer != null) ed.putInt(KEY_DIMMER_LEVEL, dimmer);
                 if (warm != null) ed.putBoolean(KEY_DIMMER_WARM, warm);
                 if (orient != null) ed.putInt(KEY_ORIENTATION_MODE, orient);

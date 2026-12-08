@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /**
  * Premium futuristic About, Real Build/Patch Telemetry, Integrated Changelog & Open-Source
- * Attribution modal shared across all 11 patched applications.
+ * Attribution modal shared across all 14 patched applications.
  *
  * <p>Displays strictly authentic project metadata passed via {@link AuroraTokens.BrandSpec} and
  * real runtime counts — never fabricated statistics.
@@ -29,6 +29,7 @@ public final class AuroraAboutDialog {
     public static Dialog show(Activity activity, AuroraTokens.BrandSpec brand,
             int activeCount, int appliedCount, boolean vi) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
+        String lang = AuroraI18n.resolveForAurora(vi);
         AuroraConfig cfg = AuroraConfig.load(activity);
         AuroraTokens.AuroraPalette p = AuroraTokens.resolve(activity, cfg, brand);
 
@@ -65,7 +66,7 @@ public final class AuroraAboutDialog {
 
         TextView tag = new TextView(activity);
         tag.setText(brand.tagline.isEmpty()
-            ? (vi ? "Hệ sinh thái Aurora X0R • 100% Non-Root" : "Aurora X0R Suite • 100% Non-Root")
+            ? AuroraI18n.t(lang, "Aurora X0R Suite • 100% Non-Root", "Hệ sinh thái Aurora X0R • 100% Non-Root", "Aurora X0R Paketi • %100 Root Gerektirmez")
             : brand.tagline);
         tag.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         tag.setTextColor(p.heroTextSecondary);
@@ -86,14 +87,14 @@ public final class AuroraAboutDialog {
         r1lp.bottomMargin = gap;
 
         LinearLayout t1 = AuroraComponents.makeBentoTile(activity, p, AuroraGraphics.Icon.LAYERS, p.accent,
-            vi ? "Bản vá đang bật" : "Active / Applied",
+            AuroraI18n.t(lang, "Active / Applied", "Bản vá đang bật", "Etkin / Uygulanan"),
             appliedCount > 0 ? (activeCount + " / " + appliedCount) : String.valueOf(activeCount),
             "LIVE", null);
         LinearLayout t2 = AuroraComponents.makeBentoTile(activity, p, AuroraGraphics.Icon.BOLT, p.accentSecondary,
-            vi ? "Màn hình & Android" : "Display & Android",
+            AuroraI18n.t(lang, "Display & Android", "Màn hình & Android", "Ekran ve Android"),
             String.format(Locale.US, "%.0fHz • %s (API %d)",
                 hz, AuroraConfig.androidReleaseLabel(Build.VERSION.SDK_INT), Build.VERSION.SDK_INT),
-            AuroraConfig.perfModeLabel(cfg.perfMode, false), null);
+            AuroraConfig.perfModeLabel(cfg.perfMode, AuroraI18n.LANG_EN), null);
         LinearLayout.LayoutParams c1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         c1.rightMargin = gap;
         row1.addView(t1, c1);
@@ -103,12 +104,12 @@ public final class AuroraAboutDialog {
         LinearLayout row2 = new LinearLayout(activity);
         row2.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout t3 = AuroraComponents.makeBentoTile(activity, p, AuroraGraphics.Icon.SPARKLE, p.success,
-            vi ? "Phiên bản gói vá" : "Patch Bundle",
+            AuroraI18n.t(lang, "Patch Bundle", "Phiên bản gói vá", "Yama Paketi"),
             brand.bundleVersion.isEmpty() ? "X0R" : ("v" + brand.bundleVersion.replace("v", "")),
             "NON-ROOT", null);
         LinearLayout t4 = AuroraComponents.makeBentoTile(activity, p, AuroraGraphics.Icon.INFO, p.info,
-            vi ? "Phiên bản ứng dụng" : "Host App Version",
-            brand.hostVersion.isEmpty() ? "Installed" : brand.hostVersion,
+            AuroraI18n.t(lang, "Host App Version", "Phiên bản ứng dụng", "Uygulama Sürümü"),
+            brand.hostVersion.isEmpty() ? AuroraI18n.t(lang, "Installed", "Đã cài", "Yüklü") : brand.hostVersion,
             "VERIFIED", null);
         LinearLayout.LayoutParams c3 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         c3.rightMargin = gap;
@@ -119,7 +120,7 @@ public final class AuroraAboutDialog {
         // --- Integrated Changelog ---
         if (brand.changelog.length > 0) {
             body.addView(AuroraComponents.makeSectionHeading(activity, p,
-                vi ? "Nhật ký cập nhật" : "Integrated Changelog"));
+                AuroraI18n.t(lang, "Integrated Changelog", "Nhật ký cập nhật", "Değişiklik Günlüğü")));
             LinearLayout logCard = new LinearLayout(activity);
             logCard.setOrientation(LinearLayout.VERTICAL);
             int pad = AuroraMotion.dp(activity, 12);
@@ -139,16 +140,17 @@ public final class AuroraAboutDialog {
 
         // --- Open-Source Attribution & GitHub ---
         body.addView(AuroraComponents.makeSectionHeading(activity, p,
-            vi ? "Mã nguồn mở & Bản quyền" : "Open-Source Attribution"));
+            AuroraI18n.t(lang, "Open-Source Attribution", "Mã nguồn mở & Bản quyền", "Açık Kaynak ve Lisans")));
         LinearLayout ossCard = new LinearLayout(activity);
         ossCard.setOrientation(LinearLayout.VERTICAL);
         int opad = AuroraMotion.dp(activity, 12);
         ossCard.setPadding(opad, opad, opad, opad);
         ossCard.setBackground(AuroraGraphics.makeGlassCard(activity, p, false, false, 0));
         TextView ossText = new TextView(activity);
-        ossText.setText(vi
-            ? "Phát triển trên nền Morphe Patcher (GPL-3.0). Hệ giao diện Aurora X0R là thiết kế gốc 100% không cần Root. Kho mã nguồn: " + brand.repoUrl
-            : "Built on Morphe Patcher (GPL-3.0). Aurora X0R Design System is an original 100% Non-Root UI engine. Repository: " + brand.repoUrl);
+        ossText.setText(AuroraI18n.t(lang,
+            "Built on Morphe Patcher (GPL-3.0). Aurora X0R Design System is an original 100% Non-Root UI engine. Repository: " + brand.repoUrl,
+            "Phát triển trên nền Morphe Patcher (GPL-3.0). Hệ giao diện Aurora X0R là thiết kế gốc 100% không cần Root. Kho mã nguồn: " + brand.repoUrl,
+            "Morphe Patcher (GPL-3.0) üzerinde geliştirildi. Aurora X0R Tasarım Sistemi %100 Root gerektirmeyen özgün arayüz motorudur. Depo: " + brand.repoUrl));
         ossText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         ossText.setTextColor(p.textSecondary);
         ossCard.addView(ossText);
@@ -173,7 +175,8 @@ public final class AuroraAboutDialog {
                 }
             } catch (Throwable ignored) { }
         });
-        TextView closeBtn = AuroraComponents.makeButton(activity, p, vi ? "Đóng" : "Close", 0, v -> {
+        TextView closeBtn = AuroraComponents.makeButton(activity, p,
+            AuroraI18n.t(lang, "Close", "Đóng", "Kapat"), 0, v -> {
             if (dlgRef[0] != null) dlgRef[0].dismiss();
         });
         LinearLayout.LayoutParams gLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);

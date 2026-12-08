@@ -20,7 +20,10 @@ import android.graphics.SweepGradient;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.media.Image;
+import android.media.ImageReader;
 import android.os.Build;
+import android.view.Surface;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
@@ -72,12 +75,129 @@ public final class AuroraGraphics {
         "  return half4(col, 1.0);\n" +
         "}\n";
 
+    // Cached Android 12–18 GPU RenderEffect probe (0 = untested, 1 = operational, -1 = driver broken).
+    // Guards against Android 17 Adreno/GPU drivers where RenderEffect.createBlurEffect draws nothing
+    // (inspired by SysAdminDoc/HushGram BlurCheck, GPL-3.0).
+    private static final Object GPU_PROBE_LOCK = new Object();
+    private static volatile int gpuBlurOperationalState = 0;
+
+    /** Resets cached GPU blur probe status for pure-JVM unit tests. */
+    public static void resetGpuBlurProbeForTests() {
+        synchronized (GPU_PROBE_LOCK) {
+            gpuBlurOperationalState = 0;
+        }
+    }
+
+    /**
+     * Verifies once per process whether hardware {@code RenderEffect.createBlurEffect} actually
+     * produces visible pixels on this device's GPU driver (API 31+). Uses public API 19+
+     * {@link ImageReader}/{@link Image}/{@link Surface} directly (avoiding ART
+     * {@link IllegalAccessException} on private {@code ImageReader$SurfaceImage} subclasses) and
+     * keeps API 29+/31+ {@code HardwareRenderer}/{@code RenderNode}/{@code RenderEffect} calls
+     * reflective on their public declaring classes for AnimalSniffer API 26 purity.
+     */
+    public static boolean isGpuBlurOperational() {
+        int state = gpuBlurOperationalState;
+        if (state != 0) return state > 0;
+        if (Build.VERSION.SDK_INT < 31) {
+            gpuBlurOperationalState = -1;
+            return false;
+        }
+        synchronized (GPU_PROBE_LOCK) {
+            state = gpuBlurOperationalState;
+            if (state != 0) return state > 0;
+            ImageReader reader = null;
+            Surface surface = null;
+            Object renderer = null;
+            Image image = null;
+            Object node = null;
+            Class<?> rendererCls = null;
+            Class<?> nodeCls = null;
+            try {
+                rendererCls = Class.forName("android.graphics.HardwareRenderer");
+                Class<?> frameReqCls = Class.forName("android.graphics.HardwareRenderer$FrameRenderRequest");
+                nodeCls = Class.forName("android.graphics.RenderNode");
+                Class<?> reCls = Class.forName("android.graphics.RenderEffect");
+
+                reader = ImageReader.newInstance(8, 8, PixelFormat.RGBA_8888, 2);
+                surface = reader.getSurface();
+
+                node = nodeCls.getConstructor(String.class).newInstance("aurora_blur_probe");
+                nodeCls.getMethod("setPosition", int.class, int.class, int.class, int.class).invoke(node, 0, 0, 8, 8);
+                Object effect = reCls.getMethod("createBlurEffect", float.class, float.class, Shader.TileMode.class)
+                    .invoke(null, 2f, 2f, Shader.TileMode.CLAMP);
+                nodeCls.getMethod("setRenderEffect", reCls).invoke(node, effect);
+                Canvas c = (Canvas) nodeCls.getMethod("beginRecording", int.class, int.class).invoke(node, 8, 8);
+                try {
+                    if (c != null) {
+                        c.drawColor(0xFFFF0000);
+                    }
+                } finally {
+                    nodeCls.getMethod("endRecording").invoke(node);
+                }
+
+                renderer = rendererCls.getConstructor().newInstance();
+                rendererCls.getMethod("setSurface", Surface.class).invoke(renderer, surface);
+                rendererCls.getMethod("setContentRoot", nodeCls).invoke(renderer, node);
+                Object req = rendererCls.getMethod("createRenderRequest").invoke(renderer);
+                frameReqCls.getMethod("setWaitForPresent", boolean.class).invoke(req, Boolean.TRUE);
+                Object syncRet = frameReqCls.getMethod("syncAndDraw").invoke(req);
+                int syncStatus = (syncRet instanceof Integer) ? (Integer) syncRet : 0;
+                // HardwareRenderer.SYNC_CONTEXT_IS_STOPPED == 4: transient background state; do not cache failure.
+                if (syncStatus == 4) {
+                    return false;
+                }
+
+                image = reader.acquireLatestImage();
+                if (image == null) {
+                    // Transient frame acquisition miss; allow subsequent foreground retry.
+                    return false;
+                }
+                boolean ok = false;
+                Image.Plane[] planes = image.getPlanes();
+                if (planes != null && planes.length > 0 && planes[0] != null) {
+                    java.nio.ByteBuffer buf = planes[0].getBuffer();
+                    int rowStride = planes[0].getRowStride();
+                    int pixelStride = planes[0].getPixelStride();
+                    int offset = 4 * rowStride + 4 * pixelStride;
+                    if (buf != null && offset >= 0 && offset + 3 < buf.limit()) {
+                        int r = buf.get(offset) & 0xFF;
+                        int a = buf.get(offset + 3) & 0xFF;
+                        ok = r > 0 && a > 0;
+                    }
+                }
+                gpuBlurOperationalState = ok ? 1 : -1;
+                return ok;
+            } catch (Throwable ignored) {
+                gpuBlurOperationalState = -1;
+                return false;
+            } finally {
+                if (image != null) {
+                    try { image.close(); } catch (Throwable ignored) { }
+                }
+                if (renderer != null && rendererCls != null) {
+                    try { rendererCls.getMethod("setSurface", Surface.class).invoke(renderer, new Object[] { null }); } catch (Throwable ignored) { }
+                    try { rendererCls.getMethod("destroy").invoke(renderer); } catch (Throwable ignored) { }
+                }
+                if (surface != null) {
+                    try { surface.release(); } catch (Throwable ignored) { }
+                }
+                if (node != null && nodeCls != null) {
+                    try { nodeCls.getMethod("discardDisplayList").invoke(node); } catch (Throwable ignored) { }
+                }
+                if (reader != null) {
+                    try { reader.close(); } catch (Throwable ignored) { }
+                }
+            }
+        }
+    }
+
     /** Applies GPU {@code RenderEffect.createBlurEffect} on API 31+ safely via reflection. */
     public static void applyGpuBlur(View target, float radiusPx) {
         if (target == null || Build.VERSION.SDK_INT < 31) return;
         try {
             Method setEffect = View.class.getMethod("setRenderEffect", Class.forName("android.graphics.RenderEffect"));
-            if (radiusPx <= 0.5f) {
+            if (radiusPx <= 0.5f || !isGpuBlurOperational()) {
                 setEffect.invoke(target, new Object[] { null });
                 return;
             }

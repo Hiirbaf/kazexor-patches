@@ -1139,17 +1139,11 @@ public final class SpotifySettingsDialog extends Dialog {
     }
 
     private String langBadge() {
-        String lang = SpotifySettings.getLanguage();
-        if ("vi".equalsIgnoreCase(lang)) return "Tiếng Việt";
-        if ("en".equalsIgnoreCase(lang)) return "English";
-        return SpotifyI18n.t("Auto", "Tự động");
+        return app.zaxor.aurora.AuroraI18n.displayLabel(SpotifySettings.getLanguage());
     }
 
     private void cycleLanguage() {
-        String cur = SpotifySettings.getLanguage();
-        if ("auto".equalsIgnoreCase(cur)) SpotifySettings.setLanguage("vi");
-        else if ("vi".equalsIgnoreCase(cur)) SpotifySettings.setLanguage("en");
-        else SpotifySettings.setLanguage("auto");
+        SpotifySettings.setLanguage(app.zaxor.aurora.AuroraI18n.cycleMode(SpotifySettings.getLanguage()));
     }
 
     private TextView filterChip(SpotifyPatchFeature.Section sec, String text) {

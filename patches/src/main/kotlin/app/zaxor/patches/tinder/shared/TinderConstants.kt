@@ -16,7 +16,7 @@ internal object TinderConstants {
 
     /**
      * Verified official Tinder signing certificate SHA-256 (O=Tinder).
-     * Verified cryptographically against stock com.tinder 17.45.0 (versionCode 17450019).
+     * Verified cryptographically against stock com.tinder 17.46.1 (vc 17460123) & 17.45.0 (vc 17450019).
      */
     const val TINDER_SIGNATURE_SHA256 =
         "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
@@ -46,6 +46,11 @@ internal object TinderConstants {
         formFactor = FormFactor.MOBILE,
         signatures = setOf(TINDER_SIGNATURE_SHA256),
         targets = listOf(
+            AppTarget(
+                version = "17.46.1",
+                versionCodes = mapOf(SupportedAbi.ARM64_V8A to 17460123),
+                minSdk = 32,
+            ),
             AppTarget(
                 version = "17.45.0",
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 17450019),

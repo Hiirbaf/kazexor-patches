@@ -167,22 +167,33 @@ public final class ZaloUi {
     public static AuroraTokens.BrandSpec brandSpec(Context context) {
         String hostVer = AuroraHubChrome.resolveHostVersion(context);
         boolean vi = ZaloEnv.isVietnamese(Patch.CORE, context);
+        boolean tr = !vi && ZaloEnv.isTurkish(context);
         String[] changelog = vi
             ? new String[] {
-                "Hệ giao diện tương lai Aurora X0R: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
+                "Hệ giao diện tương lai Aurora X0R v2.1: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
                 "Thanh lọc thông minh Tất cả / Đang bật / Đang tắt / ★ Yêu thích / ◷ Gần đây",
                 "Động cơ chuyển động lò xo 120Hz/144Hz, nút gạt phát sáng Aurora & kiểm chuẩn tương phản WCAG AA",
                 "130 bản vá Zalo toàn diện: Ẩn danh 1 chạm, Chống thu hồi, Khóa sinh trắc học, Đổi icon & Tùy biến sâu"
             }
+            : tr
+            ? new String[] {
+                "Aurora X0R v2.1 fütüristik arayüz: 14 tema, 0.25× AGSL Aurora, Bento göstergesi ve 5 performans modu",
+                "Akıllı Filtre çubuğu: Tümü / Etkin / Pasif / ★ Favoriler / ◷ Son kullanılanlar",
+                "120Hz/144Hz yaylı hareket motoru, ışıklı Aurora anahtarları ve WCAG 2.1 AA kontrast koruması",
+                "130 Zalo yaması: Tek dokunuş Hayalet Modu, Geri Alma Koruması, Biyometrik Kilit, Simge Değiştirici"
+            }
             : new String[] {
-                "Aurora X0R futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
+                "Aurora X0R v2.1 futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
                 "Smart Filter bar: All / Active / Inactive / ★ Favorites / ◷ Recent with live counts",
                 "120Hz/144Hz spring motion engine, luminous Aurora switches & WCAG 2.1 AA contrast guard",
                 "130 Zalo patches: 1-tap Ghost Mode, Anti-Recall, Biometric Lock, Icon Changer & deep customization"
             };
+        String subtitle = vi
+            ? "Aurora X0R • 130 bản vá • 100% không cần Root"
+            : (tr ? "Aurora X0R • 130 Yama • %100 Root Gerektirmez" : "Aurora X0R • 130 Patches • 100% Non-Root");
         return new AuroraTokens.BrandSpec(
             "Zalo X0R",
-            vi ? "Aurora X0R • 130 bản vá • 100% không cần Root" : "Aurora X0R • 130 Patches • 100% Non-Root",
+            subtitle,
             ZaxorBuildInfo.version(),
             hostVer,
             0xFF008DFA,
@@ -235,7 +246,7 @@ public final class ZaloUi {
             ZaxorLog.swallowedOnce(Patch.CORE, "ZaloUi", "RobotoTextView unavailable, using TextView", failure);
             text = new TextView(context);
         }
-        text.setText(value);
+        text.setText(ZaloEnv.localizeIfTurkish(context, value));
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         text.setTextColor(textColor(context, darkMode));
         text.setGravity(Gravity.CENTER_VERTICAL);
@@ -692,8 +703,11 @@ public final class ZaloUi {
      */
     public static void setRowNote(TextView title, String label, String note, int noteColor) {
         if (title == null) return;
-        SpannableString text = new SpannableString(label + "\n" + note);
-        int start = label.length() + 1;
+        Context ctx = title.getContext();
+        String locLabel = ZaloEnv.localizeIfTurkish(ctx, label == null ? "" : label);
+        String locNote = ZaloEnv.localizeIfTurkish(ctx, note == null ? "" : note);
+        SpannableString text = new SpannableString(locLabel + "\n" + locNote);
+        int start = locLabel.length() + 1;
         text.setSpan(new RelativeSizeSpan(0.8f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new ForegroundColorSpan(noteColor), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         title.setSingleLine(false);
@@ -785,7 +799,8 @@ public final class ZaloUi {
         bar.setBackgroundColor(AuroraTokens.withAlpha(p.dockBg, p.dark ? 220 : 235));
 
         View backBtn = AuroraComponents.makeIconButton(context, p, AuroraGraphics.Icon.BACK,
-            p.textPrimary, ZaloEnv.isVietnamese(Patch.CORE, context) ? "Quay lại" : "Back",
+            p.textPrimary, ZaloEnv.isTurkish(context) ? "Geri"
+                : (ZaloEnv.isVietnamese(Patch.CORE, context) ? "Quay lại" : "Back"),
             v -> page.dismiss());
         LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40));
         backLp.rightMargin = dp(context, 10);
@@ -876,8 +891,8 @@ public final class ZaloUi {
 
         LinearLayout actions = new LinearLayout(context);
         actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        TextView later = AuroraComponents.makeButton(context, p, negative, 1, view -> dialog.cancel());
-        TextView now = AuroraComponents.makeButton(context, p, positive, 0, view -> {
+        TextView later = AuroraComponents.makeButton(context, p, ZaloEnv.localizeIfTurkish(context, negative), 1, view -> dialog.cancel());
+        TextView now = AuroraComponents.makeButton(context, p, ZaloEnv.localizeIfTurkish(context, positive), 0, view -> {
             if (decided[0]) return;
             decided[0] = true;
             dialog.dismiss();
@@ -931,7 +946,7 @@ public final class ZaloUi {
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         text.setTextColor(p.textPrimary);
         strip.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView button = AuroraComponents.makeButton(context, p, action, 0, view -> onAction.run());
+        TextView button = AuroraComponents.makeButton(context, p, ZaloEnv.localizeIfTurkish(context, action), 0, view -> onAction.run());
         button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);

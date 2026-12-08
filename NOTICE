@@ -194,6 +194,15 @@ projects under GPL-3.0:
     Blend visit suppression, guessed navigation bar bottom-space removal, Save collections tray
     skip, and Home scroll-place preservation across warm-start/alarm/backstack resets).
 
+- Wave L universal 14-app overhaul & upstream GPL-3.0 synchronization attributions:
+  - SysAdminDoc/HushGram@f222a8e0 (GPL-3.0: Android 17 hardware RenderEffect.createBlurEffect
+    driver probe concept adapted into shared-ui AuroraGraphics.isGpuBlurOperational()).
+  - SysAdminDoc/HushFacebook@08dce2f5 & @02864a2c (GPL-3.0: Breakpad ANR-safe daemon
+    Os.kill(myPid, SIGKILL) process termination in AuroraMotion.killProcessCleanly() and
+    long-press copy feature name helper in AuroraComponents.attachCopyFeatureNameOnLongPress()).
+  - fyfixCOM/Fifix@643967ad (GPL-3.0: Discord React Native / Hermes stability research).
+  - spicetify/morphe-patches@09c1a516 (GPL-3.0: Spotify TalkBack accessibility label parity).
+
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
 are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,

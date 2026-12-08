@@ -176,26 +176,54 @@ final class ScreenColors {
         return AccentColors.isActive() ? AccentColors.primaryArgb() : switchOn;
     }
 
+    /** Resolves Threads' 13-language override safely into Aurora's EN/VI/TR triad without hijacking other locales. */
+    static String resolveEffectiveAuroraLang() {
+        String langPref = app.zaxor.extension.threads.system.ThreadsX0rSettings.LANGUAGE_OVERRIDE.savedValue();
+        String trimmed = langPref == null ? "" : langPref.trim().toLowerCase(java.util.Locale.ROOT);
+        String auroraMode;
+        if (trimmed.isEmpty() || "auto".equals(trimmed) || "system".equals(trimmed)) {
+            auroraMode = app.zaxor.aurora.AuroraI18n.LANG_AUTO;
+        } else if ("vi".equals(trimmed) || trimmed.startsWith("vi-") || trimmed.startsWith("vi_")) {
+            auroraMode = app.zaxor.aurora.AuroraI18n.LANG_VI;
+        } else if ("tr".equals(trimmed) || trimmed.startsWith("tr-") || trimmed.startsWith("tr_")) {
+            auroraMode = app.zaxor.aurora.AuroraI18n.LANG_TR;
+        } else {
+            auroraMode = app.zaxor.aurora.AuroraI18n.LANG_EN;
+        }
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(auroraMode);
+        return app.zaxor.aurora.AuroraI18n.resolveEffective(auroraMode);
+    }
+
     /** Authentic Threads X0R BrandSpec for Aurora X0R Design System. */
     static AuroraTokens.BrandSpec brandSpec(@Nullable Context ctx) {
-        boolean vi = java.util.Locale.getDefault().getLanguage().startsWith("vi");
+        String effLang = resolveEffectiveAuroraLang();
         String hostVer = ctx != null ? AuroraHubChrome.resolveHostVersion(ctx) : "";
-        String[] changelog = vi
+        String[] changelog = app.zaxor.aurora.AuroraI18n.LANG_VI.equals(effLang)
                 ? new String[]{
-                        "Hệ giao diện tương lai Aurora X0R: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
-                        "Kiểm chuẩn tương phản WCAG 2.1 AA cho cả nền Tối, AMOLED và Sáng",
+                        "Hệ giao diện tương lai Aurora X0R v2.1: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
+                        "Hỗ trợ đa ngôn ngữ EN / VI / Türkçe đồng bộ xuyên suốt Aurora Theme Studio",
                         "Tôn trọng Reduced Motion cho tiêu đề Shimmer & tối ưu 120Hz/144Hz",
                         "Hệ sinh thái Threads X0R: Chặn quảng cáo, Tải Video/DASH, Lọc bình luận & Chế độ ẩn danh DM"
                 }
+                : app.zaxor.aurora.AuroraI18n.LANG_TR.equals(effLang)
+                ? new String[]{
+                        "Aurora X0R v2.1 fütüristik arayüz: 14 tema, 0.25× AGSL Aurora, Bento göstergesi ve 5 performans modu",
+                        "Aurora Tema Stüdyosu ve 14 uygulama genelinde tam Türkçe / İngilizce / Vietnamca desteği",
+                        "Azaltılmış hareket desteği ve 120Hz/144Hz uyarlanabilir yenileme hızı",
+                        "Threads X0R paketi: Reklam engelleyici, DASH medya indirici, yorum filtreleri ve gizli DM"
+                }
                 : new String[]{
-                        "Aurora X0R futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
-                        "Automatic WCAG 2.1 AA contrast across Dark, AMOLED Obsidian and Light surfaces",
+                        "Aurora X0R v2.1 futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
+                        "Full EN / VI / Turkish localization synchronized with Aurora Theme Studio",
                         "Reduced-motion aware ShimmerTitle & 120Hz/144Hz adaptive refresh tuning",
                         "Full Threads X0R suite: Ad Blocker, DASH Media Downloader, Comment Filters & DM Ghost Mode"
                 };
         return new AuroraTokens.BrandSpec(
                 "Threads X0R",
-                vi ? "Aurora X0R • 100% không cần Root" : "Aurora X0R • 100% Non-Root",
+                app.zaxor.aurora.AuroraI18n.t(effLang,
+                        "Aurora X0R • 100% Non-Root",
+                        "Aurora X0R • 100% không cần Root",
+                        "Aurora X0R • %100 Root Gerektirmez"),
                 Utils.getPatchesReleaseVersion(),
                 hostVer.isEmpty() ? Utils.getAppVersionName() : hostVer,
                 0xFF38BDF8,

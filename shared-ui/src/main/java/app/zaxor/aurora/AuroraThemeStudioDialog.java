@@ -36,6 +36,7 @@ public final class AuroraThemeStudioDialog {
 
     public static Dialog show(Activity activity, AuroraTokens.BrandSpec brand, boolean vi, Runnable onApplied) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
+        final String lang = AuroraI18n.resolveForAurora(vi);
         AuroraConfig draft = AuroraConfig.load(activity);
         AuroraTokens.AuroraPalette initialPalette = AuroraTokens.resolve(activity, draft, brand);
         Dialog dialog = AuroraComponents.createFullscreenDialog(activity, initialPalette, draft);
@@ -51,7 +52,7 @@ public final class AuroraThemeStudioDialog {
             if (ph == null) return;
             AuroraTokens.AuroraPalette liveP = AuroraTokens.resolve(activity, draft, brand);
             ph.removeAllViews();
-            ph.addView(buildLivePreview(activity, draft, liveP, brand, vi));
+            ph.addView(buildLivePreview(activity, draft, liveP, brand, lang));
         };
         final Runnable[] render = new Runnable[1];
         render[0] = () -> {
@@ -92,7 +93,7 @@ public final class AuroraThemeStudioDialog {
             LinearLayout titleCol = new LinearLayout(activity);
             titleCol.setOrientation(LinearLayout.VERTICAL);
             TextView title = new TextView(activity);
-            title.setText(vi ? "Aurora X0R Studio" : "Aurora X0R Theme Studio");
+            title.setText(AuroraI18n.t(lang, "Aurora X0R Theme Studio", "Aurora X0R Studio", "Aurora X0R Tema Stüdyosu"));
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
             title.setTypeface(Typeface.DEFAULT_BOLD);
             title.setTextColor(p.textPrimary);
@@ -100,8 +101,8 @@ public final class AuroraThemeStudioDialog {
 
             float hz = AuroraMotion.detectRefreshRate(activity);
             TextView sub = new TextView(activity);
-            sub.setText(AuroraConfig.themePresetName(draft.themePreset, vi)
-                + " • " + AuroraConfig.perfModeLabel(draft.perfMode, vi)
+            sub.setText(AuroraConfig.themePresetName(draft.themePreset, lang)
+                + " • " + AuroraConfig.perfModeLabel(draft.perfMode, lang)
                 + String.format(Locale.US, " • %.0fHz", hz));
             sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
             sub.setTextColor(p.textSecondary);
@@ -109,14 +110,15 @@ public final class AuroraThemeStudioDialog {
             topBar.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             FrameLayout closeBtn = AuroraComponents.makeIconButton(
-                activity, p, AuroraGraphics.Icon.CLOSE, p.textPrimary, "Close", v -> dialog.dismiss());
+                activity, p, AuroraGraphics.Icon.CLOSE, p.textPrimary,
+                AuroraI18n.t(lang, "Close", "Đóng", "Kapat"), v -> dialog.dismiss());
             topBar.addView(closeBtn);
             root.addView(topBar);
 
             // --- Pinned Live Interactive Preview (updated in-place during slider drags!) ---
             FrameLayout previewHost = new FrameLayout(activity);
             previewHost.setPadding(padH, 0, padH, AuroraMotion.dp(activity, 10));
-            previewHost.addView(buildLivePreview(activity, draft, p, brand, vi));
+            previewHost.addView(buildLivePreview(activity, draft, p, brand, lang));
             previewHostRef[0] = previewHost;
             root.addView(previewHost);
 
@@ -130,44 +132,60 @@ public final class AuroraThemeStudioDialog {
 
             // 1. Adaptive Visual Performance Engine (§8)
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
-                vi ? "1. Chế độ hiệu năng đồ họa thích ứng" : "1. Adaptive Visual Performance Mode"));
-            content.addView(buildPerfModeSelector(activity, draft, p, vi, () -> render[0].run()));
+                AuroraI18n.t(lang, "1. Adaptive Visual Performance Mode",
+                    "1. Chế độ hiệu năng đồ họa thích ứng",
+                    "1. Uyarlanabilir Görsel Performans Modu")));
+            content.addView(buildPerfModeSelector(activity, draft, p, lang, () -> render[0].run()));
 
             // 2. Futuristic Theme Presets (§5)
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
-                vi ? ("2. Bộ giao diện tương lai (" + AuroraConfig.THEME_COUNT + " chủ đề)")
-                   : ("2. Futuristic Theme Gallery (" + AuroraConfig.THEME_COUNT + " Presets)")));
-            content.addView(buildThemeGallery(activity, draft, p, brand, vi, () -> render[0].run()));
+                AuroraI18n.t(lang,
+                    "2. Futuristic Theme Gallery (" + AuroraConfig.THEME_COUNT + " Presets)",
+                    "2. Bộ giao diện tương lai (" + AuroraConfig.THEME_COUNT + " chủ đề)",
+                    "2. Fütüristik Tema Galerisi (" + AuroraConfig.THEME_COUNT + " Tema)")));
+            content.addView(buildThemeGallery(activity, draft, p, brand, lang, () -> render[0].run()));
 
             // 3. Surface Mode + Material You
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
-                vi ? "3. Nền bề mặt & Material You" : "3. Surface Mode & Material You"));
-            content.addView(buildSurfaceAndMaterialYouCard(activity, draft, p, vi, () -> render[0].run()));
+                AuroraI18n.t(lang, "3. Surface Mode & Material You",
+                    "3. Nền bề mặt & Material You",
+                    "3. Yüzey Modu ve Material You")));
+            content.addView(buildSurfaceAndMaterialYouCard(activity, draft, p, lang, () -> render[0].run()));
 
             // 4. Custom Accent / Gradient / Background / Surface Swatches + Hex
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
-                vi ? "4. Bảng màu tùy biến (Màu nhấn, Gradient, Nền)" : "4. Custom Colors (Accent, Gradient, Surface)"));
-            content.addView(buildCustomColorCard(activity, draft, p, vi, targetSlot, () -> render[0].run()));
+                AuroraI18n.t(lang, "4. Custom Colors (Accent, Gradient, Surface)",
+                    "4. Bảng màu tùy biến (Màu nhấn, Gradient, Nền)",
+                    "4. Özel Renkler (Vurgu, Gradyan, Yüzey)")));
+            content.addView(buildCustomColorCard(activity, draft, p, lang, targetSlot, () -> render[0].run()));
 
             // 5. Independent Visual Effects Sliders (§5)
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
-                vi ? "5. Tinh chỉnh hiệu ứng Kính, Mờ, Phát sáng & Bo góc" : "5. Glass, Blur, Glow, Shadow & Radius Controls"));
-            content.addView(buildEffectsSlidersCard(activity, draft, p, vi, updatePreviewOnly, () -> render[0].run()));
+                AuroraI18n.t(lang, "5. Glass, Blur, Glow, Shadow & Radius Controls",
+                    "5. Tinh chỉnh hiệu ứng Kính, Mờ, Phát sáng & Bo góc",
+                    "5. Cam, Bulanıklık, Parıltı, Gölge ve Köşe")));
+            content.addView(buildEffectsSlidersCard(activity, draft, p, lang, updatePreviewOnly, () -> render[0].run()));
 
             // 6. Density & Icon Style
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
-                vi ? "6. Mật độ hiển thị & Kiểu biểu tượng" : "6. Interface Density & Icon Style"));
-            content.addView(buildLayoutAndIconsCard(activity, draft, p, vi, () -> render[0].run()));
+                AuroraI18n.t(lang, "6. Interface Density & Icon Style",
+                    "6. Mật độ hiển thị & Kiểu biểu tượng",
+                    "6. Arayüz Yoğunluğu ve Simge Stili")));
+            content.addView(buildLayoutAndIconsCard(activity, draft, p, lang, () -> render[0].run()));
 
             // 7. Motion Physics, Ambient Aurora, Haptics & High Refresh Rate (§6, §7)
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
-                vi ? "7. Động cơ chuyển động, Haptics & Tần số quét cao" : "7. Spring Motion, Ambient Effects & Refresh Rate"));
-            content.addView(buildMotionAndDisplayCard(activity, draft, p, vi, () -> render[0].run()));
+                AuroraI18n.t(lang, "7. Spring Motion, Ambient Effects & Refresh Rate",
+                    "7. Động cơ chuyển động, Haptics & Tần số quét cao",
+                    "7. Yay Animasyonu, Ortam Efektleri ve Yenileme Hızı")));
+            content.addView(buildMotionAndDisplayCard(activity, draft, p, lang, () -> render[0].run()));
 
             // 8. Export / Import / Reset Appearance (kept strictly in-memory on draft until Apply!)
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
-                vi ? "8. Sao lưu & Khôi phục giao diện" : "8. Backup, Restore & Reset Appearance"));
-            content.addView(buildBackupResetCard(activity, draft, p, vi, () -> render[0].run()));
+                AuroraI18n.t(lang, "8. Backup, Restore & Reset Appearance",
+                    "8. Sao lưu & Khôi phục giao diện",
+                    "8. Görünümü Yedekle, Geri Yükle ve Sıfırla")));
+            content.addView(buildBackupResetCard(activity, draft, p, lang, () -> render[0].run()));
 
             scroll.addView(content);
             root.addView(scroll, new LinearLayout.LayoutParams(
@@ -180,7 +198,7 @@ public final class AuroraThemeStudioDialog {
             footer.setBackgroundColor(p.dockBg);
 
             TextView applyBtn = AuroraComponents.makeButton(activity, p,
-                vi ? "Áp dụng giao diện ngay" : "Apply Aurora Theme", 0, v -> {
+                AuroraI18n.t(lang, "Apply Aurora Theme", "Áp dụng giao diện ngay", "Aurora Temasını Uygula"), 0, v -> {
                     draft.save(activity);
                     dialog.dismiss();
                     if (onApplied != null) onApplied.run();
@@ -207,7 +225,7 @@ public final class AuroraThemeStudioDialog {
     }
 
     private static View buildLivePreview(Activity activity, AuroraConfig cfg, AuroraTokens.AuroraPalette p,
-            AuroraTokens.BrandSpec brand, boolean vi) {
+            AuroraTokens.BrandSpec brand, String lang) {
         AuroraGraphics.AuroraHeroContainer hero = new AuroraGraphics.AuroraHeroContainer(activity, p);
         LinearLayout inner = new LinearLayout(activity);
         inner.setOrientation(LinearLayout.VERTICAL);
@@ -228,7 +246,7 @@ public final class AuroraThemeStudioDialog {
         LinearLayout col = new LinearLayout(activity);
         col.setOrientation(LinearLayout.VERTICAL);
         TextView hdr = new TextView(activity);
-        hdr.setText(brand.appName + (vi ? " • Xem trước trực tiếp" : " • Live Preview"));
+        hdr.setText(brand.appName + AuroraI18n.t(lang, " • Live Preview", " • Xem trước trực tiếp", " • Canlı Önizleme"));
         hdr.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         hdr.setTypeface(Typeface.DEFAULT_BOLD);
         hdr.setTextColor(p.heroTextPrimary);
@@ -258,9 +276,10 @@ public final class AuroraThemeStudioDialog {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         mclp.topMargin = AuroraMotion.dp(activity, 10);
 
-        TextView chipOn = AuroraComponents.makeChip(activity, p, vi ? "Đang bật" : "Active", true, p.accent, null);
+        TextView chipOn = AuroraComponents.makeChip(activity, p,
+            AuroraI18n.t(lang, "Active", "Đang bật", "Etkin"), true, p.accent, null);
         TextView chipOff = AuroraComponents.makeChip(activity, p,
-            hero.isAgslActive() ? "AGSL GPU" : (p.blurDp > 0 ? ("Blur " + p.blurDp + "dp") : "Clean"),
+            hero.isAgslActive() ? "AGSL GPU" : (p.blurDp > 0 ? ("Blur " + p.blurDp + "dp") : AuroraI18n.t(lang, "Clean", "Sạch", "Temiz")),
             false, 0, null);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -283,7 +302,7 @@ public final class AuroraThemeStudioDialog {
     }
 
     private static View buildPerfModeSelector(Activity activity, AuroraConfig cfg,
-            AuroraTokens.AuroraPalette p, boolean vi, Runnable onChange) {
+            AuroraTokens.AuroraPalette p, String lang, Runnable onChange) {
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         int pad = AuroraMotion.dp(activity, 12);
@@ -302,7 +321,7 @@ public final class AuroraThemeStudioDialog {
         };
         for (int m : modes) {
             TextView chip = AuroraComponents.makeChip(activity, p,
-                AuroraConfig.perfModeLabel(m, vi), cfg.perfMode == m, p.accent, v -> {
+                AuroraConfig.perfModeLabel(m, lang), cfg.perfMode == m, p.accent, v -> {
                     cfg.perfMode = m;
                     onChange.run();
                 });
@@ -317,24 +336,34 @@ public final class AuroraThemeStudioDialog {
         String desc;
         switch (cfg.perfMode) {
             case AuroraConfig.PERF_ULTRA:
-                desc = vi ? "Đồ họa tối đa: AGSL Shader (Android 13+), kính mờ GPU, phát sáng, lò xo biểu cảm."
-                    : "Maximum fidelity: AGSL shader (API 33+), GPU blur, glow, expressive springs.";
+                desc = AuroraI18n.t(lang,
+                    "Maximum fidelity: AGSL shader (API 33+), GPU blur, glow, expressive springs.",
+                    "Đồ họa tối đa: AGSL Shader (Android 13+), kính mờ GPU, phát sáng, lò xo biểu cảm.",
+                    "Maksimum kalite: AGSL shader (API 33+), GPU bulanıklık, parıltı, canlı yaylar.");
                 break;
             case AuroraConfig.PERF_PERFORMANCE:
-                desc = vi ? "Tối ưu tốc độ khung hình: giảm hiệu ứng nặng, chuyển cảnh siêu nhanh 150%."
-                    : "Low overhead: disables blur/ambient loops, crisp 150% fast transitions.";
+                desc = AuroraI18n.t(lang,
+                    "Low overhead: disables blur/ambient loops, crisp 150% fast transitions.",
+                    "Tối ưu tốc độ khung hình: giảm hiệu ứng nặng, chuyển cảnh siêu nhanh 150%.",
+                    "Düşük yük: bulanıklık/ortam döngülerini kapatır, %150 hızlı geçişler.");
                 break;
             case AuroraConfig.PERF_MINIMAL:
-                desc = vi ? "Tối giản sạch sẽ: tắt toàn bộ hiệu ứng trang trí & chuyển động nền."
-                    : "Clean & distraction-free: zero decorative glow, blur, or ambient motion.";
+                desc = AuroraI18n.t(lang,
+                    "Clean & distraction-free: zero decorative glow, blur, or ambient motion.",
+                    "Tối giản sạch sẽ: tắt toàn bộ hiệu ứng trang trí & chuyển động nền.",
+                    "Temiz ve sade: dekoratif parıltı, bulanıklık veya ortam hareketi yok.");
                 break;
             case AuroraConfig.PERF_CUSTOM:
-                desc = vi ? "Toàn quyền tự tinh chỉnh từng thanh trượt hiệu ứng bên dưới."
-                    : "Full independent control over every visual & motion slider below.";
+                desc = AuroraI18n.t(lang,
+                    "Full independent control over every visual & motion slider below.",
+                    "Toàn quyền tự tinh chỉnh từng thanh trượt hiệu ứng bên dưới.",
+                    "Aşağıdaki tüm görsel ve hareket kaydırıcıları üzerinde tam kontrol.");
                 break;
             default:
-                desc = vi ? "Cân bằng cao cấp: kính mờ mượt mà, hiệu ứng nhẹ nhàng, tiết kiệm pin."
-                    : "Premium glass surfaces and fluid springs with balanced GPU usage.";
+                desc = AuroraI18n.t(lang,
+                    "Premium glass surfaces and fluid springs with balanced GPU usage.",
+                    "Cân bằng cao cấp: kính mờ mượt mà, hiệu ứng nhẹ nhàng, tiết kiệm pin.",
+                    "Dengeli GPU kullanımıyla akıcı yaylar ve şık cam yüzeyler.");
                 break;
         }
         TextView note = new TextView(activity);
@@ -347,7 +376,7 @@ public final class AuroraThemeStudioDialog {
     }
 
     private static View buildThemeGallery(Activity activity, AuroraConfig cfg,
-            AuroraTokens.AuroraPalette p, AuroraTokens.BrandSpec brand, boolean vi, Runnable onChange) {
+            AuroraTokens.AuroraPalette p, AuroraTokens.BrandSpec brand, String lang, Runnable onChange) {
         LinearLayout grid = new LinearLayout(activity);
         grid.setOrientation(LinearLayout.VERTICAL);
         int gap = AuroraMotion.dp(activity, 8);
@@ -408,7 +437,7 @@ public final class AuroraThemeStudioDialog {
                 tile.addView(dots);
 
                 TextView name = new TextView(activity);
-                name.setText(AuroraConfig.themePresetName(idx, vi));
+                name.setText(AuroraConfig.themePresetName(idx, lang));
                 name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
                 name.setTypeface(Typeface.DEFAULT_BOLD);
                 name.setTextColor(previewP.textPrimary);
@@ -440,7 +469,7 @@ public final class AuroraThemeStudioDialog {
     }
 
     private static View buildSurfaceAndMaterialYouCard(Activity activity, AuroraConfig cfg,
-            AuroraTokens.AuroraPalette p, boolean vi, Runnable onChange) {
+            AuroraTokens.AuroraPalette p, String lang, Runnable onChange) {
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         int pad = AuroraMotion.dp(activity, 14);
@@ -449,9 +478,12 @@ public final class AuroraThemeStudioDialog {
 
         LinearLayout chipRow = new LinearLayout(activity);
         chipRow.setOrientation(LinearLayout.HORIZONTAL);
-        String[] labels = vi
-            ? new String[] { "Tự động", "Tối", "Sáng", "AMOLED" }
-            : new String[] { "Auto", "Dark", "Light", "AMOLED" };
+        String[] labels = new String[] {
+            AuroraI18n.t(lang, "Auto", "Tự động", "Oto"),
+            AuroraI18n.t(lang, "Dark", "Tối", "Koyu"),
+            AuroraI18n.t(lang, "Light", "Sáng", "Açık"),
+            "AMOLED"
+        };
         for (int i = 0; i < 4; i++) {
             final int mode = i;
             TextView ch = AuroraComponents.makeChip(activity, p, labels[i], cfg.surfaceMode == mode, p.accent, v -> {
@@ -466,8 +498,12 @@ public final class AuroraThemeStudioDialog {
 
         if (Build.VERSION.SDK_INT >= 31) {
             card.addView(makeSwitchRow(activity, p,
-                vi ? "Màu động Material You (Android 12+)" : "Material You Dynamic Colors (API 31+)",
-                vi ? "Tự lấy màu nhấn từ hình nền hệ thống" : "Sync accents automatically with system wallpaper",
+                AuroraI18n.t(lang, "Material You Dynamic Colors (API 31+)",
+                    "Màu động Material You (Android 12+)",
+                    "Material You Dinamik Renkler (Android 12+)"),
+                AuroraI18n.t(lang, "Sync accents automatically with system wallpaper",
+                    "Tự lấy màu nhấn từ hình nền hệ thống",
+                    "Vurgu renklerini sistem duvar kağıdıyla otomatik eşitle"),
                 cfg.materialYou, checked -> {
                     cfg.materialYou = checked;
                     if (checked) cfg.customAccent = 0;
@@ -478,7 +514,7 @@ public final class AuroraThemeStudioDialog {
     }
 
     private static View buildCustomColorCard(Activity activity, AuroraConfig cfg,
-            AuroraTokens.AuroraPalette p, boolean vi, int[] targetSlot, Runnable onChange) {
+            AuroraTokens.AuroraPalette p, String lang, int[] targetSlot, Runnable onChange) {
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         int pad = AuroraMotion.dp(activity, 14);
@@ -487,9 +523,12 @@ public final class AuroraThemeStudioDialog {
 
         LinearLayout tabs = new LinearLayout(activity);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
-        String[] tabNames = vi
-            ? new String[] { "Màu nhấn", "Gradient 2", "Nền", "Thẻ" }
-            : new String[] { "Accent", "Gradient 2", "Canvas", "Card" };
+        String[] tabNames = new String[] {
+            AuroraI18n.t(lang, "Accent", "Màu nhấn", "Vurgu"),
+            AuroraI18n.t(lang, "Gradient 2", "Gradient 2", "Gradyan 2"),
+            AuroraI18n.t(lang, "Canvas", "Nền", "Arka Plan"),
+            AuroraI18n.t(lang, "Card", "Thẻ", "Kart")
+        };
         TextView[] tabViews = new TextView[4];
 
         HorizontalScrollView swatchScroll = new HorizontalScrollView(activity);
@@ -503,7 +542,7 @@ public final class AuroraThemeStudioDialog {
             int curColor = getColorSlot(cfg, targetSlot[0]);
             // First chip: Reset this slot to default
             TextView autoChip = AuroraComponents.makeChip(activity, p,
-                vi ? "Mặc định" : "Default", curColor == 0, p.accent, v -> {
+                AuroraI18n.t(lang, "Default", "Mặc định", "Varsayılan"), curColor == 0, p.accent, v -> {
                     setColorSlot(cfg, targetSlot[0], 0);
                     onChange.run();
                 });
@@ -572,10 +611,13 @@ public final class AuroraThemeStudioDialog {
         hlp.rightMargin = AuroraMotion.dp(activity, 8);
         hexRow.addView(hexInput, hlp);
 
-        TextView setBtn = AuroraComponents.makeButton(activity, p, vi ? "Đặt màu" : "Set Hex", 1, v -> {
+        TextView setBtn = AuroraComponents.makeButton(activity, p,
+            AuroraI18n.t(lang, "Set Hex", "Đặt màu", "Uygula"), 1, v -> {
             int parsed = AuroraConfig.parseHexColorOrZero(hexInput.getText().toString());
             if (parsed == 0) {
-                Toast.makeText(activity, vi ? "Mã màu không hợp lệ (cần #RRGGBB)" : "Invalid hex (#RRGGBB)", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity,
+                    AuroraI18n.t(lang, "Invalid hex (#RRGGBB)", "Mã màu không hợp lệ (cần #RRGGBB)", "Geçersiz hex kodu (#RRGGBB)"),
+                    Toast.LENGTH_SHORT).show();
                 return;
             }
             setColorSlot(cfg, targetSlot[0], parsed);
@@ -587,7 +629,7 @@ public final class AuroraThemeStudioDialog {
     }
 
     private static View buildEffectsSlidersCard(Activity activity, AuroraConfig cfg,
-            AuroraTokens.AuroraPalette p, boolean vi, Runnable onLivePreview, Runnable onReleaseCommit) {
+            AuroraTokens.AuroraPalette p, String lang, Runnable onLivePreview, Runnable onReleaseCommit) {
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         int pad = AuroraMotion.dp(activity, 14);
@@ -595,42 +637,42 @@ public final class AuroraThemeStudioDialog {
         card.setBackground(AuroraGraphics.makeGlassCard(activity, p, false, false, 0));
 
         card.addView(makeSliderRow(activity, p,
-            vi ? "Độ trong suốt nền thẻ" : "Surface Transparency",
+            AuroraI18n.t(lang, "Surface Transparency", "Độ trong suốt nền thẻ", "Yüzey Şeffaflığı"),
             0, 40, 2, cfg.effectiveTransparencyPct(), "%", val -> {
                 cfg.snapshotEffectiveToCustom();
                 cfg.transparencyPct = val;
                 onLivePreview.run();
             }, onReleaseCommit));
         card.addView(makeSliderRow(activity, p,
-            vi ? "Cường độ kính mờ & viền sáng" : "Glass & Specular Intensity",
+            AuroraI18n.t(lang, "Glass & Specular Intensity", "Cường độ kính mờ & viền sáng", "Cam ve Parlaklık Yoğunluğu"),
             0, 100, 5, cfg.effectiveGlassPct(), "%", val -> {
                 cfg.snapshotEffectiveToCustom();
                 cfg.glassPct = val;
                 onLivePreview.run();
             }, onReleaseCommit));
         card.addView(makeSliderRow(activity, p,
-            vi ? "Bán kính làm mờ GPU (Blur)" : "Blur Intensity",
+            AuroraI18n.t(lang, "Blur Intensity", "Bán kính làm mờ GPU (Blur)", "GPU Bulanıklık Yoğunluğu"),
             0, 24, 2, cfg.effectiveBlurDp(), "dp", val -> {
                 cfg.snapshotEffectiveToCustom();
                 cfg.blurDp = val;
                 onLivePreview.run();
             }, onReleaseCommit));
         card.addView(makeSliderRow(activity, p,
-            vi ? "Hào quang phát sáng (Glow)" : "Glow Intensity",
+            AuroraI18n.t(lang, "Glow Intensity", "Hào quang phát sáng (Glow)", "Parıltı Yoğunluğu"),
             0, 100, 5, cfg.effectiveGlowPct(), "%", val -> {
                 cfg.snapshotEffectiveToCustom();
                 cfg.glowPct = val;
                 onLivePreview.run();
             }, onReleaseCommit));
         card.addView(makeSliderRow(activity, p,
-            vi ? "Độ sâu đổ bóng (Shadow)" : "Shadow Depth",
+            AuroraI18n.t(lang, "Shadow Depth", "Độ sâu đổ bóng (Shadow)", "Gölge Derinliği"),
             0, 100, 5, cfg.effectiveShadowPct(), "%", val -> {
                 cfg.snapshotEffectiveToCustom();
                 cfg.shadowPct = val;
                 onLivePreview.run();
             }, onReleaseCommit));
         card.addView(makeSliderRow(activity, p,
-            vi ? "Độ bo góc thẻ (Corner Radius)" : "Corner Radius",
+            AuroraI18n.t(lang, "Corner Radius", "Độ bo góc thẻ (Corner Radius)", "Köşe Yuvarlaklığı"),
             8, 28, 2, cfg.cornerRadiusDp, "dp", val -> {
                 cfg.cornerRadiusDp = val;
                 onLivePreview.run();
@@ -639,7 +681,7 @@ public final class AuroraThemeStudioDialog {
     }
 
     private static View buildLayoutAndIconsCard(Activity activity, AuroraConfig cfg,
-            AuroraTokens.AuroraPalette p, boolean vi, Runnable onChange) {
+            AuroraTokens.AuroraPalette p, String lang, Runnable onChange) {
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         int pad = AuroraMotion.dp(activity, 14);
@@ -647,7 +689,7 @@ public final class AuroraThemeStudioDialog {
         card.setBackground(AuroraGraphics.makeGlassCard(activity, p, false, false, 0));
 
         TextView dLbl = new TextView(activity);
-        dLbl.setText(vi ? "Mật độ giao diện" : "Interface Density");
+        dLbl.setText(AuroraI18n.t(lang, "Interface Density", "Mật độ giao diện", "Arayüz Yoğunluğu"));
         dLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         dLbl.setTypeface(Typeface.DEFAULT_BOLD);
         dLbl.setTextColor(p.textPrimary);
@@ -656,7 +698,11 @@ public final class AuroraThemeStudioDialog {
 
         LinearLayout dRow = new LinearLayout(activity);
         dRow.setOrientation(LinearLayout.HORIZONTAL);
-        String[] dLabels = vi ? new String[] { "Gọn", "Vừa vặn", "Thoáng" } : new String[] { "Compact", "Comfortable", "Spacious" };
+        String[] dLabels = new String[] {
+            AuroraI18n.t(lang, "Compact", "Gọn", "Sıkı"),
+            AuroraI18n.t(lang, "Comfortable", "Vừa vặn", "Rahat"),
+            AuroraI18n.t(lang, "Spacious", "Thoáng", "Ferah")
+        };
         for (int i = 0; i < 3; i++) {
             final int val = i;
             TextView ch = AuroraComponents.makeChip(activity, p, dLabels[i], cfg.density == val, p.accent, v -> {
@@ -670,7 +716,7 @@ public final class AuroraThemeStudioDialog {
         card.addView(dRow);
 
         TextView iLbl = new TextView(activity);
-        iLbl.setText(vi ? "Phong cách biểu tượng" : "Icon Medallion Style");
+        iLbl.setText(AuroraI18n.t(lang, "Icon Medallion Style", "Phong cách biểu tượng", "Simge Madalyon Stili"));
         iLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         iLbl.setTypeface(Typeface.DEFAULT_BOLD);
         iLbl.setTextColor(p.textPrimary);
@@ -683,9 +729,12 @@ public final class AuroraThemeStudioDialog {
         hsv.setFadingEdgeLength(AuroraMotion.dp(activity, 20));
         LinearLayout iRow = new LinearLayout(activity);
         iRow.setOrientation(LinearLayout.HORIZONTAL);
-        String[] iLabels = vi
-            ? new String[] { "Squircle Phát sáng", "Tròn Đặc", "Viền Tối giản", "Lăng kính Holo" }
-            : new String[] { "Squircle Glow", "Circle Fill", "Outline Minimal", "Holographic" };
+        String[] iLabels = new String[] {
+            AuroraI18n.t(lang, "Squircle Glow", "Squircle Phát sáng", "Parlayan Kare"),
+            AuroraI18n.t(lang, "Circle Fill", "Tròn Đặc", "Dolu Daire"),
+            AuroraI18n.t(lang, "Outline Minimal", "Viền Tối giản", "Sade Çerçeve"),
+            AuroraI18n.t(lang, "Holographic", "Lăng kính Holo", "Holografik")
+        };
         for (int i = 0; i < 4; i++) {
             final int val = i;
             TextView ch = AuroraComponents.makeChip(activity, p, iLabels[i], cfg.iconStyle == val, p.accent, v -> {
@@ -703,7 +752,7 @@ public final class AuroraThemeStudioDialog {
     }
 
     private static View buildMotionAndDisplayCard(Activity activity, AuroraConfig cfg,
-            AuroraTokens.AuroraPalette p, boolean vi, Runnable onChange) {
+            AuroraTokens.AuroraPalette p, String lang, Runnable onChange) {
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         int pad = AuroraMotion.dp(activity, 14);
@@ -711,7 +760,7 @@ public final class AuroraThemeStudioDialog {
         card.setBackground(AuroraGraphics.makeGlassCard(activity, p, false, false, 0));
 
         TextView sLbl = new TextView(activity);
-        sLbl.setText(vi ? "Tốc độ chuyển động lò xo" : "Spring Motion Speed");
+        sLbl.setText(AuroraI18n.t(lang, "Spring Motion Speed", "Tốc độ chuyển động lò xo", "Yay Animasyon Hızı"));
         sLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         sLbl.setTypeface(Typeface.DEFAULT_BOLD);
         sLbl.setTextColor(p.textPrimary);
@@ -721,7 +770,12 @@ public final class AuroraThemeStudioDialog {
         LinearLayout sRow = new LinearLayout(activity);
         sRow.setOrientation(LinearLayout.HORIZONTAL);
         int[] speeds = { 0, 50, 100, 150 };
-        String[] sNames = vi ? new String[] { "Tắt", "Chậm", "Chuẩn", "Siêu nhanh" } : new String[] { "Off", "0.5x", "1.0x", "1.5x" };
+        String[] sNames = new String[] {
+            AuroraI18n.t(lang, "Off", "Tắt", "Kapalı"),
+            AuroraI18n.t(lang, "0.5x", "Chậm", "0.5x"),
+            AuroraI18n.t(lang, "1.0x", "Chuẩn", "1.0x"),
+            AuroraI18n.t(lang, "1.5x", "Siêu nhanh", "1.5x")
+        };
         int curSpeed = cfg.effectiveMotionSpeedPct();
         for (int i = 0; i < 4; i++) {
             final int sp = speeds[i];
@@ -737,7 +791,7 @@ public final class AuroraThemeStudioDialog {
         card.addView(sRow);
 
         TextView intLbl = new TextView(activity);
-        intLbl.setText(vi ? "Cường độ chuyển động" : "Animation Intensity");
+        intLbl.setText(AuroraI18n.t(lang, "Animation Intensity", "Cường độ chuyển động", "Animasyon Yoğunluğu"));
         intLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         intLbl.setTypeface(Typeface.DEFAULT_BOLD);
         intLbl.setTextColor(p.textPrimary);
@@ -746,7 +800,11 @@ public final class AuroraThemeStudioDialog {
 
         LinearLayout intRow = new LinearLayout(activity);
         intRow.setOrientation(LinearLayout.HORIZONTAL);
-        String[] intNames = vi ? new String[] { "Tắt", "Nhẹ nhàng", "Biểu cảm" } : new String[] { "Off", "Subtle", "Expressive" };
+        String[] intNames = new String[] {
+            AuroraI18n.t(lang, "Off", "Tắt", "Kapalı"),
+            AuroraI18n.t(lang, "Subtle", "Nhẹ nhàng", "Hafif"),
+            AuroraI18n.t(lang, "Expressive", "Biểu cảm", "Canlı")
+        };
         int curInt = cfg.effectiveMotionIntensity();
         for (int i = 0; i < 3; i++) {
             final int val = i;
@@ -762,24 +820,31 @@ public final class AuroraThemeStudioDialog {
         card.addView(intRow);
 
         card.addView(makeSwitchRow(activity, p,
-            vi ? "Hiệu ứng cực quang chuyển động (Ambient)" : "Ambient Animated Aurora",
-            vi ? "Tự dừng khi đóng màn hình, 0% hao pin nền" : "Auto-pauses off-screen, zero background GPU use",
+            AuroraI18n.t(lang, "Ambient Animated Aurora", "Hiệu ứng cực quang chuyển động (Ambient)", "Hareketli Aurora Ortam Efekti"),
+            AuroraI18n.t(lang, "Auto-pauses off-screen, zero background GPU use",
+                "Tự dừng khi đóng màn hình, 0% hao pin nền",
+                "Ekran dışındayken otomatik durur, arka planda sıfır GPU"),
             cfg.effectiveAmbientEnabled(), checked -> {
                 cfg.snapshotEffectiveToCustom();
                 cfg.ambientEffects = checked;
                 onChange.run();
             }));
         card.addView(makeSwitchRow(activity, p,
-            vi ? "Phản hồi rung xúc giác (Haptics)" : "Contextual Haptic Feedback",
-            vi ? "Rung nhẹ tinh tế khi gạt công tắc & kéo thanh trượt" : "Subtle tactile ticks on toggles, chips & sliders",
+            AuroraI18n.t(lang, "Contextual Haptic Feedback", "Phản hồi rung xúc giác (Haptics)", "Dokunsal Titreşim (Haptics)"),
+            AuroraI18n.t(lang, "Subtle tactile ticks on toggles, chips & sliders",
+                "Rung nhẹ tinh tế khi gạt công tắc & kéo thanh trượt",
+                "Anahtar, çip ve kaydırıcılarda hafif dokunsal tepki"),
             cfg.haptics, checked -> {
                 cfg.haptics = checked;
                 onChange.run();
             }));
         float hz = AuroraMotion.detectRefreshRate(activity);
         card.addView(makeSwitchRow(activity, p,
-            vi ? "Ưu tiên tần số quét cao (90–144Hz)" : "High Refresh Rate Priority (90–144Hz)",
-            String.format(Locale.US, vi ? "Màn hình hiện tại: %.0f Hz (không ép độ phân giải)" : "Current display: %.0f Hz (native resolution safe)", hz),
+            AuroraI18n.t(lang, "High Refresh Rate Priority (90–144Hz)", "Ưu tiên tần số quét cao (90–144Hz)", "Yüksek Yenileme Hızı (90–144Hz)"),
+            String.format(Locale.US, AuroraI18n.t(lang,
+                "Current display: %.0f Hz (native resolution safe)",
+                "Màn hình hiện tại: %.0f Hz (không ép độ phân giải)",
+                "Mevcut ekran: %.0f Hz (doğal çözünürlük korunur)"), hz),
             cfg.highRefreshRate, checked -> {
                 cfg.highRefreshRate = checked;
                 onChange.run();
@@ -788,7 +853,7 @@ public final class AuroraThemeStudioDialog {
     }
 
     private static View buildBackupResetCard(Activity activity, AuroraConfig cfg,
-            AuroraTokens.AuroraPalette p, boolean vi, Runnable onReload) {
+            AuroraTokens.AuroraPalette p, String lang, Runnable onReload) {
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         int pad = AuroraMotion.dp(activity, 14);
@@ -797,17 +862,22 @@ public final class AuroraThemeStudioDialog {
 
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        TextView exp = AuroraComponents.makeButton(activity, p, vi ? "Chép JSON" : "Copy JSON", 1, v -> {
+        TextView exp = AuroraComponents.makeButton(activity, p,
+            AuroraI18n.t(lang, "Copy JSON", "Chép JSON", "JSON Kopyala"), 1, v -> {
             try {
                 String json = cfg.toJson();
                 ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
                     cm.setPrimaryClip(ClipData.newPlainText("Aurora X0R Theme", json));
-                    Toast.makeText(activity, vi ? "Đã chép cấu hình Aurora JSON!" : "Aurora theme JSON copied!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, AuroraI18n.t(lang,
+                        "Aurora theme JSON copied!",
+                        "Đã chép cấu hình Aurora JSON!",
+                        "Aurora tema JSON kopyalandı!"), Toast.LENGTH_SHORT).show();
                 }
             } catch (Throwable ignored) { }
         });
-        TextView imp = AuroraComponents.makeButton(activity, p, vi ? "Dán JSON" : "Paste JSON", 1, v -> {
+        TextView imp = AuroraComponents.makeButton(activity, p,
+            AuroraI18n.t(lang, "Paste JSON", "Dán JSON", "JSON Yapıştır"), 1, v -> {
             CharSequence txt = null;
             try {
                 ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -822,15 +892,25 @@ public final class AuroraThemeStudioDialog {
                 ? AuroraConfig.parseJsonOrNull(txt.toString()) : null;
             if (parsed != null) {
                 copyFields(parsed, cfg);
-                Toast.makeText(activity, vi ? "Đã nạp bản xem trước JSON! Nhấn Áp dụng để lưu." : "JSON loaded into preview! Tap Apply to save.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, AuroraI18n.t(lang,
+                    "JSON loaded into preview! Tap Apply to save.",
+                    "Đã nạp bản xem trước JSON! Nhấn Áp dụng để lưu.",
+                    "JSON önizlemeye yüklendi! Kaydetmek için Uygula'ya dokunun."), Toast.LENGTH_SHORT).show();
                 onReload.run();
             } else {
-                Toast.makeText(activity, vi ? "Clipboard không chứa JSON Aurora hợp lệ" : "No valid Aurora JSON in clipboard", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, AuroraI18n.t(lang,
+                    "No valid Aurora JSON in clipboard",
+                    "Clipboard không chứa JSON Aurora hợp lệ",
+                    "Panoda geçerli Aurora JSON bulunamadı"), Toast.LENGTH_SHORT).show();
             }
         });
-        TextView rst = AuroraComponents.makeButton(activity, p, vi ? "Mặc định" : "Reset", 2, v -> {
+        TextView rst = AuroraComponents.makeButton(activity, p,
+            AuroraI18n.t(lang, "Reset", "Mặc định", "Sıfırla"), 2, v -> {
             copyFields(new AuroraConfig(), cfg);
-            Toast.makeText(activity, vi ? "Đã đặt bản xem trước về mặc định! Nhấn Áp dụng để lưu." : "Reset preview to default! Tap Apply to save.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, AuroraI18n.t(lang,
+                "Reset preview to default! Tap Apply to save.",
+                "Đã đặt bản xem trước về mặc định! Nhấn Áp dụng để lưu.",
+                "Önizleme varsayılana sıfırlandı! Kaydetmek için Uygula'ya dokunun."), Toast.LENGTH_SHORT).show();
             onReload.run();
         });
         LinearLayout.LayoutParams b1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
