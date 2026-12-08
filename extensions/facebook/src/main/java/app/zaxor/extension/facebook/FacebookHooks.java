@@ -120,12 +120,16 @@ public final class FacebookHooks {
         return STOCK_FACEBOOK_PKG;
     }
 
-    /** Routes shared Meta permission literals to our coexisting namespace so stock Messenger/Lite stay installable. */
+    /** Routes shared Meta permission literals to our coexisting namespace (package-scoped on clones so clone & main Facebook coexist cleanly). */
     public static String renameSharedPermission(String literal) {
         if (literal == null) return null;
         if (PERM_APP_COMM.equals(literal) || PERM_RECEIVER_ACCESS.equals(literal) || PERM_APP_COMM_FMT.equals(literal)) {
             FacebookLogger.recordHit("meta_perm_renamed");
-            return RENAMED_META_PREFIX + literal.substring(ORIG_META_PREFIX.length());
+            String pkg = effectiveRunningPackage();
+            String prefix = (pkg != null && !pkg.isEmpty() && !STOCK_FACEBOOK_PKG.equals(pkg))
+                    ? ("app.zaxor." + pkg + ".")
+                    : RENAMED_META_PREFIX;
+            return prefix + literal.substring(ORIG_META_PREFIX.length());
         }
         return literal;
     }

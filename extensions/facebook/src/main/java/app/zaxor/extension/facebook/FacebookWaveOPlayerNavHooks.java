@@ -552,6 +552,15 @@ public final class FacebookWaveOPlayerNavHooks {
         return on;
     }
 
+    public static boolean forceStoryAutoPlayOff(boolean fbAutoPlayOff) {
+        if (fbAutoPlayOff) return true;
+        if (isWaveOActive("stop_story_auto_advance")) {
+            FacebookLogger.recordHit("story_autoadvance_blocked");
+            return true;
+        }
+        return false;
+    }
+
     public static boolean blockStorySingleTapAdvance(MotionEvent ev, View v) {
         if (!isWaveOActive("story_viewer_taps")) return false;
         if (ev != null && v != null && v.getWidth() > 0) {

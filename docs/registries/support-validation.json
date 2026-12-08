@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "apps_verified": 15,
+  "apps_verified": 22,
   "developer_email": "nguyenngocanhtuwork@gmail.com",
   "github_issues": "https://github.com/k4z3x0r/kazexor-patches/issues",
   "telegram_configured": false,
@@ -21,6 +21,11 @@
       "rtl_layout": true
     },
     "facebook": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "gboard": {
       "support_center": true,
       "language_picker": true,
       "rtl_layout": true
@@ -75,6 +80,36 @@
       "language_picker": true,
       "rtl_layout": true
     },
+    "whatsapp": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "youtubekids": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "youtubetv": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "youtubetvunplugged": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "youtubeunplugged": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "youtubevr": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
     "zalo": {
       "support_center": true,
       "language_picker": true,
@@ -82,6 +117,5 @@
     }
   },
   "errors": [],
-  "warnings": [],
-  "generated_at": "2026-12-08T18:01:13Z"
+  "warnings": []
 }

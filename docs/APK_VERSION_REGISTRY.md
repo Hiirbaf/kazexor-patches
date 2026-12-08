@@ -36,6 +36,16 @@
 | **YouTube VR (NEW #22)** | `com.google.android.apps.youtube.vr.oculus` | `1.92.11`, `1.91.10` | *Meta Quest Horizon OS store binary unavailable via un-gated HTTP* | Build, JUnit, Bridge & API 26 verified (`11` zero-R8 catalog patches) | — | — | `:extensions:youtubevr:test` · `ExtensionBridgeVerificationTest` · `checkAndroidApi` PASS |
 | **Tinder (#21 GmsCore Support)** | `com.tinder` (+ clone `com.tinder.x0r`) | `17.46.1` (`17460123`) | `83FFCE09CC7AC4BED3CA0E125F49975544267D06A4B16D959E4378F4189B64FE` | `tinder_17.46.1_clone_gmscore_issue21.apk` (`46` catalog; opt-in `GmsCore support`) | `93.14` | `634CCA68ED8D7ABE1EB853D8279E88DC426397A2D17FA4386ACBADDE5233D5FF` | `apksigner RC=0` · `dexdump 11/11` · Android 15 (`pid=26464`) & Non-Root 12L (`pid=32002`) `verr=0 fatals=0` |
 
+## Wave Q — Aurora X0R v4.0 (75 Languages / 7 RTL), Zero-Fake-Switch & Clone Coexistence Verified Builds
+
+| Target | Package | Version | Size (MB) | DEX (`dexdump -c`) | Aurora v4.0 (`75/7 RTL`) | Patched APK SHA-256 | Dual-Device FIFO Verification |
+| :--- | :--- | :--- | ---: | :---: | :---: | :--- | :--- |
+| **Zalo 26.12.01 (Clone)** | `com.zing.zalo.clone` | `26.12.01` | `179.06` | `8/8 PASS` (`R6 verified`) | `PASS` | `04BED598DCEB2A7BF41F96395492BBE98C0B14F79022EE74D8133BF369FF3856` | Android 15 (`pid=29003`, `191 MB`, `fatals=0`) & Non-Root 12L (`pid=32515`, `0% jank`, `fatals=0`) |
+| **Discord 356.11 (All-Patch Clone)** | `com.discord.x0r` | `356.11 - Stable` | `248.92` | `5/5 PASS` | `PASS` | `F5A83A930E8AD794462842D871C26CFC230FAA5F44EF6C803FE7AC2768584559` | Android 15 (`pid=29982`, `335 MB`, `fatals=0`) & Non-Root 12L (`pid=504`, `0% jank`, `fatals=0`) |
+| **Facebook 589 (All-Patch Clone, Per-Clone Meta Perms)** | `com.facebook.katana.x0r` | `589.0.0.103.55` | `142.44` | `37/37 PASS` | `PASS` | `732C6E83E952628C15B06860CC2F4F922FB874B2980C99476D0BCF9CA0AE6398` | Android 15 (`pid=7284`, `356 MB`, `fatals=0`) & Non-Root 12L (`install_rc=0` beside patched `com.facebook.katana`, `art_verify_rc=0`, `fatals=0`; ARM64-only native launch) |
+| **Instagram 457 (All-Patch Clone)** | `com.instagram.x0r` | `457.0.0.55.73` | `170.23` | `37/37 PASS` | `PASS` | `8F8760839DF389474074F63E4AFB651DA8CE20759196B39BA2BEF764C8FF2AA8` | Android 15 (`pid=31966`, `235 MB`, `fatals=0`) & Non-Root 12L (`pid=1096->1271`, `fatals=0`) |
+| **Messenger 589 (Clone)** | `com.facebook.orca.x0r` | `589.0.0.118.98` | `114.80` | `21/21 PASS` | `PASS` | `7AD83A418AE82FA195FAC03080853DA8C5B357C7C379ACABBD8EB9F254E3C5B2` | Android 15 (`pid=423`, `264 MB`, `fatals=0`) & Non-Root 12L (`pid=1753`, `0% jank`, `fatals=0`) |
+
 ## Upstream Version Migration Probes
 
 - **Threads `458.0.0.54.164` (`com.instagram.barcelona`):** Probed during Wave R (`45/62` passed, `17` failed). Meta stripped Jetpack Compose `sourceInformation` markers (`PostDenseUfi.kt:*`, `PostVideo.kt:*`, `FocusedProfilePictureScreen`, `BarcelonaMainTabsScreen`), matching why upstream `SysAdminDoc/HushThreads` also remains pinned to `457.0.0.57.74`. Wave R proactively hardened `playInternal` (`ThreadLocal<WeakReference<Object>>` zero-arg D8 guard) and dual `.repository.PermalinkScreenCoordinator` resolution for future migration.

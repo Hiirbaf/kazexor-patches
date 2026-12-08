@@ -19,6 +19,14 @@ public final class FacebookShareToChatsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         try {
+            FacebookSettings.init(this);
+            if (!FacebookSettings.isFeatureActive(FacebookPatchFeature.SHARE_TO_FACEBOOK_CHATS)) {
+                Toast.makeText(this,
+                        FacebookI18n.t("Chia sẻ vào Chat Facebook đang tắt trong X0R Settings", "Share to Facebook Chats is disabled in X0R Settings"),
+                        Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
             // Respect App Lock before forwarding any external share into private Facebook Chats.
             if (FacebookAppLock.isCurrentlyLocked()) {
                 Toast.makeText(this,

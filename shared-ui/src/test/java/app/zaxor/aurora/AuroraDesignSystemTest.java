@@ -398,8 +398,8 @@ public class AuroraDesignSystemTest {
     @Test
     public void globalFiftyThreeLocaleCatalogRtlAndMultiScriptSearch() {
         AuroraGlobalStrings.LocaleInfo[] locales = AuroraI18n.supportedLocales();
-        assertEquals(53, locales.length);
-        assertEquals(53, AuroraGlobalStrings.LOCALE_COUNT);
+        assertEquals(75, locales.length);
+        assertEquals(75, AuroraGlobalStrings.LOCALE_COUNT);
         assertEquals(192, AuroraGlobalStrings.KEY_COUNT);
 
         // Verify 100% key population and safe format interpolation across all 38 locales.
@@ -426,11 +426,14 @@ public class AuroraDesignSystemTest {
             assertTrue(info.code + " repo missing in OSS body: " + oss, oss.contains(AuroraSupportConfig.GITHUB_REPO_URL));
             assertFalse(info.code + " unformatted placeholder in OSS body: " + oss, oss.contains("%1$s"));
         }
-        assertEquals(4, rtlCount);
+        assertEquals(7, rtlCount);
         assertTrue(AuroraI18n.isRtl("ar"));
         assertTrue(AuroraI18n.isRtl("fa"));
         assertTrue(AuroraI18n.isRtl("he"));
         assertTrue(AuroraI18n.isRtl("ur"));
+        assertTrue(AuroraI18n.isRtl("ps"));
+        assertTrue(AuroraI18n.isRtl("sd"));
+        assertTrue(AuroraI18n.isRtl("ckb"));
         assertFalse(AuroraI18n.isRtl("en"));
         assertFalse(AuroraI18n.isRtl("vi"));
         assertFalse(AuroraI18n.isRtl("ja"));

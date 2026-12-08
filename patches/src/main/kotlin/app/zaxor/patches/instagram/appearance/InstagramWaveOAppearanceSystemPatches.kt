@@ -9,9 +9,11 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.rawResourcePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -39,7 +41,9 @@ import app.zaxor.patches.instagram.shared.igLocalCount
 import app.zaxor.patches.instagram.shared.igMethodRef
 import app.zaxor.patches.instagram.shared.igStripPermissions
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import java.io.File
 
@@ -287,7 +291,8 @@ val forcePhoneLayoutPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_INSTAGRAM)
 
     execute {
-        // Verified 457 anchor: Context -> Boolean check loading "android.hardware.sensor.hinge_angle" calling PackageManager.hasSystemFeature
+        // 1) Verified 457 anchor: Context -> Boolean check loading "android.hardware.sensor.hinge_angle" calling PackageManager.hasSystemFeature
+        var hingeOwnerType: String? = null
         classDefForEach { cd ->
             if (cd.type.startsWith(EXTENSION_PREFIX) || cd.type.startsWith("Lapp/zaxor/")) return@classDefForEach
             for (m in cd.methods) {
@@ -314,7 +319,59 @@ val forcePhoneLayoutPatch = bytecodePatch(
                         move-result v$reg
                     """.trimIndent(),
                 )
+                hingeOwnerType = cd.type
                 return@classDefForEach
+            }
+        }
+        // 2) HushGram zero-Redex window width-class enum factory (COMPACT/MEDIUM/EXPANDED + 600/840 dp)
+        //    plus big-screen helper width-check copy so side rail & feed header both stay in phone layout.
+        val widthSorters = mutableListOf<Pair<String, String>>()
+        classDefForEach { cd ->
+            if (cd.type.startsWith(EXTENSION_PREFIX) || cd.type.startsWith("Lapp/zaxor/")) return@classDefForEach
+            if (cd.superclass != "Ljava/lang/Enum;") return@classDefForEach
+            val hasNames = cd.methods.any { m ->
+                m.name == "<clinit>" && m.igLoadsString("COMPACT") && m.igLoadsString("MEDIUM") && m.igLoadsString("EXPANDED")
+            }
+            if (!hasNames) return@classDefForEach
+            for (m in cd.methods) {
+                if (!AccessFlags.STATIC.isSet(m.accessFlags) || m.returnType != cd.type) continue
+                if (m.parameterTypes.map(Any::toString) != listOf("I") || m.implementation == null) continue
+                val lits = m.implementation!!.instructions.mapNotNull { (it as? NarrowLiteralInstruction)?.narrowLiteral }
+                if (600 in lits && 840 in lits && 0 !in m.igJumpTargets()) {
+                    widthSorters += cd.type to m.name
+                }
+            }
+        }
+        for ((type, name) in widthSorters) {
+            val mut = mutableClassDefBy(type).methods.single {
+                it.name == name && AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.returnType == type && it.parameterTypes.map(Any::toString) == listOf("I")
+            }
+            mut.addInstructions(
+                0,
+                """
+                    invoke-static/range { p0 .. p0 }, $WAVE_O_SYSTEM_INNOVATIONS_CLASS->filterPhoneWidthDp(I)I
+                    move-result p0
+                """.trimIndent(),
+            )
+        }
+        hingeOwnerType?.let { owner ->
+            mutableClassDefByOrNull(owner)?.methods?.filter { m ->
+                AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "Z" &&
+                    m.parameterTypes.map(Any::toString) == listOf("I") && m.implementation != null &&
+                    0 !in m.igJumpTargets() &&
+                    run {
+                        val lits = m.implementation!!.instructions.mapNotNull { (it as? NarrowLiteralInstruction)?.narrowLiteral }
+                        600 in lits && 840 in lits
+                    }
+            }?.forEach { m ->
+                m.addInstructions(
+                    0,
+                    """
+                        invoke-static/range { p0 .. p0 }, $WAVE_O_SYSTEM_INNOVATIONS_CLASS->filterPhoneWidthDp(I)I
+                        move-result p0
+                    """.trimIndent(),
+                )
             }
         }
         markInstagramFeatureApplied(InstagramFeatureId.FORCE_PHONE_LAYOUT)
@@ -359,6 +416,24 @@ val hideShareSheetGroupsAndClutterPatch = bytecodePatch(
         }
         if (loads.isNotEmpty()) {
             igAnswerFlagLoads(loads.map { it to "$WAVE_O_SYSTEM_INNOVATIONS_CLASS->hideShareSheetGroupFlag(I)Z" })
+        }
+        // Also gate GroupSendButton visibility helpers on the share sheet composer (zero-Redex kept class name)
+        mutableClassDefByOrNull("Lcom/instagram/direct/fragment/sharesheet/groupsendbutton/shared/GroupSendButton;")?.methods?.forEach { m ->
+            if (m.name != "<init>" && m.name != "<clinit>" && m.returnType == "V" &&
+                m.parameterTypes.isEmpty() && m.implementation != null && m.igLocalCount() >= 1 && 0 !in m.igJumpTargets()
+            ) {
+                val first = m.getInstruction(0)
+                m.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static { }, $WAVE_O_SYSTEM_INNOVATIONS_CLASS->shouldHideShareSheetGroupButton()Z
+                        move-result v0
+                        if-eqz v0, :waveo_gsb_orig
+                        return-void
+                    """.trimIndent(),
+                    ExternalLabel("waveo_gsb_orig", first),
+                )
+            }
         }
         markInstagramFeatureApplied(InstagramFeatureId.HIDE_SHARE_SHEET_GROUPS_AND_CLUTTER)
     }

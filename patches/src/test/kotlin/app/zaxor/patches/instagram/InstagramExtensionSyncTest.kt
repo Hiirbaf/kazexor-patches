@@ -436,4 +436,26 @@ class InstagramExtensionSyncTest {
             }
         }
     }
+
+    @Test
+    fun `Every non-buildTimeOnly InstagramPatchFeature is genuinely wired in runtime Java extension code`() {
+        val extDir = File(repoRoot(), "extensions/instagram/src/main/java/app/zaxor/extension/instagram")
+        val enumText = File(extDir, "InstagramPatchFeature.java").readText()
+        val entryRegex = Regex("""([A-Z0-9_]+)\(\s*"([a-z0-9_]+)",\s*"[^"]+",\s*(true|false),\s*Section\.[A-Z0-9_]+,\s*(true|false),""")
+        val runtimeFeatures = entryRegex.findAll(enumText)
+            .map { it.groupValues[1] to it.groupValues[2] }
+            .toList()
+        assertTrue(runtimeFeatures.size >= 200, "Expected >=200 non-buildTimeOnly Instagram features, parsed ${runtimeFeatures.size}")
+        val javaCorpus = extDir.walkTopDown()
+            .filter { it.isFile && it.extension == "java" && it.name != "InstagramPatchFeature.java" && it.name != "InstagramSettings.java" }
+            .joinToString("\n") { it.readText() }
+        val settingsText = File(extDir, "InstagramSettings.java").readText()
+        val settingsRuntime = settingsText.substringAfter("public static boolean isActive(", "")
+        val unwired = runtimeFeatures.filter { (enumName, id) ->
+            !javaCorpus.contains("\"$id\"") &&
+                !javaCorpus.contains("InstagramPatchFeature.$enumName") &&
+                !settingsRuntime.contains("InstagramPatchFeature.$enumName")
+        }
+        assertTrue(unwired.isEmpty(), "Unwired Instagram runtime feature switches detected: $unwired")
+    }
 }

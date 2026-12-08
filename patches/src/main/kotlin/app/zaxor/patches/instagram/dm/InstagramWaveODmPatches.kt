@@ -21,6 +21,7 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_FILE
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_PREFIX
 import app.zaxor.patches.instagram.shared.InstagramConstants.WAVE_O_DM_PROFILE_CLASS
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
+import app.zaxor.patches.instagram.shared.ensureInboxSectionsFilterHooked
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
 import app.zaxor.patches.instagram.shared.ensureWaveODirectThreadHooks
 import app.zaxor.patches.instagram.shared.ensureWaveOStoryLikeHook
@@ -484,6 +485,7 @@ val hideInboxSearchAndComposePatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_INSTAGRAM)
 
     execute {
+        ensureInboxSectionsFilterHooked()
         ensureWaveODirectThreadHooks()
         markInstagramFeatureApplied(InstagramFeatureId.HIDE_INBOX_SEARCH_AND_COMPOSE)
     }
