@@ -1,3 +1,10 @@
+## [1.67.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.66.1...v1.67.0) (2026-12-08)
+
+### ✨ New Features
+
+* **photos:** add full 40-patch suite (Spoof features, Phenotype, Toolkit, Timeline Filter, Floating Bar, AI Models, Made for You, Story Fonts, Upload Photos Only) & fix Wave O build ([51e7d71](https://github.com/k4z3x0r/kazexor-patches/commit/51e7d71fcc73163fa7a00841be74fad606a2dd21))
+* **wave-o:** complete 15-app 1,574-patch superset (IG 240, Discord 199, FB 151, CapCut 44), Aurora v3.5 (53 locales), Mini Chat/[#22](https://github.com/k4z3x0r/kazexor-patches/issues/22) fix & Round 3 audit hardening ([f24da1b](https://github.com/k4z3x0r/kazexor-patches/commit/f24da1bcef69da29f4618796952e7e6787764452))
+
 ## [1.66.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.66.0...v1.66.1) (2026-12-08)
 
 ### 🐛 Bug Fixes
