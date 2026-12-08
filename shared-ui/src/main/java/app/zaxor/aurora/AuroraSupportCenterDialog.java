@@ -31,7 +31,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Unified Global In-App Support & Feedback Center for Aurora X0R v3.0 across all 14 patched apps.
+ * Unified Global In-App Support & Feedback Center for Aurora X0R v3.5 across all 15 patched apps.
  *
  * <p>Provides:
  * <ul>
@@ -41,7 +41,7 @@ import java.util.concurrent.Executors;
  *   <li>Truthful Telegram channel status (explicitly unconfigured when no official channel exists).</li>
  *   <li>Interactive, fully editable, privacy-redacted diagnostic report preview with explicit
  *       opt-in toggles and public GitHub visibility warning.</li>
- *   <li>100% localized across all 38 supported languages with full RTL layout & icon mirroring.</li>
+ *   <li>100% localized across all 68 supported languages with full RTL layout & icon mirroring.</li>
  * </ul>
  */
 public final class AuroraSupportCenterDialog {

@@ -54,6 +54,21 @@
     { "code": "ml",    "nativeName": "മലയാളം",               "englishName": "Malayalam",              "region": "South Asia",   "rtl": false, "aliases": ["ml-IN"] },
     { "code": "ne",    "nativeName": "नेपाली",               "englishName": "Nepali",                 "region": "South Asia",   "rtl": false, "aliases": ["ne-NP"] },
     { "code": "si",    "nativeName": "සිංහල",                "englishName": "Sinhala",                "region": "South Asia",   "rtl": false, "aliases": ["si-LK"] },
-    { "code": "am",    "nativeName": "አማርኛ",                 "englishName": "Amharic",                "region": "Africa",       "rtl": false, "aliases": ["am-ET"] }
+    { "code": "am",    "nativeName": "አማርኛ",                 "englishName": "Amharic",                "region": "Africa",       "rtl": false, "aliases": ["am-ET"] },
+    { "code": "az",    "nativeName": "Azərbaycan dili",      "englishName": "Azerbaijani",            "region": "Caucasus/ME",  "rtl": false, "aliases": ["az-AZ", "az-Latn"] },
+    { "code": "ca",    "nativeName": "Català",               "englishName": "Catalan",                "region": "Europe",       "rtl": false, "aliases": ["ca-ES"] },
+    { "code": "et",    "nativeName": "Eesti",                "englishName": "Estonian",               "region": "Europe",       "rtl": false, "aliases": ["et-EE"] },
+    { "code": "lt",    "nativeName": "Lietuvių",             "englishName": "Lithuanian",             "region": "Europe",       "rtl": false, "aliases": ["lt-LT"] },
+    { "code": "lv",    "nativeName": "Latviešu",             "englishName": "Latvian",                "region": "Europe",       "rtl": false, "aliases": ["lv-LV"] },
+    { "code": "sl",    "nativeName": "Slovenščina",          "englishName": "Slovenian",              "region": "Europe",       "rtl": false, "aliases": ["sl-SI"] },
+    { "code": "sq",    "nativeName": "Shqip",                "englishName": "Albanian",               "region": "Europe",       "rtl": false, "aliases": ["sq-AL", "sq-XK"] },
+    { "code": "mk",    "nativeName": "Македонски",           "englishName": "Macedonian",             "region": "Europe",       "rtl": false, "aliases": ["mk-MK"] },
+    { "code": "ka",    "nativeName": "ქართული",              "englishName": "Georgian",               "region": "Caucasus",     "rtl": false, "aliases": ["ka-GE"] },
+    { "code": "hy",    "nativeName": "Հայերեն",              "englishName": "Armenian",               "region": "Caucasus",     "rtl": false, "aliases": ["hy-AM"] },
+    { "code": "kk",    "nativeName": "Қазақ тілі",           "englishName": "Kazakh",                 "region": "Central Asia", "rtl": false, "aliases": ["kk-KZ"] },
+    { "code": "uz",    "nativeName": "Oʻzbekcha",            "englishName": "Uzbek",                  "region": "Central Asia", "rtl": false, "aliases": ["uz-UZ", "uz-Latn"] },
+    { "code": "af",    "nativeName": "Afrikaans",            "englishName": "Afrikaans",              "region": "Africa",       "rtl": false, "aliases": ["af-ZA"] },
+    { "code": "ps",    "nativeName": "پښتو",                 "englishName": "Pashto",                 "region": "South Asia",   "rtl": true,  "aliases": ["ps-AF", "ps-PK"] },
+    { "code": "ckb",   "nativeName": "کوردیی ناوەندی",       "englishName": "Central Kurdish",        "region": "Middle East",  "rtl": true,  "aliases": ["ckb-IQ", "ckb-IR", "ckb-Arab"] }
   ]
 }

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T11:37:38Z",
+  "generatedAt": "2026-12-08T17:21:00Z",
   "packFormat": "json.gz",
   "executableCodeAllowed": false,
-  "packCount": 53,
+  "packCount": 68,
   "packs": [
     {
       "bcp47": "en",
@@ -427,6 +427,126 @@
       "uncompressedBytes": 13578,
       "compressedBytes": 4819,
       "sha256": "3c7c97c6d09b6ce468bbd1c52e4a9441e4ec50d1ef45c5cda2f0ad7707c46a94",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "az",
+      "file": "docs/l10n/packs/az.json.gz",
+      "uncompressedBytes": 10241,
+      "compressedBytes": 4281,
+      "sha256": "6a01f37140a37ad40a17c6760feaeeb16c9fb55d00690929569571afdd0d43c2",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "ca",
+      "file": "docs/l10n/packs/ca.json.gz",
+      "uncompressedBytes": 9986,
+      "compressedBytes": 4165,
+      "sha256": "225a9e727beb075da984d0fb909670fd4f3fd6f01a6d9b15751bfe8533ae37fb",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "et",
+      "file": "docs/l10n/packs/et.json.gz",
+      "uncompressedBytes": 9582,
+      "compressedBytes": 4033,
+      "sha256": "0ddefeca330617ee109fc8f04b54e93f7b96cfe1b73b450cf5cf543462970b51",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "lt",
+      "file": "docs/l10n/packs/lt.json.gz",
+      "uncompressedBytes": 10268,
+      "compressedBytes": 4279,
+      "sha256": "fa829c104079ecb7204943b16491fc1ba6d41b87fc73c0a496e89afddff288ec",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "lv",
+      "file": "docs/l10n/packs/lv.json.gz",
+      "uncompressedBytes": 10098,
+      "compressedBytes": 4202,
+      "sha256": "93f39661966a169585dc37614d3056658529939a2e193cc709e8acaad1a5481a",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "sl",
+      "file": "docs/l10n/packs/sl.json.gz",
+      "uncompressedBytes": 9763,
+      "compressedBytes": 4147,
+      "sha256": "9bcd729a1b0f7a2c35e755cb92d7c1bce8738cdfc843eb44f1ed95fc262d93c5",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "sq",
+      "file": "docs/l10n/packs/sq.json.gz",
+      "uncompressedBytes": 10162,
+      "compressedBytes": 4269,
+      "sha256": "4fb1ad5b8db2fe73a7c509f49d5f14abb29576a6d32c050e905597de2ccfd0d2",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "mk",
+      "file": "docs/l10n/packs/mk.json.gz",
+      "uncompressedBytes": 14149,
+      "compressedBytes": 4811,
+      "sha256": "b212df2a70010a7568006f8b53320f503551ff34ed5551358e67cd6b58324861",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "ka",
+      "file": "docs/l10n/packs/ka.json.gz",
+      "uncompressedBytes": 18712,
+      "compressedBytes": 4808,
+      "sha256": "a89b5a424e4548a57483aadf2d6a73fad963a312293dac23eb63fbe3d5275d4a",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "hy",
+      "file": "docs/l10n/packs/hy.json.gz",
+      "uncompressedBytes": 14365,
+      "compressedBytes": 4767,
+      "sha256": "a5d7acdb74f11fcad0cb03cb0ddad9737f5aa6305b3feb686c727fa95ec02a88",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "kk",
+      "file": "docs/l10n/packs/kk.json.gz",
+      "uncompressedBytes": 13909,
+      "compressedBytes": 4869,
+      "sha256": "633768bf3d2ef7fee31216c01221dcd2c8b04e5c117d5ff601f78140e940954a",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "uz",
+      "file": "docs/l10n/packs/uz.json.gz",
+      "uncompressedBytes": 9774,
+      "compressedBytes": 4025,
+      "sha256": "50c3ac68c7d3bd852b83801c1843960833b1da1bfbfc2c5d55693e9510c1e972",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "af",
+      "file": "docs/l10n/packs/af.json.gz",
+      "uncompressedBytes": 9501,
+      "compressedBytes": 3990,
+      "sha256": "c49e11ae2507c172096b37e3bd74f226c2e83917e876d620284255fcf3ccd846",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "ps",
+      "file": "docs/l10n/packs/ps.json.gz",
+      "uncompressedBytes": 12262,
+      "compressedBytes": 4430,
+      "sha256": "719d3ac00eed570c2ea79b2f1cbe39a02af1d251ff6f33615485bff25c96d3a4",
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "ckb",
+      "file": "docs/l10n/packs/ckb.json.gz",
+      "uncompressedBytes": 13479,
+      "compressedBytes": 4436,
+      "sha256": "7d428d890282a4f4c141a378c72bee4b4b915263f422fb7ded4ab4a0f3a41819",
       "status": "VERIFIED"
     }
   ]

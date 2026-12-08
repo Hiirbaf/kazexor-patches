@@ -13,9 +13,9 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Shared global multilingual localization engine (38 verified languages + full RTL layout support)
- * and diacritic-/script-aware live search normalizer for Aurora X0R v3.0 across all 14 patched
- * applications.
+ * Shared global multilingual localization engine (68 verified languages + 6 verified RTL catalogs
+ * + full global RTL script layout support) and diacritic-/script-aware live search normalizer for
+ * Aurora X0R v3.5 across all 15 patched applications.
  *
  * <p>100% pure Java / Android API 24–38 compatible (zero Java 11+ APIs, strictly {@link Locale#ROOT}
  * case-folding so Turkish dotted/dotless {@code İ}/{@code ı} never corrupt keys or search queries,
@@ -32,9 +32,10 @@ public final class AuroraI18n {
     private AuroraI18n() { }
 
     /**
-     * Normalizes any language preference string into {@code auto} or one of the 38 verified
+     * Normalizes any language preference string into {@code auto} or one of the 68 verified
      * canonical BCP-47 locale codes (e.g. {@code en}, {@code vi}, {@code tr}, {@code ar},
-     * {@code zh-CN}, {@code pt-BR}, {@code ja}, {@code ko}, {@code hi}, {@code he}, etc.).
+     * {@code zh-CN}, {@code pt-BR}, {@code ja}, {@code ko}, {@code hi}, {@code he}, {@code ps},
+     * {@code ckb}, {@code ka}, {@code hy}, etc.).
      */
     public static String normalizeMode(String raw) {
         if (raw == null) return LANG_AUTO;
@@ -62,7 +63,7 @@ public final class AuroraI18n {
 
     /**
      * Resolves the current Android/JVM default {@link Locale} to the best matching verified
-     * locale across all 38 supported languages (preserving regional/script variants like
+     * locale across all 68 supported languages (preserving regional/script variants like
      * {@code zh-CN}/{@code zh-TW} and {@code pt-BR}/{@code pt-PT}), falling back to {@code en}.
      */
     public static String resolveSystemLanguage() {
@@ -113,7 +114,7 @@ public final class AuroraI18n {
 
     /**
      * Resolves the effective Aurora UI language while preserving full binary compatibility with
-     * legacy {@code boolean vi} callers across all 14 applications.
+     * legacy {@code boolean vi} callers across all 15 applications.
      */
     public static String resolveForAurora(boolean legacyViFlag) {
         if (legacyViFlag) return LANG_VI;
@@ -124,7 +125,7 @@ public final class AuroraI18n {
      * Context-aware overload that restores persisted {@link AuroraConfig#getLanguageMode(Context)}.
      * An explicit non-{@code auto} global selection in {@link AuroraConfig} takes precedence over
      * the legacy {@code boolean vi} flag so users on a Vietnamese device can switch to Arabic,
-     * Japanese, English, or any of the 38 supported languages immediately.
+     * Japanese, English, or any of the 68 supported languages immediately.
      */
     public static String resolveForAurora(Context ctx, boolean legacyViFlag) {
         if (ctx != null) {
@@ -145,7 +146,7 @@ public final class AuroraI18n {
         return LANG_TR.equals(resolveEffective(mode));
     }
 
-    /** Returns true when the resolved language uses Right-to-Left layout (all RTL scripts + ar|fa|he|ur). */
+    /** Returns true when the resolved language uses Right-to-Left layout (all RTL scripts + ar|ckb|fa|he|ps|ur). */
     public static boolean isRtl(String mode) {
         String eff = resolveEffective(mode);
         return AuroraGlobalStrings.isRtlCode(eff) || AuroraLocaleRegistry.isRtlLocale(eff);
@@ -217,7 +218,7 @@ public final class AuroraI18n {
         } catch (Throwable ignored) { }
     }
 
-    /** Returns all 38 verified supported locale descriptors for searchable language pickers. */
+    /** Returns all 68 verified supported locale descriptors for searchable language pickers. */
     public static AuroraGlobalStrings.LocaleInfo[] supportedLocales() {
         return AuroraGlobalStrings.supportedLocales();
     }
@@ -251,12 +252,12 @@ public final class AuroraI18n {
         return s(eff, AuroraGlobalStrings.K_LANG_FOLLOW_SYSTEM) + " (" + eff.toUpperCase(Locale.ROOT) + ")";
     }
 
-    /** Looks up a verified localized string across all 38 supported locales by key ID. */
+    /** Looks up a verified localized string across all 68 supported locales by key ID. */
     public static String s(String lang, int keyId) {
         return AuroraGlobalStrings.get(resolveEffective(lang), keyId);
     }
 
-    /** Formats a verified localized string across all 38 supported locales safely (never throws). */
+    /** Formats a verified localized string across all 68 supported locales safely (never throws). */
     public static String sf(String lang, int keyId, Object... args) {
         String eff = resolveEffective(lang);
         String template = AuroraGlobalStrings.get(eff, keyId);
@@ -325,9 +326,10 @@ public final class AuroraI18n {
     }
 
     /**
-     * Folds Vietnamese ({@code đ/Đ}), Turkish ({@code ı/İ/ş/ğ/ç/ö/ü}), Polish ({@code ł/Ł}),
-     * German ({@code ß}), Nordic ({@code ø/æ}), Arabic diacritics/Alef variants, and combining marks
-     * for instant diacritic-free live search across all 38 languages and all 14 apps.
+     * Folds Vietnamese ({@code đ/Đ}), Turkish ({@code ı/İ/ş/ğ/ç/ö/ü}), Azerbaijani ({@code ə/Ə}),
+     * Polish ({@code ł/Ł}), German ({@code ß}), Nordic ({@code ø/æ}), Arabic/Persian/Kurdish/Pashto
+     * diacritics & letter variants, and combining marks for instant diacritic-free live search
+     * across all 68 languages and all 15 apps.
      */
     public static String foldForSearch(String input) {
         if (input == null || input.isEmpty()) return "";
@@ -342,6 +344,10 @@ public final class AuroraI18n {
                 case '\u0131': // ı (Turkish dotless i)
                 case '\u0130': // İ (Turkish dotted capital I)
                     pre.append('i');
+                    break;
+                case '\u0259': // ə (Azerbaijani schwa)
+                case '\u018f': // Ə
+                    pre.append('e');
                     break;
                 case '\u0142': // ł
                 case '\u0141': // Ł
@@ -365,9 +371,17 @@ public final class AuroraI18n {
                     pre.append('\u0627'); // ا
                     break;
                 case '\u0649': // ى
+                case '\u06cc': // ی (Persian/Urdu/Kurdish/Pashto yeh)
+                case '\u06d0': // ې (Pashto e)
+                case '\u06cd': // ۍ (Pashto yeh with tail)
+                case '\u06ce': // ێ (Kurdish yeh with small v)
                     pre.append('\u064a'); // ي
                     break;
+                case '\u06a9': // ک (Persian/Urdu/Kurdish/Pashto keheh)
+                    pre.append('\u0643'); // ك
+                    break;
                 case '\u0629': // ة
+                case '\u06d5': // ە (Kurdish ae)
                     pre.append('\u0647'); // ه
                     break;
                 case '\u0640': // tatweel

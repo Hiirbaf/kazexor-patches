@@ -1,7 +1,7 @@
 package app.zaxor.aurora;
 
 /**
- * Centralized, verified Support & Feedback channel configuration shared across all 14 patched
+ * Centralized, verified Support & Feedback channel configuration shared across all 15 patched
  * applications in the KazeXor Patches portfolio.
  *
  * <p>Policy invariants:

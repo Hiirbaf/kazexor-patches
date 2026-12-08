@@ -3,13 +3,13 @@
 KazeXor Patches — Automated Global Localization & RTL Quality Gate (Aurora X0R v3.0).
 
 Validates:
-  1. shared-ui/l10n/manifest.json & all 38 locale catalogs in shared-ui/l10n/locales/*.json:
+  1. shared-ui/l10n/manifest.json & all 68 verified locale catalogs in shared-ui/l10n/locales/*.json:
      - 100% key parity with en.json (zero missing / zero extra keys).
      - Zero empty or whitespace-only values.
      - Exact Java format-placeholder parity (%1$s, %1$d, %2$d, etc.).
      - Zero invisible control characters (except spaces) or broken Unicode surrogates.
-     - Untranslated English fallback threshold (< 20% identical-to-English outside technical terms).
-     - Exact RTL locale declarations (ar, fa, he, ur -> rtl=true; all others rtl=false).
+     - Untranslated English fallback threshold (< 15% identical-to-English outside technical terms).
+     - Exact RTL locale declarations (ar, ckb, fa, he, ps, ur -> rtl=true; all others rtl=false).
   2. Zero generator drift: scripts/gen_aurora_l10n.py --check must pass.
   3. Threads TSV catalogs under extensions/threads/src/main/l10n/*.tsv:
      - Valid UTF-8, well-formed 2-column TSV, non-empty values, placeholder parity.
@@ -24,7 +24,7 @@ import subprocess
 import sys
 from typing import Any, Dict, List, Set
 
-EXPECTED_RTL = {"ar", "fa", "he", "ur"}
+EXPECTED_RTL = {"ar", "ckb", "fa", "he", "ps", "ur"}
 PLACEHOLDER_RE = re.compile(r'%\d+\$[sdf]')
 CONTROL_CHAR_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
 # Legitimate technical terms / proper nouns that may stay identical to English across locales.

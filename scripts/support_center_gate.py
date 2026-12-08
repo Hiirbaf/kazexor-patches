@@ -10,7 +10,7 @@ Verifies:
   3. AuroraRedactor.java enforces all required PII & secret redaction categories.
   4. AuroraDiagnosticReport.java uses ACTION_SENDTO mailto:, enforces URL length ceiling fallback,
      supports API 33+ EXTRA_IS_SENSITIVE clipboard masking, and never invokes su/logcat.
-  5. ALL 14 in-scope applications wire BOTH Global 38-Language + RTL (applyLayoutDirection) AND
+  5. ALL 15 in-scope applications wire BOTH Global 68-Language + RTL (applyLayoutDirection) AND
      the Global In-App Support Center (either via AuroraHubChrome.buildHeroDashboard or direct
      AuroraSupportCenterDialog + AuroraLanguagePickerDialog integration).
 """
@@ -178,7 +178,7 @@ def main() -> int:
         if not has_support:
             errors.append(f"[{app}] Missing Global In-App Support Center wiring")
         if not has_picker:
-            errors.append(f"[{app}] Missing Global 38-Language Picker wiring")
+            errors.append(f"[{app}] Missing Global 68-Language Picker wiring")
         if not has_rtl:
             errors.append(f"[{app}] Missing AuroraI18n.applyLayoutDirection RTL wiring")
 
@@ -198,7 +198,7 @@ def main() -> int:
     else:
         print(
             f"[support_center_gate] {status} — {len(app_coverage)}/{len(REQUIRED_APPS)} apps verified "
-            f"(Support Center + 53-Language Picker + RTL + Redaction + Truthful Telegram); "
+            f"(Support Center + 68-Language Picker + RTL + Redaction + Truthful Telegram); "
             f"errors={len(errors)}, warnings={len(warnings)}"
         )
         for w in warnings:

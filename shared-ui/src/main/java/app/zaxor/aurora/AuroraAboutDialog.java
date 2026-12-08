@@ -16,7 +16,7 @@ import java.util.Locale;
 
 /**
  * Premium futuristic About, Real Build/Patch Telemetry, Integrated Changelog, Support Center
- * shortcut, and Open-Source Attribution modal shared across all 14 patched applications.
+ * shortcut, and Open-Source Attribution modal shared across all 15 patched applications.
  *
  * <p>100% localized across all 38 verified Aurora X0R languages with full RTL layout mirroring.
  */

@@ -242,7 +242,8 @@ public final class AuroraTokens {
             sysAccent2 = resolveSystemColor(context, "system_accent2_400");
             if (sysAccent2 == 0) sysAccent2 = resolveSystemColor(context, "system_accent3_400");
         }
-        return resolvePure(hostDarkMode, sysAccent1, sysAccent2, cfg, brand);
+        AuroraConfig effectiveCfg = AuroraPerformanceGovernor.adapt(context, cfg);
+        return resolvePure(hostDarkMode, sysAccent1, sysAccent2, effectiveCfg, brand);
     }
 
     /** Pure deterministic token resolver (unit-tested across all 14 themes & WCAG AA contrast). */

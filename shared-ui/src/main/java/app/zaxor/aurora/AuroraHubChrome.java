@@ -26,7 +26,7 @@ import java.util.Set;
  * Reusable futuristic Dashboard Control Center chrome (Living Aurora Hero Banner, real active/applied
  * progress gauge, 1-tap Aurora Studio / Surface Cycle / Global 38-Language Picker / In-App Support
  * Center / About actions, Bento quick-metrics strip, and Smart Filter chips for All / Active /
- * Inactive / Favorites / Recents) shared across all 14 patched apps.
+ * Inactive / Favorites / Recents) shared across all 15 patched apps.
  */
 public final class AuroraHubChrome {
     private AuroraHubChrome() { }
@@ -261,7 +261,7 @@ public final class AuroraHubChrome {
         }
         col.addView(bentoRow, brLp);
 
-        // Action Dock Row 2 (Universal across ALL 14 apps): 38-Language Picker + In-App Support Center
+        // Action Dock Row 2 (Universal across ALL 15 apps): 68-Language Picker + In-App Support Center
         LinearLayout globalRow = new LinearLayout(activity);
         globalRow.setOrientation(largeText ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         globalRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -375,7 +375,7 @@ public final class AuroraHubChrome {
 
     /**
      * Builds a sleek horizontal smart filter bar (All, Active, Inactive, Favorites, Recents)
-     * with real live counts and smooth spring chip selection in all 38 languages.
+     * with real live counts and smooth spring chip selection in all 68 languages.
      */
     public static HorizontalScrollView buildSmartFilterStrip(Context ctx, AuroraTokens.AuroraPalette p,
             String selectedFilter, int totalCount, int activeCount, int favCount, int recentCount,

@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * Compact zero-dependency Turkish ({@code tr}) translation catalog for shared KazeXor
  * Settings Hubs, dialogs, quick profiles, App Lock prompts, diagnostics, and patch feature
- * titles across all 14 patched applications (GitHub Issue #14).
+ * titles across all 15 patched applications (GitHub Issue #14).
  *
  * <p>Performs exact case-preserving lookup first, followed by clean structural prefix/phrase
  * adaptation for standardized English patch labels while leaving format placeholders, URLs,

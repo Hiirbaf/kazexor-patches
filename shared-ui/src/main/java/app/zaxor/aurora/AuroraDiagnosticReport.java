@@ -575,6 +575,16 @@ public final class AuroraDiagnosticReport {
             sb.append("- **Device:** ").append(ctx.deviceModel).append(" • ABI: `").append(ctx.primaryAbi).append("`\n");
             sb.append("- **UI Locale:** `").append(ctx.uiLocale)
                 .append(AuroraI18n.isRtl(ctx.uiLocale) ? "` (RTL)\n" : "` (LTR)\n");
+            sb.append("- **Governor:** `")
+                .append(AuroraPerformanceGovernor.tierLabel(AuroraPerformanceGovernor.getLastResolvedTier()))
+                .append("` (Thermal: `")
+                .append(AuroraPerformanceGovernor.thermalLabel(AuroraPerformanceGovernor.getLastThermalStatus()))
+                .append("`");
+            if (AuroraMotion.getLastMeasuredFps() > 0f) {
+                sb.append(String.format(Locale.US, ", FPS: %.1f, P95: %.1f ms",
+                    AuroraMotion.getLastMeasuredFps(), AuroraMotion.getLastP95FrameMs()));
+            }
+            sb.append(")\n");
             sb.append("- **Timestamp (UTC):** `").append(ctx.utcTimestamp).append("`\n");
         }
 
@@ -630,7 +640,19 @@ public final class AuroraDiagnosticReport {
             sb.append("    \"deviceModel\": \"").append(escapeJson(ctx.deviceModel)).append("\",\n");
             sb.append("    \"primaryAbi\": \"").append(escapeJson(ctx.primaryAbi)).append("\",\n");
             sb.append("    \"uiLocale\": \"").append(escapeJson(ctx.uiLocale)).append("\",\n");
-            sb.append("    \"rtl\": ").append(AuroraI18n.isRtl(ctx.uiLocale)).append("\n");
+            sb.append("    \"rtl\": ").append(AuroraI18n.isRtl(ctx.uiLocale)).append(",\n");
+            sb.append("    \"governorTier\": \"")
+                .append(AuroraPerformanceGovernor.tierLabel(AuroraPerformanceGovernor.getLastResolvedTier()))
+                .append("\",\n");
+            sb.append("    \"thermalStatus\": \"")
+                .append(AuroraPerformanceGovernor.thermalLabel(AuroraPerformanceGovernor.getLastThermalStatus()))
+                .append("\",\n");
+            sb.append("    \"lastMeasuredFps\": ")
+                .append(String.format(Locale.US, "%.1f", AuroraMotion.getLastMeasuredFps()))
+                .append(",\n");
+            sb.append("    \"lastP95FrameMs\": ")
+                .append(String.format(Locale.US, "%.1f", AuroraMotion.getLastP95FrameMs()))
+                .append("\n");
             sb.append("  },\n");
         }
         if (draft.includePatchMeta) {

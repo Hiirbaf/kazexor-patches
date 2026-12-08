@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T11:33:52Z",
+  "generatedAt": "2026-12-08T17:20:54Z",
   "rtlScripts": [
     "Adlm",
     "Arab",
@@ -17,8 +17,10 @@
   "totalRtlLocalesDiscovered": 64,
   "verifiedRtlLocalesInXor": [
     "ar",
+    "ckb",
     "fa",
     "he",
+    "ps",
     "ur"
   ],
   "locales": [
@@ -221,14 +223,14 @@
     {
       "bcp47": "ckb",
       "script": "Arab",
-      "status": "PARTIALLY_SUPPORTED",
-      "rtlDeclaredInXor": false,
+      "status": "VERIFIED",
+      "rtlDeclaredInXor": true,
       "bidiIsolationRequired": true
     },
     {
       "bcp47": "ckb-IR",
       "script": "Arab",
-      "status": "DISCOVERED",
+      "status": "PARTIALLY_SUPPORTED",
       "rtlDeclaredInXor": false,
       "bidiIsolationRequired": true
     },
@@ -396,14 +398,14 @@
     {
       "bcp47": "ps",
       "script": "Arab",
-      "status": "PARTIALLY_SUPPORTED",
-      "rtlDeclaredInXor": false,
+      "status": "VERIFIED",
+      "rtlDeclaredInXor": true,
       "bidiIsolationRequired": true
     },
     {
       "bcp47": "ps-PK",
       "script": "Arab",
-      "status": "DISCOVERED",
+      "status": "PARTIALLY_SUPPORTED",
       "rtlDeclaredInXor": false,
       "bidiIsolationRequired": true
     },
