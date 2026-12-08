@@ -460,4 +460,8 @@ public final class ZaxorSettings {
     public static void attachChatFocusReader(View root, View anchor) {
         ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CHAT_FOCUS_READER);
     }
+
+    public static void attachWallCommentGooglePhotos(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_WALL_COMMENT_GOOGLE_PHOTOS);
+    }
 }

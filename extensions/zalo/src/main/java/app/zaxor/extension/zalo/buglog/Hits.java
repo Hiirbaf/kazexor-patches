@@ -533,4 +533,8 @@ public final class Hits {
     public static void chatFocusReader() {
         ZaxorLog.hit(Patch.CHAT_FOCUS_READER);
     }
+
+    public static void wallCommentGooglePhotosPicker() {
+        ZaxorLog.hit(Patch.WALL_COMMENT_GOOGLE_PHOTOS_PICKER);
+    }
 }

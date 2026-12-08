@@ -164,6 +164,7 @@ internal object PatchId {
     const val LOCAL_MESSAGE_REMINDERS = "local-message-reminders"
     const val MEDIA_INFO = "media-info"
     const val CHAT_FOCUS_READER = "chat-focus-reader"
+    const val WALL_COMMENT_GOOGLE_PHOTOS_PICKER = "wall-comment-google-photos-picker"
 }
 
 private class BugLogRegistry {

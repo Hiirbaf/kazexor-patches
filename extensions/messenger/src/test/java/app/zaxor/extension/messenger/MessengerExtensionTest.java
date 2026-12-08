@@ -1045,4 +1045,31 @@ public class MessengerExtensionTest {
         assertEquals(-1, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tk, new Object(), now, -1));
         assertEquals(4, MessengerPrivacySafetyHelpers.adjustUnreadBadgeCount(4));
     }
+
+    @Test
+    public void chatHeadOverlaySanitizerPreventsUntrustedTouchOcclusionAndTouchModalLock() {
+        // Android 12+ passthrough Chat Head overlay caps alpha <= 0.8f so surrounding UI stays responsive
+        assertEquals(0.8f, MessengerVoiceAndStoryHelpers.computeSafeChatHeadAlpha(35, 1.0f, 0.8f, true, true), 0.001f);
+        assertEquals(0.65f, MessengerVoiceAndStoryHelpers.computeSafeChatHeadAlpha(35, 1.0f, 0.65f, true, true), 0.001f);
+        assertEquals(1.0f, MessengerVoiceAndStoryHelpers.computeSafeChatHeadAlpha(30, 1.0f, 0.8f, true, true), 0.001f);
+        // Active touchable Chat Head restores full 1.0f clarity
+        assertEquals(1.0f, MessengerVoiceAndStoryHelpers.computeSafeChatHeadAlpha(35, 0.8f, 0.8f, false, true), 0.001f);
+        // Hidden overlay drops alpha to 0.0f
+        assertEquals(0.0f, MessengerVoiceAndStoryHelpers.computeSafeChatHeadAlpha(35, 1.0f, 0.8f, false, false), 0.001f);
+        // Hidden-then-shown overlay (0.0f -> visible) restores visible opacity cleanly
+        assertEquals(0.8f, MessengerVoiceAndStoryHelpers.computeSafeChatHeadAlpha(35, 0.0f, 0.8f, true, true), 0.001f);
+        assertEquals(1.0f, MessengerVoiceAndStoryHelpers.computeSafeChatHeadAlpha(30, 0.0f, 0.8f, true, true), 0.001f);
+        assertEquals(1.0f, MessengerVoiceAndStoryHelpers.computeSafeChatHeadAlpha(35, 0.0f, 0.8f, false, true), 0.001f);
+
+        // Non-fullscreen focusable floating chat enforces FLAG_NOT_TOUCH_MODAL so outside taps pass through
+        int modalFix = MessengerVoiceAndStoryHelpers.computeSafeChatHeadFlags(0, 720, 960, true);
+        assertTrue((modalFix & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL) != 0);
+        assertEquals(0, modalFix & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCHABLE);
+
+        // Hidden overlay enforces NOT_TOUCHABLE | NOT_FOCUSABLE
+        int hidden = MessengerVoiceAndStoryHelpers.computeSafeChatHeadFlags(
+                MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL, -1, -1, false);
+        assertTrue((hidden & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCHABLE) != 0);
+        assertTrue((hidden & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_FOCUSABLE) != 0);
+    }
 }

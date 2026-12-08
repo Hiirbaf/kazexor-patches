@@ -1,8 +1,10 @@
 package app.zaxor.extension.zalo.chat;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.view.ViewGroup;
 import org.junit.Test;
 
 public class ChatHeadActionTest {
@@ -44,5 +46,65 @@ public class ChatHeadActionTest {
     public void handlesNullEditorModesDefensively() {
         assertTrue(ChatHeadAction.shouldRedirectCamera(
             35, ChatHeadAction.ZALO_CAMERA_VIEW_CLASS, 0, null));
+    }
+
+    @Test
+    public void passthroughMiniChatOverlayCapsAlphaOnAndroid12PlusSoSurroundingControlsStayInteractive() {
+        // Minimized floating chat head: HostFrameLayout is FLAG_NOT_TOUCHABLE full-screen.
+        // Android 12+ (API 31+) blocks underlying taps when alpha > maxObscuringOpacity (0.8f).
+        float alphaA15 = ChatHeadAction.computeSafeOverlayAlpha(
+            35, 1.0f, 0.8f, true, true, false);
+        assertEquals(0.8f, alphaA15, 0.001f);
+
+        // Respects stricter OEM/system max obscuring opacity if < 0.8f
+        float strictAlpha = ChatHeadAction.computeSafeOverlayAlpha(
+            35, 1.0f, 0.6f, true, true, false);
+        assertEquals(0.6f, strictAlpha, 0.001f);
+
+        // Pre-Android 12 (API 30) retains 1.0f
+        float alphaA11 = ChatHeadAction.computeSafeOverlayAlpha(
+            30, 1.0f, 0.8f, true, true, false);
+        assertEquals(1.0f, alphaA11, 0.001f);
+
+        // Invisible empty touch-proxy view (sdVar when maximized) gets 0.0f alpha
+        float proxyAlpha = ChatHeadAction.computeSafeOverlayAlpha(
+            35, 1.0f, 0.8f, true, true, true);
+        assertEquals(0.0f, proxyAlpha, 0.001f);
+
+        // Maximized active Mini Chat restores crisp 1.0f alpha when touchable again
+        float activeAlpha = ChatHeadAction.computeSafeOverlayAlpha(
+            35, 0.8f, 0.8f, false, true, false);
+        assertEquals(1.0f, activeAlpha, 0.001f);
+
+        // Hidden Mini Chat overlay drops to 0.0f alpha
+        float hiddenAlpha = ChatHeadAction.computeSafeOverlayAlpha(
+            35, 1.0f, 0.8f, false, false, false);
+        assertEquals(0.0f, hiddenAlpha, 0.001f);
+
+        // Hidden-then-shown overlay (0.0f -> visible) restores visible opacity cleanly
+        assertEquals(0.8f, ChatHeadAction.computeSafeOverlayAlpha(35, 0.0f, 0.8f, true, true, false), 0.001f);
+        assertEquals(1.0f, ChatHeadAction.computeSafeOverlayAlpha(30, 0.0f, 0.8f, true, true, false), 0.001f);
+        assertEquals(1.0f, ChatHeadAction.computeSafeOverlayAlpha(35, 0.0f, 0.8f, false, true, false), 0.001f);
+    }
+
+    @Test
+    public void overlayFlagsEnforceNonTouchModalAndHiddenPassthrough() {
+        // Hidden overlay MUST become NOT_TOUCHABLE | NOT_FOCUSABLE
+        int hiddenFlags = ChatHeadAction.computeSafeOverlayFlags(
+            ChatHeadAction.FLAG_NOT_TOUCH_MODAL, ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT, false);
+        assertTrue((hiddenFlags & ChatHeadAction.FLAG_NOT_TOUCHABLE) != 0);
+        assertTrue((hiddenFlags & ChatHeadAction.FLAG_NOT_FOCUSABLE) != 0);
+
+        // Non-fullscreen focusable floating chat MUST include FLAG_NOT_TOUCH_MODAL so outside taps pass through
+        int floatingFlags = ChatHeadAction.computeSafeOverlayFlags(0, 600, 800, true);
+        assertTrue((floatingFlags & ChatHeadAction.FLAG_NOT_TOUCH_MODAL) != 0);
+        assertEquals(0, floatingFlags & ChatHeadAction.FLAG_NOT_TOUCHABLE);
+
+        // Passthrough (NOT_TOUCHABLE) overlay must also be NOT_FOCUSABLE
+        int passthroughFlags = ChatHeadAction.computeSafeOverlayFlags(
+            ChatHeadAction.FLAG_NOT_TOUCHABLE, ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT, true);
+        assertTrue((passthroughFlags & ChatHeadAction.FLAG_NOT_FOCUSABLE) != 0);
     }
 }

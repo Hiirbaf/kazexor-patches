@@ -412,6 +412,8 @@ public final class ZaxorPrefs {
     public static final String CHAT_FOCUS_HIDE_HEADER = "chat_focus_hide_header";
     /** Child of {@link #CHAT_FOCUS_READER}: show quick jump up/down buttons alongside Focus Reader; default on. */
     public static final String CHAT_QUICK_JUMP = "chat_quick_jump";
+    /** Show Google Photos / system photo picker button next to gallery in Wall/Timeline comments; default on. */
+    public static final String WALL_COMMENT_GOOGLE_PHOTOS = "wall_comment_google_photos";
     /** Global Master Pause: temporarily pauses non-security Zalo X0R tweaks (Biometric Lock stays immune). */
     public static final String MASTER_PAUSE = "zaxor_master_pause";
     /** In-app UI language override for Zalo X0R: "" (Auto), "vi" (Tiếng Việt), "tr" (Türkçe), or "en" (English). */

@@ -253,7 +253,8 @@ public enum Patch {
     PER_CONTACT_SOUNDS("per-contact-sounds", "sound.PerContactSounds"),
     LOCAL_MESSAGE_REMINDERS("local-message-reminders", "chat.MessageReminders", "chat.ReminderReceiver"),
     MEDIA_INFO("media-info", "media.MediaInfoInspector"),
-    CHAT_FOCUS_READER("chat-focus-reader", "ui.ChatFocusReader");
+    CHAT_FOCUS_READER("chat-focus-reader", "ui.ChatFocusReader"),
+    WALL_COMMENT_GOOGLE_PHOTOS_PICKER("wall-comment-google-photos-picker", "social.WallCommentPhotoPicker");
 
     static final String EXTENSION_PACKAGE = "app.zaxor.extension.zalo.";
 

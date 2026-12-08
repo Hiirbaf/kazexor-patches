@@ -12,14 +12,18 @@ import android.content.res.AssetFileDescriptor;
 import android.content.res.Resources;
 import android.graphics.Insets;
 import android.graphics.Rect;
+import android.hardware.input.InputManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
 import android.provider.MediaStore;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewManager;
 import android.view.ViewParent;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -150,7 +154,7 @@ public final class MessengerVoiceAndStoryHelpers {
         try {
             VOICE_EXEC.execute(() -> saveVoiceSync(ctx, target));
         } catch (Throwable t) {
-            MessengerLogger.w("Voice save queue skipped: " + t.getMessage());
+            MessengerLogger.w("Voice save queue skipped: " + t.getClass().getSimpleName());
         }
     }
 
@@ -208,7 +212,7 @@ public final class MessengerVoiceAndStoryHelpers {
             recordSavedVoiceHash(hash);
             MessengerLogger.i("Saved voice message to " + relPath + "/" + fileName);
         } catch (Throwable t) {
-            MessengerLogger.w("saveVoiceSync skipped: " + t.getMessage());
+            MessengerLogger.w("saveVoiceSync skipped: " + t.getClass().getSimpleName());
         }
     }
 
@@ -347,7 +351,7 @@ public final class MessengerVoiceAndStoryHelpers {
             MessengerLogger.i("Routed pasted photo to chat editor (" + mime + ")");
             return true;
         } catch (Throwable t) {
-            MessengerLogger.w("onPhotoPasted fallback: " + t.getMessage());
+            MessengerLogger.w("onPhotoPasted fallback: " + t.getClass().getSimpleName());
             return false;
         }
     }
@@ -419,7 +423,7 @@ public final class MessengerVoiceAndStoryHelpers {
                     }
                 }
             } catch (Throwable t) {
-                MessengerLogger.w("openRawSound fallback: " + t.getMessage());
+                MessengerLogger.w("openRawSound fallback: " + t.getClass().getSimpleName());
             }
         }
         return resources.openRawResourceFd(resId);
@@ -534,5 +538,129 @@ public final class MessengerVoiceAndStoryHelpers {
             } catch (Throwable ignored) {}
         }
         return act.getClass().getName().contains("BubblesActivity");
+    }
+
+    // ── Chat Heads / Mini Chat Overlay Touch-Modality & Android 12-18 Untrusted-Touch Fix ──
+
+    static final float DEFAULT_MAX_OBSCURING_OPACITY = 0.8f;
+    static final int CHAT_HEAD_TYPE_OVERLAY = 2038;
+
+    @SuppressWarnings("deprecation")
+    static boolean isOverlayWindowType(int type) {
+        return type == CHAT_HEAD_TYPE_OVERLAY
+                || type == WindowManager.LayoutParams.TYPE_PHONE
+                || type == WindowManager.LayoutParams.TYPE_SYSTEM_ALERT
+                || type == WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY
+                || type == WindowManager.LayoutParams.TYPE_PRIORITY_PHONE
+                || type == WindowManager.LayoutParams.TYPE_SYSTEM_ERROR;
+    }
+    static final int CHAT_HEAD_FLAG_NOT_FOCUSABLE = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+    static final int CHAT_HEAD_FLAG_NOT_TOUCHABLE = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+    static final int CHAT_HEAD_FLAG_NOT_TOUCH_MODAL = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
+    private static final int CUTOUT_SHORT_EDGES = 1;
+    private static final int CUTOUT_ALWAYS = 3;
+
+    static float computeSafeChatHeadAlpha(
+            int sdkInt,
+            float currentAlpha,
+            float maxObscuringOpacity,
+            boolean isNotTouchable,
+            boolean isVisible
+    ) {
+        if (!isVisible) return 0.0f;
+        float cap = (maxObscuringOpacity > 0.0f && maxObscuringOpacity <= 1.0f)
+                ? maxObscuringOpacity
+                : DEFAULT_MAX_OBSCURING_OPACITY;
+        if (isNotTouchable) {
+            float base = (currentAlpha <= 0.0f || Float.isNaN(currentAlpha)) ? 1.0f : currentAlpha;
+            return sdkInt >= 31 ? Math.min(base, cap) : base;
+        }
+        if ((currentAlpha >= 0.0f && currentAlpha <= cap + 0.01f) || Float.isNaN(currentAlpha)) {
+            return 1.0f;
+        }
+        return currentAlpha;
+    }
+
+    static int computeSafeChatHeadFlags(int flags, int width, int height, boolean isVisible) {
+        if (!isVisible) {
+            return (flags | CHAT_HEAD_FLAG_NOT_TOUCHABLE | CHAT_HEAD_FLAG_NOT_FOCUSABLE)
+                    & ~CHAT_HEAD_FLAG_NOT_TOUCH_MODAL;
+        }
+        boolean notTouchable = (flags & CHAT_HEAD_FLAG_NOT_TOUCHABLE) != 0;
+        if (notTouchable) {
+            return flags | CHAT_HEAD_FLAG_NOT_FOCUSABLE;
+        }
+        boolean focusable = (flags & CHAT_HEAD_FLAG_NOT_FOCUSABLE) == 0;
+        boolean fullScreen = (width == ViewGroup.LayoutParams.MATCH_PARENT
+                && height == ViewGroup.LayoutParams.MATCH_PARENT);
+        if (focusable && !fullScreen) {
+            return flags | CHAT_HEAD_FLAG_NOT_TOUCH_MODAL;
+        }
+        return flags;
+    }
+
+    public static void sanitizeChatHeadLayoutParams(View view, WindowManager.LayoutParams lp) {
+        if (lp == null || !isOverlayWindowType(lp.type)) return;
+        boolean isVisible = (view == null || view.getVisibility() == View.VISIBLE);
+        int safeFlags = computeSafeChatHeadFlags(lp.flags, lp.width, lp.height, isVisible);
+        boolean notTouchable = (safeFlags & CHAT_HEAD_FLAG_NOT_TOUCHABLE) != 0;
+        lp.flags = safeFlags;
+        float maxOpacity = DEFAULT_MAX_OBSCURING_OPACITY;
+        if (Build.VERSION.SDK_INT >= 31 && view != null && view.getContext() != null) {
+            try {
+                float sysMax = Api31InputManager.getMaxObscuringOpacity(view.getContext());
+                if (sysMax > 0.0f && sysMax <= 1.0f) {
+                    maxOpacity = Math.min(sysMax, DEFAULT_MAX_OBSCURING_OPACITY);
+                }
+            } catch (Throwable ignored) {}
+        }
+        lp.alpha = computeSafeChatHeadAlpha(
+                Build.VERSION.SDK_INT, lp.alpha, maxOpacity, notTouchable, isVisible
+        );
+        if (Build.VERSION.SDK_INT >= 30) {
+            Api30CutoutHelper.upgradeShortEdgesToAlways(lp);
+        }
+    }
+
+    public static void safeAddChatHeadView(ViewManager vm, View view, ViewGroup.LayoutParams rawLp) {
+        if (vm == null || view == null) return;
+        if (rawLp instanceof WindowManager.LayoutParams) {
+            sanitizeChatHeadLayoutParams(view, (WindowManager.LayoutParams) rawLp);
+        }
+        try {
+            vm.addView(view, rawLp);
+        } catch (Throwable ignored) {}
+    }
+
+    public static void safeUpdateChatHeadLayout(ViewManager vm, View view, ViewGroup.LayoutParams rawLp) {
+        if (vm == null || view == null) return;
+        if (rawLp instanceof WindowManager.LayoutParams) {
+            sanitizeChatHeadLayoutParams(view, (WindowManager.LayoutParams) rawLp);
+        }
+        try {
+            vm.updateViewLayout(view, rawLp);
+        } catch (Throwable ignored) {}
+    }
+
+    public static void safeRemoveChatHeadView(ViewManager vm, View view) {
+        if (vm == null || view == null) return;
+        try {
+            vm.removeView(view);
+        } catch (Throwable ignored) {}
+    }
+
+    private static final class Api31InputManager {
+        static float getMaxObscuringOpacity(Context context) {
+            InputManager im = (InputManager) context.getSystemService(Context.INPUT_SERVICE);
+            return im != null ? im.getMaximumObscuringOpacityForTouch() : DEFAULT_MAX_OBSCURING_OPACITY;
+        }
+    }
+
+    private static final class Api30CutoutHelper {
+        static void upgradeShortEdgesToAlways(WindowManager.LayoutParams lp) {
+            if (lp.layoutInDisplayCutoutMode == CUTOUT_SHORT_EDGES) {
+                lp.layoutInDisplayCutoutMode = CUTOUT_ALWAYS;
+            }
+        }
     }
 }

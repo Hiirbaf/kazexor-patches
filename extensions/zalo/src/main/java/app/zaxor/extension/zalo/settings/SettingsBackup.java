@@ -244,7 +244,8 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.MEDIA_INFO_VIEWER_BADGE,
             ZaxorPrefs.CHAT_FOCUS_READER,
             ZaxorPrefs.CHAT_FOCUS_HIDE_HEADER,
-            ZaxorPrefs.CHAT_QUICK_JUMP
+            ZaxorPrefs.CHAT_QUICK_JUMP,
+            ZaxorPrefs.WALL_COMMENT_GOOGLE_PHOTOS
         };
         for (String key : boolKeys) map.put(key, "b");
 

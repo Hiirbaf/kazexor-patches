@@ -4,6 +4,7 @@ package app.zaxor.patches.messenger.appearance
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.document
@@ -26,6 +27,7 @@ import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
 import app.zaxor.patches.messenger.shared.stringConstants
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -201,6 +203,55 @@ val enableChatHeadsAndSplitScreenPatch = patch(
                                 move-result v$hReg
                             """.trimIndent(),
                         )
+                    }
+                }
+            }
+        }
+        // 5) Chat Heads / Mini Chat WindowManager touch-modality & Android 12-18 untrusted-touch fix:
+        //    Structurally locate Messenger's base ChatHeadWindowManager (has setTouchable(Z)V,
+        //    setFocusable(Z)V, getLayoutParams()WindowManager$LayoutParams, setLayoutParams(WindowManager$LayoutParams)V)
+        //    and route ViewManager addView / updateViewLayout / removeView through safe overlay sanitizers.
+        val chatHeadWindowBases = mutableListOf<String>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            val hasSetTouchable = cls.methods.any { it.name == "setTouchable" && it.parameterTypes.map { p -> p.toString() } == listOf("Z") && it.returnType == "V" }
+            if (!hasSetTouchable) return@classDefForEach
+            val hasSetFocusable = cls.methods.any { it.name == "setFocusable" && it.parameterTypes.map { p -> p.toString() } == listOf("Z") && it.returnType == "V" }
+            val hasGetLp = cls.methods.any { it.name == "getLayoutParams" && it.parameterTypes.isEmpty() && it.returnType == "Landroid/view/WindowManager\$LayoutParams;" }
+            val hasSetLp = cls.methods.any { it.name == "setLayoutParams" && it.parameterTypes.map { p -> p.toString() } == listOf("Landroid/view/WindowManager\$LayoutParams;") && it.returnType == "V" }
+            if (hasSetFocusable && hasGetLp && hasSetLp) {
+                chatHeadWindowBases.add(cls.type)
+            }
+        }
+        for (wmBaseType in chatHeadWindowBases) {
+            val mCls = mutableClassDefBy(wmBaseType)
+            for (m in mCls.methods) {
+                val impl = m.implementation ?: continue
+                val insns = impl.instructions.toList()
+                for (idx in insns.indices) {
+                    val ins = insns[idx]
+                    if (ins.opcode != Opcode.INVOKE_INTERFACE) continue
+                    val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                    val fr = ins as FiveRegisterInstruction
+                    when (ref.toString()) {
+                        "Landroid/view/ViewManager;->addView(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V" -> {
+                            m.replaceInstruction(
+                                idx,
+                                "invoke-static {v${fr.registerC}, v${fr.registerD}, v${fr.registerE}}, $VOICE_STORY_CLASS->safeAddChatHeadView(Landroid/view/ViewManager;Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
+                            )
+                        }
+                        "Landroid/view/ViewManager;->updateViewLayout(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V" -> {
+                            m.replaceInstruction(
+                                idx,
+                                "invoke-static {v${fr.registerC}, v${fr.registerD}, v${fr.registerE}}, $VOICE_STORY_CLASS->safeUpdateChatHeadLayout(Landroid/view/ViewManager;Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
+                            )
+                        }
+                        "Landroid/view/ViewManager;->removeView(Landroid/view/View;)V" -> {
+                            m.replaceInstruction(
+                                idx,
+                                "invoke-static {v${fr.registerC}, v${fr.registerD}}, $VOICE_STORY_CLASS->safeRemoveChatHeadView(Landroid/view/ViewManager;Landroid/view/View;)V",
+                            )
+                        }
                     }
                 }
             }

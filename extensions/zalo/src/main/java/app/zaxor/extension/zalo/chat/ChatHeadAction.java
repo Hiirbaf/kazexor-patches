@@ -4,9 +4,14 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.hardware.input.InputManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Parcelable;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewManager;
+import android.view.WindowManager;
 
 import java.lang.reflect.Field;
 
@@ -19,11 +24,226 @@ public final class ChatHeadAction {
     private static final String EXTRA_INPUT_PARAMS = "extra_input_params";
     private static final String TAG = "ChatHeadAction";
 
+    static final float DEFAULT_MAX_OBSCURING_OPACITY = 0.8f;
+    static final int FLAG_NOT_FOCUSABLE = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+    static final int FLAG_NOT_TOUCHABLE = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+    static final int FLAG_NOT_TOUCH_MODAL = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
+    static final int TYPE_APPLICATION_OVERLAY = 2038;
+
+    @SuppressWarnings("deprecation")
+    static boolean isOverlayWindowType(int type) {
+        return type == TYPE_APPLICATION_OVERLAY
+            || type == WindowManager.LayoutParams.TYPE_PHONE
+            || type == WindowManager.LayoutParams.TYPE_SYSTEM_ALERT
+            || type == WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY
+            || type == WindowManager.LayoutParams.TYPE_PRIORITY_PHONE
+            || type == WindowManager.LayoutParams.TYPE_SYSTEM_ERROR;
+    }
+    private static final int CUTOUT_SHORT_EDGES = 1;
+    private static final int CUTOUT_ALWAYS = 3;
+
     private static volatile Field cachedCameraModeField;
     private static volatile boolean cameraModeFieldResolved;
     private static volatile int[] cachedEditorModes;
 
     private ChatHeadAction() { }
+
+    /**
+     * Resolves Android 12+ (API 31+) maximum obscuring opacity permitted for passthrough
+     * {@code TYPE_APPLICATION_OVERLAY} windows without triggering {@code InputDispatcher}'s
+     * untrusted-touch block on surrounding controls.
+     */
+    static float resolveMaxObscuringOpacity(Context context) {
+        if (Build.VERSION.SDK_INT >= 31 && context != null) {
+            try {
+                float sysMax = Api31InputManager.getMaxObscuringOpacity(context);
+                if (sysMax > 0.0f && sysMax <= 1.0f) {
+                    return Math.min(sysMax, DEFAULT_MAX_OBSCURING_OPACITY);
+                }
+            } catch (Throwable ignored) { }
+        }
+        return DEFAULT_MAX_OBSCURING_OPACITY;
+    }
+
+    /**
+     * Computes safe {@link WindowManager.LayoutParams#flags} for Mini Chat / Chat Head overlay
+     * windows so surrounding controls remain interactive and hidden windows never steal input.
+     */
+    static int computeSafeOverlayFlags(int flags, int width, int height, boolean isVisible) {
+        if (!isVisible) {
+            return (flags | FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE) & ~FLAG_NOT_TOUCH_MODAL;
+        }
+        boolean notTouchable = (flags & FLAG_NOT_TOUCHABLE) != 0;
+        if (notTouchable) {
+            // Passthrough overlays must never hold input focus.
+            return flags | FLAG_NOT_FOCUSABLE;
+        }
+        boolean focusable = (flags & FLAG_NOT_FOCUSABLE) == 0;
+        boolean fullScreen = (width == ViewGroup.LayoutParams.MATCH_PARENT
+            && height == ViewGroup.LayoutParams.MATCH_PARENT);
+        if (focusable && !fullScreen) {
+            // Non-fullscreen focusable floating chats must stay non-touch-modal so taps outside
+            // reach surrounding interface controls while keyboard input still works inside.
+            return flags | FLAG_NOT_TOUCH_MODAL;
+        }
+        return flags;
+    }
+
+    /**
+     * Computes safe {@link WindowManager.LayoutParams#alpha} so Android 12–18's untrusted-touch
+     * filter never blocks taps to surrounding UI controls behind passthrough Mini Chat overlays.
+     */
+    static float computeSafeOverlayAlpha(
+            int sdkInt,
+            float currentAlpha,
+            float maxObscuringOpacity,
+            boolean isNotTouchable,
+            boolean isVisible,
+            boolean isEmptyTouchProxy
+    ) {
+        if (!isVisible) {
+            return 0.0f;
+        }
+        float clampedMax = (maxObscuringOpacity > 0.0f && maxObscuringOpacity <= 1.0f)
+            ? maxObscuringOpacity
+            : DEFAULT_MAX_OBSCURING_OPACITY;
+        if (isNotTouchable) {
+            if (isEmptyTouchProxy) {
+                return 0.0f;
+            }
+            float base = (currentAlpha <= 0.0f || Float.isNaN(currentAlpha)) ? 1.0f : currentAlpha;
+            if (sdkInt >= 31) {
+                return Math.min(base, clampedMax);
+            }
+            return base;
+        }
+        // Active touchable Mini Chat window: restore crisp 1.0f alpha if previously zeroed or capped.
+        if ((currentAlpha <= clampedMax + 0.01f && currentAlpha >= 0.0f) || Float.isNaN(currentAlpha)) {
+            return 1.0f;
+        }
+        return currentAlpha;
+    }
+
+    /** Sanitizes a Mini Chat overlay {@link WindowManager.LayoutParams} in-place. */
+    public static void sanitizeOverlayLayoutParams(Context context, View view, WindowManager.LayoutParams lp) {
+        if (lp == null || !isOverlayWindowType(lp.type)) return;
+        boolean isVisible = (view == null || view.getVisibility() == View.VISIBLE);
+        int safeFlags = computeSafeOverlayFlags(lp.flags, lp.width, lp.height, isVisible);
+        boolean notTouchable = (safeFlags & FLAG_NOT_TOUCHABLE) != 0;
+        boolean isEmptyTouchProxy = (view != null && !(view instanceof ViewGroup) && notTouchable);
+        lp.flags = safeFlags;
+        if (isEmptyTouchProxy || !isVisible) {
+            if (isEmptyTouchProxy) {
+                // Prevent Zalo's invisible touch-proxy view (sd) from expanding to full-screen occlusion
+                // when Mini Chat is maximized or hidden.
+                lp.width = 0;
+                lp.height = 0;
+            }
+        }
+        float maxOpacity = resolveMaxObscuringOpacity(context);
+        lp.alpha = computeSafeOverlayAlpha(
+            Build.VERSION.SDK_INT, lp.alpha, maxOpacity, notTouchable, isVisible, isEmptyTouchProxy
+        );
+        if (Build.VERSION.SDK_INT >= 30) {
+            Api30Cutout.upgradeShortEdgesToAlways(lp);
+        }
+    }
+
+    /** Hook invoked after Zalo's initial overlay LayoutParams helper finishes. */
+    public static void sanitizeInitialOverlayParams(Context context, WindowManager.LayoutParams lp) {
+        sanitizeOverlayLayoutParams(context, null, lp);
+    }
+
+    /** Drop-in replacement for {@link ViewManager#addView} inside Mini Chat overlay managers. */
+    public static void safeAddOverlayView(ViewManager vm, View view, ViewGroup.LayoutParams rawLp) {
+        if (vm == null || view == null) return;
+        if (rawLp instanceof WindowManager.LayoutParams) {
+            sanitizeOverlayLayoutParams(view.getContext(), view, (WindowManager.LayoutParams) rawLp);
+        }
+        try {
+            vm.addView(view, rawLp);
+        } catch (Throwable error) {
+            ZaxorLog.w(Patch.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, TAG, "safeAddOverlayView failed", error);
+        }
+    }
+
+    /** Drop-in replacement for {@link ViewManager#updateViewLayout} inside Mini Chat overlay managers. */
+    public static void safeUpdateOverlayLayout(ViewManager vm, View view, ViewGroup.LayoutParams rawLp) {
+        if (vm == null || view == null) return;
+        if (rawLp instanceof WindowManager.LayoutParams) {
+            sanitizeOverlayLayoutParams(view.getContext(), view, (WindowManager.LayoutParams) rawLp);
+        }
+        try {
+            vm.updateViewLayout(view, rawLp);
+        } catch (IllegalArgumentException detached) {
+            ZaxorLog.swallowedOnce(Patch.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, TAG,
+                "Ignored updateViewLayout on detached Mini Chat overlay", detached);
+        } catch (Throwable error) {
+            ZaxorLog.w(Patch.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, TAG, "safeUpdateOverlayLayout failed", error);
+        }
+    }
+
+    /** Drop-in replacement for {@link ViewManager#removeView} preventing stale window crashes. */
+    public static void safeRemoveOverlayView(ViewManager vm, View view) {
+        if (vm == null || view == null) return;
+        try {
+            vm.removeView(view);
+        } catch (IllegalArgumentException ignored) {
+        } catch (Throwable error) {
+            ZaxorLog.swallowedOnce(Patch.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, TAG,
+                "Ignored removeView error on Mini Chat overlay", error);
+        }
+    }
+
+    /** Drop-in replacement for {@link WindowManager#removeViewImmediate} preventing stale window crashes. */
+    public static void safeRemoveOverlayViewImmediate(WindowManager wm, View view) {
+        if (wm == null || view == null) return;
+        try {
+            wm.removeViewImmediate(view);
+        } catch (IllegalArgumentException ignored) {
+        } catch (Throwable error) {
+            ZaxorLog.swallowedOnce(Patch.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, TAG,
+                "Ignored removeViewImmediate error on Mini Chat overlay", error);
+        }
+    }
+
+    /**
+     * Drop-in replacement for {@link View#setVisibility(int)} on Mini Chat overlay roots so hiding
+     * the floating chat immediately enforces passthrough flags and zero alpha on WindowManager.
+     */
+    public static void setOverlayVisibilityAndSync(View view, int visibility) {
+        if (view == null) return;
+        view.setVisibility(visibility);
+        ViewGroup.LayoutParams rawLp = view.getLayoutParams();
+        if (!(rawLp instanceof WindowManager.LayoutParams)) return;
+        WindowManager.LayoutParams lp = (WindowManager.LayoutParams) rawLp;
+        if (!isOverlayWindowType(lp.type)) return;
+        Context ctx = view.getContext();
+        sanitizeOverlayLayoutParams(ctx, view, lp);
+        if (ctx != null && view.isAttachedToWindow()) {
+            try {
+                WindowManager wm = (WindowManager) ctx.getSystemService(Context.WINDOW_SERVICE);
+                if (wm != null) {
+                    wm.updateViewLayout(view, lp);
+                }
+            } catch (Throwable ignored) { }
+        }
+    }
+
+    private static final class Api31InputManager {
+        static float getMaxObscuringOpacity(Context context) {
+            InputManager im = (InputManager) context.getSystemService(Context.INPUT_SERVICE);
+            return im != null ? im.getMaximumObscuringOpacityForTouch() : DEFAULT_MAX_OBSCURING_OPACITY;
+        }
+    }
+
+    private static final class Api30Cutout {
+        static void upgradeShortEdgesToAlways(WindowManager.LayoutParams lp) {
+            if (lp.layoutInDisplayCutoutMode == CUTOUT_SHORT_EDGES) {
+                lp.layoutInDisplayCutoutMode = CUTOUT_ALWAYS;
+            }
+        }
+    }
 
     /** Replaced at patch time with the mode field name on {@code CameraInputParams}. */
     private static String cameraModeFieldName() {

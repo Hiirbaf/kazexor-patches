@@ -317,6 +317,8 @@ public final class ZaxorSettingsPage {
 
     static final long FEATURE2_CHAT_FOCUS_READER = 1L << 54;
 
+    static final long FEATURE2_WALL_COMMENT_GOOGLE_PHOTOS = 1L << 55;
+
     static void attach(View root, View anchor, long feature) {
         attach(root, anchor, feature, 0L);
     }
@@ -411,7 +413,8 @@ public final class ZaxorSettingsPage {
                 | FEATURE2_MESSAGE_BOOKMARKS | FEATURE2_CONTACT_NOTES
                 | FEATURE2_SAVE_STICKER_GIF | FEATURE2_OFFLINE_CHAT_EXPORTER
                 | FEATURE2_CONFIRM_SEND_GUARD | FEATURE2_LOCAL_MESSAGE_REMINDERS
-                | FEATURE2_MEDIA_INFO | FEATURE2_CHAT_FOCUS_READER)) != 0;
+                | FEATURE2_MEDIA_INFO | FEATURE2_CHAT_FOCUS_READER
+                | FEATURE2_WALL_COMMENT_GOOGLE_PHOTOS)) != 0;
         String reactionLabel = vietnamese ? "Mở khóa biểu tượng cảm xúc" : "Unlock reaction icons";
         String typingLabel = vietnamese ? "Ẩn trạng thái đang nhập" : "Hide typing status";
         String readLabel = vietnamese ? "Ẩn trạng thái đã xem" : "Hide read receipts";
@@ -1484,6 +1487,17 @@ public final class ZaxorSettingsPage {
                 });
             ZaloUi.setRowNote(ZaloUi.rowTitle(precacheRow), precacheLabel, precacheNote, darkMode);
             SettingsSearch.tagKeywords(precacheRow, "timeline precache reload refresh battery data saver nhat ky tai truoc lam moi");
+        }
+        if ((features2 & FEATURE2_WALL_COMMENT_GOOGLE_PHOTOS) != 0) {
+            String wallPhotosLabel = vietnamese ? "Chọn ảnh Google Photos khi bình luận Tường nhà" : "Google Photos picker in Wall comments";
+            String wallPhotosNote = vietnamese
+                ? "Thêm nút mở Google Photos (hoặc trình chọn ảnh hệ thống) ngay cạnh thư viện mặc định khi bình luận bài viết trên Tường nhà / Nhật ký"
+                : "Adds a Google Photos / system photo picker button next to the default gallery icon in Timeline / Wall post comments";
+            View wallPhotosRow = ZaloUi.toggleRow(list, context, wallPhotosLabel, "photo",
+                prefs.getBoolean(ZaxorPrefs.WALL_COMMENT_GOOGLE_PHOTOS, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.WALL_COMMENT_GOOGLE_PHOTOS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(wallPhotosRow), wallPhotosLabel, wallPhotosNote, darkMode);
+            SettingsSearch.tagKeywords(wallPhotosRow, "google photos wall timeline comment picker photo gallery binh luan tuong nha nhat ky chon anh");
         }
         if ((features & FEATURE_VIDEO_ADS) != 0) {
             ZaloUi.addGroup(list, context, "Zalo Video", darkMode);
