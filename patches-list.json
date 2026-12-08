@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.66.0",
+  "version": "1.66.1",
   "patches": [
     {
       "name": "1-tap driving profiles",
@@ -63485,6 +63485,40 @@
           }
         }
       ]
+    },
+    {
+      "name": "Wall comment Google Photos picker",
+      "description": "Adds a Google Photos / system photo picker button next to the default gallery icon when commenting on Timeline / Wall posts (Issue #20).",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Weather & location overlay spoofer",

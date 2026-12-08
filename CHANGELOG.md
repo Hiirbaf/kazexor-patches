@@ -1,3 +1,9 @@
+## [1.66.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.66.0...v1.66.1) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **zalo,messenger:** repair Mini Chat overlay touch blocking & add Wall comment Google Photos picker ([#20](https://github.com/k4z3x0r/kazexor-patches/issues/20)) ([8477dfd](https://github.com/k4z3x0r/kazexor-patches/commit/8477dfd4d5b8b879f0bf909cfc909796e3f383b7))
+
 ## [1.66.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.65.1...v1.66.0) (2026-12-08)
 
 ### ✨ New Features
