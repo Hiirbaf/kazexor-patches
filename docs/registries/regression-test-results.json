@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T01:30:37+07:00",
-  "wave": "Unified Wave P+Q+R+S",
+  "generated_at": "2026-12-08T20:50:20Z",
+  "wave": "Wave T — Instagram 300-Patch Mega-Expansion & Discord Issue #26 Hardening",
   "permanent_regressions": [
     {
       "id": "REG-ZALO-ISSUE22",
@@ -49,6 +49,18 @@
       "suite": "Discord/Facebook/Instagram Extension & Sync Tests",
       "status": "PASS",
       "scope": "Locks 0 fake switches across Discord/FB/IG & per-clone Meta permissions"
+    },
+    {
+      "id": "REG-WAVE-T-INSTAGRAM-300-LIVE-WIRING",
+      "suite": "InstagramExtensionSyncTest + InstagramExtensionTest + dex2oat64",
+      "status": "PASS",
+      "scope": "Locks 300 unique Instagram patches (299 Feature IDs), 57/57 live non-test Wave T helper callers, FLAG_IMMUTABLE clearing FLAG_MUTABLE, App PIN & Focus Lock immunity in Quick Profiles, O(N) phishing/secret guards, and 0 dex2oat64 hard fails"
+    },
+    {
+      "id": "REG-DISCORD-ISSUE26-QUESTDOCK",
+      "suite": "test_discord_bootstrap.mjs + dex2oat64",
+      "status": "PASS",
+      "scope": "Prevents Discord 356.11 post-login null '.type' crash via frozen AdCreativeType.NO_FILL sentinel, pre-enum fallback, direct-enum QUEST_HOME_HERO detection, and useIsMobileQuestDockRenderedBase"
     }
   ]
 }

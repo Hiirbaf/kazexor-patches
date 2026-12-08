@@ -57,6 +57,8 @@ public final class InstagramWaveODmProfileHelpers {
     private static final int TAG_BLOCKED_SEARCH = 0x5A584253;   // "ZXBS"
     private static final int TAG_PROFILE_JUMP_BTN = 0x5A58504A; // "ZXPJ"
     private static final int TAG_SAVED_FAST_SCROLL = 0x5A585346; // "ZXSF"
+    private static final int TAG_SECRET_LEAK_GUARD = 0x5A58534C; // "ZXSL"
+    private static volatile long lastSecretGuardToastMs = 0L;
 
     private static final String FOLLOWERS_BTN_RES = "profile_header_followers_stacked_familiar";
     private static final String FOLLOWING_BTN_RES = "profile_header_following_stacked_familiar";
@@ -342,7 +344,9 @@ public final class InstagramWaveODmProfileHelpers {
     public static void onDirectThreadResumed(Object controller) {
         String key = extractStableThreadKey(controller);
         activeThreadKey = key;
-        if (isWaveOActive("per_chat_lock_and_vault") && isChatLocked(key)) {
+        boolean lockedOrHidden = (isWaveOActive("per_chat_lock_and_vault") && isChatLocked(key))
+                || InstagramWaveTSupersetHelpers.isThreadHiddenInVault(key);
+        if (lockedOrHidden) {
             Activity act = InstagramRuntime.getCurrentResumedActivity();
             if (act != null && !UNLOCKED_THREADS.contains(key)) {
                 // Obscure underlying thread content synchronously before rendering lock modal.
@@ -424,6 +428,7 @@ public final class InstagramWaveODmProfileHelpers {
 
     public static boolean isChatHidden(String threadId) {
         if (threadId == null || threadId.isEmpty()) return false;
+        if (InstagramWaveTSupersetHelpers.isThreadHiddenInVault(threadId)) return true;
         SharedPreferences p = prefs();
         if (p == null) return false;
         Set<String> set = p.getStringSet(PREF_HIDDEN_CHATS, null);
@@ -451,8 +456,8 @@ public final class InstagramWaveODmProfileHelpers {
     }
 
     public static boolean shouldRedactNotification(String threadId) {
-        if (!isWaveOActive("per_chat_lock_and_vault")) return false;
-        if (threadId == null || threadId.isEmpty()) return true;
+        if (!isWaveOActive("per_chat_lock_and_vault") && !isWaveOActive("hidden_chats_vault")) return false;
+        if (threadId == null || threadId.isEmpty()) return isWaveOActive("per_chat_lock_and_vault");
         return isChatLocked(threadId) || isChatHidden(threadId);
     }
 
@@ -525,8 +530,14 @@ public final class InstagramWaveODmProfileHelpers {
     }
 
     public static void recordChatHistoryLine(String threadId, String sender, String text) {
-        if (!isWaveOActive("chat_history_tools")) return;
         if (threadId == null || text == null || text.isEmpty()) return;
+        InstagramWaveTSupersetHelpers.archiveIncomingDmMessage(
+                threadId,
+                "hist_" + Integer.toHexString((threadId + ":" + sender + ":" + text).hashCode()),
+                sender,
+                text,
+                false);
+        if (!isWaveOActive("chat_history_tools")) return;
         List<String> lines = LOCAL_THREAD_TRANSCRIPT.get(threadId);
         if (lines == null) {
             lines = Collections.synchronizedList(new ArrayList<String>());
@@ -643,14 +654,22 @@ public final class InstagramWaveODmProfileHelpers {
     }
 
     public static List<Object> filterInboxSectionList(List<Object> sections) {
-        if (!shouldHideInboxSearch() || sections == null || sections.isEmpty()) return sections;
+        boolean hideSearch = shouldHideInboxSearch();
+        boolean hideVault = isWaveOActive("hidden_chats_vault");
+        if ((!hideSearch && !hideVault) || sections == null || sections.isEmpty()) return sections;
         try {
             List<Object> out = new ArrayList<>(sections.size());
             for (Object item : sections) {
                 if (item == null) continue;
                 String cls = item.getClass().getName().toLowerCase(Locale.ROOT);
-                if (cls.contains("inboxsearch") || cls.contains("searchbar")) {
+                if (hideSearch && (cls.contains("inboxsearch") || cls.contains("searchbar"))) {
                     continue;
+                }
+                if (hideVault) {
+                    String tid = extractStableThreadKey(item);
+                    if (tid != null && InstagramWaveTSupersetHelpers.isThreadHiddenInVault(tid)) {
+                        continue;
+                    }
                 }
                 out.add(item);
             }
@@ -701,14 +720,22 @@ public final class InstagramWaveODmProfileHelpers {
     // ── 15. Manual Mark-as-Read, Shorter Active Now & Hide Spam Folder ─────────
 
     public static long activeNowTimeoutMs(long stockMs) {
-        if (isWaveOActive("manual_read_and_inbox_tools") && stockMs >= 300_000L) {
+        long res = stockMs;
+        if (isWaveOActive("exact_last_active_indicator")) {
+            long thresholdMs = InstagramWaveTSupersetHelpers.getActiveNowThresholdSeconds() * 1000L;
+            if (res > thresholdMs) {
+                res = thresholdMs;
+            }
+        }
+        if (isWaveOActive("manual_read_and_inbox_tools") && res >= 300_000L) {
             return 60_000L;
         }
-        return stockMs;
+        return res;
     }
 
     public static boolean shouldHideSpamFolderRow() {
-        return isWaveOActive("manual_read_and_inbox_tools");
+        return isWaveOActive("manual_read_and_inbox_tools")
+                || InstagramWaveTSupersetHelpers.shouldHideHiddenRequestsRow();
     }
 
     public static void markThreadManuallyRead(String threadId) {
@@ -895,8 +922,11 @@ public final class InstagramWaveODmProfileHelpers {
         boolean needProfileClutter = isWaveOActive("hide_profile_clutter");
         boolean needProfileJump = isWaveOActive("profile_grid_jump_to_date");
         boolean needSavedFastScroll = isWaveOActive("saved_tab_and_fast_scroll");
+        boolean needSecretGuard = isWaveOActive("dm_secret_leak_guard");
+        boolean needExactActive = isWaveOActive("exact_last_active_indicator");
         if (!needGlass && !needCenterHeader && !needTemplates && !needSelectAll
-                && !needBlockedSearch && !needDmSaveGuard && !needProfileClutter && !needProfileJump && !needSavedFastScroll) {
+                && !needBlockedSearch && !needDmSaveGuard && !needProfileClutter
+                && !needProfileJump && !needSavedFastScroll && !needSecretGuard && !needExactActive) {
             return;
         }
         decor.post(new Runnable() {
@@ -962,8 +992,42 @@ public final class InstagramWaveODmProfileHelpers {
             if (needCenterHeader && entryName.contains("header_title") && child instanceof TextView) {
                 ((TextView) child).setGravity(Gravity.CENTER);
             }
-            if (needTemplates && child instanceof EditText && entryName.contains("row_thread_composer_edittext")) {
-                attachQuickTemplateChip(activity, (EditText) child);
+            if (child instanceof EditText && entryName.contains("row_thread_composer_edittext")) {
+                if (needTemplates) {
+                    attachQuickTemplateChip(activity, (EditText) child);
+                }
+                if (isWaveOActive("dm_secret_leak_guard") && child.getTag(TAG_SECRET_LEAK_GUARD) == null) {
+                    child.setTag(TAG_SECRET_LEAK_GUARD, Boolean.TRUE);
+                    ((EditText) child).addTextChangedListener(new android.text.TextWatcher() {
+                        @Override
+                        public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+                        @Override
+                        public void onTextChanged(CharSequence s, int start, int before, int count) { }
+                        @Override
+                        public void afterTextChanged(android.text.Editable s) {
+                            if (s == null || s.length() < 13) return;
+                            String leak = InstagramWaveTInnovationsHelpers.detectSensitiveOutboundSecret(s.toString());
+                            if (leak != null) {
+                                long now = System.currentTimeMillis();
+                                if (now - lastSecretGuardToastMs > 4000L) {
+                                    lastSecretGuardToastMs = now;
+                                    toastOnMain(InstagramI18n.t("Cảnh báo lộ bí mật DM: ", "DM Secret Leak Guard: ") + leak);
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+            if (isWaveOActive("exact_last_active_indicator") && child instanceof TextView
+                    && (entryName.contains("active_now") || entryName.contains("presence_status"))) {
+                Object tsTag = child.getTag();
+                if (tsTag instanceof Long) {
+                    String badge = InstagramWaveTSupersetHelpers.formatExactActiveStatus(
+                            (Long) tsTag, System.currentTimeMillis() / 1000L);
+                    if (badge != null && !badge.isEmpty()) {
+                        ((TextView) child).setText(badge);
+                    }
+                }
             }
             if (needSelectAll && child instanceof TextView && child.getTag(TAG_SELECT_ALL_BTN) == null) {
                 CharSequence txt = ((TextView) child).getText();
@@ -982,6 +1046,10 @@ public final class InstagramWaveODmProfileHelpers {
                 Object mediaTag = child.getTag();
                 if (mediaTag != null && InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject(mediaTag)) {
                     child.setLongClickable(true);
+                    String cdnUrl = InstagramMediaAndCreationHelpers.extractCdnMediaUrl(mediaTag);
+                    if (cdnUrl != null && activeThreadKey != null) {
+                        InstagramWaveTSupersetHelpers.recordChatMediaItem(activeThreadKey, cdnUrl, false, false, false, 0L);
+                    }
                 }
             }
             if (child instanceof ViewGroup) {

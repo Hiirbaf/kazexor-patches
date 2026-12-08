@@ -596,6 +596,16 @@ assert.equal(openedUrls[openedUrls.length - 1], "https://open.spotify.com/track/
 
 // ==================== 13. Wave O: 12 Hardened Discord 355/356 Zero-ID Export Hooks ====================
 // H1. Quest Dock hooks (Issue #26: MUST NEVER return null because QuestDockWithVisibilityContext reads creative.type!)
+const questModPreEnumNull = {
+  useMobileQuestDock: () => null,
+};
+T.patchExportObject(questModPreEnumNull, 598);
+const qPreNull = questModPreEnumNull.useMobileQuestDock();
+assert.ok(qPreNull && typeof qPreNull === "object" && qPreNull.type === "no_fill",
+  "Issue #26: pre-enum useMobileQuestDock must return frozen { type: 'no_fill' } even when origQd returns null");
+// Direct top-level enum export fallback (e.g. { NO_FILL, QUEST_HOME_HERO })
+T.patchExportObject({ NO_FILL: 4, QUEST_HOME_HERO: 2 }, 599);
+assert.equal(questModPreEnumNull.useMobileQuestDock().type, 4, "Issue #26: direct top-level AdCreativeType export must update NO_FILL singleton");
 const adCreativeEnumMod = {
   AdCreativeType: { QUEST: 0, BOUNTY: 1, PLAYABLE: 2, NO_FILL: 3 },
 };

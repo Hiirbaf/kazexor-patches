@@ -1184,6 +1184,7 @@ public final class InstagramRuntime {
         @Override
         public void onActivityPaused(Activity activity) {
             syncRecentsGuard(activity, true);
+            InstagramWaveTInnovationsHelpers.onActivityPaused(activity);
             if (!SETTINGS_ACTIVITY_CLASS.equals(activity.getClass().getName())) {
                 InstagramAppearanceAndSystemHelpers.onActivityForegroundPaused();
             }

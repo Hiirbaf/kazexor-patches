@@ -443,7 +443,7 @@ public final class InstagramWaveOSystemInnovationsHelpers {
 
     // ── Original Innovation #6: Reels Gesture Studio (Edge Brightness & Volume) ──
 
-    private static boolean isReelsScreenActive(Activity activity) {
+    static boolean isReelsScreenActive(Activity activity) {
         if (activity == null) return false;
         String cls = activity.getClass().getName().toLowerCase(Locale.ROOT);
         if (cls.contains("clips") || cls.contains("reel")) return true;
@@ -739,6 +739,10 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         sb.append("• Quiet Hours active: ").append(isInQuietHoursNow()).append('\n');
         sb.append("• Thermal/Battery Guard: ").append(isThermalOrBatteryConstrained()).append('\n');
         sb.append("• Active Workspace: ").append(activeAccountId).append('\n');
+        sb.append("• Active X0R Profile: ").append(InstagramWaveTInnovationsHelpers.getActiveX0rProfile()).append('\n');
+        sb.append("• Daily Reels Budget: ").append(InstagramWaveTInnovationsHelpers.getDailyReelsUsedMinutes())
+                .append(" / ").append(InstagramWaveTInnovationsHelpers.getDailyReelsBudgetMinutes()).append(" min\n");
+        sb.append("• Last Media Specs: ").append(InstagramWaveTInnovationsHelpers.getRedactedMediaSpecsSummary()).append('\n');
         return sb.toString();
     }
 
@@ -1030,6 +1034,7 @@ public final class InstagramWaveOSystemInnovationsHelpers {
                         child.setOnLongClickListener(v -> {
                             String h = handle.toString().trim();
                             muteReelCreatorLocally(h);
+                            InstagramWaveTSupersetHelpers.markReelTopicNotInterested(h);
                             toastOnMain(InstagramI18n.t("Đã ẩn gợi ý Reels từ ", "Muted Reels suggestions from ") + h);
                             return true;
                         });
@@ -1076,6 +1081,8 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         InstagramWaveOFeedCommentsHelpers.applyFeedPillsOverlay(activity);
         InstagramWaveOPlaybackStoriesHelpers.applyStoryViewerDecor(activity);
         applyWavePActivityDecor(activity);
+        InstagramWaveTSupersetHelpers.applyWaveTActivityDecor(activity);
+        InstagramWaveTInnovationsHelpers.onActivityResumed(activity);
     }
 
     private static View findViewByNameContains(Context ctx, ViewGroup root, String needle) {

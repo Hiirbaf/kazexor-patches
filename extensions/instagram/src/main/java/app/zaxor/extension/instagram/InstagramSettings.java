@@ -329,9 +329,11 @@ public final class InstagramSettings {
         return f == InstagramPatchFeature.DISABLE_REELS_COMPLETELY
                 || f == InstagramPatchFeature.DISABLE_ENDLESS_REELS_SCROLL
                 || f == InstagramPatchFeature.HIDE_HOME_FEED
+                || f == InstagramPatchFeature.HIDE_REELS_IN_FEED
                 || f == InstagramPatchFeature.HIDE_EXPLORE_GRID
                 || f == InstagramPatchFeature.CHAT_ONLY_MODE
-                || f == InstagramPatchFeature.CONSCIOUS_SCROLL_GATE;
+                || f == InstagramPatchFeature.CONSCIOUS_SCROLL_GATE
+                || f == InstagramPatchFeature.DAILY_REELS_TIME_BUDGET;
     }
 
     // ── Focus Lock (24-Hour Cooldown) ──────────────────────────────────────────

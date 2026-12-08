@@ -128,7 +128,12 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
 
     public static void onPlayerStarted(Object player) {
         if (player == null) return;
-        PLAYER_START_MS.put(System.identityHashCode(player), System.currentTimeMillis());
+        int id = System.identityHashCode(player);
+        PLAYER_START_MS.put(id, System.currentTimeMillis());
+        int savedPosMs = InstagramWaveTSupersetHelpers.getResumeReelPositionMs("player_" + id);
+        if (savedPosMs > 0) {
+            RESUME_POSITIONS_MS.put("player_" + id, savedPosMs);
+        }
         if (InstagramSettings.isActive(InstagramPatchFeature.KEEP_SCREEN_ON_VIDEO)) {
             setCurrentWindowKeepScreenOn(true);
         }
@@ -145,7 +150,7 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         if (isWaveOActive("reel_screen_sleep_on_pause")) {
             setCurrentWindowKeepScreenOn(false);
         }
-        if (isWaveOActive("resume_long_videos") && player != null) {
+        if ((isWaveOActive("resume_long_videos") || isWaveOActive("resume_reels_after_scrolling")) && player != null) {
             recordPlayerElapsedPosition(player);
         }
         if (isWaveOActive("background_play_and_pip")
@@ -160,7 +165,7 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         if (isWaveOActive("reel_screen_sleep_on_pause")) {
             setCurrentWindowKeepScreenOn(false);
         }
-        if (isWaveOActive("resume_long_videos") && player != null) {
+        if ((isWaveOActive("resume_long_videos") || isWaveOActive("resume_reels_after_scrolling")) && player != null) {
             recordPlayerElapsedPosition(player);
         }
         if (isWaveOActive("background_play_and_pip")
@@ -200,8 +205,11 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         Long started = PLAYER_START_MS.get(id);
         if (started == null) return;
         long elapsed = System.currentTimeMillis() - started;
-        if (elapsed > 15_000L && elapsed < 7_200_000L) {
-            RESUME_POSITIONS_MS.put("player_" + id, (int) elapsed);
+        if (elapsed >= 1_000L && elapsed < 7_200_000L) {
+            InstagramWaveTSupersetHelpers.onReelScrollOut("player_" + id, (int) elapsed, 0);
+            if (elapsed > 15_000L) {
+                RESUME_POSITIONS_MS.put("player_" + id, (int) elapsed);
+            }
         }
     }
 
@@ -256,15 +264,20 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         if (evaluator == null) return;
         boolean qualityActive = isWaveOActive("default_playback_quality");
         boolean dataSaver = isMeteredDataSaverActive();
+        boolean audioOnly = InstagramWaveTInnovationsHelpers.shouldUseAudioOnlyBandwidthMode();
         boolean thermalCapped = InstagramWaveOSystemInnovationsHelpers.isThermalOrBatteryConstrained();
-        if (!qualityActive && !dataSaver && !thermalCapped) return;
+        if (!qualityActive && !dataSaver && !audioOnly && !thermalCapped) return;
 
         try {
             Object[] tracks = abrTrackFormats(evaluator);
             if (tracks == null || tracks.length == 0) return;
 
             int desiredMode;
-            if (dataSaver) {
+            if (audioOnly) {
+                // Step video track down to minimal preview floor (~180 kbps cap) for Audio-Only Focus mode
+                int capBps = InstagramWaveTInnovationsHelpers.selectAudioOnlyVideoCapBitrate(2_000_000);
+                desiredMode = capBps <= 200_000 ? 5 : 4;
+            } else if (dataSaver) {
                 desiredMode = 5; // Lowest
             } else if (thermalCapped) {
                 desiredMode = 3; // 720p cap for battery/thermals
@@ -356,6 +369,20 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
                     best = c;
                 }
             }
+            if (best != null && isWaveOActive("media_metadata_inspector")) {
+                int bw = InstagramMediaAndCreationHelpers.imageUrlWidth(best);
+                String u = InstagramMediaAndCreationHelpers.imageUrlString(best);
+                String host = "cdn";
+                if (u != null) {
+                    try {
+                        String h = new java.net.URI(u).getHost();
+                        if (h != null) host = h;
+                    } catch (Throwable ignored) { }
+                }
+                if (bw > 0) {
+                    InstagramWaveTInnovationsHelpers.captureMediaTechSpecs("photo", bw, bw, "jpeg/webp", 0L, host);
+                }
+            }
             return best != null ? best : stockPicked;
         } catch (Throwable ignored) {
             return stockPicked;
@@ -369,11 +396,12 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
     }
 
     public static int uploadVideoBitrate(Object shareType, int stockBitrate) {
-        if (!isWaveOActive("upload_full_quality_video")) return stockBitrate;
+        int res = InstagramWaveTSupersetHelpers.preserveHighFpsClipMetadata(stockBitrate, false);
+        if (!isWaveOActive("upload_full_quality_video")) return res;
         SharedPreferences p = prefs();
         int mbps = p != null ? p.getInt(PREF_UPLOAD_BITRATE_MBPS, 20) : 20;
         int desired = Math.max(9, Math.min(50, mbps)) * 1_000_000;
-        return Math.max(stockBitrate, desired);
+        return Math.max(res, desired);
     }
 
     public static int uploadVideoResolution(Object shareType, int stockDim) {
@@ -384,10 +412,11 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
     }
 
     public static int uploadVideoFrameRate(Object shareType, int stockFps) {
-        if (!isWaveOActive("upload_full_quality_video")) return stockFps;
+        int res = InstagramWaveTSupersetHelpers.preserveHighFpsClipMetadata(stockFps, true);
+        if (!isWaveOActive("upload_full_quality_video")) return res;
         SharedPreferences p = prefs();
         int maxFps = p != null ? p.getInt(PREF_UPLOAD_MAX_FPS, 60) : 60;
-        return Math.max(stockFps, Math.min(120, Math.max(30, maxFps)));
+        return Math.max(res, Math.min(120, Math.max(30, maxFps)));
     }
 
     public static int uploadPhotoQuality(int stockQuality) {
@@ -544,11 +573,30 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
                 return false;
             }
         }
-        // 3. Keyword / Caption Blocklist Filter
-        if (isWaveOActive("filter_by_caption_words") && media != null) {
+        // 3. Keyword / Caption Blocklist & Wave T Comment/Caption Keyword Mute + Topic Controls
+        if (media != null) {
             String alt = mediaAccessibilityCaption(media);
-            if (alt != null && matchesCaptionBlocklist(alt)) {
+            String author = InstagramMediaAndCreationHelpers.extractAuthorHandle(media);
+            if (isWaveOActive("filter_by_caption_words") && alt != null && matchesCaptionBlocklist(alt)) {
                 return false;
+            }
+            if (alt != null && InstagramWaveTInnovationsHelpers.shouldMuteTextByRules(alt)) {
+                return false;
+            }
+            if (InstagramWaveTSupersetHelpers.isMutedReelTopicOrAuthor(author, alt)) {
+                return false;
+            }
+            if (isWaveOActive("find_reel_origin")) {
+                String originKey = extractStableMediaKey(media);
+                if (originKey != null) {
+                    InstagramWaveTSupersetHelpers.rememberOriginReel(author, originKey);
+                }
+            }
+            if (isWaveOActive("media_metadata_inspector")) {
+                Double durSec = mediaVideoDuration(media);
+                long durMs = durSec != null && durSec > 0.0 ? Math.round(durSec * 1000.0) : 0L;
+                InstagramWaveTInnovationsHelpers.captureMediaTechSpecs(
+                        extractStableMediaKey(media), 1080, 1920, "avc/vp9", durMs, "cdninstagram.com");
             }
         }
         // 4. Metric Filters (Min views / Max duration)

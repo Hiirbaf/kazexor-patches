@@ -1,23 +1,24 @@
 {
-  "generated_at": "2026-12-09T01:30:37+07:00",
-  "wave": "Unified Wave P+Q+R+S",
+  "generated_at": "2026-12-08T20:50:20Z",
+  "wave": "Wave T — Instagram 300-Patch Mega-Expansion & Discord Issue #26 Hardening",
   "gradle_verification": {
-    "command": ".\\gradlew.bat --no-daemon test :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList",
+    "command": ".\\gradlew.bat --no-daemon :extensions:instagram:testDebugUnitTest :extensions:discord:testDebugUnitTest :patches:checkAndroidApi :patches:test :patches:buildAndroid :patches:generatePatchesList",
     "status": "BUILD SUCCESSFUL",
-    "actionable_tasks": 1169,
+    "actionable_tasks": 681,
     "extension_modules": 23,
     "animalsniffer_api26_violations": 0,
+    "instagram_junit": "PASS (20/20)",
+    "patches_test": "PASS (181/181)",
     "total_apps": 22,
-    "total_patches_registered": 1749
+    "total_patches_registered": 1832
   },
   "script_tests": {
-    "test_discord_bootstrap.mjs": "PASS",
+    "test_discord_bootstrap.mjs": "PASS (incl. Issue #26 pre-enum null, direct-enum QUEST_HOME_HERO & Rules-of-Hooks)",
     "test_device_coordinator.py": "PASS (8/8)",
     "test_crash_triage_engine.py": "PASS (6/6)",
-    "feature_gap_gate.py --strict": "PASS (22 apps, 1749 live patches, 0 blockers, 0 warnings)",
-    "portfolio_quality_gate.py --strict-warnings": "PASS (0 blockers, 0 warnings)",
-    "localization_quality_gate.py --strict": "PASS (80 locales, 8 RTL, 15,360 strings)",
-    "support_center_gate.py --strict": "PASS (22/22 apps)",
-    "verify_return_hooks_audit.py": "PASS"
+    "feature_gap_gate.py --strict": "PASS (22 apps, 1832 live patches, 1871 candidates, 0 blockers, 0 warnings)",
+    "portfolio_quality_gate.py --strict-warnings": "PASS (2186 prod files, 2639 secret files, 0 blockers, 0 warnings)",
+    "localization_quality_gate.py --strict": "PASS (96 locales, 9 RTL, 18,432 verified strings)",
+    "support_center_gate.py --strict": "PASS (22/22 apps, 0 errors, 0 warnings)"
   }
 }

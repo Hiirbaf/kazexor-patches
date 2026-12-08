@@ -296,6 +296,59 @@ class InstagramExtensionSyncTest {
         hideRecentStoriesInSearchPatch,
         reelAccentCaptionTintPatch,
         saveDmChatMediaGuardPatch,
+        // 21. Wave T Mega-Expansion (+52: Piko + HushGram + 457 Surface Blockers + Flagship Innovations)
+        runWithoutPlayServicesPatch,
+        directShareShortcutLimitPatch,
+        hideChatCallButtonsPatch,
+        saveDeletedDmMessagesPatch,
+        hideHiddenRequestsRowPatch,
+        hiddenChatsVaultPatch,
+        chatMediaWalkPatch,
+        preserveUnknownFriendshipStatePatch,
+        dmChatThemeOverridePatch,
+        sanitizeIncomingIntentsPatch,
+        resumeReelsAfterScrollingPatch,
+        swipeSavedReelsPatch,
+        findReelOriginPatch,
+        hideReelAuthorCommentsPatch,
+        hideReelsCommentBarPatch,
+        hideReelsSaveButtonPatch,
+        hideLikeButtonsPatch,
+        blurReelBarsPatch,
+        swipeLeftReelProfilePatch,
+        storyButtonsRoomPatch,
+        customStoryTimestampFormatPatch,
+        hideFriendMapPatch,
+        hideSchoolsPromptsPatch,
+        blockAiStudioCharactersPatch,
+        blockGenAiPromptsPatch,
+        hideThreadsCrosspostsPatch,
+        hideBoostPromoteUpsellsPatch,
+        blockLeadGenAdFormsPatch,
+        hideFanclubSubscriptionUpsellsPatch,
+        hideCarrierZeroRatingBannersPatch,
+        hideAvatarPromptsPatch,
+        disableDiscoverPeoplePatch,
+        ambientLightFeedGlowPatch,
+        customLikeAnimationPatch,
+        saveInPostMenuPatch,
+        customizeThreeDotMenuPatch,
+        exploreNoPersonalizationPatch,
+        showAllRecentSearchesPatch,
+        reelsInterestQuickControlsPatch,
+        exactLastActiveIndicatorPatch,
+        disableCommentDmDoubleTapPatch,
+        uploadVideo60fpsBitratePatch,
+        reelsAudioOnlyFocusPatch,
+        dailyReelsTimeBudgetPatch,
+        mediaMetadataInspectorPatch,
+        dmPhishingLinkShieldPatch,
+        dmSecretLeakGuardPatch,
+        commentKeywordMuteFilterPatch,
+        dyslexiaReaderCaptionsPatch,
+        savedCollectionsExporterPatch,
+        grayscaleBedtimeFilterPatch,
+        quickProfilePresetsEnginePatch,
     )
 
     private fun repoRoot(): File {
@@ -308,8 +361,8 @@ class InstagramExtensionSyncTest {
     }
 
     @Test
-    fun `patch catalog has exactly 248 unique valid Instagram patches with verified Meta certs`() {
-        assertEquals(248, allInstagramPatches.size)
+    fun `patch catalog has exactly 300 unique valid Instagram patches with verified Meta certs`() {
+        assertEquals(300, allInstagramPatches.size)
         val names = LinkedHashSet<String>()
         for (p in allInstagramPatches) {
             val name = p.name
@@ -341,7 +394,7 @@ class InstagramExtensionSyncTest {
                 it.get(null) as String
             }
             .toSet()
-        assertEquals(247, kotlinIds.size)
+        assertEquals(299, kotlinIds.size)
 
         val javaEnumFile = File(
             repoRoot(),
@@ -376,6 +429,8 @@ class InstagramExtensionSyncTest {
             "InstagramWaveOFeedCommentsHelpers.java",
             "InstagramWaveOPlaybackStoriesHelpers.java",
             "InstagramWaveOSystemInnovationsHelpers.java",
+            "InstagramWaveTSupersetHelpers.java",
+            "InstagramWaveTInnovationsHelpers.java",
             "InstagramRuntime.java",
             "InstagramSettingsActivity.java",
             "InstagramSettingsDialog.java",
@@ -466,5 +521,87 @@ class InstagramExtensionSyncTest {
                 !settingsRuntime.contains("InstagramPatchFeature.$enumName")
         }
         assertTrue(unwired.isEmpty(), "Unwired Instagram runtime feature switches detected: $unwired")
+    }
+
+    @Test
+    fun `Every Wave T feature helper is genuinely invoked from production runtime or Kotlin bytecode hooks`() {
+        val extDir = File(repoRoot(), "extensions/instagram/src/main/java/app/zaxor/extension/instagram")
+        val ktDir = File(repoRoot(), "patches/src/main/kotlin/app/zaxor/patches/instagram")
+        val prodNonWaveTJava = extDir.walkTopDown()
+            .filter {
+                it.isFile && it.extension == "java" &&
+                    it.name != "InstagramWaveTSupersetHelpers.java" &&
+                    it.name != "InstagramWaveTInnovationsHelpers.java"
+            }
+            .joinToString("\n") { it.readText() }
+        val prodKotlin = ktDir.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .joinToString("\n") { it.readText() }
+        val prodCallers = prodNonWaveTJava + "\n" + prodKotlin
+
+        // Every Wave T helper entrypoint must have at least one live non-test production caller
+        val requiredLiveEntrypoints = listOf(
+            "getImmutableFirebaseBroadcast",
+            "getDynamicShortcutLimit",
+            "shouldHideChatCallButtons",
+            "archiveIncomingDmMessage",
+            "observeDmUnsendNetworkPath",
+            "getSavedDeletedMessagesSummary",
+            "clearSavedDeletedMessages",
+            "shouldHideHiddenRequestsRow",
+            "isThreadHiddenInVault",
+            "toggleHiddenChatThread",
+            "recordChatMediaItem",
+            "getChatMediaPlaylist",
+            "clearChatMediaPlaylists",
+            "mergeFriendshipStatus",
+            "applyWaveTActivityDecor",
+            "sanitizeIncomingIntent",
+            "sanitizeRawIntent",
+            "onIgdsBannerSetBody",
+            "onReelScrollOut",
+            "getResumeReelPositionMs",
+            "shouldKeepSavedReelsSequential",
+            "rememberOriginReel",
+            "consumePendingOriginReel",
+            "shouldHideReelAuthorCommentOverlay",
+            "shouldHideReelsSaveButton",
+            "shouldHideLikeButtons",
+            "shouldRestoreReelSwipeLeftProfile",
+            "formatCustomStoryTimestamp",
+            "shouldBlockWaveTNetworkPath",
+            "shouldDropWaveTFeedUnitKey",
+            "shouldDropWaveTQuickPromotion",
+            "applyAmbientBackdrop",
+            "resolveCustomLikeAnimationMode",
+            "shouldShowSaveInPostMenu",
+            "shouldKeepOverflowMenuOption",
+            "getOverflowOptionPriority",
+            "expandRecentSearchLimit",
+            "markReelTopicNotInterested",
+            "isMutedReelTopicOrAuthor",
+            "formatExactActiveStatus",
+            "shouldBlockSecondaryDoubleTap",
+            "preserveHighFpsClipMetadata",
+            "shouldUseAudioOnlyBandwidthMode",
+            "selectAudioOnlyVideoCapBitrate",
+            "isDailyReelsBudgetExceeded",
+            "onActivityResumed",
+            "onActivityPaused",
+            "captureMediaTechSpecs",
+            "getRedactedMediaSpecsSummary",
+            "inspectAndGuardIntent",
+            "inspectLinkSafety",
+            "detectSensitiveOutboundSecret",
+            "shouldMuteTextByRules",
+            "onSavedCollectionAddMedia",
+            "exportSavedCollectionsMarkdown",
+            "applyNamedX0rProfile",
+            "rollbackNamedX0rProfile",
+        )
+        val missingCallers = requiredLiveEntrypoints.filter { fn ->
+            !prodCallers.contains(".$fn(") && !prodCallers.contains("->$fn(")
+        }
+        assertTrue(missingCallers.isEmpty(), "Dead Wave T helpers with zero production callers: $missingCallers")
     }
 }

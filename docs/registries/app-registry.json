@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-08T18:46:41Z",
+  "generated_at": "2026-12-08T20:50:20Z",
   "applications": [
     {
       "package": "com.instagram.android",
       "app_name": "Instagram",
       "priority": true,
-      "kazexor_live_patch_count": 248,
+      "kazexor_live_patch_count": 300,
       "morphe_total_collections": 23,
       "morphe_external_collections": 22,
       "morphe_total_external_patch_defs": 347,
@@ -381,6 +381,6 @@
       "status": "EXPLICITLY_EXCLUDED_BY_OWNER"
     }
   ],
-  "total_patches": 1780,
+  "total_patches": 1832,
   "total_apps": 22
 }

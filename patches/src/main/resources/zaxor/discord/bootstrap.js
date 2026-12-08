@@ -3479,15 +3479,17 @@
 
     // Capture AdCreativeType.NO_FILL dynamically so useMobileQuestDock NEVER returns null (Issue #26)
     var adCreativeEnum = null;
-    if (exp.AdCreativeType && typeof exp.AdCreativeType === "object" && exp.AdCreativeType.NO_FILL !== undefined) {
-      adCreativeEnum = exp.AdCreativeType;
-    } else if (exp.NO_FILL !== undefined && exp.QUEST !== undefined && exp.BOUNTY !== undefined) {
-      adCreativeEnum = exp;
-    }
-    if (adCreativeEnum && waveO.adCreativeNoFill !== adCreativeEnum.NO_FILL) {
-      waveO.adCreativeNoFill = adCreativeEnum.NO_FILL;
-      waveO.noFillCreativeSingleton = Object.freeze({ type: adCreativeEnum.NO_FILL });
-    }
+    try {
+      if (exp.AdCreativeType && typeof exp.AdCreativeType === "object" && exp.AdCreativeType.NO_FILL !== undefined) {
+        adCreativeEnum = exp.AdCreativeType;
+      } else if (exp.NO_FILL !== undefined && (exp.QUEST !== undefined || exp.QUEST_HOME_HERO !== undefined || exp.BOUNTY !== undefined)) {
+        adCreativeEnum = exp;
+      }
+      if (adCreativeEnum && waveO.adCreativeNoFill !== adCreativeEnum.NO_FILL) {
+        waveO.adCreativeNoFill = adCreativeEnum.NO_FILL;
+        waveO.noFillCreativeSingleton = Object.freeze({ type: adCreativeEnum.NO_FILL });
+      }
+    } catch (_) {}
 
     // O2. Hardened 355/356 Quest Dock hooks (React Rules-of-Hooks safe: always invoke origHook first!)
     // Issue #26: QuestDockWithVisibilityContext & useIsMobileQuestDockRenderedBase unconditionally read creative.type.

@@ -223,14 +223,20 @@ public final class InstagramWaveOFeedCommentsHelpers {
     }
 
     public static CharSequence filterCaptionHashtags(CharSequence caption) {
-        if (caption == null || !isWaveOActive("expand_captions")) {
+        if (caption == null) {
+            return null;
+        }
+        String text = caption.toString();
+        if (InstagramWaveTInnovationsHelpers.shouldMuteTextByRules(text)) {
+            return "";
+        }
+        if (!isWaveOActive("expand_captions")) {
             return caption;
         }
         SharedPreferences p = prefs();
         if (p == null || !p.getBoolean(PREF_STRIP_HASHTAGS, false)) {
             return caption;
         }
-        String text = caption.toString();
         String cleaned = text.replaceAll("(?m)\\s*#[\\p{L}\\p{N}_]+", "").trim();
         return cleaned.isEmpty() ? caption : cleaned;
     }
@@ -365,14 +371,21 @@ public final class InstagramWaveOFeedCommentsHelpers {
     // ── 19. Granular UFI Button Hider ──────────────────────────────────────────
 
     public static boolean filterUfiActionFlag(String flagName, int stockEnabled) {
-        if (!isWaveOActive("granular_ufi_button_hider")) {
-            return stockEnabled != 0;
-        }
         if (stockEnabled == 0 || flagName == null) return false;
+        String lower = flagName.toLowerCase(Locale.ROOT);
+        if (lower.contains("like") && InstagramWaveTSupersetHelpers.shouldHideLikeButtons()) {
+            return false;
+        }
+        if (lower.contains("save") && InstagramWaveTSupersetHelpers.shouldHideReelsSaveButton()
+                && !InstagramWaveTSupersetHelpers.shouldShowSaveInPostMenu()) {
+            return false;
+        }
+        if (!isWaveOActive("granular_ufi_button_hider")) {
+            return true;
+        }
         SharedPreferences p = prefs();
         String hiddenCsv = p != null ? p.getString(PREF_HIDDEN_UFI, "shouldShowShareCountInUfi") : "shouldShowShareCountInUfi";
         if (hiddenCsv == null || hiddenCsv.isEmpty()) return true;
-        String lower = flagName.toLowerCase(Locale.ROOT);
         for (String tok : hiddenCsv.split(",")) {
             String t = tok.trim().toLowerCase(Locale.ROOT);
             if (!t.isEmpty() && lower.contains(t)) {
@@ -392,7 +405,8 @@ public final class InstagramWaveOFeedCommentsHelpers {
     // ── 20. Explore Non-Personalized Lock & Search Power Tools ─────────────────
 
     public static boolean shouldLockNonPersonalizedExplore() {
-        return isWaveOActive("explore_and_search_tools");
+        return isWaveOActive("explore_and_search_tools")
+                || InstagramSettings.isActive(InstagramPatchFeature.EXPLORE_NO_PERSONALIZATION);
     }
 
     public static boolean shouldHideExploreNullSuggestions() {
@@ -400,10 +414,11 @@ public final class InstagramWaveOFeedCommentsHelpers {
     }
 
     public static int uncapRecentSearches(int stockLimit) {
+        int res = InstagramWaveTSupersetHelpers.expandRecentSearchLimit(stockLimit);
         if (isWaveOActive("explore_and_search_tools")) {
-            return Math.max(stockLimit, 200);
+            return Math.max(res, 200);
         }
-        return stockLimit;
+        return res;
     }
 
     // ── 21–25. Comments Power Suite ────────────────────────────────────────────
@@ -436,9 +451,13 @@ public final class InstagramWaveOFeedCommentsHelpers {
     }
 
     public static boolean shouldHideCommentClutter(String rowTag) {
-        if (!isWaveOActive("hide_comment_gifs_and_clutter")) return false;
         if (rowTag == null) return false;
         String lower = rowTag.toLowerCase(Locale.ROOT);
+        if (InstagramWaveTSupersetHelpers.shouldHideReelAuthorCommentOverlay()
+                && (lower.contains("author_comment") || lower.contains("pinned_comment"))) {
+            return true;
+        }
+        if (!isWaveOActive("hide_comment_gifs_and_clutter")) return false;
         return lower.contains("giphy") || lower.contains("comment_gif")
                 || lower.contains("xar_info_row")
                 || lower.contains("ccp_information_row") || lower.contains("photo_comment_child");

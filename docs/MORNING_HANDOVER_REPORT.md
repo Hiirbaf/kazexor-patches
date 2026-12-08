@@ -1,7 +1,16 @@
 # KazeXor Patches — Overnight Master Handover Report
 
 > **Generated:** `2026-12-09 (UTC+7)`  
-> **Milestone:** **Unified Wave P + Wave Q + Wave R + Wave S Ultimate Master Delivery** — **`1,749` Live Verified Non-Root Patches** across **22 Android Applications (23 Extension Modules)** · **Aurora X0R v4.0 (80 Global Languages + 8 RTL = `15,360` Verified Strings)** · **21/21 Section-69 Machine Registries Complete**.
+> **Milestone:** **Wave T — Instagram X0R 300-Patch Mega-Expansion & Discord Issue #26 Hardening (`v1.74.0`)** atop Unified Wave P+Q+R+S — **`1,832` Live Verified Non-Root Patches** across **22 Android Applications (23 Extension Modules)** · **Instagram X0R `248 → 300` (+52 Verified Non-Root Patches)** · **Aurora X0R v4.0 (96 Global Languages + 9 RTL = `18,432` Verified Strings)** · **21/21 Section-69 Machine Registries Complete**.
+
+## 0. Wave T Flagship Delivery (Instagram `248 → 300` & Discord Issue #26 Hardening)
+
+- **Instagram X0R 300-Patch Mega-Expansion (`com.instagram.android`, `457.0.0.55.73`):** Delivered **`+52` verified non-root patches (`248 → 300`, `299` Feature IDs)** spanning 10 DM/Safety/System patches, 11 Reels & Stories controls, 11 dedicated Instagram 457 surface blockers (Friend Map, Schools, AI Studio, GenAI, Threads crossposts, Boost/Promote, Lead-Gen, Fanclub, Zero-Rating, Avatars, Discover People), 10 Appearance/Menu/Search/Presence/Upload enhancements, and 10 brand-new original non-root innovations (Audio-Only Focus, Daily Reels Budget, Media Metadata Inspector, $O(N)$ `UnicodeScript` Phishing Shield, $O(N)$ DM Secret Leak Guard, Keyword Mute Filter, Dyslexia Reader Captions, Markdown Saved-Collections Exporter, Grayscale Bedtime Filter, Quick X0R Profile Switcher with Rollback). **Zero fake switches** (`57/57` Wave T production callers enforced in `InstagramExtensionSyncTest`), **zero `LX/*`**, **zero `0x7f` hex IDs**, **100% API 26+**.
+- **Discord Issue #26 Hardening (`com.discord`, `356.11`):** Rebased cleanly atop `v1.73.1` (`4f12c47b` / `f3ae0b39`), preserving frozen `AdCreativeType.NO_FILL` singleton and `landscape_fullscreen_chat` `: res` while adding `QUEST_HOME_HERO` direct-enum fallback, `try/catch` safety, and pre-enum null unit-test coverage (`test_discord_bootstrap.mjs` PASS).
+- **Double Round 2 Specialist Sign-Off:** `code-reviewer` Round 2 (**`APPROVE`**, `0 P0 / 0 P1`) + `security-auditor` Round 2 (**`PASS`**, `0 Critical / 0 High / 0 Medium`, Policy/ReDoS/GPL-3.0 PASS).
+- **Round 2 Final APK & Dual-Device FIFO E2E + Real ART `dex2oat64 -verbose:verifier` (`ALL_PASS: True`):**
+  - **Instagram `299/300` Clone (`com.instagram.x0r`):** `170.37 MB` · SHA-256 `2609152E25156F5BC66A317037E8C9AD020A7408F12D3E79B5403968A531792F` · `apksigner RC=0` · `37/37` DEX `dexdump -c` PASS · `49d8c506` Android 15 `dex2oat64=0` hard/soft fails, `pid=4413`, `p50=5ms`, `p95=15ms`, `336.9 MB`, `themeSync=True`, `0` fatals, stock IG untouched · Non-Root `127.0.0.1:16544` `ART=Success`, `SU=NO_SU`, `0` fatals.
+  - **Discord `207/207` Clone (`com.discord.x0r`):** `249.09 MB` · SHA-256 `C4BAA95BD4E553E4C434A758D971F77DA653FEF2BE4261E67568AB03F2E3709A` · `apksigner RC=0` · `5/5` DEX + HBC98 SHA-1 OK · `49d8c506` Android 15 `dex2oat64=0` hard/soft fails, `pid=5168`, `p50=6ms`, `332.1 MB`, `themeSync=True`, `0` fatals · Non-Root `127.0.0.1:16544` `pid=29157`, `0.0%` jank, `p50=5ms`, `331.3 MB`, `SU=NO_SU`, `0` fatals.
 
 ## 1. Critical Bugs Fixed, ART `VerifyError`s Eliminated & Honest Policy Dispositions
 

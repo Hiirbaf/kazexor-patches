@@ -1778,6 +1778,372 @@ public enum InstagramPatchFeature {
             "Save non-ephemeral chat photos and videos",
             "Cho phép lưu ảnh và video thường trong Tin nhắn trực tiếp (tuyệt đối không hỗ trợ ảnh xem một lần tự hủy).",
             "Allows saving regular Direct Message photos and videos while strictly excluding view-once ephemeral media."
+    ),
+
+    // ── 21. Wave T Mega-Expansion: Upstream Piko + HushGram + 457 Surface Shield + Innovations (52) ──
+    RUN_WITHOUT_PLAY_SERVICES(
+            "run_without_play_services", "ig_wt_without_play_services", true, Section.SETUP, true,
+            "Chạy ổn định không cần Google Play Services",
+            "Run without Google Play Services",
+            "Gắn cờ bất biến cho PendingIntent Firebase để Instagram không văng khi đăng nhập trên máy không cài Google Play hoặc dùng microG.",
+            "Marks Firebase token PendingIntents immutable so Instagram stays stable on Android 12+ devices without Google Play Services."
+    ),
+    DIRECT_SHARE_SHORTCUT_LIMIT(
+            "direct_share_shortcut_limit", "ig_wt_direct_share_limit", true, Section.SYSTEM, true,
+            "Giới hạn lối tắt chia sẻ nhanh Direct Share",
+            "Direct Share shortcut limit guard",
+            "Giới hạn số lối tắt chia sẻ động để ngăn đơ bảng Chia sẻ Android và tránh lỗi tràn giới hạn trên bản nhân bản.",
+            "Caps dynamic Direct Share shortcuts to stop Android Share Sheet lag and shortcut limit crashes on cloned builds."
+    ),
+    HIDE_CHAT_CALL_BUTTONS(
+            "hide_chat_call_buttons", "ig_wt_hide_chat_calls", false, Section.DM, false,
+            "Ẩn nút gọi thoại và gọi video trong đoạn chat",
+            "Hide DM audio and video call buttons",
+            "Ẩn các nút gọi điện trên thanh tiêu đề Tin nhắn trực tiếp để tránh bấm nhầm cuộc gọi ngoài ý muốn.",
+            "Hides audio and video calling buttons from the Direct Message thread header to prevent accidental calls."
+    ),
+    SAVE_DELETED_DM_MESSAGES(
+            "save_deleted_dm_messages", "ig_wt_save_deleted_dm", false, Section.DM, false,
+            "Lưu cục bộ tin nhắn trực tiếp bị thu hồi",
+            "Save deleted and unsent DM messages",
+            "Ghi lại cục bộ trên máy nội dung tin nhắn đã nhận trước khi người gửi thu hồi, có thể xem và xóa bất cứ lúc nào.",
+            "Archives received Direct Messages locally on-device when a sender unsends them, with one-tap clear in X0R Hub."
+    ),
+    HIDE_HIDDEN_REQUESTS_ROW(
+            "hide_hidden_requests_row", "ig_wt_hide_hidden_requests", false, Section.DM, false,
+            "Ẩn mục Tin nhắn chờ ẩn (Spam)",
+            "Hide hidden message requests row",
+            "Ẩn dòng thư mục Tin nhắn rác và yêu cầu ẩn gây rối mắt trong danh sách Tin nhắn chờ.",
+            "Hides the hidden message requests and spam folder row inside the Direct Message requests inbox."
+    ),
+    HIDDEN_CHATS_VAULT(
+            "hidden_chats_vault", "ig_wt_hidden_chats_vault", false, Section.PRIVACY, false,
+            "Két ẩn hội thoại riêng tư trong hộp thư",
+            "Hidden chats private vault",
+            "Ẩn các cuộc trò chuyện nhạy cảm do bạn chọn khỏi hộp thư đến chính và bảo vệ bằng khóa X0R.",
+            "Hides selected Direct Message threads from the visible inbox behind your local X0R privacy lock."
+    ),
+    CHAT_MEDIA_WALK(
+            "chat_media_walk", "ig_wt_chat_media_walk", false, Section.DM, false,
+            "Lướt liên tiếp ảnh và bài viết trong đoạn chat",
+            "Swipe through chat photos and shared posts",
+            "Tạo danh sách xem liên tục cho ảnh và bài viết thường được chia sẻ trong hội thoại (bỏ qua ảnh tự hủy).",
+            "Collects permanent chat photos and shared posts in the active thread for continuous swipe-through browsing."
+    ),
+    PRESERVE_UNKNOWN_FRIENDSHIP_STATE(
+            "preserve_unknown_friendship_state", "ig_wt_preserve_friendship", true, Section.APPEARANCE, false,
+            "Giữ huy hiệu Theo dõi bạn khi mạng chập chờn",
+            "Preserve unknown friendship badge state",
+            "Lưu đệm trạng thái quan hệ đã biết để không bị mất huy hiệu Theo dõi bạn khi phản hồi mạng tạm thời trống.",
+            "Caches resolved friendship states so transient unknown network responses never wipe out Follows You badges."
+    ),
+    DM_CHAT_THEME_OVERRIDE(
+            "dm_chat_theme_override", "ig_wt_dm_theme_override", false, Section.APPEARANCE, false,
+            "Làm phẳng nền chủ đề chat sang đen AMOLED dịu mắt",
+            "Flatten DM chat theme to AMOLED dark",
+            "Ghi đè nền chủ đề đoạn chat rực rỡ hoặc động sang nền đen thuần dễ đọc và tiết kiệm pin màn hình OLED.",
+            "Flattens flashy or animated Direct chat themes to clean AMOLED black for calm readability and OLED savings."
+    ),
+    SANITIZE_INCOMING_INTENTS(
+            "sanitize_incoming_intents", "ig_wt_sanitize_intents", true, Section.PRIVACY, false,
+            "Lọc tham số theo dõi khỏi liên kết mở vào ứng dụng",
+            "Sanitize incoming share and deep-link intents",
+            "Tự động gỡ igsh, fbclid và utm khỏi liên kết chia sẻ và deep-link ngay trước khi Instagram xử lý.",
+            "Strips igsh, fbclid, and utm tracking parameters from incoming deep links and share intents before parsing."
+    ),
+    RESUME_REELS_AFTER_SCROLLING(
+            "resume_reels_after_scrolling", "ig_wt_resume_reels_scroll", false, Section.REELS, false,
+            "Nhớ vị trí phát Thước phim khi cuộn quay lại",
+            "Resume Reels after scrolling back",
+            "Ghi nhớ chính xác mốc thời gian phát của Thước phim khi bạn cuộn qua và tiếp tục phát đúng chỗ khi quay lại.",
+            "Remembers playback position when you scroll past a Reel and resumes cleanly where you left off upon returning."
+    ),
+    SWIPE_SAVED_REELS(
+            "swipe_saved_reels", "ig_wt_swipe_saved_reels", false, Section.REELS, false,
+            "Lướt đúng danh sách Thước phim đã lưu",
+            "Swipe through saved Reels collection",
+            "Giữ luồng lướt Thước phim mở từ mục Đã lưu nằm gọn trong bộ sưu tập của bạn thay vì chèn gợi ý thuật toán.",
+            "Keeps Reels opened from Saved collections paging through your saved items instead of algorithmic picks."
+    ),
+    FIND_REEL_ORIGIN(
+            "find_reel_origin", "ig_wt_find_reel_origin", false, Section.REELS, false,
+            "Tìm lại đúng Thước phim gốc trên trang tác giả",
+            "Find the Reel you came from",
+            "Ghi nhớ Thước phim vừa xem khi bấm vào trang cá nhân tác giả để đánh dấu và quay lại đúng clip đó dễ dàng.",
+            "Remembers the Reel you navigated from when visiting a creator profile so you can locate it immediately."
+    ),
+    HIDE_REEL_AUTHOR_COMMENTS(
+            "hide_reel_author_comments", "ig_wt_hide_reel_author_comments", false, Section.REELS, false,
+            "Ẩn bình luận tác giả ghim nổi trên Thước phim",
+            "Hide Reel pinned author comments",
+            "Ẩn bong bóng bình luận của tác giả phủ lên khung hình video Thước phim để xem thoáng mắt hơn.",
+            "Hides creator-pinned comment bubbles floating over the Reels video frame for cleaner viewing."
+    ),
+    HIDE_REELS_COMMENT_BAR(
+            "hide_reels_comment_bar", "ig_wt_hide_reels_comment_bar", false, Section.REELS, false,
+            "Ẩn thanh nhập bình luận cố định dưới Thước phim",
+            "Hide Reels comment input bar",
+            "Gỡ thanh Thêm bình luận luôn hiện ở cạnh dưới màn hình Thước phim giúp tăng diện tích hiển thị video.",
+            "Hides the persistent bottom Add a comment input strip on Reels to reclaim screen space."
+    ),
+    HIDE_REELS_SAVE_BUTTON(
+            "hide_reels_save_button", "ig_wt_hide_reels_save_btn", false, Section.REELS, false,
+            "Ẩn nút Lưu trên Thước phim và bài viết",
+            "Hide Reels and Feed save buttons",
+            "Ẩn biểu tượng dấu trang Lưu trên thanh tương tác để giao diện tối giản và đỡ chạm nhầm.",
+            "Hides Save bookmark buttons on Reels and Feed action bars for a cleaner minimal interface."
+    ),
+    HIDE_LIKE_BUTTONS(
+            "hide_like_buttons", "ig_wt_hide_like_buttons", false, Section.FEED, false,
+            "Ẩn hoàn toàn nút thả tim trên toàn ứng dụng",
+            "Hide like buttons everywhere",
+            "Ẩn hẳn biểu tượng trái tim và dòng người đã thích trên Bảng tin, Thước phim và Tin để lướt không bốc đồng.",
+            "Hides heart like buttons and liked-by social context rows across Feed, Reels, and Stories."
+    ),
+    BLUR_REEL_BARS(
+            "blur_reel_bars", "ig_wt_blur_reel_bars", false, Section.APPEARANCE, false,
+            "Tạo nền tối chuyển sắc cho viền đen quanh Thước phim",
+            "Style letterboxing bars around Reels",
+            "Thay viền đen cứng quanh Thước phim không đúng tỷ lệ bằng khung nền chuyển sắc dịu mắt tối ưu GPU.",
+            "Styles letterboxing bars around non-9:16 Reels with a smooth low-cost dark gradient frame."
+    ),
+    SWIPE_LEFT_REEL_PROFILE(
+            "swipe_left_reel_profile", "ig_wt_swipe_left_reel_profile", false, Section.REELS, false,
+            "Vuốt trái trên Thước phim để mở trang tác giả",
+            "Swipe left on Reels to open profile",
+            "Khôi phục thao tác vuốt sang trái quen thuộc trên Thước phim để vào thẳng trang cá nhân tác giả.",
+            "Restores the classic swipe-left gesture on Reels to jump straight into the creator profile."
+    ),
+    STORY_BUTTONS_ROOM(
+            "story_buttons_room", "ig_wt_story_buttons_room", false, Section.STORIES, false,
+            "Giữ nút thao tác nằm gọn bên dưới khung Tin",
+            "Keep Story action buttons below canvas",
+            "Dành khoảng đệm an toàn dưới khung Tin để nút trả lời và thả tim không đè lên chữ hay nhãn dán của Tin.",
+            "Reserves bottom padding below the Story canvas so reply and heart controls never cover captions or stickers."
+    ),
+    CUSTOM_STORY_TIMESTAMP_FORMAT(
+            "custom_story_timestamp_format", "ig_wt_custom_story_ts", false, Section.STORIES, false,
+            "Định dạng mốc giờ đăng Tin tùy chỉnh (24h/12h/ISO)",
+            "Custom Story timestamp format",
+            "Hiển thị mốc giờ đăng Tin theo chuẩn 24 giờ, 12 giờ, ISO hoặc song song tương đối và đồng hồ chính xác.",
+            "Formats Story timestamps in 24-hour, 12-hour, ISO date-time, or dual relative-and-clock format."
+    ),
+    HIDE_FRIEND_MAP(
+            "hide_friend_map", "ig_wt_hide_friend_map", false, Section.PRIVACY, false,
+            "Chặn Bản đồ bạn bè và lời nhắc chia sẻ vị trí",
+            "Hide Friend Map and location map prompts",
+            "Chặn thẻ Bản đồ bạn bè và các lời mời bật chia sẻ vị trí trực tiếp trong hộp thư và bảng tin.",
+            "Blocks Friend Map endpoints, tray units, and live location-sharing map prompts across Direct and Feed."
+    ),
+    HIDE_SCHOOLS_PROMPTS(
+            "hide_schools_prompts", "ig_wt_hide_schools_prompts", true, Section.FEED, false,
+            "Ẩn lời nhắc thêm Trường học và cộng đồng sinh viên",
+            "Hide Schools and campus prompts",
+            "Chặn các biểu ngữ xác minh trường học và gợi ý danh bạ trường học gây phiền trên trang cá nhân và bảng tin.",
+            "Blocks Schools verification banners, campus directory units, and student prompt cards."
+    ),
+    BLOCK_AI_STUDIO_CHARACTERS(
+            "block_ai_studio_characters", "ig_wt_block_ai_studio", true, Section.ADS_AI, false,
+            "Chặn AI Studio và các nhân vật trò chuyện AI",
+            "Block AI Studio and AI character chats",
+            "Chặn hoàn toàn các bot nhân vật AI Studio và thẻ Tạo AI trong hộp thư trực tiếp lẫn màn hình tìm kiếm.",
+            "Blocks Meta AI Studio character bots, AI agent threads, and Create-an-AI discovery cards."
+    ),
+    BLOCK_GENAI_PROMPTS(
+            "block_genai_prompts", "ig_wt_block_genai_prompts", true, Section.ADS_AI, false,
+            "Chặn gợi ý nhãn dán GenAI, Imagine và viết lại bình luận",
+            "Block GenAI stickers and Imagine prompts",
+            "Chặn các mục tạo ảnh Imagine, nhãn dán AI và nút viết lại bình luận bằng trí tuệ nhân tạo trên trình soạn thảo.",
+            "Blocks GenAI sticker generation, Imagine prompts, and AI comment-rewrite nudges across composers."
+    ),
+    HIDE_THREADS_CROSSPOSTS(
+            "hide_threads_crossposts", "ig_wt_hide_threads_crossposts", true, Section.FEED, false,
+            "Ẩn bài chéo Threads và thẻ Barcelona trên Bảng tin",
+            "Hide Threads cross-posts and Barcelona cards",
+            "Lọc sạch băng chuyền quảng bá bài viết từ Threads xen ngang trong Bảng tin chính của Instagram.",
+            "Filters Threads cross-post teaser carousels and Barcelona promo units from your Home feed."
+    ),
+    HIDE_BOOST_PROMOTE_UPSELLS(
+            "hide_boost_promote_upsells", "ig_wt_hide_boost_promote", true, Section.ADS_AI, false,
+            "Ẩn nút Quảng cáo bài viết và lời mời chạy Boost",
+            "Hide Boost Post and Ad Promote upsells",
+            "Ẩn biểu ngữ mời trả tiền chạy quảng cáo và nút Quảng cáo bài viết cho tài khoản Sáng tạo và Doanh nghiệp.",
+            "Suppresses Boost Post and Promote Reel ad-spend upsell banners and endpoints for creator accounts."
+    ),
+    BLOCK_LEAD_GEN_AD_FORMS(
+            "block_lead_gen_ad_forms", "ig_wt_block_lead_gen_ads", true, Section.ADS_AI, false,
+            "Chặn biểu mẫu quảng cáo thu thập thông tin Lead Ads",
+            "Block Lead-Gen and instant ad forms",
+            "Chặn các thẻ quảng cáo biểu mẫu điền thông tin tức thì và điểm cuối tải biểu mẫu Lead Ads.",
+            "Blocks Lead-Gen instant form ad endpoints and strips lead-capture ad cards from the feed."
+    ),
+    HIDE_FANCLUB_SUBSCRIPTION_UPSELLS(
+            "hide_fanclub_subscription_upsells", "ig_wt_hide_fanclub_upsells", false, Section.ADS_AI, false,
+            "Ẩn lời mời đăng ký Hội viên và Fan Club trả phí",
+            "Hide Creator Fan Club and subscription upsells",
+            "Ẩn biểu ngữ mời mua gói đăng ký nhà sáng tạo mà không ảnh hưởng nội dung bạn đang theo dõi.",
+            "Hides Creator Fan Club and paid subscription promo banners without breaking existing subscriptions."
+    ),
+    HIDE_CARRIER_ZERO_RATING_BANNERS(
+            "hide_carrier_zero_rating_banners", "ig_wt_hide_carrier_zero_rating", true, Section.SYSTEM, false,
+            "Chặn biểu ngữ Chế độ miễn phí dữ liệu nhà mạng",
+            "Hide carrier Free-Mode and Zero-Rating banners",
+            "Chặn biểu ngữ nhắc cước dữ liệu nhà mạng và thông báo Chế độ miễn phí xuất hiện liên tục ở đầu màn hình.",
+            "Blocks carrier Zero-Rating nag banners and Free-Mode prompts across feed and IgdsBanner surfaces."
+    ),
+    HIDE_AVATAR_PROMPTS(
+            "hide_avatar_prompts", "ig_wt_hide_avatar_prompts", false, Section.APPEARANCE, false,
+            "Ẩn lời nhắc tạo Avatar 3D và nhãn dán Avatar",
+            "Hide 3D Avatar prompts and sticker nudges",
+            "Ẩn thẻ quảng bá tạo hình đại diện 3D và gợi ý bộ nhãn dán Avatar trên trang cá nhân lẫn hộp thoại.",
+            "Hides Meta 3D Avatar creation banners, profile avatar nudges, and avatar sticker promos."
+    ),
+    DISABLE_DISCOVER_PEOPLE(
+            "disable_discover_people", "ig_wt_disable_discover_people", false, Section.FEED, false,
+            "Tắt Khám phá mọi người và chuỗi gợi ý tài khoản",
+            "Disable Discover People and account chaining",
+            "Chặn mục Khám phá mọi người và các chuỗi gợi ý theo dõi liên hoàn trên Bảng tin, Hoạt động và Trang cá nhân.",
+            "Blocks Discover People and AYML account chaining endpoints and feed recommendation cards."
+    ),
+    AMBIENT_LIGHT_FEED_GLOW(
+            "ambient_light_feed_glow", "ig_wt_ambient_feed_glow", false, Section.APPEARANCE, false,
+            "Tạo viền sáng nổi nhẹ quanh khung bài viết",
+            "Ambient elevation glow behind Feed media",
+            "Tăng độ nổi nhẹ nhàng cho khung ảnh và video bo góc trên Bảng tin với chi phí GPU tối thiểu.",
+            "Adds a lightweight ambient elevation backdrop around rounded Feed media containers with zero jank."
+    ),
+    CUSTOM_LIKE_ANIMATION(
+            "custom_like_animation", "ig_wt_custom_like_anim", false, Section.APPEARANCE, false,
+            "Tùy biến hiệu ứng hoạt ảnh khi thả tim",
+            "Custom Like animation presets",
+            "Cho phép chọn giữa hiệu ứng thả tim Cổ điển, Nhịp nhẹ, Ánh màu nhấn hoặc Tức thì không hoạt ảnh.",
+            "Lets you pick Classic Heart, Minimal Pulse, Accent Glow, or Instant Zero-Animation like feedback."
+    ),
+    SAVE_IN_POST_MENU(
+            "save_in_post_menu", "ig_wt_save_in_post_menu", false, Section.FEED, false,
+            "Đưa nút Lưu vào trình đơn ba chấm của bài viết",
+            "Save button in Post three-dot menu",
+            "Giữ thao tác Lưu bài viết tiện lợi ngay trong trình đơn ba chấm khi bạn đã ẩn nút Lưu ở thanh tương tác.",
+            "Provides convenient Save access inside the post overflow menu even when inline UFI save buttons are hidden."
+    ),
+    CUSTOMIZE_THREE_DOT_MENU(
+            "customize_three_dot_menu", "ig_wt_custom_three_dot_menu", false, Section.APPEARANCE, false,
+            "Gọn hóa và sắp xếp ưu tiên trình đơn ba chấm",
+            "Three-dot overflow menu declutter and reorder",
+            "Ẩn các mục ít dùng như Mã QR, Remix và đưa Lưu, Sao chép liên kết, Không quan tâm lên đầu trình đơn.",
+            "Hides low-value overflow items like QR Code and Remix while prioritizing Save, Copy Link, and Not Interested."
+    ),
+    EXPLORE_NO_PERSONALIZATION(
+            "explore_no_personalization", "ig_wt_explore_no_pers", false, Section.FEED, false,
+            "Khám phá không gửi tín hiệu cá nhân hóa",
+            "Unpersonalized Explore feed mode",
+            "Chặn gửi tín hiệu sở thích và phản hồi cá nhân hóa ngược về máy chủ khi bạn lướt tab Khám phá.",
+            "Blocks outbound Explore interest and personalization feedback beacons while browsing Explore."
+    ),
+    SHOW_ALL_RECENT_SEARCHES(
+            "show_all_recent_searches", "ig_wt_show_all_recent_searches", false, Section.FEED, false,
+            "Hiển thị đầy đủ danh sách tìm kiếm gần đây",
+            "Show full recent search history",
+            "Mở rộng giới hạn số mục tìm kiếm gần đây hiển thị trên máy để bạn dễ tra lại lịch sử tìm kiếm cũ.",
+            "Lifts the tight visible cap on your local recent searches list so older entries stay accessible."
+    ),
+    REELS_INTEREST_QUICK_CONTROLS(
+            "reels_interest_quick_controls", "ig_wt_reels_interest_ctrl", false, Section.REELS, false,
+            "Chặn nhanh chủ đề và tác giả không quan tâm trên Thước phim",
+            "Quick Not-Interested topic filter on Reels",
+            "Cho phép gắn nhãn Không quan tâm cục bộ cho tác giả hoặc từ khóa chủ đề để lọc ngay khỏi luồng Thước phim.",
+            "Lets you mute unwanted Reel authors and topic keywords locally for immediate Reels feed filtering."
+    ),
+    EXACT_LAST_ACTIVE_INDICATOR(
+            "exact_last_active_indicator", "ig_wt_exact_last_active", false, Section.DM, false,
+            "Hiển thị mốc hoạt động gần nhất chính xác và gọn",
+            "Shorter Active-Now and exact Last-Active badge",
+            "Thu gọn ngưỡng chấm xanh Đang hoạt động và hiển thị mốc thời gian hoạt động ngắn gọn kiểu 2m, 14m, 1h.",
+            "Tightens the Active Now staleness window and formats last-active times cleanly as 2m, 14m, or 1h."
+    ),
+    DISABLE_COMMENT_DM_DOUBLE_TAP(
+            "disable_comment_dm_double_tap", "ig_wt_disable_sec_dtap", false, Section.DM, false,
+            "Tắt chạm đúp thả tim trên bình luận và bong bóng chat",
+            "Disable double-tap on comments and DM bubbles",
+            "Ngăn vô tình thả tim bình luận hoặc tin nhắn trực tiếp khi đang cuộn nhanh hay chọn văn bản.",
+            "Prevents accidental double-tap heart reactions on comments and Direct Message bubbles."
+    ),
+    UPLOAD_VIDEO_60FPS_BITRATE(
+            "upload_video_60fps_bitrate", "ig_wt_upload_60fps_bitrate", false, Section.MEDIA, false,
+            "Giữ trần 60fps và tốc độ bit cao khi tải video lên",
+            "Preserve 60fps and high bitrate on video uploads",
+            "Ngăn ứng dụng nén hạ khung hình 60fps và tốc độ bit của video gốc trước khi đăng tải.",
+            "Protects 60fps frame rate and high video bitrate parameters inside ClipInfo before uploading."
+    ),
+    REELS_AUDIO_ONLY_FOCUS(
+            "reels_audio_only_focus", "ig_wt_reels_audio_only", false, Section.REELS, false,
+            "Chế độ nghe Thước phim tiết kiệm dữ liệu (Ưu tiên âm thanh)",
+            "Reels Audio-Only Focus and Podcast mode",
+            "Giảm luồng video về mức tối thiểu nhưng giữ trọn âm thanh chất lượng cao để nghe chia sẻ, nhạc và podcast tiết kiệm 75% dữ liệu.",
+            "Caps video track bitrate to minimum while keeping full-fidelity audio for listening to Reels like podcasts."
+    ),
+    DAILY_REELS_TIME_BUDGET(
+            "daily_reels_time_budget", "ig_wt_daily_reels_budget", false, Section.FEED, false,
+            "Hạn mức thời gian xem Thước phim mỗi ngày",
+            "Smart Daily Reels time budget",
+            "Đặt giới hạn số phút xem Thước phim trong ngày, tự khóa nhẹ luồng Thước phim khi hết hạn mức nhưng vẫn giữ trọn Tin nhắn.",
+            "Enforces a daily Reels minute allowance with gentle cutoff while keeping Direct Messages 100% open."
+    ),
+    MEDIA_METADATA_INSPECTOR(
+            "media_metadata_inspector", "ig_wt_media_meta_inspector", true, Section.MEDIA, false,
+            "Trình soi độ phân giải, bộ giải mã và máy chủ ảnh/video",
+            "Media resolution, codec and CDN metadata inspector",
+            "Ghi nhận tức thời độ phân giải, tỷ lệ khung hình, codec video và máy chủ CDN của bài viết hoặc Thước phim đang xem.",
+            "Captures live resolution, aspect ratio, video codec, duration, and CDN host for the current post or Reel."
+    ),
+    DM_PHISHING_LINK_SHIELD(
+            "dm_phishing_link_shield", "ig_wt_dm_phishing_shield", true, Section.PRIVACY, false,
+            "Lá chắn cảnh báo liên kết giả mạo và tên miền lừa đảo",
+            "DM link phishing and lookalike domain shield",
+            "Phát hiện tên miền Punycode, ký tự trộn chữ cái, địa chỉ IP trần và đường dẫn giả mạo Meta trước khi mở liên kết.",
+            "Detects Punycode, mixed-script homoglyphs, raw IP URLs, shorteners, and fake Meta login links before opening."
+    ),
+    DM_SECRET_LEAK_GUARD(
+            "dm_secret_leak_guard", "ig_wt_dm_secret_leak_guard", true, Section.PRIVACY, false,
+            "Cảnh báo chống lộ khóa API, mã token và thẻ ngân hàng trong DM",
+            "DM sensitive secret and token leak guard",
+            "Phát hiện cục bộ khóa AWS, GitHub, API, Bearer JWT, khóa riêng PEM và số thẻ Luhn để ngăn gửi nhầm qua tin nhắn.",
+            "Locally detects AWS, GitHub, API keys, Bearer JWTs, private PEM blocks, and Luhn cards before sending in DMs."
+    ),
+    COMMENT_KEYWORD_MUTE_FILTER(
+            "comment_keyword_mute_filter", "ig_wt_comment_kw_mute", false, Section.FEED, false,
+            "Bộ lọc ẩn bình luận và bài viết theo từ khóa tùy chỉnh",
+            "Comment and caption keyword mute filter",
+            "Lọc nhanh tuyến tính các bình luận rác, tiết lộ nội dung hoặc bài viết chứa từ khóa do bạn tự thiết lập.",
+            "Linear-time filter hiding spam, spoilers, and posts matching your custom keyword mute list."
+    ),
+    DYSLEXIA_READER_CAPTIONS(
+            "dyslexia_reader_captions", "ig_wt_dyslexia_captions", false, Section.APPEARANCE, false,
+            "Giãn dòng và chữ dễ đọc cho chú thích dài",
+            "High-contrast reader spacing for long captions",
+            "Tự động tăng khoảng cách dòng và giãn chữ nhẹ trên các chú thích dài giúp mắt đọc thoải mái và giảm mỏi.",
+            "Applies generous line-height and subtle letter-spacing to long captions for effortless reading accessibility."
+    ),
+    SAVED_COLLECTIONS_EXPORTER(
+            "saved_collections_exporter", "ig_wt_saved_collections_exp", true, Section.TOOLS, false,
+            "Xuất danh mục Bộ sưu tập đã lưu sang Markdown ngoại tuyến",
+            "Offline Saved-Collections Markdown exporter",
+            "Lưu trữ cục bộ danh sách bài viết trong các Bộ sưu tập đã xem và xuất tệp Markdown gọn gàng với liên kết sạch.",
+            "Captures viewed Saved Collection items locally and exports clean Markdown lists with sanitized URLs."
+    ),
+    GRAYSCALE_BEDTIME_FILTER(
+            "grayscale_bedtime_filter", "ig_wt_grayscale_bedtime", false, Section.APPEARANCE, false,
+            "Bộ lọc màn hình đen trắng dịu mắt ban đêm",
+            "Grayscale bedtime wind-down color filter",
+            "Áp dụng bộ lọc đơn sắc tăng tốc phần cứng lên cửa sổ Instagram giúp giảm kích thích thị giác và dễ ngủ hơn.",
+            "Applies a hardware-accelerated ColorMatrix monochrome filter to Instagram for calmer late-night wind-down."
+    ),
+    QUICK_PROFILE_PRESETS_ENGINE(
+            "quick_profile_presets_engine", "ig_wt_quick_profiles", true, Section.TOOLS, false,
+            "Bộ chuyển nhanh 4 cấu hình X0R một chạm có hoàn tác",
+            "One-tap X0R Quick-Profile preset switcher",
+            "Chuyển đổi tức thì giữa 4 cấu hình Tối giản, Ẩn danh tối đa, Sáng tạo HD và Cân bằng kèm hoàn tác một chạm.",
+            "Switches atomically between Minimalist, Stealth Ghost Max, Creator HD, and Balanced X0R presets with rollback."
     );
 
     public enum Section {

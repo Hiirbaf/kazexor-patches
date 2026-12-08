@@ -320,6 +320,25 @@ projects under GPL-3.0:
   - Aurora X0R v4.0 Global Localization expanded from 53 -> 75 verified languages and 4 -> 7
     full RTL scripts (`ar`, `ckb`, `fa`, `he`, `ps`, `sd`, `ur`; 14,400 verified strings).
 
+- Wave T Instagram 300-Patch Mega-Expansion & Discord Issue #26 Post-Login Fix (GPL-3.0 attributions):
+  - Discord Issue #26 post-login crash fix (`AdCreativeType.NO_FILL` non-null sentinel for
+    `useMobileQuestDock` + `useIsMobileQuestDockRenderedBase`): architecture research credited to
+    lildanlid1/Cordly (@a468e7e, GPL-3.0), implemented dynamically in pure 7-bit ASCII ES5 with zero hardcoded module IDs.
+  - Instagram X0R Mega-Expansion (`248 -> 300` verified non-root patches, +52 zero-stub patches):
+    SysAdminDoc/HushGram (@39ec39c), crimera/piko (@969c49f), ahmedyarub/morphe-patches (@779ea8c),
+    brandonp2412/instagram-patches (@35e5927), brosssh/morphe-patches (@de158a4),
+    ineednotitle/Proteus-Patches (@9d5c9a1), and SatanMerde/D-moniakPatches (@cbb9fb6) (all GPL-3.0:
+    Firebase PendingIntent.FLAG_IMMUTABLE Play-Services-free launch, Direct Share shortcut limit
+    guard, Hide DM call buttons, Local unsent DM archive, Hidden Requests & Hidden Chats Vault,
+    Chat Media Walk, Unknown Friendship status cache, Resume Reels after scrolling, Swipe Saved
+    Reels, Find Reel Origin, Hide Reel pinned author comments / comment bar / save / like buttons,
+    Reel letterbox styling, Swipe left to profile, Story buttons clearance & custom timestamp
+    formats, Discover People disable, Ambient feed elevation, Custom Like animation presets, Save
+    in post menu, Overflow menu declutter/reorder, Unpersonalized Explore, Expanded recent search
+    history, Quick Not-Interested topic filter, Compact Active-Now formatter, and Comment/DM
+    double-tap guard), plus 11 dedicated Instagram 457 surface blockers and 10 original flagship
+    non-root innovations.
+
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
 are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,

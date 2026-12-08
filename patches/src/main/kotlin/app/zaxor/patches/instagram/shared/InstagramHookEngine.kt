@@ -100,6 +100,10 @@ internal class InstagramRunState {
     var waveOBackPressHooked = false
     var waveONotificationHooked = false
     var inboxSectionsHooked = false
+    var waveTIgdsBannerHooked = false
+    var waveTUrlHandlerHooked = false
+    var waveTShareHandlerHooked = false
+    var waveTSavedCollectionHooked = false
     var appOnCreateMethod: MutableMethod? = null
     val markedFeatures = LinkedHashSet<String>()
     val appliedDefaults = LinkedHashSet<String>()
