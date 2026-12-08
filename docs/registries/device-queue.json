@@ -1,0 +1,95 @@
+{
+  "generated_at": "2026-12-08T18:06:49Z",
+  "wave": "Wave T",
+  "wave_t_completed_jobs": [
+    {
+      "serial": "127.0.0.1:16544",
+      "job_id": "kazexor-wave-t-8405d39d2e",
+      "status": "DONE",
+      "results": 6
+    },
+    {
+      "serial": "49d8c506",
+      "job_id": "kazexor-wave-t-ce6c5b7e59",
+      "status": "DONE",
+      "results": 6
+    }
+  ],
+  "live_coordinator_snapshots": {
+    "127.0.0.1:16544": {
+      "serial": "127.0.0.1:16544",
+      "active": {
+        "job_id": "zaxor-patches-wave-p-036f1b28f2",
+        "serial": "127.0.0.1:16544",
+        "project": "zaxor-patches-wave-p",
+        "package": "all-15-wave-p",
+        "artifact_sha256": "wave-p-1796752259",
+        "owner": "zaxor-wave-p-21460",
+        "host": "DESKTOP-4EG6MO7",
+        "pid": 21460,
+        "status": "ACTIVE",
+        "enqueued_at": 1796752259.243009,
+        "acquired_at": 1796752716.1170623,
+        "heartbeat_at": 1796753207.1852386,
+        "token": "<redacted>"
+      },
+      "queue_length": 2,
+      "queue": [
+        {
+          "job_id": "kazexor-patches-4daf3a8ca3",
+          "serial": "127.0.0.1:16544",
+          "project": "kazexor-patches",
+          "package": "wavep-127.0.0.1_16544-1796752434",
+          "artifact_sha256": "WAVE_P_E2E_SUITE",
+          "owner": "wave_p_dual_e2e",
+          "host": "DESKTOP-4EG6MO7",
+          "pid": 12100,
+          "status": "QUEUED",
+          "enqueued_at": 1796752435.059739,
+          "acquired_at": null,
+          "heartbeat_at": null,
+          "token": null
+        },
+        {
+          "job_id": "kazexor-wave-q-24c89cea81",
+          "serial": "127.0.0.1:16544",
+          "project": "kazexor-wave-q",
+          "package": "wave-q-5clones",
+          "artifact_sha256": "a94359a648d084a3",
+          "owner": "wave-q-e2e-23440",
+          "host": "DESKTOP-4EG6MO7",
+          "pid": 23440,
+          "status": "QUEUED",
+          "enqueued_at": 1796752910.6891847,
+          "acquired_at": null,
+          "heartbeat_at": null,
+          "token": null
+        }
+      ],
+      "history_count": 50,
+      "updated_at": 1796753207.1852832
+    },
+    "49d8c506": {
+      "serial": "49d8c506",
+      "active": {
+        "job_id": "kazexor-patches-09d0c789e7",
+        "serial": "49d8c506",
+        "project": "kazexor-patches",
+        "package": "wavep-49d8c506-1796752955",
+        "artifact_sha256": "WAVE_P_E2E_SUITE",
+        "owner": "wave_p_dual_e2e",
+        "host": "DESKTOP-4EG6MO7",
+        "pid": 10716,
+        "status": "ACTIVE",
+        "enqueued_at": 1796752955.8782127,
+        "acquired_at": 1796753179.205117,
+        "heartbeat_at": 1796753198.7926073,
+        "token": "<redacted>"
+      },
+      "queue_length": 0,
+      "queue": [],
+      "history_count": 50,
+      "updated_at": 1796753198.7926652
+    }
+  }
+}

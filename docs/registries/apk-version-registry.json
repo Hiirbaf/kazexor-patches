@@ -1,0 +1,508 @@
+{
+  "generated_at": "2026-12-08T17:32:55Z",
+  "bundle_version": "1.67.0",
+  "total_apps": 15,
+  "total_patches": 1574,
+  "applications": [
+    {
+      "package": "com.lemon.lvoverseas",
+      "app_name": "CapCut",
+      "apk_file_type": "APK",
+      "targets": [
+        {
+          "version": "20.0.0",
+          "versionCodes": {
+            "ARM64_V8A": 20001600
+          },
+          "isExperimental": false,
+          "minSdk": 26,
+          "description": null
+        },
+        {
+          "version": "20.3.0",
+          "versionCodes": {
+            "ARM64_V8A": 20300002
+          },
+          "isExperimental": false,
+          "minSdk": 26,
+          "description": null
+        },
+        {
+          "version": "20.5.0",
+          "versionCodes": {
+            "ARM64_V8A": 20501600
+          },
+          "isExperimental": false,
+          "minSdk": 26,
+          "description": null
+        }
+      ],
+      "patch_count": 44,
+      "clone_patch": "Change package name (Side-by-side install)"
+    },
+    {
+      "package": "com.chess",
+      "app_name": "Chess.com",
+      "apk_file_type": "XAPK",
+      "targets": [
+        {
+          "version": "4.10.33-googleplay",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        }
+      ],
+      "patch_count": 52,
+      "clone_patch": "Clone Chess.com"
+    },
+    {
+      "package": "com.discord",
+      "app_name": "Discord",
+      "apk_file_type": "XAPK",
+      "targets": [
+        {
+          "version": "356.11 - Stable",
+          "versionCodes": {
+            "ARM64_V8A": 356011
+          },
+          "isExperimental": false,
+          "minSdk": 26,
+          "description": null
+        }
+      ],
+      "patch_count": 199,
+      "clone_patch": "Install beside stock Discord (Clone)"
+    },
+    {
+      "package": "com.facebook.katana",
+      "app_name": "Facebook",
+      "apk_file_type": "XAPK",
+      "targets": [
+        {
+          "version": "589.0.0.103.55",
+          "versionCodes": {
+            "ARM64_V8A": 707827228
+          },
+          "isExperimental": false,
+          "minSdk": 30,
+          "description": null
+        }
+      ],
+      "patch_count": 151,
+      "clone_patch": "Install beside stock Facebook (Clone)"
+    },
+    {
+      "package": "com.google.android.apps.maps",
+      "app_name": "Google Maps",
+      "apk_file_type": "APK",
+      "targets": [
+        {
+          "version": "26.44.06.1006895251",
+          "versionCodes": {
+            "ARM64_V8A": 1068856906,
+            "ARMEABI_V7A": 1068856906,
+            "X86_64": 1068856906,
+            "X86": 1068856906
+          },
+          "isExperimental": false,
+          "minSdk": 29,
+          "description": null
+        },
+        {
+          "version": "26.47.00.1022347503",
+          "versionCodes": {
+            "ARM64_V8A": 1068892333,
+            "ARMEABI_V7A": 1068892333,
+            "X86_64": 1068892333,
+            "X86": 1068892333
+          },
+          "isExperimental": false,
+          "minSdk": 29,
+          "description": null
+        },
+        {
+          "version": "26.49.00.1032234246",
+          "versionCodes": {
+            "ARM64_V8A": 1068916962,
+            "ARMEABI_V7A": 1068916962,
+            "X86_64": 1068916962,
+            "X86": 1068916962
+          },
+          "isExperimental": false,
+          "minSdk": 29,
+          "description": null
+        }
+      ],
+      "patch_count": 102,
+      "clone_patch": "Change package name"
+    },
+    {
+      "package": "com.google.android.apps.photos",
+      "app_name": "Google Photos",
+      "apk_file_type": "APK",
+      "targets": [
+        {
+          "version": "8.3.0.1035852144",
+          "versionCodes": {
+            "ARM64_V8A": 52801740,
+            "X86_64": 52801740
+          },
+          "isExperimental": false,
+          "minSdk": 26,
+          "description": null
+        }
+      ],
+      "patch_count": 40,
+      "clone_patch": "Install beside stock Photos (Clone)"
+    },
+    {
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "apk_file_type": "APKM",
+      "targets": [
+        {
+          "version": "457.0.0.55.73",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        }
+      ],
+      "patch_count": 240,
+      "clone_patch": "Clone Instagram side-by-side"
+    },
+    {
+      "package": "com.locket.Locket",
+      "app_name": "Locket Widget",
+      "apk_file_type": "APKM",
+      "targets": [
+        {
+          "version": "1.247.1",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 27,
+          "description": null
+        },
+        {
+          "version": "1.247.2",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 27,
+          "description": null
+        },
+        {
+          "version": "1.247.3",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 27,
+          "description": null
+        }
+      ],
+      "patch_count": 137,
+      "clone_patch": null
+    },
+    {
+      "package": "com.facebook.orca",
+      "app_name": "Messenger",
+      "apk_file_type": "APK",
+      "targets": [
+        {
+          "version": "588.1.0.66.98",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "589.0.0.118.98",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        }
+      ],
+      "patch_count": 167,
+      "clone_patch": "Clone install"
+    },
+    {
+      "package": "com.netflix.mediaclient",
+      "app_name": "Netflix",
+      "apk_file_type": "APKM",
+      "targets": [
+        {
+          "version": "9.88.0 build 7 74729",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.89.0 build 14 74684",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.90.0 build 10 74712",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.90.0 build 10 74793",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.90.1 build 12 74736",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.91.0 build 10 74752",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.91.0 build 10 74833",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.92.0 build 9 74772",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.93.0 build 7 74878",
+          "versionCodes": null,
+          "isExperimental": true,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.93.0 build 8 74808",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.93.0 build 8 74889",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.94.0 build 2 74816",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.94.0 build 2 74898",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.95.0 build 3 74836",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.95.0 build 3 74917",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.95.0 build 3 74918",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.96.0 build 10 74962",
+          "versionCodes": null,
+          "isExperimental": true,
+          "minSdk": 28,
+          "description": null
+        },
+        {
+          "version": "9.96.0 build 7 74946",
+          "versionCodes": null,
+          "isExperimental": true,
+          "minSdk": 28,
+          "description": null
+        }
+      ],
+      "patch_count": 68,
+      "clone_patch": null
+    },
+    {
+      "package": "com.soundcloud.android",
+      "app_name": "SoundCloud",
+      "apk_file_type": "APKM",
+      "targets": [
+        {
+          "version": "2026.08.26-release",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 29,
+          "description": null
+        },
+        {
+          "version": "2026.09.09-release",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 29,
+          "description": null
+        },
+        {
+          "version": "2026.10.28-release",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 29,
+          "description": null
+        },
+        {
+          "version": "2026.11.02-release",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 29,
+          "description": null
+        },
+        {
+          "version": "2026.11.20-release",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 29,
+          "description": null
+        },
+        {
+          "version": "2026.12.03-release",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 29,
+          "description": null
+        }
+      ],
+      "patch_count": 74,
+      "clone_patch": "Change package name"
+    },
+    {
+      "package": "com.spotify.music",
+      "app_name": "Spotify",
+      "apk_file_type": "APK",
+      "targets": [
+        {
+          "version": "9.2.4.2644",
+          "versionCodes": {
+            "ARM64_V8A": 148916300
+          },
+          "isExperimental": false,
+          "minSdk": 26,
+          "description": null
+        },
+        {
+          "version": "9.2.4.2659",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 26,
+          "description": null
+        },
+        {
+          "version": "9.2.6.2785",
+          "versionCodes": {
+            "ARM64_V8A": 149179431
+          },
+          "isExperimental": false,
+          "minSdk": 26,
+          "description": null
+        }
+      ],
+      "patch_count": 59,
+      "clone_patch": "Change package name (Side-by-side install)"
+    },
+    {
+      "package": "com.instagram.barcelona",
+      "app_name": "Threads",
+      "apk_file_type": "APKM",
+      "targets": [
+        {
+          "version": "457.0.0.57.74",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 28,
+          "description": null
+        }
+      ],
+      "patch_count": 69,
+      "clone_patch": "Change package name"
+    },
+    {
+      "package": "com.tinder",
+      "app_name": "Tinder",
+      "apk_file_type": "APK",
+      "targets": [
+        {
+          "version": "17.45.0",
+          "versionCodes": {
+            "ARM64_V8A": 17450019
+          },
+          "isExperimental": false,
+          "minSdk": 32,
+          "description": null
+        },
+        {
+          "version": "17.46.1",
+          "versionCodes": {
+            "ARM64_V8A": 17460123
+          },
+          "isExperimental": false,
+          "minSdk": 32,
+          "description": null
+        }
+      ],
+      "patch_count": 40,
+      "clone_patch": "Change package name (Side-by-side install)"
+    },
+    {
+      "package": "com.zing.zalo",
+      "app_name": "Zalo",
+      "apk_file_type": "APKM",
+      "targets": [
+        {
+          "version": "26.12.01",
+          "versionCodes": null,
+          "isExperimental": false,
+          "minSdk": 26,
+          "description": null
+        }
+      ],
+      "patch_count": 132,
+      "clone_patch": "Clone package"
+    }
+  ]
+}

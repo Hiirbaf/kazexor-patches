@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-12-08T18:06:49Z",
+  "wave": "Wave T",
+  "overall_status": "PASS",
+  "suites": [
+    {
+      "id": "REG-ISSUE-22-ZALO-QCV-VERIFYERROR",
+      "title": "Zalo 26.12.01 QuickCommentView.R6 D8 p1-reuse VerifyError elimination",
+      "status": "PASS",
+      "unit_test": "extensions/zalo/src/test/java/app/zaxor/extension/zalo/social/WallCommentPhotoPickerTest.java#rememberCommentRootAndAttachPendingAreReentrantAndBounded",
+      "dex_proof": "classes7.dex: 0003 invoke-static/range {v14, v15} WallCommentPhotoPicker.rememberCommentRoot; 045e invoke-static {} WallCommentPhotoPicker.attachPending()V + 0461 return-void (0 param regs at return)",
+      "runtime_proof": "com.zing.zalo.clone art=0, fatals=0 on ARM64 Android 15 (49d8c506, pid=8012) & Non-Root Android 12L (127.0.0.1:16544, pid=11676)"
+    },
+    {
+      "id": "REG-BYTECODE-SAFETY-GATE",
+      "title": "Static D8 RETURN parameter-register safety audit across 1,027 Kotlin files",
+      "status": "PASS",
+      "gate": "scripts/bytecode_safety_gate.py --strict",
+      "result": "files=1027, HIGH=0, GUARDED=10 (hardened WallCommentGooglePhotosPatch, OpenSettingsFromMenuPatch, SeenMessageBordersPatch, DiscordVoiceMediaPatches, NetflixSettingsMenuPatch)"
+    },
+    {
+      "id": "REG-MINI-CHAT-OVERLAY-HARDENING",
+      "title": "Zalo & Messenger Mini Chat bitmask-delta flag restoration, dim-scrim stripping, empty-proxy collapse & AOSP stacked-opacity cap",
+      "status": "PASS",
+      "unit_tests": [
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/chat/ChatHeadActionTest.java",
+        "extensions/messenger/src/test/java/app/zaxor/extension/messenger/MessengerExtensionTest.java"
+      ],
+      "gate": "scripts/audit_overlays.py (PASS, zalo=True, messenger=True, modules=16, risky=0)"
+    },
+    {
+      "id": "REG-ISSUE-24-CAPCUT-CDN",
+      "title": "CapCut official regional non-telemetry asset/effect CDN allowlist with telemetry subdomain rejection",
+      "status": "PASS",
+      "unit_test": "extensions/capcut/src/test/java/app/zaxor/extension/capcut/CapCutExtensionLogicTest.java",
+      "runtime_proof": "com.lemon.lvoverseas.x0r art=0, fatals=0 on ARM64 Android 15 (pid=9216) & Non-Root Android 12L (pid=12731)"
+    },
+    {
+      "id": "REG-UNIVERSAL-68-LOCALES-6-RTL",
+      "title": "68 verified global locales (6 RTL: ar, ckb, fa, he, ps, ur) x 192 keys = 13,056 strings + 68 SHA-256 packs",
+      "status": "PASS",
+      "unit_test": "shared-ui/src/test/java/app/zaxor/aurora/AuroraDesignSystemTest.java#globalSixtyEightLocaleCatalogRtlAndMultiScriptSearch",
+      "gate": "scripts/localization_quality_gate.py --strict (errors=0, warnings=0, packs_sha256=68)"
+    },
+    {
+      "id": "REG-AURORA-GOVERNOR-AND-X0R1-CODES",
+      "title": "AuroraPerformanceGovernor thermal/battery/jank auto-throttle & CRC32-verified X0R1 theme share codes",
+      "status": "PASS",
+      "unit_test": "shared-ui/src/test/java/app/zaxor/aurora/AuroraDesignSystemTest.java#adaptivePerformanceGovernorThrottlesWithoutMutatingSavedConfigAndThemeShareCodesRoundTrip",
+      "dex_proof": "Verified present in 15/15 freshly patched target APKs"
+    },
+    {
+      "id": "REG-DIAGNOSTIC-PROCESSOR-AND-SUPPORT-CENTER",
+      "title": "Developer crash fingerprint normalizer & 15/15 Support Center privacy/redaction verification",
+      "status": "PASS",
+      "unit_test": "scripts/test_diagnostic_processor.py (4/4 OK)",
+      "gate": "scripts/support_center_gate.py --strict (15/15 apps, errors=0, warnings=0)"
+    },
+    {
+      "id": "REG-FIFO-DEVICE-COORDINATOR",
+      "title": "Shared Android device OS-mutex FIFO queue & stale-token protection",
+      "status": "PASS",
+      "unit_test": "tools/device-coordinator/test_device_coordinator.py (3/3 OK)",
+      "runtime_proof": "Cooperated cleanly with concurrent sibling agents across both 127.0.0.1:16544 and 49d8c506"
+    },
+    {
+      "id": "REG-FULL-GRADLE-AND-ANIMALSNIFFER",
+      "title": "Full 15-extension unit tests, :patches:test (Bridge & Sync tests), and Android API 26 AnimalSniffer",
+      "status": "PASS",
+      "result": "BUILD SUCCESSFUL (819 actionable tasks, 0 API 26 violations)"
+    }
+  ]
+}

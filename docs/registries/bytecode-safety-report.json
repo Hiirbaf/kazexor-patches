@@ -1,0 +1,869 @@
+{
+  "files_scanned": 1027,
+  "total_return_param_hooks": 50,
+  "high_risk_count": 0,
+  "medium_risk_count": 13,
+  "low_risk_count": 27,
+  "guarded_count": 10,
+  "high_risk": [],
+  "medium_risk": [
+    {
+      "file": "app/zaxor/patches/chess/arrows/ArrowsPatch.kt",
+      "line": 118,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ARROWS_CHIP->attach(Landroid/app/Activity;)V"
+    },
+    {
+      "file": "app/zaxor/patches/chess/x0r/BoardGameplayX0RPatches.kt",
+      "line": 91,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ZEN_MODE->applyToPlayerStatus(Landroid/view/View;)V"
+    },
+    {
+      "file": "app/zaxor/patches/chess/x0r/InterfaceDisplayX0RPatches.kt",
+      "line": 170,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$LOCAL_TITLE->overrideTitle(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;"
+    },
+    {
+      "file": "app/zaxor/patches/locket/shared/DexHookEngine.kt",
+      "line": 1006,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$LOCKET_CAMERA_PRO_CLASS->onPreviewViewCreated(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/maps/saved/OfflineSavedPlacesPatch.kt",
+      "line": 745,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "${getter.definingClass}->${getter.name}()$placeType"
+    },
+    {
+      "file": "app/zaxor/patches/netflix/playback/PreferredLanguagePatch.kt",
+      "line": 367,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$RUNTIME_CLASS->selectPreferredSubtitleFromMgr(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+    },
+    {
+      "file": "app/zaxor/patches/soundcloud/system/SoundCloudGoPatch.kt",
+      "line": 408,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "Landroidx/fragment/app/DialogFragment;->dismissAllowingStateLoss()V"
+    },
+    {
+      "file": "app/zaxor/patches/threads/ads/HideAdsPatch.kt",
+      "line": 118,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$MEDIA->${isAd.name}()Z"
+    },
+    {
+      "file": "app/zaxor/patches/threads/ads/HideSuggestedUsersPatch.kt",
+      "line": 660,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$media"
+    },
+    {
+      "file": "app/zaxor/patches/threads/ads/HideSuggestedUsersPatch.kt",
+      "line": 660,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$kind"
+    },
+    {
+      "file": "app/zaxor/patches/threads/misc/settings/SettingsPatch.kt",
+      "line": 186,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ENTRY->onApplicationCreate(Landroid/content/Context;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/PasscodeRelockGracePatch.kt",
+      "line": 302,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$PASSCODE_TIMEOUT->install(Landroid/content/Context;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/ReadOnlyChatsPatch.kt",
+      "line": 89,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$READ_ONLY_CHATS->applyReactionPicker(Landroid/view/View;)V"
+    }
+  ],
+  "findings": [
+    {
+      "file": "app/zaxor/patches/chess/arrows/ArrowsCorePatch.kt",
+      "line": 79,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ARROWS->attachBoard(Landroid/view/ViewGroup;)V"
+    },
+    {
+      "file": "app/zaxor/patches/chess/arrows/ArrowsCorePatch.kt",
+      "line": 79,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ARROWS->attach(Landroid/view/ViewGroup;)V"
+    },
+    {
+      "file": "app/zaxor/patches/chess/arrows/ArrowsCorePatch.kt",
+      "line": 94,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ARROWS->attach(Landroid/view/ViewGroup;)V"
+    },
+    {
+      "file": "app/zaxor/patches/chess/arrows/ArrowsPatch.kt",
+      "line": 118,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ARROWS_CHIP->attach(Landroid/app/Activity;)V"
+    },
+    {
+      "file": "app/zaxor/patches/chess/lichesspuzzle/LichessPuzzlesPatch.kt",
+      "line": 178,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$PUZZLES->onListener(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/chess/lichesspuzzle/LichessPuzzlesPatch.kt",
+      "line": 265,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$PUZZLES->onGuestPuzzlesFrom(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/chess/x0r/BoardGameplayX0RPatches.kt",
+      "line": 91,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ZEN_MODE->applyToPlayerStatus(Landroid/view/View;)V"
+    },
+    {
+      "file": "app/zaxor/patches/chess/x0r/InterfaceDisplayX0RPatches.kt",
+      "line": 170,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$LOCAL_TITLE->overrideTitle(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;"
+    },
+    {
+      "file": "app/zaxor/patches/discord/media/DiscordVoiceMediaPatches.kt",
+      "line": 97,
+      "severity": "GUARDED",
+      "guarded": true,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p0",
+        "p1"
+      ],
+      "target": "$GIF_PAUSE_CLASS->onTransaction(Ljava/lang/Object;Landroid/view/View;)V"
+    },
+    {
+      "file": "app/zaxor/patches/facebook/shared/FacebookWaveOHookEngine.kt",
+      "line": 533,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$WAVE_O_FEED_MEDIA_HOOKS_CLASS->onVideoPlayerParamsCreated(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/instagram/reels/InstagramReelsPatches.kt",
+      "line": 435,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$sessionGetter"
+    },
+    {
+      "file": "app/zaxor/patches/locket/camera/CameraExposureAndFocusPatch.kt",
+      "line": 124,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$LOCKET_CAMERA_PRO_CONTROLLER_CLASS->onControllerCreated(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/locket/camera/WeatherLocationSpooferPatch.kt",
+      "line": 129,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$OVERLAY_FALLBACK_CLASS->onReverseGeocodeResponseCreated(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/locket/shared/DexHookEngine.kt",
+      "line": 1006,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$LOCKET_CAMERA_PRO_CLASS->onPreviewViewCreated(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/locket/shared/Media3HookHelper.kt",
+      "line": 316,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p1"
+      ],
+      "target": "$LOCKET_VIDEO_HELPER_CLASS->onPlayerViewSetPlayer(Landroid/view/View;Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/maps/saved/OfflineSavedPlacesPatch.kt",
+      "line": 745,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "${getter.definingClass}->${getter.name}()$placeType"
+    },
+    {
+      "file": "app/zaxor/patches/maps/ui/speed/IncidentCalloutsPatch.kt",
+      "line": 260,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$INCIDENT_PINS->start($OBJECT$OBJECT)V"
+    },
+    {
+      "file": "app/zaxor/patches/maps/ui/speed/MapsWarningVoice.kt",
+      "line": 296,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$COORDINATOR->captureRoute(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/messenger/ads/RemoveMetaAiPatch.kt",
+      "line": 195,
+      "severity": "GUARDED",
+      "guarded": true,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p1",
+        "p2"
+      ],
+      "target": "$RUNTIME_CLASS->overrideMetaAiFlag(JZ)Z"
+    },
+    {
+      "file": "app/zaxor/patches/messenger/privacy/SeenMessageBordersPatch.kt",
+      "line": 69,
+      "severity": "GUARDED",
+      "guarded": true,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p0",
+        "p1"
+      ],
+      "target": "$PRIVACY_CONTACTS_CLASS->onComponentHostDispatchDraw(Landroid/view/View;Landroid/graphics/Canvas;)V"
+    },
+    {
+      "file": "app/zaxor/patches/messenger/privacy/SpecialContactsPatch.kt",
+      "line": 55,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$PRIVACY_CONTACTS_CLASS->onPresenceItemCreated(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/messenger/setup/OpenSettingsFromMenuPatch.kt",
+      "line": 67,
+      "severity": "GUARDED",
+      "guarded": true,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p1",
+        "p1"
+      ],
+      "target": "$MEDIA_MENUS_CLASS->onLogoLongPressed(Landroid/content/Context;)V"
+    },
+    {
+      "file": "app/zaxor/patches/messenger/shared/MessengerHookEngine.kt",
+      "line": 1057,
+      "severity": "GUARDED",
+      "guarded": true,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p0",
+        "p1"
+      ],
+      "target": "$INBOX_CHAT_CLASS->onMsysChatViewCreated(Ljava/lang/Object;Landroid/view/View;)V"
+    },
+    {
+      "file": "app/zaxor/patches/netflix/playback/PreferredLanguagePatch.kt",
+      "line": 335,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$RUNTIME_CLASS->selectPreferredAudioFromMgr(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+    },
+    {
+      "file": "app/zaxor/patches/netflix/playback/PreferredLanguagePatch.kt",
+      "line": 367,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$RUNTIME_CLASS->selectPreferredSubtitleFromMgr(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+    },
+    {
+      "file": "app/zaxor/patches/netflix/settings/NetflixSettingsMenuPatch.kt",
+      "line": 142,
+      "severity": "GUARDED",
+      "guarded": true,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p1",
+        "p1"
+      ],
+      "target": "$RUNTIME_CLASS->attachSettingsBanner(Landroid/view/View;)V"
+    },
+    {
+      "file": "app/zaxor/patches/soundcloud/playback/AndroidAutoHomeQueuePatch.kt",
+      "line": 145,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$HOME_SECTIONS_CLASS->setServiceProvider($OBJECT)V"
+    },
+    {
+      "file": "app/zaxor/patches/soundcloud/system/SoundCloudGoPatch.kt",
+      "line": 408,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "Landroidx/fragment/app/DialogFragment;->dismissAllowingStateLoss()V"
+    },
+    {
+      "file": "app/zaxor/patches/soundcloud/ui/HideMessageIconPatch.kt",
+      "line": 76,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p1"
+      ],
+      "target": "$RUNTIME_CLASS->isFeatureActive(Ljava/lang/String;)Z"
+    },
+    {
+      "file": "app/zaxor/patches/soundcloud/ui/WholeCoverPlayerPatch.kt",
+      "line": 60,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$WHOLE_COVER_CLASS->onArtworkSized(Landroid/view/View;Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/soundcloud/ui/WholeCoverPlayerPatch.kt",
+      "line": 60,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p1"
+      ],
+      "target": "$WHOLE_COVER_CLASS->onArtworkSized(Landroid/view/View;Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/spotify/shared/SpotifyHookEngine.kt",
+      "line": 293,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$PLAYER_BRIDGE_CLASS->onCosmos(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/spotify/shared/SpotifyHookEngine.kt",
+      "line": 293,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$PLAYER_BRIDGE_CLASS->onCosmos(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/spotify/shared/SpotifyHookEngine.kt",
+      "line": 308,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$PLAYER_BRIDGE_CLASS->onCosmos(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/threads/ads/HideAdsPatch.kt",
+      "line": 118,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$MEDIA->${isAd.name}()Z"
+    },
+    {
+      "file": "app/zaxor/patches/threads/ads/HideSuggestedUsersPatch.kt",
+      "line": 660,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$media"
+    },
+    {
+      "file": "app/zaxor/patches/threads/ads/HideSuggestedUsersPatch.kt",
+      "line": 660,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$kind"
+    },
+    {
+      "file": "app/zaxor/patches/threads/misc/settings/SettingsPatch.kt",
+      "line": 186,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ENTRY->onApplicationCreate(Landroid/content/Context;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/ChatHeadsPatch.kt",
+      "line": 351,
+      "severity": "GUARDED",
+      "guarded": true,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p1",
+        "p1"
+      ],
+      "target": "$CHAT_HEAD_ACTION->sanitizeInitialOverlayParams(Landroid/view/WindowManager\\$LayoutParams;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/CustomFontPatch.kt",
+      "line": 116,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "${base.type}->${setter.name}(Landroid/graphics/Typeface;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/ForceHighestVideoQualityPatch.kt",
+      "line": 96,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ZAXOR_EXTRAS->applyHighVideoQuality(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/GoogleMapsMicroGPatch.kt",
+      "line": 169,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p1",
+        "p1"
+      ],
+      "target": "$MAPS_LOCATION_SOURCE->install(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/HideBusinessBoxPatch.kt",
+      "line": 91,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p6"
+      ],
+      "target": "$cacheCall"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/HideReadReceiptsPatch.kt",
+      "line": 107,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$MARK_AS_READ->attach(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/MediaVaultPatch.kt",
+      "line": 1098,
+      "severity": "GUARDED",
+      "guarded": true,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$ZVAULT->install(Landroid/content/Context;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/MinimalTopBarPatch.kt",
+      "line": 110,
+      "severity": "GUARDED",
+      "guarded": true,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$ZAXOR_EXTRAS->applyMinimalTopBar(Ljava/lang/Object;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/PasscodeRelockGracePatch.kt",
+      "line": 302,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": false,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$PASSCODE_TIMEOUT->install(Landroid/content/Context;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/ReactionControlsPatch.kt",
+      "line": 117,
+      "severity": "LOW",
+      "guarded": false,
+      "is_ctor": true,
+      "is_range": true,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$REACTION_CONTROLS->$helperName(Landroid/view/View;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/ReadOnlyChatsPatch.kt",
+      "line": 89,
+      "severity": "MEDIUM",
+      "guarded": false,
+      "is_ctor": false,
+      "is_range": true,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p0",
+        "p0"
+      ],
+      "target": "$READ_ONLY_CHATS->applyReactionPicker(Landroid/view/View;)V"
+    },
+    {
+      "file": "app/zaxor/patches/zalo/RichTextFormattingPatch.kt",
+      "line": 356,
+      "severity": "GUARDED",
+      "guarded": true,
+      "is_ctor": false,
+      "is_range": false,
+      "uses_replace_return": true,
+      "param_regs": [
+        "p0"
+      ],
+      "target": "$RICH_TEXT_TOOLBAR->onRightFunctions($FRAME_LAYOUT$LINEAR_LAYOUT)V"
+    }
+  ]
+}

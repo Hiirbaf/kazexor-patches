@@ -1,0 +1,98 @@
+{
+  "schema": "kazexor-diagnostic-validation-v1",
+  "generated_at": "2026-12-08T17:09:23Z",
+  "total_crash_events_parsed": 7,
+  "unique_crash_fingerprints": 3,
+  "recurring_clusters": 3,
+  "severity_breakdown": {
+    "P0": 2,
+    "P1": 1
+  },
+  "clusters": [
+    {
+      "fingerprint": "69c845e44948",
+      "severity": "P0",
+      "occurrences": 3,
+      "recurring": true,
+      "exception_type": "java.lang.NoSuchMethodError",
+      "normalized_message": "No static method readState()Ljava/lang/Object; in class Lapp/zaxor/extension/chess/arrows/ArrowsBar; or its super classes (declaration of 'app.zaxor.extension.chess.arrows.ArrowsBar' appears in /data/app/<pkg>/base.apk)",
+      "top_frames": [
+        "com.chess.gamereview.ui.reviewing.c.b(SourceFile)",
+        "com.chess.features.play.gameover.compose.base.i.invoke(SourceFile)"
+      ],
+      "associated_issues": [
+        7,
+        8,
+        18
+      ],
+      "packages": [],
+      "bundle_versions": [],
+      "android_versions": [
+        "16 (SDK 36)"
+      ],
+      "sources": [
+        "issue#18:body",
+        "issue#8:body",
+        "issue#7:body"
+      ]
+    },
+    {
+      "fingerprint": "1f2a1637d24c",
+      "severity": "P1",
+      "occurrences": 2,
+      "recurring": true,
+      "exception_type": "app.morphe.patcher.patch.PatchException",
+      "normalized_message": "Failed to match the fingerprint: app.zaxor.patches.zalo.MiniChatLayoutParamsBuilderFingerprint@<id>",
+      "top_frames": [
+        "app.morphe.patcher.Fingerprint.patchException(Fingerprint.kt)",
+        "app.morphe.patcher.Fingerprint.checkMatchesRange(Fingerprint.kt)",
+        "app.morphe.patcher.Fingerprint.matchAll(Fingerprint.kt)",
+        "app.zaxor.patches.zalo.ChatHeadsPatchKt.chatHeadsPatch$lambda$0$0(ChatHeadsPatch.kt)"
+      ],
+      "associated_issues": [
+        20,
+        22
+      ],
+      "packages": [
+        "com.zing.zalo"
+      ],
+      "bundle_versions": [
+        "KazeXor Patches 1.66.1"
+      ],
+      "android_versions": [
+        "17 (API 37)"
+      ],
+      "sources": [
+        "issue#22:body",
+        "issue#20:comment#2"
+      ]
+    },
+    {
+      "fingerprint": "f646256455c9",
+      "severity": "P0",
+      "occurrences": 2,
+      "recurring": true,
+      "exception_type": "java.lang.VerifyError",
+      "normalized_message": "Verifier rejected class com.zing.zalo.social.features.feed_interaction.quick_comment.QuickCommentView: void com.zing.zalo.social.features.feed_interaction.quick_comment.QuickCommentView.R6(android.widget.LinearLayout) fa",
+      "top_frames": [
+        "com.zing.zalo.ui.zviews.FrameLayoutKeepBtmSheetZaloView.f5(SourceFile)",
+        "com.zing.zalo.zview.b.n0(SourceFile)",
+        "com.zing.zalo.zview.b.T0(SourceFile)"
+      ],
+      "associated_issues": [],
+      "packages": [
+        "com.zing.zalo"
+      ],
+      "bundle_versions": [
+        "KazeXor Patches 1.67.0"
+      ],
+      "android_versions": [
+        "17 (API 37)"
+      ],
+      "sources": [
+        "issue22_log.txt",
+        "issue22_log.txt"
+      ]
+    }
+  ]
+}

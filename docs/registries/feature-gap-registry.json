@@ -25749,7 +25749,7 @@
             "2026.12.03-release"
           ],
           "kazexor_patch_names": [],
-          "rationale": "Incompatible: single-locale Russian translation pack (KazeXor standardizes on EN/VI/TR Aurora i18n)"
+          "rationale": "Superseded by Aurora X0R v3.5+ built-in 68-locale global localization catalog (includes full verified Russian 'ru' catalog across all 15 apps); stock app string-table rewrite unnecessary."
         },
         {
           "external_patch_name": "Sleep timer in track menu",

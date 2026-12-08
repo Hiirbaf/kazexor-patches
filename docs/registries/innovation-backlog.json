@@ -1,12 +1,58 @@
 {
-  "generated_at": "2026-12-08T19:13:09+07:00",
-  "wave": "Wave O",
+  "generated_at": "2026-12-09T00:31:00+07:00",
+  "wave": "Wave T",
   "total_wave_o_original_innovations": 74,
+  "total_wave_t_cross_ecosystem_innovations": 6,
+  "total_original_innovations": 80,
+  "cross_ecosystem_wave_t": [
+    {
+      "id": "aurora_performance_governor",
+      "title": "AuroraPerformanceGovernor — Adaptive Thermal, Battery-Saver & Frame-Jank Visual Budget Governor",
+      "scope": "All 15 applications (shared-ui)",
+      "implementation": "shared-ui/src/main/java/app/zaxor/aurora/AuroraPerformanceGovernor.java",
+      "description": "Non-destructively steps down GPU blur/AGSL/glow on PowerManager Battery Saver, API 29+ thermal pressure (MODERATE/SEVERE+), or sustained Choreographer frame jank without mutating user preferences, and attaches telemetry to AuroraDiagnosticReport."
+    },
+    {
+      "id": "aurora_x0r1_theme_share_codes",
+      "title": "X0R1 Compact CRC32-Verified Cross-App Visual Theme Share Codes",
+      "scope": "All 15 applications (shared-ui)",
+      "implementation": "shared-ui/src/main/java/app/zaxor/aurora/AuroraConfig.java",
+      "description": "Packs all 21 Aurora theme/motion parameters + CRC-32 integrity checksum into a compact 48-character X0R1-... Base64URL code seamlessly accepted by AuroraConfig.importJson() across all 15 apps (API 24-38 pure Java)."
+    },
+    {
+      "id": "universal_68_locale_6_rtl_catalog",
+      "title": "68 Verified Global Languages (6 RTL: ar, ckb, fa, he, ps, ur) & Multi-Script Search Folding",
+      "scope": "All 15 applications (shared-ui + docs/l10n)",
+      "implementation": "shared-ui/l10n/manifest.json",
+      "description": "Expanded verified catalogs from 53 to 68 locales (13,056 verified strings, 68 SHA-256 gzipped packs, 8,278 IANA/ISO 639-3 inventoried languages) plus Azerbaijani schwa and Kurdish/Pashto/Persian Arabic search folding."
+    },
+    {
+      "id": "mini_chat_bitmask_delta_and_stacked_opacity",
+      "title": "Bitmask-Delta Hide-Show Flag Restoration, Dim-Scrim Stripping & AOSP Stacked-Overlay Opacity Cap",
+      "scope": "Zalo & Messenger (plus 15-app static overlay audit)",
+      "implementation": "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/ChatHeadAction.java",
+      "description": "Preserves host flag mutations while hidden, strips FLAG_DIM_BEHIND on passthrough overlays, collapses empty transparent proxies to 0x0, enforces exact AOSP 1-(1-a)^n opacity budget, and hooks Messenger ChatHeadWindowManager setVisibility."
+    },
+    {
+      "id": "static_bytecode_verifyerror_gate",
+      "title": "Static Bytecode D8 Parameter-Clobber Safety Gate",
+      "scope": "All 1,027 Kotlin patch files",
+      "implementation": "scripts/bytecode_safety_gate.py",
+      "description": "Detects unguarded RETURN_VOID/RETURN hooks referencing D8-reusable parameter registers (p1+) and eliminates ART VerifyError regressions before patching."
+    },
+    {
+      "id": "developer_diagnostic_processor",
+      "title": "Developer-Side Crash Fingerprint Normalizer & Duplicate Aggregator",
+      "scope": "GitHub Issues, Zaxor bug logs, Aurora TXT/JSON/ZIP exports",
+      "implementation": "scripts/diagnostic_processor.py",
+      "description": "Normalizes randomized DEX paths/hashes/registers into deterministic 12-hex SHA-256 crash fingerprints, clusters duplicate reports, classifies P0-P3 severity, and redacts sensitive tokens."
+    }
+  ],
   "by_application": {
     "com.lemon.lvoverseas": {
       "count": 34,
       "highlights": [
-        "Aurora X0R v3.5 Cyan-Obsidian Control Hub (53 locales + 4 RTL + Support Center)",
+        "Aurora X0R v3.5+ Cyan-Obsidian Control Hub (68 locales + 6 RTL + Support Center + Adaptive Governor)",
         "Pre-export low-storage safety guard & Thermal throttling monitor",
         "Framing & social safe-zone grid overlay (9:16 TikTok/Reels/Shorts + rule of thirds)",
         "Color-grading safe OLED night dimmer & 20-20-20 edit session timer",

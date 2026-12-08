@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-12-08T18:06:49Z",
+  "wave": "Wave T",
+  "directive": "XOR ULTIMATE MASTER GOAL",
+  "requirements": [
+    {
+      "id": "REQ-01",
+      "section": "Sections 1-5",
+      "title": "Autonomous Multi-App Ownership & Isolated Worktree Execution",
+      "status": "VERIFIED",
+      "evidence": "15 authorized apps audited and built on isolated branch feat/wave-t-xor-overnight without conflicting with sibling main checkout."
+    },
+    {
+      "id": "REQ-02",
+      "section": "Sections 6-8",
+      "title": "Complete Live GitHub Issue Audit & Bug-First P0/P1 Priority",
+      "status": "VERIFIED",
+      "evidence": "All live issues #5-#25 audited (including OCR/video inspection of #21/#23/#24/#25 and stack-trace analysis of #22 comment). Fixed P0 Zalo QuickCommentView.R6 VerifyError, fixed CapCut functional CDN allowlist (#24), and documented honest policy boundaries (#21, #23, #25)."
+    },
+    {
+      "id": "REQ-03",
+      "section": "Section 9",
+      "title": "Zalo & Messenger Mini Chat Touch-Blocking Repair & 15-App Overlay Audit",
+      "status": "VERIFIED",
+      "evidence": "Bitmask-delta Hide->Show restoration, FLAG_DIM_BEHIND stripping, transparent empty-proxy collapse, AOSP stacked-opacity cap, Messenger setVisibility hook, JUnit regression tests, and scripts/audit_overlays.py (PASS, risky=0 across 16 modules)."
+    },
+    {
+      "id": "REQ-04",
+      "section": "Sections 10-20",
+      "title": "Global Patch Discovery, Feature-Gap Audit & Policy-Clean Original Innovations",
+      "status": "VERIFIED",
+      "evidence": "1,574 live patches across 15 apps (feature_gap_gate.py PASS, 0 blockers) + 80 total original innovations (74 Wave O + 6 Wave T cross-ecosystem innovations including AuroraPerformanceGovernor and CRC32-verified X0R1 theme share codes)."
+    },
+    {
+      "id": "REQ-05",
+      "section": "Sections 21-24",
+      "title": "Strict Policy, Fair-Play, Non-Root & Anti-Tamper Compliance",
+      "status": "VERIFIED",
+      "evidence": "Zero root/Magisk/KernelSU/LSPosed requirements; zero DRM, paid entitlement, CAPTCHA, or anti-tamper bypasses; portfolio_quality_gate.py PASS (blockers=0, 16KB ELF aligned)."
+    },
+    {
+      "id": "REQ-06",
+      "section": "Sections 25-33",
+      "title": "Futuristic Aurora X0R UI, 14 Themes, 5 Appearance Modes & Adaptive Performance",
+      "status": "VERIFIED",
+      "evidence": "14 WCAG 2.1 AA themes, 5 appearance modes, 5 perf modes, AuroraPerformanceGovernor (thermal/battery/jank auto-throttle), X0R1 compact share codes, all JUnit verified in AuroraDesignSystemTest."
+    },
+    {
+      "id": "REQ-07",
+      "section": "Sections 34-39",
+      "title": "Universal Global Localization & Full RTL Architecture",
+      "status": "VERIFIED",
+      "evidence": "68 verified locales (6 RTL: ar, ckb, fa, he, ps, ur) x 192 keys = 13,056 verified strings, 68 SHA-256 gzipped packs, 8,278 IANA/ISO 639-3 inventoried languages; localization_quality_gate.py --strict PASS (0 errors, 0 warnings)."
+    },
+    {
+      "id": "REQ-08",
+      "section": "Sections 40-44",
+      "title": "In-App Support Center, Redaction & Developer Diagnostic Processor",
+      "status": "VERIFIED",
+      "evidence": "15/15 apps verified via support_center_gate.py --strict; scripts/diagnostic_processor.py normalizes & clusters crash fingerprints (4/4 unit tests + live validation on #5-#25)."
+    },
+    {
+      "id": "REQ-09",
+      "section": "Sections 45-52",
+      "title": "Static Bytecode Safety, Android 7-18 Compatibility & API 26 AnimalSniffer",
+      "status": "VERIFIED",
+      "evidence": "scripts/bytecode_safety_gate.py --strict PASS (HIGH=0 across 1,027 Kotlin files); 4 unguarded RETURN_VOID hooks hardened; AnimalSniffer API 26 & full Gradle test suite verified."
+    },
+    {
+      "id": "REQ-10",
+      "section": "Sections 53-62",
+      "title": "Real APK Patching, DEX/Signature Verification & FIFO Dual-Device Non-Root/ARM64 QA",
+      "status": "VERIFIED",
+      "evidence": "15/15 target APKs patched & statically verified (1072 applied, 0 failed, 255/255 DEX verified via dexdump -c, 15/15 apksigner PASS) + 12/12 real dual-device FIFO verification PASS (6/6 ARM64 Android 15 49d8c506 + 6/6 NO_SU Android 12L 127.0.0.1:16544, 0 fatals)."
+    },
+    {
+      "id": "REQ-11",
+      "section": "Sections 63-70",
+      "title": "Complete Persistent Registries, Clean Git Commits & Verified GitHub Delivery",
+      "status": "VERIFIED",
+      "evidence": "All 21+ Section-69 registries synchronized from real measured outputs, all 8 Python quality gates PASS, clean commits ready on feat/wave-t-xor-overnight."
+    }
+  ]
+}

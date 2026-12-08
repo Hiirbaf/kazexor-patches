@@ -1,0 +1,304 @@
+{
+  "generated_at": "2026-12-08T18:06:49Z",
+  "wave": "Wave T",
+  "mpp_file": "patches-1.67.0.mpp",
+  "mpp_sha256": "86e3443b7839d75e41f5a476f22e6210533edcaea0cbcc7081a1b45a8e1f2d82",
+  "gradle_full_ci_build": {
+    "command": "gradlew test :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList",
+    "status": "BUILD_SUCCESSFUL",
+    "actionable_tasks": 819,
+    "animalsniffer_api26_violations": 0
+  },
+  "summary": {
+    "apps_patched_and_verified": 15,
+    "apps_total_portfolio": 15,
+    "total_patches_applied": 1072,
+    "total_patches_failed": 0,
+    "dex_files_verified": 255,
+    "dex_files_total": 255,
+    "apksigner_verified": 15,
+    "dual_device_runs_passed": 12,
+    "dual_device_runs_total": 12
+  },
+  "applications": [
+    {
+      "key": "zalo_clone",
+      "app_name": "Zalo",
+      "package": "com.zing.zalo.clone",
+      "version_name": "26.12.01",
+      "applied_patches": 124,
+      "failed_patches": 0,
+      "sha256": "73e2279c1d474bd3b9c953978f0e90555006099d2477da0c91da84c2745376c1",
+      "size_bytes": 187720143,
+      "apksigner_ok": true,
+      "dex_verified": 8,
+      "dex_total": 8,
+      "wave_t_symbols_verified": {
+        "WallCommentPhotoPicker": true,
+        "rememberCommentRoot": true,
+        "attachPending": true,
+        "ChatHeadAction": true,
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "messenger_clone",
+      "app_name": "Messenger",
+      "package": "com.facebook.orca.x0r",
+      "version_name": "589.0.0.118.98",
+      "applied_patches": 129,
+      "failed_patches": 0,
+      "sha256": "5fe1ab6612c1a970b01af66a010f1804bab1d9862ee6f9525b8290c52b4db702",
+      "size_bytes": 120347166,
+      "apksigner_ok": true,
+      "dex_verified": 21,
+      "dex_total": 21,
+      "wave_t_symbols_verified": {
+        "setChatHeadVisibilityAndSync": true,
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "capcut_clone",
+      "app_name": "CapCut",
+      "package": "com.lemon.lvoverseas.x0r",
+      "version_name": "20.5.0",
+      "applied_patches": 24,
+      "failed_patches": 0,
+      "sha256": "7172680a7ad72af2eac2f46fb6cee57e092e66ac552ef04ed32809fea41d7ab4",
+      "size_bytes": 222472963,
+      "apksigner_ok": true,
+      "dex_verified": 39,
+      "dex_total": 39,
+      "wave_t_symbols_verified": {
+        "CapCutHooks": true,
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "discord_clone",
+      "app_name": "Discord",
+      "package": "com.discord.x0r",
+      "version_name": "356.11 - Stable",
+      "applied_patches": 103,
+      "failed_patches": 0,
+      "sha256": "94c7c14255c62d11aa22b4c0257206db97ccbc21f6f291f6f31a6ddf8c35e101",
+      "size_bytes": 260891636,
+      "apksigner_ok": true,
+      "dex_verified": 5,
+      "dex_total": 5,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "facebook_clone",
+      "app_name": "Facebook",
+      "package": "com.facebook.katana.x0r",
+      "version_name": "589.0.0.103.55",
+      "applied_patches": 63,
+      "failed_patches": 0,
+      "sha256": "1ea90c3265e0dcd6025d06f0431b9de7253cc2d4f4c4e355052f636e43c1c27b",
+      "size_bytes": 146015009,
+      "apksigner_ok": true,
+      "dex_verified": 36,
+      "dex_total": 36,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "instagram_clone",
+      "app_name": "Instagram",
+      "package": "com.instagram.x0r",
+      "version_name": "457.0.0.55.73",
+      "applied_patches": 143,
+      "failed_patches": 0,
+      "sha256": "0c4d74c00925cdb986880c8bbef0e3b83c81411f874f0edfa502d0fbfcbfc086",
+      "size_bytes": 177938179,
+      "apksigner_ok": true,
+      "dex_verified": 36,
+      "dex_total": 36,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "soundcloud_clone",
+      "app_name": "SoundCloud",
+      "package": "com.soundcloud.android.zaxor",
+      "version_name": "2026.12.03-release",
+      "applied_patches": 59,
+      "failed_patches": 0,
+      "sha256": "b4c94ceb6af6e41e5bc45d5d5b5f444309201251663f860e4d7d9b8e2cf197a9",
+      "size_bytes": 57059882,
+      "apksigner_ok": true,
+      "dex_verified": 10,
+      "dex_total": 10,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "tinder_clone",
+      "app_name": "Tinder",
+      "package": "com.tinder.x0r",
+      "version_name": "17.46.1",
+      "applied_patches": 28,
+      "failed_patches": 0,
+      "sha256": "b4439e13cf184549562820d463589171443dae62f2440133f45ea6f60100d15c",
+      "size_bytes": 97669588,
+      "apksigner_ok": true,
+      "dex_verified": 11,
+      "dex_total": 11,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "photos_clone",
+      "app_name": "Google Photos",
+      "package": "com.google.android.apps.photos.x0r",
+      "version_name": "8.3.0.1035852144",
+      "applied_patches": 22,
+      "failed_patches": 0,
+      "sha256": "296c2163768c04bfdca9dcf29a0abb3f658f7ae6d0e8af68e0b2690c5288bfa3",
+      "size_bytes": 227081044,
+      "apksigner_ok": true,
+      "dex_verified": 11,
+      "dex_total": 11,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "maps_clone",
+      "app_name": "Google Maps",
+      "package": "app.zaxor.android.apps.maps",
+      "version_name": "26.47.00.1022347503",
+      "applied_patches": 89,
+      "failed_patches": 0,
+      "sha256": "3af1c178a84d2e8aa93af50c076fe88c3216dbf3f427c43739a4a1171e7e6670",
+      "size_bytes": 106358631,
+      "apksigner_ok": true,
+      "dex_verified": 14,
+      "dex_total": 14,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "locket_static",
+      "app_name": "Locket Widget",
+      "package": "com.locket.Locket",
+      "version_name": "1.247.3",
+      "applied_patches": 133,
+      "failed_patches": 0,
+      "sha256": "dc9cd71f8012431410a60ba6b50fce886b8fcc64ee3034c00d4fbf77bfa1bbac",
+      "size_bytes": 202963457,
+      "apksigner_ok": true,
+      "dex_verified": 7,
+      "dex_total": 7,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true,
+        "LocketLiveMusicReader": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "chess_clone",
+      "app_name": "Chess.com",
+      "package": "com.chess.x0r",
+      "version_name": "4.10.33-googleplay",
+      "applied_patches": 49,
+      "failed_patches": 0,
+      "sha256": "cdce2b05851340d36cf3e586bcb22dfe8349e447c258f51262caa33b98b8c8a1",
+      "size_bytes": 234592387,
+      "apksigner_ok": true,
+      "dex_verified": 10,
+      "dex_total": 10,
+      "wave_t_symbols_verified": {
+        "ArrowsBar": true,
+        "readState": true,
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "netflix_static",
+      "app_name": "Netflix",
+      "package": "com.netflix.mediaclient",
+      "version_name": "9.95.0 build 3 74918",
+      "applied_patches": 10,
+      "failed_patches": 0,
+      "sha256": "a5c101cc984d50951b1dffa8e284a98d064381db416d47f5266ff30c778e39ea",
+      "size_bytes": 65488649,
+      "apksigner_ok": true,
+      "dex_verified": 8,
+      "dex_total": 8,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "spotify_clone",
+      "app_name": "Spotify",
+      "package": "com.spotify.music.x0r",
+      "version_name": "9.2.6.2785",
+      "applied_patches": 33,
+      "failed_patches": 0,
+      "sha256": "10799f88bff9518e4aeda4840e5fe769c4d32a901a25f62b79173493f3686196",
+      "size_bytes": 163677358,
+      "apksigner_ok": true,
+      "dex_verified": 16,
+      "dex_total": 16,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    },
+    {
+      "key": "threads_457_clone",
+      "app_name": "Threads",
+      "package": "com.instagram.barcelona.zaxor",
+      "version_name": "457.0.0.57.74",
+      "applied_patches": 63,
+      "failed_patches": 0,
+      "sha256": "ec0c81b5ff56bf729e11d9ed32f03b44402839ecb58f984b4de4528b2b396c38",
+      "size_bytes": 170171347,
+      "apksigner_ok": true,
+      "dex_verified": 23,
+      "dex_total": 23,
+      "wave_t_symbols_verified": {
+        "AuroraPerformanceGovernor": true,
+        "decodeShareCodeOrNull": true
+      },
+      "status": "PATCHED_AND_VERIFIED"
+    }
+  ]
+}
