@@ -1,3 +1,9 @@
+## [1.73.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.73.0...v1.73.1) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **discord:** prevent QuestDock null 'type' crash after login ([#26](https://github.com/k4z3x0r/kazexor-patches/issues/26)) ([f3ae0b3](https://github.com/k4z3x0r/kazexor-patches/commit/f3ae0b39d52df1b3db030f30efe343e0d726a7e3))
+
 ## [1.73.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.72.0...v1.73.0) (2026-12-08)
 
 ### ✨ New Features
