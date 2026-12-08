@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T12:49:44Z",
+  "generated_at": "2026-12-08T15:35:52Z",
   "applications": {
     "com.instagram.android": {
       "app_name": "Instagram",
@@ -162,19 +162,7 @@
             "454.0.0.54.77",
             "455.0.0.51.72"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "xboyrex/rex-ig-lite",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "0daa11744532df050f93f3cf0e5621b807a4bb7b",
-            "pushed_at": "2026-12-01T20:00:33Z",
-            "stars": 1,
-            "archived": false,
-            "html_url": "https://github.com/xboyrex/rex-ig-lite",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED Blur UI & Navigation",
             "Add settings",
@@ -275,19 +263,7 @@
           "versions": [
             "456.0.0.53.78"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Sayan201/jellyfinsta-morphe",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "c63d25adfc810fa63ef9164e6e9385d3e70ba6ae",
-            "pushed_at": "2026-12-07T11:20:47Z",
-            "stars": 1,
-            "archived": false,
-            "html_url": "https://github.com/Sayan201/jellyfinsta-morphe",
-            "description": "morphe patches for instagram"
-          },
+          "meta": {},
           "patch_names": [
             "Bypass signature check",
             "Clone",
@@ -378,19 +354,7 @@
           "versions": [
             "456.0.0.53.78"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "crimera/piko",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "969c49f4e2b5d5e78e5ff8cf449299c40b620652",
-            "pushed_at": "2026-12-08T12:07:26Z",
-            "stars": 6243,
-            "archived": false,
-            "html_url": "https://github.com/crimera/piko",
-            "description": "morphe patches for twitter and instagram"
-          },
+          "meta": {},
           "patch_names": [
             "Add settings",
             "Change app icon",
@@ -476,19 +440,7 @@
           "versions": [
             "439.0.0.37.89"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "ineednotitle/Proteus-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "9d5c9a1bd4704ffaf77ed48f59775e44ed4b9651",
-            "pushed_at": "2026-11-25T05:11:39Z",
-            "stars": 33,
-            "archived": false,
-            "html_url": "https://github.com/ineednotitle/Proteus-Patches",
-            "description": "Unlock your digital freedom. Free yourself from Big tech Corporations "
-          },
+          "meta": {},
           "patch_names": [
             "Bypass signature check",
             "Change like animation",
@@ -525,19 +477,7 @@
           "versions": [
             "456.1.0.56.78"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "aic0d3r/oxbow",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "af5f94b4e25d673f07acfaefc050760628235c92",
-            "pushed_at": "2026-12-04T21:30:12Z",
-            "stars": 30,
-            "archived": false,
-            "html_url": "https://github.com/aic0d3r/oxbow",
-            "description": "Oxbow: Instagram without Reels, feed or ads. Open-source patched Instagram for Android with downloads, ghost mode and clean links. Morphe patches + prebuilt APKs."
-          },
+          "meta": {},
           "patch_names": [
             "Clean share links",
             "Clone",
@@ -572,19 +512,7 @@
           "versions": [
             "439.0.0.37.89"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "brosssh/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "de158a4ebfc5376a71058b2c012a9895e46cdb14",
-            "pushed_at": "2026-11-01T14:23:49Z",
-            "stars": 355,
-            "archived": false,
-            "html_url": "https://github.com/brosssh/morphe-patches",
-            "description": "🧩 Distraction free Instagram + few patches for apps I care about"
-          },
+          "meta": {},
           "patch_names": [
             "Bypass signature check",
             "Clone",
@@ -616,19 +544,7 @@
           "versions": [
             "457.0.0.55.73"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "southstar21dev/southstar21-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "b5de90d960cf7bad0ee802950fa60186eb003a7c",
-            "pushed_at": "2026-12-06T14:34:45Z",
-            "stars": 54,
-            "archived": false,
-            "html_url": "https://github.com/southstar21dev/southstar21-patches",
-            "description": "Customizable Liquid Glass navigation bars, Doomscroll and ad blocking, and many more patches for Instagram & YouTube Music."
-          },
+          "meta": {},
           "patch_names": [
             "Bypass signature check",
             "Community",
@@ -650,19 +566,7 @@
           "is_self": false,
           "patch_count": 9,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "hemk651/meta-patches",
-            "accessible": true,
-            "license": "NONE",
-            "default_branch": "main",
-            "head_sha": "7a761eb3341ee9dd384b816aec6385f630f6fd6f",
-            "pushed_at": "2026-11-27T17:12:16Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/hemk651/meta-patches",
-            "description": "Meta Patches is a community-driven project providing custom patches and modifications for Meta apps, including Instagram, Threads, Edits, and Instant. Explore new features, useful enhancements, and ongoing developments. "
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED theme",
             "Add Mods menu",
@@ -685,19 +589,7 @@
           "versions": [
             "453.0.0.57.79"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "crimera/piko-ig-lite",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "a19bd8ae2c0a1212dc14c2ccbea02883e71ad5a7",
-            "pushed_at": "2026-12-05T22:32:46Z",
-            "stars": 42,
-            "archived": false,
-            "html_url": "https://github.com/crimera/piko-ig-lite",
-            "description": "Lean piko Instagram patch bundle"
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED theme",
             "Disable swipe to camera",
@@ -717,19 +609,7 @@
           "versions": [
             "456.0.0.53.78"
           ],
-          "meta": {
-            "source": "codeberg",
-            "repo": "kveld9/kveld-extra-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
-            "pushed_at": "2026-12-08T04:41:11+01:00",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://codeberg.org/kveld9/kveld-extra-morphe-patches",
-            "description": "Android patches for extra apps"
-          },
+          "meta": {},
           "patch_names": [
             "AR Effects Slimmer",
             "Block Crash & Diagnostics",
@@ -749,19 +629,7 @@
             "439.0.0.37.89",
             "452.1.0.53.64"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "WaggBR/Wagg13Patch_Morphe",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "e5dd64e6e795eb4dcd9d4360881f7fbbff87a5f9",
-            "pushed_at": "2026-12-07T03:41:18Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/WaggBR/Wagg13Patch_Morphe",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Restore trust on re-signed builds",
             "Save Instants to gallery",
@@ -781,19 +649,7 @@
             "456.0.0.53.78",
             "457.0.0.55.73"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "brandonp2412/instagram-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "35e5927cc36b2726306112c0d69958e10660ecb1",
-            "pushed_at": "2026-12-02T21:45:50Z",
-            "stars": 3,
-            "archived": false,
-            "html_url": "https://github.com/brandonp2412/instagram-patches",
-            "description": "Morphe patches for Instagram: hide notification prompts and follow recommendations"
-          },
+          "meta": {},
           "patch_names": [
             "Hide follow recommendations",
             "Hide notification prompts",
@@ -810,19 +666,7 @@
           "versions": [
             "447.0.0.55.81"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "FoxxoOwO/foxxo-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "9872b76af6df4a307165cae052311c37453b6530",
-            "pushed_at": "2026-12-04T09:03:57Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/FoxxoOwO/foxxo-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Chat only",
             "Clone",
@@ -839,19 +683,7 @@
           "versions": [
             "457.0.0.55.73"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Prophet1218/Iris-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "dd6584fd503e83ecd20b608b100d80e7c0c7de34",
-            "pushed_at": "2026-12-04T17:01:29Z",
-            "stars": 1,
-            "archived": false,
-            "html_url": "https://github.com/prophet1218/iris-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Glass over videos",
             "Liquid glass tab bar"
@@ -869,19 +701,7 @@
             "447.0.0.55.81",
             "452.1.0.53.64"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "warleysr/instagram-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "bab2004949c7584ab209e8ae84961546782b90c3",
-            "pushed_at": "2026-11-02T19:43:30Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/warleysr/instagram-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Carousel auto scroll",
             "Keep screen on while playing video"
@@ -898,19 +718,7 @@
             "447.0.0.55.81",
             "452.1.0.53.64"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Dan1elTheMan1el/Morphe-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "f4d7833a7f33fb83bb44d568e7f58268b5bfcc96",
-            "pushed_at": "2026-12-07T02:18:13Z",
-            "stars": 8,
-            "archived": false,
-            "html_url": "https://github.com/Dan1elTheMan1el/Morphe-Patches",
-            "description": "Pokémon GO related and other patches for apps I use."
-          },
+          "meta": {},
           "patch_names": [
             "Apple emojis everywhere"
           ]
@@ -926,19 +734,7 @@
             "439.0.0.37.89",
             "447.0.0.55.81"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "dawidd612/dudeks-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "05f0a83c511fcbe99c8e0cf0d6a2a777f45ed25a",
-            "pushed_at": "2026-11-06T15:46:43Z",
-            "stars": 6,
-            "archived": false,
-            "html_url": "https://github.com/dawidd612/dudeks-morphe-patches",
-            "description": "App patches by Dudek, for use with Morphe."
-          },
+          "meta": {},
           "patch_names": [
             "Keep DM scroll position"
           ]
@@ -953,19 +749,7 @@
           "versions": [
             "426.0.0.37.68"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "giaaaacomo/nifty-patches-selection",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "0e0f42f0977611cfb372100fd8d94994d26f8285",
-            "pushed_at": "2026-11-29T10:52:57Z",
-            "stars": 3,
-            "archived": false,
-            "html_url": "https://github.com/giaaaacomo/nifty-patches-selection",
-            "description": "robocrafted with love"
-          },
+          "meta": {},
           "patch_names": [
             "Force notification grouping"
           ]
@@ -978,19 +762,7 @@
           "is_self": false,
           "patch_count": 1,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "iAmGodKiller/M3-Redesign",
-            "accessible": true,
-            "license": "NOASSERTION",
-            "default_branch": "main",
-            "head_sha": "92ccaa4ef7a489d7bf47634ce4f1bc262bc95e17",
-            "pushed_at": "2026-12-08T12:48:27Z",
-            "stars": 3,
-            "archived": false,
-            "html_url": "https://github.com/iAmGodKiller/M3-Redesign",
-            "description": "M3-Redesign"
-          },
+          "meta": {},
           "patch_names": [
             "Saved tab on tab bar"
           ]
@@ -1005,19 +777,7 @@
           "versions": [
             "452.1.0.53.64"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "zerobun0/zerobun-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "6994cba6bbb2f12d2e772c59324d8630a9826783",
-            "pushed_at": "2026-12-01T18:52:35Z",
-            "stars": 3,
-            "archived": false,
-            "html_url": "https://github.com/zerobun0/zerobun-morphe-patches",
-            "description": "Zerobun Morphe patches - Instagram follower tracker"
-          },
+          "meta": {},
           "patch_names": [
             "Follower tracker"
           ]
@@ -1030,19 +790,7 @@
           "is_self": false,
           "patch_count": 0,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "SatanMerde/D-moniakPatches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "cbb9fb6a4727057ed25ecf01f66fb1eca4694600",
-            "pushed_at": "2026-12-01T02:47:07Z",
-            "stars": 27,
-            "archived": false,
-            "html_url": "https://github.com/SatanMerde/D-moniakPatches",
-            "description": "🦈 Next-generation bytecode & feature patches for Android via Morphe framework • Vibe-coded"
-          },
+          "meta": {},
           "patch_names": []
         },
         {
@@ -1053,19 +801,7 @@
           "is_self": false,
           "patch_count": 0,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "SysAdminDoc/HushGram",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "39ec39ccfdfe4f2f84b5974624b43f199e5f1bc2",
-            "pushed_at": "2026-12-08T01:37:39Z",
-            "stars": 586,
-            "archived": false,
-            "html_url": "https://github.com/SysAdminDoc/HushGram",
-            "description": "HushGram v0.0.24: Morphe patches for Instagram that hide ads, suggested posts and much more. 216 patches for Instagram 457.0.0.55.73."
-          },
+          "meta": {},
           "patch_names": []
         }
       ]
@@ -1084,19 +820,7 @@
           "versions": [
             "355.10 - Stable"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "fyfixCOM/fifix",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "d114fb527f06cab3288c9fded97f5fb0bf7a776f",
-            "pushed_at": "2026-12-08T10:03:30Z",
-            "stars": 6,
-            "archived": false,
-            "html_url": "https://github.com/fyfixCOM/fifix",
-            "description": "Extra features and privacy options for Discord on Android — Morphe patches for Discord 355.10"
-          },
+          "meta": {},
           "patch_names": [
             "Account & server creation dates",
             "Account switcher",
@@ -1305,19 +1029,7 @@
           "versions": [
             "355.10 - Stable"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Kevz-ozz/Bettercord-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "fd11e62745ad1c2fe9c7bcbfd88ac4be45fbd9f6",
-            "pushed_at": "2026-12-07T02:22:00Z",
-            "stars": 39,
-            "archived": false,
-            "html_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
-            "description": "Offline-first Morphe patches for Discord 355.10 on Android — QoL, Achievements, Presets, Rich Presence, AMOLED & privacy guards.  "
-          },
+          "meta": {},
           "patch_names": [
             "Account & server creation dates",
             "Account switcher",
@@ -1501,19 +1213,7 @@
           "versions": [
             "351.11 - Stable"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "JAPofc/japatch",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "365f29c1246becd39e739c7056dceedcf3e1ce17",
-            "pushed_at": "2026-11-29T08:57:25Z",
-            "stars": 7,
-            "archived": false,
-            "html_url": "https://github.com/JAPofc/japatch",
-            "description": "A feature and privacy patch set for Discord on Android, built for Morphe. No root, no second app."
-          },
+          "meta": {},
           "patch_names": [
             "Account switcher",
             "Alert when you're removed",
@@ -1626,19 +1326,7 @@
           "versions": [
             "351.11 - Stable"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "lildanlid1/Conduit",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "a468e7ef807c1fa5c5351521571961195a1aa423",
-            "pushed_at": "2026-12-03T23:07:28Z",
-            "stars": 5,
-            "archived": false,
-            "html_url": "https://github.com/lildanlid1/Cordly",
-            "description": "Morphe Discord Patch"
-          },
+          "meta": {},
           "patch_names": [
             "Account switcher",
             "Alert when you're removed",
@@ -1731,19 +1419,7 @@
           "versions": [
             "351.11 - Stable"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "VenusIsJaded/Venus-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "987b7a22d96d41a0ba80c060b485291e1c7bcc4b",
-            "pushed_at": "2026-11-05T19:50:38Z",
-            "stars": 223,
-            "archived": true,
-            "html_url": "https://github.com/VenusIsJaded/Venus-Patches",
-            "description": "Independent Morphe patches for Discord: attachment file sizes, custom voice messages, and runtime controls."
-          },
+          "meta": {},
           "patch_names": [
             "Account switcher",
             "Alert when you're removed",
@@ -1924,19 +1600,7 @@
           "versions": [
             "350.8 - Stable"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "maayan080/Venus-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "68d0af9a3d844116678507f7ccf52c7ca84023eb",
-            "pushed_at": "2026-10-31T02:31:01Z",
-            "stars": 1,
-            "archived": false,
-            "html_url": "https://github.com/maayan080/Venus-Patches",
-            "description": "Independent Morphe patches for Discord: attachment file sizes, custom voice messages, and runtime controls."
-          },
+          "meta": {},
           "patch_names": [
             "Account switcher",
             "Alert when you're removed",
@@ -2004,19 +1668,7 @@
           "is_self": false,
           "patch_count": 3,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "jrddupont/discord-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "dev",
-            "head_sha": "e3b15daa7b16373d265f9fd1bfba97c4779e3b27",
-            "pushed_at": "2026-12-01T07:34:10Z",
-            "stars": 5,
-            "archived": false,
-            "html_url": "https://github.com/jrddupont/discord-patches",
-            "description": "Morphe patches hiding Discord's quest promo banner"
-          },
+          "meta": {},
           "patch_names": [
             "Hide gift button",
             "Hide quest promo banner",
@@ -2033,19 +1685,7 @@
           "versions": [
             "351.11 - Stable"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Axandel/axandel-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "ae9a623bcb2644001c6b271fcc2808e3552285e5",
-            "pushed_at": "2026-12-04T07:53:19Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/Axandel/amazon-amoled-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Pause GIFs in the GIF picker"
           ]
@@ -2058,19 +1698,7 @@
           "is_self": false,
           "patch_count": 1,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "ClmentCch/Richees",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "9324b41b3eba2bef460884f9e79599be01eeac48",
-            "pushed_at": "2026-12-01T21:30:24Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/ClmentCch/Richees",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Richyss Bridge"
           ]
@@ -2085,19 +1713,7 @@
           "versions": [
             "356.11 - Stable"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Nich87/nich87-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "86091c655ebadc2f89c4dcc311983c0beb21f0fd",
-            "pushed_at": "2026-12-08T12:21:46Z",
-            "stars": 11,
-            "archived": false,
-            "html_url": "https://github.com/Nich87/nich87-patches",
-            "description": "Custom patches by Nich87 for use with Morphe."
-          },
+          "meta": {},
           "patch_names": [
             "Message translation"
           ]
@@ -2112,19 +1728,7 @@
           "versions": [
             "356.7"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Puyodead1/sunbird-morphe",
-            "accessible": true,
-            "license": "NONE",
-            "default_branch": "main",
-            "head_sha": "859ee5d19e93f1054df09a0ef8a1f7ebd48710e8",
-            "pushed_at": "2026-12-07T03:08:12Z",
-            "stars": 1,
-            "archived": false,
-            "html_url": "https://github.com/Puyodead1/sunbird-morphe",
-            "description": "no"
-          },
+          "meta": {},
           "patch_names": [
             "Sunbird"
           ]
@@ -2212,19 +1816,7 @@
           "versions": [
             "577.0.0.50.72"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "andrewliang25/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "e3f2a018fd823ae441f0fa18c8f340407809d58a",
-            "pushed_at": "2026-12-05T11:22:18Z",
-            "stars": 173,
-            "archived": false,
-            "html_url": "https://github.com/andrewliang25/morphe-patches",
-            "description": "Andrew's Patches"
-          },
+          "meta": {},
           "patch_names": [
             "[Ad] Block ad telemetry",
             "[Ad] Block background ad prefetch",
@@ -2258,19 +1850,7 @@
           "versions": [
             "580.0.0.51.74"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "RookieEnough/De-Vanced",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "2ed98b3ee43265ce12a31e4d25b1c888e6dba956",
-            "pushed_at": "2026-11-29T15:40:11Z",
-            "stars": 1385,
-            "archived": false,
-            "html_url": "https://github.com/RookieEnough/De-Vanced",
-            "description": "De-Vanced exists because the old way started getting frustrating, so I migrated everything to Morphe and turned it into a better, cleaner place to keep the experience alive."
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Clean Home feed",
@@ -2299,19 +1879,7 @@
           "versions": [
             "589.0.0.103.55"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Just-a-lurker/facebook-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "1e3dba7dcbd3951a4e6d6e254709c9eb9da49af7",
-            "pushed_at": "2026-12-08T03:55:19Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/Just-a-lurker/facebook-morphe-patches",
-            "description": "Ad-removal patches for Facebook (Morphe)"
-          },
+          "meta": {},
           "patch_names": [
             "Block Instant Games ads",
             "Block ad telemetry",
@@ -2339,19 +1907,7 @@
           "versions": [
             "573.0.0.37.74"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "SapitoSucio/FroggoMorphePatches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "fcada9f102f7afe9f71989a94411d50f3bf54d81",
-            "pushed_at": "2026-11-01T06:36:57Z",
-            "stars": 97,
-            "archived": false,
-            "html_url": "https://github.com/SapitoSucio/FroggoMorphePatches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Block Facebook Feed ads (573)",
             "Block Facebook Reels ads (573)",
@@ -2376,19 +1932,7 @@
           "versions": [
             "582.0.0.50.54"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "MegaTheLEGEND/Facebook-Marketplace",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "cf47231c1b9c00963fcbdbd19e4277a920123d2f",
-            "pushed_at": "2026-10-24T21:51:34Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/MegaTheLEGEND/Facebook-Marketplace",
-            "description": "Doing Meta's job for them. Facebook marketplace completely separate from Facebook itself."
-          },
+          "meta": {},
           "patch_names": [
             "Marketplace only",
             "Marketplace rename"
@@ -2404,19 +1948,7 @@
           "versions": [
             "588.0.0.42.55"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Prophet1218/Facebook-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "33a12e2f3160d719f71f90536a7f741135a5f42c",
-            "pushed_at": "2026-12-05T07:48:23Z",
-            "stars": 1,
-            "archived": false,
-            "html_url": "https://github.com/Prophet1218/Facebook-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Liquid glass tab bar"
           ]
@@ -2429,19 +1961,7 @@
           "is_self": false,
           "patch_count": 0,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "SysAdminDoc/HushFacebook",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "d512a10c493b6c839a2244edf48f14dce5e2c74c",
-            "pushed_at": "2026-12-08T00:18:31Z",
-            "stars": 641,
-            "archived": false,
-            "html_url": "https://github.com/SysAdminDoc/HushFacebook",
-            "description": "Hushfacebook Morphe patches for Facebook. Hide ads, suggested posts, save videos and photos, tune playback and Reels, and use a focused Marketplace mode, and much more."
-          },
+          "meta": {},
           "patch_names": []
         }
       ]
@@ -2460,19 +1980,7 @@
           "versions": [
             "20.0.0"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "durgesh0505/chiggi_morphe_patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "15ee9222c3ef582ab20da3af4a249da2c26a7d98",
-            "pushed_at": "2026-11-09T19:03:34Z",
-            "stars": 63,
-            "archived": false,
-            "html_url": "https://github.com/durgesh0505/chiggi_morphe_patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Allow Functional Network Hosts",
             "Block All Login Screens",
@@ -2508,19 +2016,7 @@
           "versions": [
             "20.3.0"
           ],
-          "meta": {
-            "source": "codeberg",
-            "repo": "kveld9/kveld-extra-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
-            "pushed_at": "2026-12-08T04:41:11+01:00",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://codeberg.org/kveld9/kveld-extra-morphe-patches",
-            "description": "Android patches for extra apps"
-          },
+          "meta": {},
           "patch_names": [
             "Block Telemetry & Trackers",
             "Bypass Effects Region Restriction",
@@ -2736,19 +2232,7 @@
           "versions": [
             "588.1.0.66.98"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "SysAdminDoc/HushMessenger",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "6681080275aa5a22f69d344d9bcd5d190b6f549b",
-            "pushed_at": "2026-12-07T21:38:32Z",
-            "stars": 280,
-            "archived": false,
-            "html_url": "https://github.com/SysAdminDoc/HushMessenger",
-            "description": "Morphe patches for Facebook Messenger. Privacy switches and fewer promotions."
-          },
+          "meta": {},
           "patch_names": [
             "Allow chat bubbles",
             "Allow landscape",
@@ -2907,19 +2391,7 @@
           "versions": [
             "576.0.0.47.92"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "rushiforai/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "13b8a3d714ab048101da69a358f42ac7932c34e9",
-            "pushed_at": "2026-12-01T13:47:27Z",
-            "stars": 1123,
-            "archived": false,
-            "html_url": "https://github.com/rushiforai/morphe-patches",
-            "description": "New mask, same task.                                                                 All patches answer to Doom."
-          },
+          "meta": {},
           "patch_names": [
             "Allow screen capture",
             "Block screenshot detection",
@@ -2946,19 +2418,7 @@
           "versions": [
             "586.0.0.55.92"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "RookieEnough/De-Vanced",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "2ed98b3ee43265ce12a31e4d25b1c888e6dba956",
-            "pushed_at": "2026-11-29T15:40:11Z",
-            "stars": 1385,
-            "archived": false,
-            "html_url": "https://github.com/RookieEnough/De-Vanced",
-            "description": "De-Vanced exists because the old way started getting frustrating, so I migrated everything to Morphe and turned it into a better, cleaner place to keep the experience alive."
-          },
+          "meta": {},
           "patch_names": [
             "Disable typing indicator",
             "Hide Facebook buttons",
@@ -2980,19 +2440,7 @@
           "versions": [
             "589.0.0.118.98"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Just-a-lurker/messenger-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "289b05d3b9827a06618991919ba4eec5e14d1bce",
-            "pushed_at": "2026-12-07T13:00:39Z",
-            "stars": 0,
-            "archived": false,
-            "html_url": "https://github.com/Just-a-lurker/messenger-morphe-patches",
-            "description": "Ad-removal, QuickSnap removal, and coexist patches for Messenger"
-          },
+          "meta": {},
           "patch_names": [
             "Block ad telemetry",
             "Disable Audience Network",
@@ -3012,19 +2460,7 @@
           "versions": [
             "575.0.0.0.1"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "mnhqngl/quang-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "596c0b30ec08223b4d445ecedfc8e18e080c95a2",
-            "pushed_at": "2026-12-01T07:27:04Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/mnhqngl/quang-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Change Photos picker package",
             "Fix Photos picker button not opening",
@@ -3041,19 +2477,7 @@
           "versions": [
             "588.1.0.66.98"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Prophet1218/Facebook-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "33a12e2f3160d719f71f90536a7f741135a5f42c",
-            "pushed_at": "2026-12-05T07:48:23Z",
-            "stars": 1,
-            "archived": false,
-            "html_url": "https://github.com/Prophet1218/Facebook-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Liquid glass tab bar"
           ]
@@ -3229,19 +2653,7 @@
             "1.247.2",
             "1.247.3"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "RyuuseiAkira/locket-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "c99cea490a263be43e58d01b5084fb6865867923",
-            "pushed_at": "2026-12-08T12:38:36Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/RyuuseiAkira/locket-patches",
-            "description": "Morphe patches for Locket app"
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED black & custom backdrop theme",
             "Account export & copy link",
@@ -3345,19 +2757,7 @@
           "versions": [
             "1.247.3"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "toidicakhia/morphe-app-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "f3b88ecb92e0b827e53cab7685e79d3d18142ec8",
-            "pushed_at": "2026-12-07T14:41:45Z",
-            "stars": 17,
-            "archived": false,
-            "html_url": "https://github.com/toidicakhia/morphe-app-patches",
-            "description": "Morphe patches for Android apps"
-          },
+          "meta": {},
           "patch_names": [
             "Avoid duplicate camera capture",
             "Bypass Play Integrity for username search",
@@ -3565,19 +2965,7 @@
           "versions": [
             "26.12.01"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "MrZen287/zensetting-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "702b4ee133611fb11599aa60393ce7ed3e4a713a",
-            "pushed_at": "2026-12-08T08:26:39Z",
-            "stars": 8,
-            "archived": false,
-            "html_url": "https://github.com/MrZen287/zensetting-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Bảng chọn cảm xúc",
             "Bật biệt danh trong nhóm",
@@ -3636,19 +3024,7 @@
           "versions": [
             "26.11.01"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Nezumi-2711/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "dev",
-            "head_sha": "5fc1714d8945b690ff565cb811f1626589556cdb",
-            "pushed_at": "2026-12-07T15:53:31Z",
-            "stars": 13,
-            "archived": false,
-            "html_url": "https://github.com/Nezumi-2711/morphe-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Bug log",
@@ -3702,19 +3078,7 @@
             "26.10.02",
             "26.11.01"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "zeldrisho/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "7503e6fe0ae1147cbefa50466392f2f57f3c4a87",
-            "pushed_at": "2026-11-21T11:03:15Z",
-            "stars": 28,
-            "archived": false,
-            "html_url": "https://github.com/zeldrisho/morphe-patches",
-            "description": "Yet another Morphe Patches"
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Bypass Zalo Drive Contacts permission gate",
@@ -3771,19 +3135,7 @@
             "26.11.02",
             "26.12.01"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "ElectroHeavenVN/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "c30a474bc9e8aa95386844b72c221685970b2eec",
-            "pushed_at": "2026-12-07T18:26:38Z",
-            "stars": 5,
-            "archived": false,
-            "html_url": "https://github.com/ElectroHeavenVN/morphe-patches",
-            "description": "Morphe patches for Zalo"
-          },
+          "meta": {},
           "patch_names": [
             "Clone app",
             "Integrate ZaloXposed",
@@ -3821,19 +3173,7 @@
           "versions": [
             "26.11.01"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "rustybrozen/anhpan-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "c9e25bd65853b792a614f4c35b3167b5b0a131a4",
-            "pushed_at": "2026-12-07T17:50:54Z",
-            "stars": 3,
-            "archived": false,
-            "html_url": "https://github.com/rustybrozen/anhpan-patches",
-            "description": "My personal patches and tweaks"
-          },
+          "meta": {},
           "patch_names": [
             "Allow patched app to start",
             "Clean chat list",
@@ -3858,19 +3198,7 @@
             "26.11.01",
             "26.11.02"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "segfawlt/morphe-patches-zalo",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "d5fe76a101842cd8ddd8d66768a1b0900783e5a0",
-            "pushed_at": "2026-12-07T18:19:26Z",
-            "stars": 0,
-            "archived": false,
-            "html_url": "https://github.com/segfawlt/morphe-patches-zalo",
-            "description": "Một số patch hữu ích cho Zalo (Morphe) "
-          },
+          "meta": {},
           "patch_names": [
             "Bypass native signature check",
             "Hide Media Box & Business Box",
@@ -3892,19 +3220,7 @@
           "versions": [
             "26.10.02"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "mnhqngl/quang-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "596c0b30ec08223b4d445ecedfc8e18e080c95a2",
-            "pushed_at": "2026-12-01T07:27:04Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/mnhqngl/quang-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Allow Zalo to see Photos (Zalo)",
             "Change Photos picker package (Zalo)"
@@ -4044,19 +3360,7 @@
           "versions": [
             "26.36.04.973607363"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "v1rtu0s/morphe-googlemaps-blitzer",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "f0de6dfd62be0441e06d55dd59b8fc405e3f1553",
-            "pushed_at": "2026-12-05T19:53:41Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/v1rtu0s/morphe-googlemaps-blitzer",
-            "description": "Morphe-Patches for googlemaps"
-          },
+          "meta": {},
           "patch_names": [
             "120 refresh rate",
             "Account sheet cleanup",
@@ -4105,19 +3409,7 @@
           "versions": [
             "26.44.06.1006895251"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "bearinmindcat/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "3048979858531dd662506982dfe0a441fce189ce",
-            "pushed_at": "2026-11-30T16:51:26Z",
-            "stars": 438,
-            "archived": false,
-            "html_url": "https://github.com/bearinmindcat/morphe-patches",
-            "description": "Morphe android app patches (for apps that I use) - stable releases"
-          },
+          "meta": {},
           "patch_names": [
             "120 refresh rate",
             "Account sheet cleanup",
@@ -4166,19 +3458,7 @@
             "26.43.05.1002020710",
             "26.44.06.1006895251"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "kennyric/byd-maps-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "24931a60a0eaa0be4d6e4cbe606bb86e4c743880",
-            "pushed_at": "2026-11-23T05:32:17Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/kennyric/byd-maps-patches",
-            "description": "Morphe patch bundle: BYD battery and range in Google Maps' navigation card"
-          },
+          "meta": {},
           "patch_names": [
             "120 refresh rate",
             "Account sheet cleanup",
@@ -4228,19 +3508,7 @@
             "26.44.06.1006895251",
             "26.47.00.1022347503"
           ],
-          "meta": {
-            "source": "gitlab",
-            "repo": "johninnld/nl-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0+",
-            "default_branch": "main",
-            "head_sha": "d1942d5fbec55bbe56649a5f2591a592ca8412a3",
-            "pushed_at": "2026-12-02T15:21:44.620Z",
-            "stars": 15,
-            "archived": false,
-            "html_url": "https://gitlab.com/johninnld/nl-morphe-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "120 refresh rate",
             "Account sheet cleanup",
@@ -4287,19 +3555,7 @@
           "versions": [
             "26.44.06.1006895251"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "ShindouAris/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
-            "pushed_at": "2026-12-08T10:44:03Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/ShindouAris/morphe-patches",
-            "description": "Various patches for driving apps that i made ;)"
-          },
+          "meta": {},
           "patch_names": [
             "120 refresh rate",
             "Account sheet cleanup",
@@ -4345,19 +3601,7 @@
           "versions": [
             "26.36.04.973607363"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "bartlomiejfornalczyk/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "7dc772ffd678baa3bc65f3dd653d80f0d50ee618",
-            "pushed_at": "2026-12-01T16:45:28Z",
-            "stars": 3,
-            "archived": false,
-            "html_url": "https://github.com/bartlomiejfornalczyk/morphe-patches",
-            "description": "Morphe Patches for Google Maps and YouTube Music that enable music player during navigation"
-          },
+          "meta": {},
           "patch_names": [
             "Add microG support",
             "Allow Morphe YouTube Music mini player",
@@ -4383,19 +3627,7 @@
           "is_self": false,
           "patch_count": 14,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "fangkampanat/google-maps-automotive-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "76867c4dbee76c5c6433d74da1d977a1676e292c",
-            "pushed_at": "2026-11-29T09:29:56Z",
-            "stars": 35,
-            "archived": false,
-            "html_url": "https://github.com/fangkampanat/google-maps-automotive-patches",
-            "description": "Google Maps Automotive for MicroG-RE on BYD head units"
-          },
+          "meta": {},
           "patch_names": [
             "3D buildings",
             "Android 9 (API 28)",
@@ -4423,19 +3655,7 @@
           "versions": [
             "26.44.06.1006895251"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "shuili1013/Maps-AA-AnyMode-Morphe",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "651d55d32124d57f68e069f3b4407694098446e7",
-            "pushed_at": "2026-12-01T05:59:08Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/shuili1013/Maps-AA-AnyMode-Morphe",
-            "description": " Morphe patches for Google Maps: native Android Auto navigation in any travel mode, including two-wheeler (motorcycle) routes."
-          },
+          "meta": {},
           "patch_names": [
             "Add microG-RE support",
             "Allow any travel mode on Android Auto",
@@ -4458,19 +3678,7 @@
             "26.44.06.1006895251",
             "26.47.00.1022347503"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Dan1elTheMan1el/Morphe-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "f4d7833a7f33fb83bb44d568e7f58268b5bfcc96",
-            "pushed_at": "2026-12-07T02:18:13Z",
-            "stars": 8,
-            "archived": false,
-            "html_url": "https://github.com/Dan1elTheMan1el/Morphe-Patches",
-            "description": "Pokémon GO related and other patches for apps I use."
-          },
+          "meta": {},
           "patch_names": [
             "Ditto navigation vehicle",
             "Find Hub people on Android Auto",
@@ -4488,19 +3696,7 @@
           "is_self": false,
           "patch_count": 5,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "fangkampanat/gmaps-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "0f388183f3317ed996dd4f842028718c5de9a620",
-            "pushed_at": "2026-11-02T13:53:38Z",
-            "stars": 40,
-            "archived": false,
-            "html_url": "https://github.com/fangkampanat/gmaps-patches",
-            "description": "Google Maps patches for MicroG-RE"
-          },
+          "meta": {},
           "patch_names": [
             "BYD navigation audio routing",
             "Device certification fix",
@@ -4517,19 +3713,7 @@
           "is_self": false,
           "patch_count": 3,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "darkfakinaway69/byd-app-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "1c0780e7b2cd5b7f8f48d3024b45be0a232f5d67",
-            "pushed_at": "2026-12-08T08:31:51Z",
-            "stars": 0,
-            "archived": false,
-            "html_url": "https://github.com/darkfakinaway69/byd-app-morphe-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Navigation voice engine",
             "Patch log",
@@ -4544,19 +3728,7 @@
           "is_self": false,
           "patch_count": 2,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "rhubarbshoelaces/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "e2a89cc887aa253dd70771c41fde5fa24be98609",
-            "pushed_at": "2026-11-20T11:14:20Z",
-            "stars": 14,
-            "archived": false,
-            "html_url": "https://github.com/rhubarbshoelaces/morphe-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Custom Cartographic Region",
             "Hybrid Theme (Dark Menus, Light Map)"
@@ -4572,19 +3744,7 @@
           "versions": [
             "26.44.06.1006895251"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "selim-durmus/ungoogled-maps-local-enhancements",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "4162c765686d9dd9e306efa18ac12e677c211ca3",
-            "pushed_at": "2026-12-05T06:50:58Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/selim-durmus/ungoogled-maps-local-enhancements",
-            "description": "Reproducible Ungoogled Maps builds with Home/Work shortcuts, local map markers and searchable labels."
-          },
+          "meta": {},
           "patch_names": [
             "Home and Work shortcuts",
             "Label search suggestions"
@@ -4600,19 +3760,7 @@
           "versions": [
             "26.42.02.997557324"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "hyperstown/maps-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "0ec5f8f0f03139ebd9a29c3d0b1bf22ff890a709",
-            "pushed_at": "2026-12-01T15:57:52Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/hyperstown/maps-patches",
-            "description": "Patches for Google Maps to work without Google Play services, for use with Morphe"
-          },
+          "meta": {},
           "patch_names": [
             "GmsCore support"
           ]
@@ -4627,19 +3775,7 @@
           "versions": [
             "26.47.00.1022347503"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Johnnycyan/waze-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "469b86cb6d0040dc1abfcf266c3994565babbc4d",
-            "pushed_at": "2026-12-01T09:09:39Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/Johnnycyan/waze-morphe-patches",
-            "description": "Waze patches from nl-morphe-patches + system TTS, auto-synced and verified"
-          },
+          "meta": {},
           "patch_names": [
             "ElevenLabs voice for navigation"
           ]
@@ -4654,19 +3790,7 @@
           "versions": [
             "26.44.06.1006895251"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "richomeless/x-swipe-patch",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "2f77d95b802b95a0efe89a06c9f9c737e7057fd3",
-            "pushed_at": "2026-12-06T08:36:45Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/richomeless/x-swipe-patch",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Maps: no Live Update request"
           ]
@@ -4780,19 +3904,7 @@
           "versions": [
             "2026.12.03-release"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "2kshoka/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "29c032363557e609f7c7e2f627d3c4eeb91c89e6",
-            "pushed_at": "2026-12-08T10:58:40Z",
-            "stars": 6,
-            "archived": false,
-            "html_url": "https://github.com/2kshoka/morphe-patches",
-            "description": "SoundClound на русском"
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Disable analytics",
@@ -4818,19 +3930,7 @@
           "versions": [
             "2026.12.03-release"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "longthree1/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "e9eb959c1a233a0a07f7198166aad5cacf02ae90",
-            "pushed_at": "2026-12-04T17:12:45Z",
-            "stars": 3,
-            "archived": false,
-            "html_url": "https://github.com/longthree1/morphe-patches",
-            "description": "SoundClound Việt Hóa"
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Disable analytics",
@@ -4853,19 +3953,7 @@
           "versions": [
             "2026.11.02-release"
           ],
-          "meta": {
-            "source": "gitlab",
-            "repo": "johninnld/nl-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0+",
-            "default_branch": "main",
-            "head_sha": "d1942d5fbec55bbe56649a5f2591a592ca8412a3",
-            "pushed_at": "2026-12-02T15:21:44.620Z",
-            "stars": 15,
-            "archived": false,
-            "html_url": "https://gitlab.com/johninnld/nl-morphe-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Disable analytics",
             "Disable consent popup",
@@ -4887,19 +3975,7 @@
             "2026.11.02-release",
             "2026.11.20-release"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "V4n1X/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "3bd3315a441c337b6924ce49eaf7699107ad3ca1",
-            "pushed_at": "2026-12-01T04:33:45Z",
-            "stars": 17,
-            "archived": false,
-            "html_url": "https://github.com/V4n1X/morphe-patches",
-            "description": "🍃 SoundCloud patches for Morphe (Enable Go, AMOLED theme, Disable analytics & consent popup)"
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Disable analytics",
@@ -4918,19 +3994,7 @@
           "versions": [
             "2026.08.26-release"
           ],
-          "meta": {
-            "source": "codeberg",
-            "repo": "hoodles/morphe-patches",
-            "accessible": true,
-            "license": "UNKNOWN",
-            "default_branch": "main",
-            "head_sha": "a30d071c813f2b5dd719861804f13752630e2c9d",
-            "pushed_at": "2026-12-02T02:44:53+01:00",
-            "stars": 19,
-            "archived": false,
-            "html_url": "https://codeberg.org/hoodles/morphe-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Disable telemetry",
@@ -4947,19 +4011,7 @@
           "versions": [
             "2026.09.09-release"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "kondratjev/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "1a944efed0266ebb45f9681de4b1607545a6111a",
-            "pushed_at": "2026-12-01T10:02:35Z",
-            "stars": 43,
-            "archived": false,
-            "html_url": "https://github.com/kondratjev/morphe-patches",
-            "description": "Morphe Manager patches for Android apps — premium unlock, remove ads, disable tracking & PairIP bypass (Lyfta, Lifesum, Yazio, FatSecret, Pillo, Parcels, Ornament)"
-          },
+          "meta": {},
           "patch_names": [
             "Disable analytics",
             "Disable consent popup",
@@ -4976,19 +4028,7 @@
           "versions": [
             "2026.12.03-release"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "sqzass/lustx-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "62e8df6c045f2e4a56077d1e9699f4b6682dbda1",
-            "pushed_at": "2026-12-08T06:25:42Z",
-            "stars": 11,
-            "archived": false,
-            "html_url": "https://github.com/sqzass/lustx-patches",
-            "description": "*personal* patches for morphe. chances are, things will break. try not to though."
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Change accent color",
@@ -5097,19 +4137,7 @@
             "449.0.0.54.82",
             "453.0.0.56.79"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "zeldrisho/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "7503e6fe0ae1147cbefa50466392f2f57f3c4a87",
-            "pushed_at": "2026-11-21T11:03:15Z",
-            "stars": 28,
-            "archived": false,
-            "html_url": "https://github.com/zeldrisho/morphe-patches",
-            "description": "Yet another Morphe Patches"
-          },
+          "meta": {},
           "patch_names": [
             "Change app name",
             "Change package name",
@@ -5129,19 +4157,7 @@
           "versions": [
             "434.0.0.41.74"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "durgesh0505/chiggi_morphe_patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "15ee9222c3ef582ab20da3af4a249da2c26a7d98",
-            "pushed_at": "2026-11-09T19:03:34Z",
-            "stars": 63,
-            "archived": false,
-            "html_url": "https://github.com/durgesh0505/chiggi_morphe_patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Change app name",
             "Change package name",
@@ -5157,19 +4173,7 @@
           "is_self": false,
           "patch_count": 0,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "SysAdminDoc/HushThreads",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "c031846d6105bf292783a2136ddd801050231273",
-            "pushed_at": "2026-12-06T09:15:59Z",
-            "stars": 98,
-            "archived": false,
-            "html_url": "https://github.com/SysAdminDoc/HushThreads",
-            "description": "HushThreads Morphe patches that take the ads out of your Threads feed and let you save photos and videos."
-          },
+          "meta": {},
           "patch_names": []
         }
       ]
@@ -5289,19 +4293,7 @@
             "9.93.0 build 8 74808",
             "9.94.0 build 2 74816"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "semicoloncolonel/mobile-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
-            "pushed_at": "2026-12-08T11:26:43Z",
-            "stars": 32,
-            "archived": false,
-            "html_url": "https://github.com/semicoloncolonel/mobile-morphe-patches",
-            "description": "Morphe patches for mobile phone apps: skip ads, block tracking, and more."
-          },
+          "meta": {},
           "patch_names": [
             "Auto-skip (experimental)",
             "Browse hidden categories",
@@ -5408,19 +4400,7 @@
           "versions": [
             "9.1.94.1929"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "pablobaro/pablobaro-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "7c67ff8d15a1d41ad040026aed96149115690721",
-            "pushed_at": "2026-12-01T01:58:49Z",
-            "stars": 19,
-            "archived": false,
-            "html_url": "https://github.com/pablobaro/pablobaro-morphe-patches",
-            "description": "Spotify patches for use with Morphe"
-          },
+          "meta": {},
           "patch_names": [
             "Block popup ads",
             "Change package name",
@@ -5446,19 +4426,7 @@
           "is_self": false,
           "patch_count": 10,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "2eno/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "5b8fa634557c4fb79b9ea9de955853f1833f108f",
-            "pushed_at": "2026-12-01T02:47:59Z",
-            "stars": 12,
-            "archived": false,
-            "html_url": "https://github.com/2eno/morphe-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Block popup ads",
             "Fix third party launchers widgets",
@@ -5482,19 +4450,7 @@
           "versions": [
             "9.2.4.2644"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "DesmondNdunda/Nightwave",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "b139a8b04f1d5f33d95632814f07d9a082ad4313",
-            "pushed_at": "2026-12-01T14:01:45Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/DesmondNdunda/Nightwave",
-            "description": "Nightwave Spotify customizations for Android"
-          },
+          "meta": {},
           "patch_names": [
             "Clean sharing links",
             "Hide Home and Browse ads",
@@ -5516,19 +4472,7 @@
           "versions": [
             "9.2.4.2644"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Sidepeekapp/line-font-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "225132f8c5ca45036601d27384c0af28c0a62c51",
-            "pushed_at": "2026-12-05T11:57:07Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/jaydenluuuu-sys/line-font-patches",
-            "description": "Custom font patch for LINE. Compatible with Morphe."
-          },
+          "meta": {},
           "patch_names": [
             "Clean sharing links",
             "Hide Home and Browse ads",
@@ -5550,19 +4494,7 @@
           "versions": [
             "9.2.4.2644"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "spicetify/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "a4741a4f71a01f35c1b99d6a29db5ed12269d05e",
-            "pushed_at": "2026-12-07T16:08:59Z",
-            "stars": 190,
-            "archived": false,
-            "html_url": "https://github.com/spicetify/morphe-patches",
-            "description": "Spicetify Android patches for use with Morphe"
-          },
+          "meta": {},
           "patch_names": [
             "Clean sharing links",
             "Hide Home and Browse ads",
@@ -5584,19 +4516,7 @@
           "versions": [
             "9.1.90.2270"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "dunecache/oyasumi-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "f419de56016295da9adab0b6c1a3d9bc6efb0e44",
-            "pushed_at": "2026-12-01T00:43:43Z",
-            "stars": 21,
-            "archived": false,
-            "html_url": "https://github.com/dunecache/oyasumi-patches",
-            "description": "Morphe patches for ADM (com.dv.adm): ad suppression, rating prompt removal, and download/torrent limit tweaks."
-          },
+          "meta": {},
           "patch_names": [
             "Disable Smart Shuffle default",
             "Disable ads"
@@ -5615,19 +4535,7 @@
             "9.2.4.2659",
             "9.2.8.2978"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "sircoderin/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "0b8cb33936de7accc8970cc039889431d006fb84",
-            "pushed_at": "2026-12-07T17:18:06Z",
-            "stars": 3,
-            "archived": false,
-            "html_url": "https://github.com/sircoderin/morphe-patches",
-            "description": "Morphe patches by sircoderin (Kvaesitso search overlay tweaks, more to come)"
-          },
+          "meta": {},
           "patch_names": [
             "Home pull to refresh",
             "Restore Home scroll position"
@@ -5643,19 +4551,7 @@
           "versions": [
             "9.1.88.2204"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "aioue/morphe-spotify-capture-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "4147d89b4726b06dfd2fc1a2a9e71824a513b3ec",
-            "pushed_at": "2026-12-01T12:50:08Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/aioue/morphe-spotify-capture-patches",
-            "description": "Spotify capture-restriction patches for Morphe (RootlessJamesDSP). Applies cleanly; does not fix AAudio-only playback — see README before use."
-          },
+          "meta": {},
           "patch_names": [
             "Allow internal audio capture (RootlessJamesDSP)"
           ]
@@ -5672,19 +4568,7 @@
             "9.2.0.2053",
             "9.2.4.2644"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "farbener/shuffle-plus-spotify",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "5954f28a20cf7e5bff5292ab1a6e4399e75cd3a7",
-            "pushed_at": "2026-11-24T14:53:20Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/farbener/shuffle-plus-spotify",
-            "description": "True random shuffle for Spotify Android (Morphe patch, based on spicetify/morphe-patches)"
-          },
+          "meta": {},
           "patch_names": [
             "Shuffle+"
           ]
@@ -5699,19 +4583,7 @@
           "versions": [
             "9.2.4.2644"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "GiulioFreitaS/aura-vinland-mobile",
-            "accessible": true,
-            "license": "NONE",
-            "default_branch": "main",
-            "head_sha": "5f5a3f71f7ad01ab916ec91bd346b9a5ae1590a4",
-            "pushed_at": "2026-11-29T07:06:52Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/GiulioFreitaS/aura-vinland-mobile",
-            "description": "Tema AURA Vinland para o Spotify no Android com Spicetify e Morphe."
-          },
+          "meta": {},
           "patch_names": [
             "AURA launch motion"
           ]
@@ -5726,19 +4598,7 @@
           "versions": [
             "9.2.0.2053"
           ],
-          "meta": {
-            "source": "gitlab",
-            "repo": "johninnld/nl-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0+",
-            "default_branch": "main",
-            "head_sha": "d1942d5fbec55bbe56649a5f2591a592ca8412a3",
-            "pushed_at": "2026-12-02T15:21:44.620Z",
-            "stars": 15,
-            "archived": false,
-            "html_url": "https://gitlab.com/johninnld/nl-morphe-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Android Auto support"
           ]
@@ -5751,19 +4611,7 @@
           "is_self": false,
           "patch_count": 1,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "super-atar/Spotify-patch",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "a606a15cba5833122dae769b652f2040e19a092c",
-            "pushed_at": "2026-11-29T10:59:21Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/menipdf-svg/Spotify-patch",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Block images"
           ]
@@ -5779,19 +4627,7 @@
             "9.2.2.2593",
             "9.2.4.2659"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "miercolesv/miercolesv-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "ea14ee7913936483e521b64c9f220446de697038",
-            "pushed_at": "2026-12-01T23:00:10Z",
-            "stars": 1,
-            "archived": false,
-            "html_url": "https://github.com/miercolesv/miercolesv-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Vinyl speed and vocals"
           ]
@@ -5804,19 +4640,7 @@
           "is_self": false,
           "patch_count": 1,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "mormislaw/zeekr-adapt-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "18b7b5d3fd349c20a291248bd23264ff76475e9c",
-            "pushed_at": "2026-10-28T09:30:57Z",
-            "stars": 5,
-            "archived": false,
-            "html_url": "https://github.com/mormislaw/zeekr-adapt-morphe-patches",
-            "description": "Morphe patches porting zeekr-adapt: adapt phone apps to Zeekr DHU head units (Waze, Apple Music, Spotify, YouTube Music, Telegram, any app)"
-          },
+          "meta": {},
           "patch_names": [
             "DHU adapter"
           ]
@@ -5829,19 +4653,7 @@
           "is_self": false,
           "patch_count": 1,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "sujaan13/spotify-scroll-lock-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "6a1dc18f628f65f0f2190ca67566166e683338bb",
-            "pushed_at": "2026-11-21T02:12:29Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/sujaan13/spotify-scroll-lock-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Now Playing scroll lock"
           ]
@@ -5854,19 +4666,7 @@
           "is_self": false,
           "patch_count": 1,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "tomi38/quackify-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "115190aa1157335f1beae04ed1b06beec7f6083d",
-            "pushed_at": "2026-11-18T13:10:26Z",
-            "stars": 1,
-            "archived": false,
-            "html_url": "https://github.com/tomi38/quackify-morphe-patches",
-            "description": "Morphe patches for Quackify"
-          },
+          "meta": {},
           "patch_names": [
             "Spotify branding"
           ]
@@ -5957,19 +4757,7 @@
             "4.10.31-googleplay",
             "4.10.33-googleplay"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "quwi26/Quwis-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "b80a3248e6f2a9f7941a32ad6a1f165ccc2c2a35",
-            "pushed_at": "2026-12-07T20:53:37Z",
-            "stars": 15,
-            "archived": false,
-            "html_url": "https://github.com/quwi26/Quwis-Patches",
-            "description": "A fork of Noam's Morphe Patches for chess.com: Game Review on the Stockfish of your own computer, plus Great (!) and Brilliant (!!) moves."
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED black",
             "Accent color",
@@ -6010,19 +4798,7 @@
           "versions": [
             "4.10.29-googleplay"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "PrathxmOp/Prathxm-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "d4b122bcaa8e4cf4459e663481c1c528d87d6e93",
-            "pushed_at": "2026-12-07T10:24:40Z",
-            "stars": 88,
-            "archived": false,
-            "html_url": "https://github.com/PrathxmOp/Prathxm-Patches",
-            "description": "Custom Patches for Chess.com with offline Stockfish 19 NNUE integration, puzzle system, and local analysis tools for learning chess"
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED black",
             "Accent color",
@@ -6063,19 +4839,7 @@
             "4.10.23-googleplay",
             "4.10.27-googleplay"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "salmanbappi/Quwis-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "8fb1c04bc12e374077afc4a9b63c2037501fb848",
-            "pushed_at": "2026-11-17T19:52:54Z",
-            "stars": 6,
-            "archived": false,
-            "html_url": "https://github.com/salmanbappi/Quwis-Patches",
-            "description": "Quwis Patches for Chess.com with high-speed cloud Stockfish API"
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED black",
             "Accent color",
@@ -6114,19 +4878,7 @@
           "versions": [
             "4.10.33-googleplay"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "hyzor/hyzor-morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "4aad84ef4adbc7f879df91098a6a7c696d91f131",
-            "pushed_at": "2026-12-08T04:08:52Z",
-            "stars": 13,
-            "archived": false,
-            "html_url": "https://github.com/hyzor/hyzor-morphe-patches",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED black",
             "Accent color",
@@ -6160,19 +4912,7 @@
           "versions": [
             "4.10.29-googleplay"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "ImNoammm/Noams-Morphe-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "5803bc4222192ff3b075be368c3b7238f2621e5c",
-            "pushed_at": "2026-12-03T13:05:04Z",
-            "stars": 63,
-            "archived": false,
-            "html_url": "https://github.com/ImNoammm/Noams-Morphe-Patches",
-            "description": "My Morphe patches for the apps I use, in one source for Morphe Manager."
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED black",
             "Accent color",
@@ -6207,19 +4947,7 @@
             "4.10.17",
             "4.10.17-googleplay"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "VenusIsJaded/Prathxm-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "bf1d3096cde8a5ca784be58ec8a22e3e204f01b7",
-            "pushed_at": "2026-09-28T16:50:25Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/VenusIsJaded/Prathxm-Patches",
-            "description": "Chess.com Android patches: offline Stockfish 19 analysis & accurate game review, ad-free, all bots unlocked, offline Lichess puzzles"
-          },
+          "meta": {},
           "patch_names": [
             "Ad-Free",
             "Clone Chess.com",
@@ -6302,19 +5030,7 @@
           "versions": [
             "17.15.0"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Kirby1997/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "3d21cee7c6430cb3b4c85cac0ae7844980a19465",
-            "pushed_at": "2026-11-25T22:05:40Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/Kirby1997/morphe-patches",
-            "description": "A variety of morphe patches"
-          },
+          "meta": {},
           "patch_names": [
             "Disable Boost upsell",
             "Disable Likes You Gold upsell modal",
@@ -6343,19 +5059,7 @@
           "versions": [
             "17.41.0"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "WaggBR/Wagg13Patch_Morphe",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "e5dd64e6e795eb4dcd9d4360881f7fbbff87a5f9",
-            "pushed_at": "2026-12-07T03:41:18Z",
-            "stars": 4,
-            "archived": false,
-            "html_url": "https://github.com/WaggBR/Wagg13Patch_Morphe",
-            "description": ""
-          },
+          "meta": {},
           "patch_names": [
             "Spoof signature",
             "Tinder Block User Button",
@@ -6441,19 +5145,7 @@
             "8.3.0.1034681970",
             "8.3.0.1035852144"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "Akash-Sriram/morphe-google-photos",
-            "accessible": true,
-            "license": "NONE",
-            "default_branch": "main",
-            "head_sha": "fa0eaec45cc85f9448d1557614b04fbb0bc1aa06",
-            "pushed_at": "2026-12-06T15:05:38Z",
-            "stars": 190,
-            "archived": false,
-            "html_url": "https://github.com/Akash-Sriram/morphe-google-photos",
-            "description": "Morphe Patches for Google Photos and Android Apps"
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Custom branding",
@@ -6481,19 +5173,7 @@
           "versions": [
             "7.97.0.997578476"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "ineednotitle/Proteus-Patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "9d5c9a1bd4704ffaf77ed48f59775e44ed4b9651",
-            "pushed_at": "2026-11-25T05:11:39Z",
-            "stars": 33,
-            "archived": false,
-            "html_url": "https://github.com/ineednotitle/Proteus-Patches",
-            "description": "Unlock your digital freedom. Free yourself from Big tech Corporations "
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Change package name",
@@ -6514,19 +5194,7 @@
           "versions": [
             "7.98.0.1001971222"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "rushiforai/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "13b8a3d714ab048101da69a358f42ac7932c34e9",
-            "pushed_at": "2026-12-01T13:47:27Z",
-            "stars": 1123,
-            "archived": false,
-            "html_url": "https://github.com/rushiforai/morphe-patches",
-            "description": "New mask, same task.                                                                 All patches answer to Doom."
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Change package name",
@@ -6547,19 +5215,7 @@
           "versions": [
             "8.1.0.1016919706"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "bearinmindcat/morphe-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "3048979858531dd662506982dfe0a441fce189ce",
-            "pushed_at": "2026-11-30T16:51:26Z",
-            "stars": 438,
-            "archived": false,
-            "html_url": "https://github.com/bearinmindcat/morphe-patches",
-            "description": "Morphe android app patches (for apps that I use) - stable releases"
-          },
+          "meta": {},
           "patch_names": [
             "Add microG-RE support",
             "Hide AI",
@@ -6578,19 +5234,7 @@
             "8.2.1.1030128190",
             "8.2.1.1030356022"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "lokesh-sparrow/loki-patches",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "1499deadeebb8d4c45a4e6f74f5fc5e8915e0921",
-            "pushed_at": "2026-12-06T12:01:27Z",
-            "stars": 125,
-            "archived": false,
-            "html_url": "https://github.com/lokesh-sparrow/loki-patches",
-            "description": "Your apps. Your rules. Open-source Morphe patches for Android: less clutter, more privacy, and one Loki Patches menu in every app."
-          },
+          "meta": {},
           "patch_names": [
             "GmsCore support (Google Photos)",
             "Install next to the original (Google Photos)",
@@ -6615,19 +5259,7 @@
             "8.2.1.1030301731",
             "8.3.0.1032258758"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "mjyoke1111/gphotos-ultimate",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "5f6204dbf888a6439553ee1a93e51e74d2bb442b",
-            "pushed_at": "2026-12-07T20:57:52Z",
-            "stars": 0,
-            "archived": false,
-            "html_url": "https://github.com/mjyoke1111/gphotos-ultimate",
-            "description": "Morphe-compatible Google Photos patch bundle — 100% of morphe-google-photos features, plus new opt-in sections: Backup Health, Storage Rescue, Library Power, Comfort & Cleanup, Automation. Stock-first: nothing changes until you toggle it. G"
-          },
+          "meta": {},
           "patch_names": [
             "AMOLED dark theme",
             "Custom branding",
@@ -6646,19 +5278,7 @@
             "7.80.0.929302933",
             "7.92.0.977185651"
           ],
-          "meta": {
-            "source": "github",
-            "repo": "RookieEnough/De-Vanced",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "2ed98b3ee43265ce12a31e4d25b1c888e6dba956",
-            "pushed_at": "2026-11-29T15:40:11Z",
-            "stars": 1385,
-            "archived": false,
-            "html_url": "https://github.com/RookieEnough/De-Vanced",
-            "description": "De-Vanced exists because the old way started getting frustrating, so I migrated everything to Morphe and turned it into a better, cleaner place to keep the experience alive."
-          },
+          "meta": {},
           "patch_names": [
             "Enable DCIM folders backup control",
             "Fix selected account persistence",
@@ -6674,19 +5294,7 @@
           "is_self": false,
           "patch_count": 1,
           "versions": [],
-          "meta": {
-            "source": "github",
-            "repo": "hmy0901/GPhotos-MediaScanner",
-            "accessible": true,
-            "license": "GPL-3.0",
-            "default_branch": "main",
-            "head_sha": "c9f55703968215392cdecc3d7f0db23ab73c8c8c",
-            "pushed_at": "2026-12-03T15:06:28Z",
-            "stars": 2,
-            "archived": false,
-            "html_url": "https://github.com/hmy0901/GPhotos-MediaScanner",
-            "description": "Independent local media scanner patch bundle (.mpp, compatible with Morphe) for Google Photos on Android 10+ and FYT UIS7862 head units"
-          },
+          "meta": {},
           "patch_names": [
             "Independent media scanner"
           ]
