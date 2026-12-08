@@ -25,9 +25,9 @@ public class CapCutExtensionLogicTest {
     }
 
     @Test
-    public void patchFeatureCatalogHas52UniqueToggleableFeatures() {
+    public void patchFeatureCatalogHas56UniqueToggleableFeatures() {
         CapCutPatchFeature[] all = CapCutPatchFeature.values();
-        assertEquals(52, all.length);
+        assertEquals(56, all.length);
         for (CapCutPatchFeature f : all) {
             assertSame(f, CapCutPatchFeature.byId(f.id));
             assertFalse(f.titleEn.isEmpty());
@@ -84,8 +84,16 @@ public class CapCutExtensionLogicTest {
     public void functionalHostAllowlistMatchesOfficialCapCutDomainsOnly() {
         CapCutSettings.markApplied(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS.id);
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("editor-api.capcutapi.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("effect-sg.capcut.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("lf16-effect.byteeffecttos-g.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("sf16-va.ibytedtos.com"));
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("p16-sign.ibyteimg.com"));
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("v16.tiktokcdn-us.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("v16.tiktokcdn.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("mon.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("mon-sg.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("log-va.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("rtlog.applog.capcutapi.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("evil-capcutapi.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("tracker.example.com"));
     }
@@ -102,6 +110,31 @@ public class CapCutExtensionLogicTest {
         CapCutSettings.clearForTests();
         assertEquals(2, CapCutNotesVault.importJson(json));
         assertEquals(2, CapCutNotesVault.getNotes().size());
+    }
+
+    @Test
+    public void waveRProxyRouterLedgerAndFontScaleWorkCleanly() throws Exception {
+        CapCutSettings.markApplied(CapCutPatchFeature.PER_APP_PROXY_ROUTER.id);
+        CapCutSettings.setFeatureToggled(CapCutPatchFeature.PER_APP_PROXY_ROUTER, true);
+        CapCutProxyRouter.configure("http", "10.1.2.3", 8080);
+        List<java.net.Proxy> ext = CapCutProxyRouter.resolveForUri(new java.net.URI("https://capcut.com/"), null);
+        assertEquals(java.net.Proxy.Type.HTTP, ext.get(0).type());
+        List<java.net.Proxy> local = CapCutProxyRouter.resolveForUri(new java.net.URI("http://localhost:9000/"), null);
+        assertEquals(java.net.Proxy.NO_PROXY, local.get(0));
+
+        CapCutSettings.markApplied(CapCutPatchFeature.RENDER_SESSION_LEDGER.id);
+        CapCutSessionLedger.recordEditorEntry();
+        CapCutSessionLedger.recordEditorDurationSec(180);
+        CapCutSessionLedger.recordCompletedExport(42);
+        assertEquals(1, CapCutSessionLedger.getTodayEditSessions());
+        assertEquals(3L, CapCutSessionLedger.getTodayEditMinutes());
+        assertEquals(1, CapCutSessionLedger.getTodayExportCount());
+        assertEquals(42L, CapCutSessionLedger.getLastExportSeconds());
+
+        CapCutSettings.setFontScalePct(150);
+        assertEquals(125, CapCutSettings.getFontScalePct());
+        CapCutSettings.setFontScalePct(60);
+        assertEquals(85, CapCutSettings.getFontScalePct());
     }
 
     @Test

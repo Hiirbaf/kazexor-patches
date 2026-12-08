@@ -34,8 +34,12 @@ import app.zaxor.patches.instagram.shared.igLocalCount
 import app.zaxor.patches.instagram.shared.igParamVReg
 import app.zaxor.patches.instagram.shared.igResourceIdOrNull
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 // Verified Instagram 457.0.0.55.73 MobileConfig flags
 private const val START_FOLLOWING_REMEMBERED_FLAG = 0x810db000064d69L
@@ -575,6 +579,35 @@ val granularUfiButtonHiderPatch = bytecodePatch(
 
     execute {
         ensureParsedFeedItemFilterHook()
+        // Wire verified Reels Share button check (ClipsViewerConfig + literal 0xe24407c8, adapted from HushGram GPL-3.0).
+        val reelsShareOffLit = 0xe24407c8.toInt()
+        val reelsViewerConfig = "Lcom/instagram/clips/intf/ClipsViewerConfig;"
+        classDefForEach { cd ->
+            if (cd.type.startsWith(EXTENSION_PREFIX) || cd.type.startsWith("Lapp/zaxor/")) return@classDefForEach
+            for (m in cd.methods) {
+                if (m.implementation == null || m.returnType != "Z" || !AccessFlags.STATIC.isSet(m.accessFlags)) continue
+                if (m.igLocalCount() < 1 || 0 in m.igJumpTargets()) continue
+                if (m.parameterTypes.none { it.toString() == reelsViewerConfig }) continue
+                if (!m.igLoadsLiteral(reelsShareOffLit)) continue
+                val mut = mutableClassDefBy(cd.type).methods.single {
+                    it.name == m.name && it.returnType == "Z" &&
+                        it.parameterTypes.map(Any::toString) == m.parameterTypes.map(Any::toString)
+                }
+                val first = mut.getInstruction(0)
+                mut.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static { }, $WAVE_O_FEED_COMMENTS_CLASS->shouldHideReelsShareButton()Z
+                        move-result v0
+                        if-eqz v0, :waveo_reels_share_orig
+                        const/4 v0, 0x0
+                        return v0
+                    """.trimIndent(),
+                    ExternalLabel("waveo_reels_share_orig", first),
+                )
+                return@classDefForEach
+            }
+        }
         markInstagramFeatureApplied(InstagramFeatureId.GRANULAR_UFI_BUTTON_HIDER)
     }
 }
@@ -593,6 +626,40 @@ val exploreAndSearchToolsPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_INSTAGRAM)
 
     execute {
+        // Wire verified recent-search truncation lift (null_state_recent + Math.min, adapted from HushGram GPL-3.0).
+        var recentHooked = 0
+        classDefForEach { cd ->
+            if (recentHooked >= 2 || cd.type.startsWith(EXTENSION_PREFIX) || cd.type.startsWith("Lapp/zaxor/")) return@classDefForEach
+            for (m in cd.methods) {
+                val code = m.implementation?.instructions?.toList() ?: continue
+                if (!m.igLoadsString("null_state_recent") || !m.igLoadsString("show_more_recents")) continue
+                val namedIdx = code.indexOfFirst { ins ->
+                    ((ins as? ReferenceInstruction)?.reference as? StringReference)?.string == "null_state_recent"
+                }
+                if (namedIdx <= 0) continue
+                val minIdx = code.indices.lastOrNull { i ->
+                    i < namedIdx && code[i].opcode == Opcode.INVOKE_STATIC &&
+                        ((code[i] as? ReferenceInstruction)?.reference as? MethodReference)?.toString() == "Ljava/lang/Math;->min(II)I"
+                } ?: continue
+                val res = code.getOrNull(minIdx + 1) ?: continue
+                if (res.opcode != Opcode.MOVE_RESULT) continue
+                val afterIdx = minIdx + 2
+                if (afterIdx in m.igJumpTargets()) continue
+                val reg = (res as OneRegisterInstruction).registerA
+                val mut = mutableClassDefBy(cd.type).methods.single {
+                    it.name == m.name && it.returnType == m.returnType &&
+                        it.parameterTypes.map(Any::toString) == m.parameterTypes.map(Any::toString)
+                }
+                mut.addInstructions(
+                    afterIdx,
+                    """
+                        invoke-static/range { v$reg .. v$reg }, $WAVE_O_FEED_COMMENTS_CLASS->uncapRecentSearches(I)I
+                        move-result v$reg
+                    """.trimIndent(),
+                )
+                recentHooked++
+            }
+        }
         // Resolve Explore secondary action stub dynamically from public.xml
         val secondaryBtnId = igResourceIdOrNull(ResourceType.ID, "explore_action_bar_secondary_button_stub")
         if (secondaryBtnId != null) {

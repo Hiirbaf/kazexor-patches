@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.67.0** (`main`) · **1574 patches** across **15 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.70.0** (`main`) · **1724 patches** across **22 apps** · back to [README](README.md)
 
 ---
 
@@ -18,12 +18,14 @@
 | **Allow functional network hosts** | Allowlists official capcutapi.com, ibyteimg.com, and tiktokcdn-us.com domains inside Helios ValidDomainManager to prevent false HTTP 410 drops (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches). |
 | **Audio preview loudness monitor** | Applies session-local Android LoudnessEnhancer (0 to +900 mB) for monitoring quiet speech without modifying exported audio gain. |
 | **Auto-pause preview on app background** | Dispatches clean media pause and releases loudness boost when switching away from CapCut. |
+| **B&amp;W luminance contrast check mode** | Applies a hardware-accelerated grayscale filter inside Editor and Preview screens to inspect exposure balance and luminance contrast (never baked into exports). |
 | **Biometric &amp; PBKDF2 PIN App Lock** | Protects private CapCut drafts with Android BiometricPrompt + salted 100k PBKDF2-HMAC-SHA256 PIN and exponential lockout. |
 | **Block telemetry &amp; trackers** | Strips ad/attribution permissions, disables ad/tracking components (strictly preserving TicketGuardProvider, BDInstallProvider, push &amp; widgets), and runtime-toggleably neutralizes AppMeasurement, AppsFlyer, AppLog, APM/Slardar, Reporter, TempStatics, Gecko, Pitaya (onEvent only), BDTuring, and UserGrowth (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches &amp; kveld9/kveld-extra-morphe-patches). |
 | **Bluetooth A2DP latency awareness badge** | Detects active Bluetooth A2DP headphones when entering Editor and alerts about ~100-250ms audio sync latency. |
 | **Change package name (Side-by-side install)** | Renames CapCut's package ID, custom permissions, and ContentProvider authorities so CapCut X0R installs cleanly alongside stock CapCut (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches).<br><sub>Options: Package name, App name</sub> |
 | **Clean Home badges &amp; red dots** | Reduces distracting unread red dots and promotional badge counters on home navigation tabs. |
 | **Color-grading safe OLED night dimmer** | Adjustable 0-65% warm/pure dim screen filter that automatically pauses inside Editor/Preview so color grading remains accurate. |
+| **Custom UI font scale for dense timelines** | Scales CapCut interface typography between 85% and 125% for cleaner multi-track labels on compact screens without changing system font settings. |
 | **Custom launcher app name** | Renames CapCut's launcher display label (e.g. 'CapCut X0R').<br><sub>Options: Launcher app name</sub> |
 | **Default startup tab (Projects / Edit)** | Prioritizes CapCut's local Projects/Edit workspace when launching instead of promotional template feeds. |
 | **Disable Play Store auto-updates** | Sets manifest versionCode to Int.MAX_VALUE so Google Play does not overwrite CapCut X0R, while restoring the real versionCode on in-app PackageInfo queries. |
@@ -40,8 +42,10 @@
 | **Hide startup splash ads** | Skips non-reward hot-start splash ad screen while strictly preserving all rewarded-ad callbacks, paid tiers, and licensing. |
 | **Keep screen on in editor** | Holds per-window tracked FLAG_KEEP_SCREEN_ON inside Editor, Timeline, Preview, and Export screens so sessions never sleep. |
 | **Local project notes &amp; shot-list vault** | Adds an offline per-project script, teleprompter cue, timecode marker, and shot-checklist studio with JSON import/export. |
+| **Offline editing &amp; render session ledger** | Tracks daily offline editing sessions, cumulative timeline minutes, and completed export timings locally inside CapCut X0R with zero telemetry. |
 | **On-device draft metadata inspector** | Provides a read-only symlink-safe scanner of local Projects/ displaying project disk footprint and file counts. |
 | **Outdoor preview brightness boost** | Raises window brightness (50-100%) inside Editor/Preview screens for sunny conditions and restores system brightness on exit. |
+| **Per-app HTTP &amp; SOCKS5 proxy router** | Routes in-app Java HTTP/HTTPS/SOCKS5 requests through a custom proxy host and port while bypassing localhost cleanly without root. |
 | **Pre-export low-storage safety guard** | Checks free storage via StatFs before rendering and warns early when available space falls below 1.5 GB. |
 | **Prevent Gallery temp-cache pollution (.nomedia)** | Maintains .nomedia markers inside CapCut external temporary cache directories so preview frames never flood Gallery. |
 | **Privacy Recents shield (FLAG_SECURE)** | Applies per-window FLAG_SECURE to hide unreleased video edits in Android Recents and prevent unauthorized screenshots. |
@@ -96,6 +100,7 @@
 | **Fix EMUI adaptive launcher icon** | Keeps the launcher icon the system returned when it is not a plain AdaptiveIconDrawable, preventing crashes on EMUI and custom launchers. |
 | **Game Review on your computer** | Adds Stockfish on your computer to Game Review: the same review, searched there over Wi-Fi by sf-bridge, much faster than on the phone. The settings have the computer's address and token, its own depth and thread count, a connection test and a benchmark. Selected by default. Needs Unlimited Game Review from this bundle: select both patches, and do not also select Unlimited Game Review from another source - two of them cannot be applied to one app, the second one fails. |
 | **Global Crash Handler** | Catches uncaught exceptions and displays a custom crash screen with details to report issues. The crash screen does not work with root mounting; Android shows its own dialog instead. |
+| **Grayscale monochrome study mode** | Applies a GPU hardware B&amp;W grayscale layer across Chess.com for calm late-night tactics and visual focus without eye glare. |
 | **Great and Brilliant moves analysis** | Marks chess.com's Great (!) and Brilliant (!!) moves in a review by Local Stockfish or by Stockfish on your computer: the engine's own best move when it was the only one that kept the position good, and a best or nearly best move that offers material for good. It needs the engine's second-best line, so a review asks for two lines at once (MultiPV 2) - no extra time at the same node budget, but the best line ends a ply or two shallower. Selected by default. Needs Unlimited Game Review from this bundle: select both patches, and do not also select Unlimited Game Review from another source - two of them cannot be applied to one app, the second one fails. |
 | **Hide Premium-only content** | Free accounts no longer see what only Premium members can use: Premium-only bots are not listed, and the Premium toolbar button, the Home and More banners and the Settings Upgrade row, the Home diamond, the sale banner and More's Membership row are gone. Nothing is unlocked. |
 | **Keep screen on** | Keeps the screen awake whenever Chess.com is open. Switch it in Chess X0R. |
@@ -108,7 +113,10 @@
 | **No ads** | Banner, full-screen and game-over ads are not loaded or shown, and neither are their Remove Ads links: the app's own "ads enabled" state and the account's show-ads flag, which are off for members, stay off. |
 | **No rating prompts** | The app doesn't ask you to rate it on Google Play. Switch it in Chess X0R. |
 | **Offline ECO opening identifier &amp; Masters Explorer** | Transposition-proof offline ECO opening book badge and live Lichess Masters Explorer on finished/archived/analysis screens only. |
+| **Offline opening repertoire notes** | Adds an offline personal opening repertoire &amp; endgame study flashcards vault (max 64 ECO-tagged lines with PGN-style export). Strictly study-only, never active in live games. |
 | **Orientation lock &amp; immersive fullscreen** | Adds Portrait/Landscape orientation locking and Immersive fullscreen mode toggle in Chess X0R settings. |
+| **Outdoor board brightness boost** | Boosts window screen brightness (50-100%) on Chess.com board screens for bright sunlight readability and restores system brightness on exit. |
+| **Per-app HTTP &amp; SOCKS5 proxy router** | Routes in-app Java HTTP/SOCKS5 network calls through your custom proxy host/port while automatically bypassing localhost and LAN subnets so sf-bridge keeps working. |
 | **Post-game FEN &amp; Lichess export** | One-tap FEN copy and Open-in-Lichess-Analysis pill on finished/archived/analysis screens only (never active in live games). |
 | **Post-game FEN study bookmarks vault** | Bookmark interesting finished/review positions with ECO tags and personal study notes locally (up to 64) and export multi-game PGN study packs. Strictly post-game only. |
 | **Sanitize shared links** | Automatically strips utm_*, ref, fbclid, and marketing tracking query parameters from shared Chess.com links. |
@@ -242,6 +250,7 @@
 | **Metered-network data saver guard** | Reads Android ConnectivityManager.isActiveNetworkMetered() natively to conserve bandwidth on cellular networks and restore full quality on Wi-Fi. |
 | **Mobile Ctrl+K fuzzy omni-switcher** | Instant on-device fuzzy search across cached servers, channels, threads, DMs, favorites, recent chats, bookmarks, and X0R settings. |
 | **Mod raid protection: pause invites** | Shown only when PermissionStore grants MANAGE_GUILD: toggles server invite pause via Discord's standard incident API. |
+| **Mute keywords &amp; long messages** | Hides or collapses incoming messages matching ReDoS-safe keyword rules or exceeding character/line caps without mutating raw MessageRecords, with 1-tap reveal (GPL-3.0 upstream credit: fyfixCOM/fifix). |
 | **Mutual group DMs on profiles** | Filters local ChannelStore private channels (type 3) to list shared Group DMs on user profiles. |
 | **Native animation speed &amp; smoothness** | Scales Reanimated 4 CSS transitions, Reduced Motion instant toggle, and Android Fragment/Screen animations live (clamped &gt;= 1ms to prevent view leaks). |
 | **OLED night comfort dimmer** | Adds an in-window warm/dim OLED comfort filter with intensity slider and dusk-to-dawn schedule (zero overlay permission needed). |
@@ -375,6 +384,7 @@
 | **Download any reel** | Captures Reels VideoPlayerParams streams and adds native Reel download actions to post &amp; Reel menus. |
 | **Download any story** | Unlocks Story photo &amp; video saving in StoryViewerMoreButtonCallback and captures active Story media streams. |
 | **Download any video** | Captures VideoPlayerParams media streams and injects a 'Download video (Facebook X0R)' action into post three-dot menus. |
+| **Fix internal links after re-signing** | Lets Meta's TrustedApp family checks accept this re-signed app itself (strictly Process.myUid()), fixing internal Bloks deep links such as saved Marketplace listings (GPL-3.0 upstream credit: Just-a-lurker/facebook-morphe-patches). |
 | **Floating X0R pill &amp; double-back guard** | Adds a draggable in-window frosted 'X0R' quick-access pill (zero overlay permission) plus a root-only double-Back exit guard on FbMainTabActivity. |
 | **Fold long text** | Folds overly long comments and posts down to a configurable line limit via CommentBodyTruncationUtil. |
 | **Followed-only Reels &amp; strip mid-cards** | Strips 'Threads you might like' and promo mid-cards from Reels pages and supports followed-only filtering. |
@@ -491,6 +501,55 @@
 | **Video Audio Loudness Normalizer &amp; Sleep Timer** | Attaches Android LoudnessEnhancer to reduce sudden Reels volume blasts and enforces a configurable playback sleep timer on FbGrootPlayer. |
 | **Video buffer &amp; ExoPlayer wakeup fix** | Tunes video LoadControl buffer watermarks and fixes ExoPlayerImplInternal's 10ms background wake-up battery drain. |
 | **View stories anonymously** | Prevents Facebook from sending DirectSeenMutation story-view reports and fb_stories_visit_profile events so you stay off viewers lists. |
+
+---
+
+## Gboard (com.google.android.inputmethod.latin)
+
+<img src="https://publicmetadata.co.uk/com.google.android.inputmethod.latin" width="48" height="48" alt="">
+
+**Supported versions:** `18.8.3.1022711984-release-arm64-v8a`
+
+| Patch | Details |
+|---|---|
+| **2D cursor trackpad and lock mode** | Enables 2D spacebar cursor trackpad navigation and cursor lock mode via free_cursor / free_cursor_lock_mode / free_cursor_trackpadlike (GPL-3.0 credits: jasonwu1994, kveld9, assc0d3r/GLYPHCHEMY). |
+| **AI Writing Tools and stylization** | Opt-in toggle exposing Gboard AI Writing Tools &amp; text stylization flags on AICore-capable phones (defaults OFF to avoid AICore startup crashes; GPL-3.0 credit: jasonwu1994). |
+| **Agentic dictation and Rambler toolbar** | Opt-in toggle unlocking experimental Agentic Dictation &amp; Rambler toolbar flags (GPL-3.0 credit: JZ6/Flexboard, assc0d3r/GLYPHCHEMY). |
+| **Block telemetry and diagnostics** | Runtime-toggleable neutralization of Google Primes LifeboatReceiver, NativeCrashHandlerImpl, AppDoctorReceiver, and adwords.google.com / reportingwidget.google.com literals (GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Bluetooth microphone and advanced voice** | Enables Bluetooth microphone dictation setting and longform voice typing flags (GPL-3.0 credit: jasonwu1994, kveld9, assc0d3r/GLYPHCHEMY). |
+| **Change package name (Side-by-side clone)** | Renames Gboard's package, ContentProvider authorities, custom permissions, process tags, and XML authority references so Gboard X0R installs alongside stock Gboard (GPL-3.0 credit: assc0d3r/GLYPHCHEMY, JZ6/Flexboard).<br><sub>Options: Clone package name</sub> |
+| **Close proactive suggestions button** | Adds an (X) dismiss button to proactive suggestion chips via enable_close_proactive_suggestions_access_point (GPL-3.0 credit: JZ6/Flexboard, jasonwu1994). |
+| **Crash handler and Safe Mode** | Installs a redacted uncaught-exception ring buffer and automatic CrashGuard Safe Mode recovery. |
+| **Custom app name** | Renames Gboard's displayed app label (e.g. Gboard X0R) in the launcher and system keyboard picker.<br><sub>Options: Custom app name</sub> |
+| **Custom clipboard grid columns** | Lets you switch Gboard's clipboard history grid between 1, 2, or 3 columns dynamically (GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Custom top toolbar item count** | Raises the top toolbar slot capacity (4–10 icons, live configurable) via Dynamic Flag Engine overrides on config_max_access_points &amp; config_default_access_points_num_on_bar (GPL-3.0 credit: JZ6/Flexboard, jasonwu1994, assc0d3r/GLYPHCHEMY).<br><sub>Options: Default top toolbar icons</sub> |
+| **Device intelligence and email completion** | Enables local device intelligence suggestions and email provider auto-completion via the Dynamic Flag Engine (GPL-3.0 credit: jasonwu1994, assc0d3r/GLYPHCHEMY). |
+| **Disable cloud backup** | Sets android:allowBackup=false and strips backupAgent / fullBackupContent / dataExtractionRules so typing data never syncs to Google Drive (GPL-3.0 credit: assc0d3r/GLYPHCHEMY). |
+| **Disable remote Phenotype sync** | Blocks PhenotypeUpdateBackgroundBroadcastReceiver and AccountRemovedBroadcastReceiver from remotely overriding local Gboard flags (runtime toggleable; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Expressive settings and UI polish** | Enables Material 3 Expressive settings styling and enhanced layout flags (GPL-3.0 credit: jasonwu1994, assc0d3r/GLYPHCHEMY). |
+| **Extended clipboard retention TTL** | Extends unpinned clipboard history expiration from 1 hour up to 168 hours (configurable live in Clipboard Studio; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Floating X0R settings pill** | Displays a draggable in-window X0R quick-access badge on Gboard Settings (zero overlay permission required). |
+| **Force incognito mode** | Forces Gboard into incognito mode across all apps to disable typing history and word learning (runtime toggleable, opt-in; GPL-3.0 credit: kveld9, ImNoammm, assc0d3r/GLYPHCHEMY). |
+| **Grammar checker and Smart Compose** | Enables Gboard inline grammar correction and client-side Smart Compose predictions via the Dynamic Flag Engine (GPL-3.0 credits: JZ6/Flexboard, jasonwu1994, assc0d3r/GLYPHCHEMY). |
+| **Harden components and strip Brella** | Removes exported WebDebugBridgeContentProvider, Brella federated-learning training services, telemetry startup initializers, and declares android.net.http.EnableTelemetry=false (GPL-3.0 credit: assc0d3r/GLYPHCHEMY, kveld9). |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode on Gboard Settings and Aurora Control Hub windows. |
+| **Independent keyboard vibration** | Decouples Gboard keypress haptics from Android system Touch Feedback mute so keyboard vibration keeps working when system haptics are disabled (runtime toggleable; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Key border shapes and pill keys** | Enables pill-shaped and customizable key border geometry options via more_pill_keys (GPL-3.0 credit: jasonwu1994, ImNoammm, kveld9). |
+| **Modern keypress haptics** | Lowers vibration_effect_min_sdk to API 26 via the Dynamic Flag Engine to unlock crisp Android haptic tick primitives (GPL-3.0 credit: JZ6/Flexboard, jasonwu1994, kveld9). |
+| **OCR Scan Text tool** | Opt-in toggle unlocking Gboard camera OCR text scanning across locales via enable_ocr &amp; enabled_ocr_language_tags (GPL-3.0 credit: jasonwu1994). |
+| **OLED screen comfort dimmer** | Adds a warm amber or neutral night dimmer overlay to Gboard Settings and the Aurora Control Hub (adjustable 0–65%). |
+| **Offline phrase and snippet vault** | Enables the 100% offline reusable snippet &amp; phrase vault inside the Gboard X0R Aurora Hub for instant 1-tap sensitive copy. |
+| **Pure AMOLED black keyboard theme** | Replaces Gboard's dark keyboard theme stylesheets (style_sheet_color_black.binarypb &amp; style_sheet_color_common.binarypb) with pure #000000 OLED black and applies AMOLED surfaces to Gboard Settings (GPL-3.0 credit: assc0d3r/GLYPHCHEMY, johninnld). |
+| **Quick Insert / Super Insert** | Opt-in dynamic override for super_insert &amp; super_insert_vk quick-insert suggestions (off by default for privacy; GPL-3.0 credit: jasonwu1994, ImNoammm). |
+| **Quick paste and clipboard in incognito** | Enables direct system clipboard quick-paste flag and allows clipboard capture/paste in incognito mode (runtime toggleable; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Raise per-clip character limit** | Raises text_clip_item_char_limit up to 100k characters per clipboard item via the Dynamic Flag Engine (live configurable in Clipboard Studio; GPL-3.0 credit: jasonwu1994, assc0d3r/GLYPHCHEMY). |
+| **Raise unpinned clipboard limit** | Raises unpinned clipboard item capacity beyond stock 5/100 caps (live configurable 10–200 in Clipboard Studio; GPL-3.0 credit: jasonwu1994, kveld9, assc0d3r/GLYPHCHEMY). |
+| **Redesigned access points toolbar** | Enables Gboard's Panel V2 access-points toolbar redesign via enable_access_points_menu_redesign (GPL-3.0 credit: jasonwu1994, kveld9). |
+| **Remove inline translate character limit** | Removes the 200-character LengthFilter on Gboard's inline TranslateKeyboard EditTextOnKeyboard (runtime toggleable; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Settings menu** | Adds the Aurora X0R v3.5 'Gboard X0R' control hub (53 languages + RTL + Support Center + Toolbar/Clipboard/Snippet Studios + Safe Mode + JSON Backup) accessible via Floating X0R Pill on Gboard Settings, launcher shortcut, and zaxor-gboard://settings deep link. Also strips unsupported Android 16+ connectionless stylus XML attributes for clean AAPT2 packaging and installs the Zero-R8 Dynamic Flag Engine.<br><sub>Options: Default settings language</sub> |
+| **Strip permissions and offline mode** | Opt-in manifest hardening patch removing selected privacy-sensitive permissions (Contacts, Mic, Media) or stripping INTERNET entirely for a 100% offline keyboard (GPL-3.0 credit: assc0d3r/GLYPHCHEMY, kveld9).<br><sub>Options: Remove Contacts permission, Remove Microphone permission, Remove Photos/Media permission, +1 more</sub> |
+| **Voice typing in incognito** | Allows microphone voice dictation inside private fields and forced incognito mode (runtime toggleable; GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
+| **Zero bottom inset and gesture chin** | Eliminates the empty gesture-navigation chin below Gboard with live pixel padding and optional Android 11+ IME nav bar hiding (GPL-3.0 credit: kveld9, assc0d3r/GLYPHCHEMY). |
 
 ---
 
@@ -620,6 +679,7 @@
 | **Auto-download AI models** | Auto-seeds Gemini Nano, Magic Eraser, and MDD editing models so on-device AI tools work without Play Store MDD waits (toggleable in Photos X0R).<br><sub>Options: AI model download mode</sub> |
 | **Biometric &amp; PIN app lock** | Protects Google Photos with fail-closed BiometricPrompt (BIOMETRIC_STRONG) and salted PBKDF2-100k PIN lock with exponential lockout, opaque veil, and Android 13+ Predictive Back trap. |
 | **CrashGuard &amp; redacted logs** | Installs CrashGuard Safe Mode and PII-redacted diagnostic logging (automatically stripping OAuth tokens, emails, and cookies) inside Photos X0R. |
+| **Custom UI font scale** | Scales Google Photos interface text cleanly between 85% and 130% without altering system-wide font size. |
 | **Custom app name** | Customizes Google Photos' launcher display label (default: Photos X0R) and optional branding style (violet / teal / indigo / slate / hand-drawn).<br><sub>Options: Custom application label, Custom branding style</sub> |
 | **Disable Play Store auto-updates** | Suppresses Google Play in-app update checks and version upgrade nags on patched Photos X0R builds. |
 | **Disable haptic feedback** | Suppresses View haptic taps and Vibrator pulses across Google Photos interactions. Toggleable live in Photos X0R. |
@@ -631,8 +691,10 @@
 | **Fix selected account persistence** | Prevents Google Photos from clearing the selected Google account after cold start when running under MicroG-RE (toggleable live in Photos X0R; adapted from ReVanced/De-Vanced GPL-3.0). |
 | **Floating X0R quick-access pill** | Shows a draggable frosted 'X0R' quick-access pill inside Google Photos with persisted coordinates (zero overlay permission). |
 | **Floating tab bar** | Enables Floating Menu Bar style switching (Stock / Compact / Minimal), adjustable both at patch time and inside Photos X0R.<br><sub>Options: Floating tab bar style</sub> |
+| **Gallery session timer &amp; eye-rest guard** | Tracks daily offline gallery viewing time on-device and displays gentle 20-second eye-rest reminders at your chosen interval with zero telemetry. |
 | **GmsCore / MicroG-RE support** | Routes Google Play Services bindings, permissions, push actions, and certificate verification through MicroG-RE (app.revanced.android.gms) for non-root installs (adapted from bearinmindcat &amp; ReVanced GPL-3.0). |
 | **Google Photos toolkit** | Enables the Native Media Toolkit, local WebView Toolkit bridge, and resumable Batch Export Queue inside Photos X0R. |
+| **Grayscale monochrome viewing mode** | Applies a hardware-accelerated B&amp;W grayscale layer across Google Photos for tonal composition checks and eye comfort (live toggleable in Photos X0R). |
 | **Hide AI &amp; Gemini tools** | Hides Ask Photos, Gemini, Help me edit, Magic Editor, Remix, Photo-to-Video and generative Create tools (toggleable in Photos X0R; adapted from bearinmindcat GPL-3.0). |
 | **Hide Google One &amp; storage promos** | Hides Google One upgrade offers, backup nags, winback banners, and the account menu storage upsell card (toggleable live in Photos X0R). |
 | **Hide Memories &amp; Creations nags** | Suppresses 'Try this' launch promos, Create tab stamps, and intrusive memory feature tooltips while preserving legal and storage-full alerts. |
@@ -642,7 +704,9 @@
 | **Keep screen on in viewer** | Keeps the display awake with owned FLAG_KEEP_SCREEN_ON while inspecting full-screen photos and videos. |
 | **Lift 200 MiB local file cap** | Raises legacy 200 MiB (209,715,200 B) client-side file size limits to 10 GiB for large high-bitrate local videos (adapted from hmy0901 GPL-3.0). |
 | **OLED night comfort dimmer** | Adds an adjustable (0-65%) warm-amber or pure-dim touch-passthrough night filter with optional 20:00-06:00 dusk-to-dawn scheduling. |
+| **Offline photo journal &amp; album notes** | Adds a private 100% offline photo journal &amp; caption notes vault (up to 100 entries with search &amp; plain-text export) inside Photos X0R with zero cloud upload. |
 | **Only DCIM/Camera counts as Camera** | Only DCIM/Camera is treated as Camera roll so screenshots and third-party DCIM subfolders can be backed up selectively (toggleable live in Photos X0R; adapted from lokesh-sparrow GPL-3.0). |
+| **Per-app HTTP &amp; SOCKS5 proxy router** | Routes in-app Java HTTP/HTTPS/SOCKS5 network requests through your configured proxy endpoint while bypassing localhost cleanly without root. |
 | **Phenotype flag manager** | Enables the in-app Phenotype Flag Manager, curated feature flag presets (Ultra Pixel, Modern UI, Editor), and automatic curated flag overrides on startup.<br><sub>Options: Initial Phenotype preset</sub> |
 | **Privacy recents shield** | Blanks Google Photos thumbnails in Android Recents and prevents unauthorized captures using owned per-window FLAG_SECURE. |
 | **Remove telemetry &amp; analytics** | Deregisters Clearcut/Primes/Surveys Phenotype libraries, disables Cronet &amp; Firebase Analytics, removes AD_ID permission, redirects HaTS survey hosts to .invalid, and blocks GrowthKit promo startup (adapted from bearinmindcat GPL-3.0). |
@@ -655,6 +719,7 @@
 | **Timeline folder filter** | Adds per-folder allowlist / blocklist filtering in Photos X0R to customize which local device folders appear in the main Photos timeline. |
 | **Upload photos only** | Adds the 'Upload photos only' toggle inside Photos X0R to skip video uploads during cloud backup while keeping photo backup active. |
 | **Viewer brightness boost** | Automatically boosts screen brightness (configurable 40-100%) inside Google Photos full-screen photo/video viewer and restores system brightness on exit. |
+| **Viewer orientation lock** | Locks full-screen photo and video viewer screens to Portrait, Landscape, or Sensor Landscape and restores system orientation automatically on exit. |
 
 ---
 
@@ -1258,6 +1323,7 @@
 | **Bypass forced update** | Prevents Netflix from blocking playback or forcing an app upgrade via DeviceConfigData appMinVersion / maxAppLifeDays. [Toggle in Settings: Live] |
 | **Bypass tamper protection** | Keeps a patched (re-signed) Netflix build from killing its own process after launch using bundled libnfkill.so. Non-root compatible and preserves Widevine L1. Required for all other Netflix patches. |
 | **Cinema night filter, Extra-Dim &amp; OLED Blackout** | Adds Extra-Dim (below 1% brightness), warm blue-light night tint (Warm / Candle / Amber), and 1-tap OLED pure-black screen blackout to PlayerActivity. [Toggle in Settings: Live]<br><sub>Options: Default Extra-Dim strength, Default blue-light tint</sub> |
+| **Custom UI font scale for browse cards** | Scales Netflix browse typography from 85% to 125% for easier readability or denser title rows, strictly skipping PlayerActivity so subtitle layout and DRM video surfaces remain untouched. [Toggle in Settings: Live] |
 | **Custom app name** | Changes the Netflix launcher app name (default: Netflix X0R). [Patch-time]<br><sub>Options: App name</sub> |
 | **Custom double-tap seek step** | Lets you customize double-tap forward/backward seek jump duration (5s, 10s, 15s, 20s, or 30s) live in Settings. [Toggle in Settings: Live]<br><sub>Options: Default double-tap seek step</sub> |
 | **Custom hold-to-speedup rate** | Lets you customize Netflix's press-and-hold fast-forward speed (1.5x, 2.0x, 2.5x, or 3.0x) live in Settings. [Toggle in Settings: Live]<br><sub>Options: Default press-and-hold speed</sub> |
@@ -1277,6 +1343,7 @@
 | **Ear health &amp; safe listening guard** | Locally tracks continuous high-volume (&gt;= 80%) headphone/Bluetooth playback and alerts you or gently lowers volume by 15% to protect hearing (100% on-device). [Toggle in Settings: Live]<br><sub>Options: High-volume exposure threshold (minutes), Auto gentle volume step-down (-15%)</sub> |
 | **Enable split-screen multi-window** | Sets android:resizeableActivity="true" on Netflix's application and player activities so split-screen and freeform windows work on all devices. [Patch-time] |
 | **Expanded &amp; persistent playback speed** | Raises Netflix's speed slider limit above 1.5x (up to 3.0x) and automatically remembers &amp; reapplies your chosen playback speed across episodes and movies. [Toggle in Settings: Live]<br><sub>Options: Default persistent playback speed</sub> |
+| **Grayscale late-night browse mode** | Applies a GPU hardware-layer monochrome filter on Netflix browse screens for calmer late-night scrolling, automatically disabled in PlayerActivity so cinema colors and Widevine L1 video surfaces remain 100% untouched. [Toggle in Settings: Live] |
 | **Hidden categories &amp; Surprise Me** | Bundles Netflix's 4,799+ secret genre codes with instant search, favorites, and a Surprise Me launcher activity accessible from Netflix X0R Settings. |
 | **Hide Play Store rating prompts** | Suppresses Netflix's Google Play In-App Review flow so 5-star rating popups never interrupt browsing. [Toggle in Settings: Live] |
 | **Hide content advisory &amp; rating badge** | Hides the age-rating and content advisory overlay (e.g. 16+, 18+, violence/language warning) shown in the corner when playback starts. [Toggle in Settings: Live] |
@@ -1307,6 +1374,7 @@
 | **Skip startup splash &amp; Tudum sound** | Skips the full-screen animated Netflix startup logo video and Tudum audio cue for ~1.5s faster cold launch and quiet late-night opening. [Toggle in Settings: Live] |
 | **Skip video ads** | Filters out pre-roll, mid-roll, and post-roll ad breaks from playback manifest models. [Toggle in Settings: Live] |
 | **Stereo audio balance (Left / Right)** | Adjusts Left/Right stereo channel balance (-100% Left to +100% Right) live on ExoPlayer's AudioTrack for single-earbud listening or hearing comfort without touching Widevine DRM. [Toggle in Settings: Live]<br><sub>Options: Default stereo balance (%)</sub> |
+| **Storage &amp; artwork cache cleaner** | Adds a 1-tap symlink-safe artwork and thumbnail cache cleaner in Netflix X0R Settings that reports reclaimable cache space while strictly preserving Widevine DRM licenses, offline downloads, and account data. [Toggle in Settings: Live] |
 | **Swipe brightness &amp; volume gestures** | Adds MX-Player-style vertical swipe gestures to PlayerActivity: left half adjusts brightness, right half adjusts media volume with a translucent HUD. [Toggle in Settings: Live]<br><sub>Options: Left-side brightness swipe, Right-side volume swipe</sub> |
 | **Unlock AV1 / HDR10 / Dolby Vision** | Overrides Netflix DeviceConfigData flags to enable AV1, HDR10, Dolby Vision, and AV1 HDR10+ on devices disabled by server config. [Toggle in Settings: Restart]<br><sub>Options: Enable AV1 codec, Enable HDR10, Enable Dolby Vision, +2 more</sub> |
 | **Unlock catalog languages** | Overrides Netflix GraphQL, Falkor, and playback manifest locale headers (en-US, ja, ko, etc.) to surface titles hidden from your current UI language without VPN while preserving original subtitles, plus a 1-tap shortcut to native Profile Languages.<br><sub>Options: Default catalog locale</sub> |
@@ -1433,6 +1501,7 @@
 | **Floating X0R quick-access button** | Adds a draggable translucent emerald X0R pill to open Spotify X0R Control Hub anytime (long-press opens Sleep Timer directly; live toggleable). |
 | **Focus Pomodoro listening timer** | Adds an offline study/work Pomodoro timer (25/5, 50/10, 15/3) inside Spotify X0R that cycles focus and break blocks, pauses playback cleanly on break via Esperanto, and tracks completed sessions (live toggleable). |
 | **Fullscreen Lyrics Comfort &amp; Track Swipe** | Keeps the screen awake automatically on Fullscreen Lyrics and enables Spotify's native fullscreen lyrics track switching (live toggleable). |
+| **Grayscale focus listening mode** | Applies a GPU hardware B&amp;W grayscale layer across Spotify screens for calm distraction-free study and late-night listening. |
 | **HD cover art viewer &amp; saver** | Previews full-resolution public album artwork from official Spotify CDN allowlist and saves directly to Pictures/Spotify X0R via zero-permission MediaStore (live toggleable). |
 | **Hide '+ Create' navbar button** | Hides the bottom navigation '+ Create' button and AI Create entry point via native RemoteConfig flags and preference repository hooks for a cleaner Home/Search/Library navigation bar (opt-in, restart-toggleable). |
 | **Hide Campfire chat &amp; UI nudges** | Hides Spotify's in-app Campfire chat sidebar rows, Jam education snackbars, sleep-timer nudges, and XR account-linking nudges via native RemoteConfig flags (opt-in, restart-toggleable). |
@@ -1449,7 +1518,9 @@
 | **Native song speed menu (Zephyr)** | Enables Spotify's built-in android-zephyr song playback speed menu flags cleanly in bytecode (no native binary modifications). |
 | **Now Playing scroll lock button** | Adds a draggable padlock button on the Now Playing screen to lock accidental vertical scrolling while keeping horizontal song swipes working (live toggleable).<br><sub>Options: Now Playing scroll view class</sub> |
 | **Offline local listening statistics** | Tracks total plays, listening minutes, peak listening hour, and Top 10 songs/artists 100% locally on your device with zero network telemetry (live toggleable). |
+| **Offline track &amp; lyrics notes vault** | Stores up to 100 private local song timestamps, lyric notes, and playlist curation reminders inside Spotify X0R with zero cloud upload. |
 | **Orientation lock &amp; car landscape mode** | Intercepts programmatic Activity.setRequestedOrientation(int) locks and manifest portrait locks so phones, tablets, and car head units respect Auto / Portrait / Landscape / Full-Sensor mode live. |
+| **Per-app HTTP &amp; SOCKS5 proxy router** | Routes in-app Java HTTP/SOCKS5 requests through your configured proxy host/port while automatically bypassing localhost and LAN subnets for Spotify Connect. |
 | **Per-device Audio Studio EQ profiles** | Automatically saves and switches Audio Studio EQ preset, Bass Boost, and Loudness independently for Phone Speaker, Wired Headset, Bluetooth Audio, USB DAC, and Car/HDMI outputs using standard Android AudioDeviceCallback (API 26+, live toggleable). |
 | **Play Next queue insertion** | Inserts tracks directly at the front of the active queue via Spotify's native ContextPlayer.PlayAsNextInQueue Esperanto RPC while strictly honoring server player restrictions (live toggleable). |
 | **Play a random song from Library** | Adds a one-tap Random Song action in Spotify X0R Quick Tools that picks and plays a truly random song from your Liked Songs or Library playlists. |
@@ -1465,6 +1536,7 @@
 | **Shuffle+ from car &amp; external controls** | Routes shuffle toggles from Android Auto, Bluetooth head units, and external controls through Shuffle+ (opt-in, live toggleable). |
 | **Skip song parts (Intro/Outro/Custom ranges)** | Mark custom [start, end] skip ranges on any song inside Spotify X0R to automatically jump over long intros, skits, or silent outros via Esperanto ContextPlayer (never touches ads or DRM; live toggleable). |
 | **Sleep timer dial &amp; fade-out** | Adds a bilingual circular Sleep Timer dial (5–180 min) with quick presets, end-of-current-track mode, +5 min extend, and smooth 30s fade-out. |
+| **Storage &amp; cache diagnostics cleaner** | Safely measures and clears temporary image/UI caches inside Spotify X0R without ever touching login tokens or offline downloaded tracks. |
 | **Trash Bin (Auto-skip songs &amp; artists)** | Maintains a local blocklist of disliked songs and artists that are automatically skipped when played, with Spicetify Desktop JSON import/export. |
 
 ---
@@ -1565,6 +1637,7 @@
 | **Block user button on swipe deck** | Repurposes the First Impression button on the swipe deck to open Tinder's native block-user flow. Toggleable live in Tinder X0R. |
 | **Change package name (Side-by-side install)** | Renames Tinder's package ID, custom permissions (e.g. MAPS_RECEIVE), and ContentProvider authorities (e.g. FileProvider) so Tinder X0R coexists cleanly alongside stock Tinder.<br><sub>Options: Package name, App name</sub> |
 | **Confirm before Super Like** | Displays a quick confirmation prompt when tapping the Super Like button to prevent accidental taps. |
+| **Custom UI font scale** | Scales Tinder bio and chat typography between 85% and 130% without modifying Android system-wide font size. |
 | **Custom launcher app name** | Renames Tinder's launcher display label (e.g. 'Tinder X0R').<br><sub>Options: Launcher app name</sub> |
 | **Daily swipe focus guard** | Notifies you when reaching 80% and 100% of your chosen daily swipe budget with +25 snooze in Tinder X0R. |
 | **Disable Likes You Gold upsell modal** | Suppresses the recurring Likes You Gold upsell bottom sheet while keeping tab navigation crash-free. |
@@ -1580,10 +1653,14 @@
 | **Floating X0R quick-access pill** | Shows a draggable Obsidian-Flame 'X0R' quick-access pill inside MainActivity with persisted coordinates (zero overlay permission). |
 | **Ghost typing indicator** | Blocks outgoing typing and room-typing indicator frames over Tinder's Scarlet WebSocket so matches never see 'typing…'. |
 | **Global crash handler &amp; redacted logs** | Installs CrashGuard UncaughtExceptionHandler capturing secret-redacted crash traces and enabling Safe Mode after repeated startup crashes. |
+| **GmsCore support (Google Login &amp; Push)** | Redirects Google Play Services, Google Sign-In, Android 14+ CredentialManager, and C2DM push to MicroG-RE / ReVanced GmsCore so Continue with Google works on non-root re-signed Tinder builds (Issue #21). [Opt-in]<br><sub>Options: GmsCore vendor group ID</sub> |
+| **Grayscale mindful swipe mode** | Applies a GPU hardware B&amp;W grayscale layer across Tinder screens to encourage mindful browsing and reduce late-night glare. |
 | **Hide app in Recents (FLAG_SECURE)** | Applies per-window tracked FLAG_SECURE across Tinder activities to hide thumbnails in Recents and prevent screenshots. |
 | **Icebreaker &amp; opener studio** | Provides bilingual curated and custom conversation openers with 1-tap clipboard copy inside Tinder X0R. |
 | **Keep screen on** | Keeps the screen awake while browsing Tinder profiles and chats using per-window tracked FLAG_KEEP_SCREEN_ON. |
 | **Match &amp; profile notes vault** | Stores up to 100 private tagged offline reminders per match inside Tinder X0R with zero cloud upload. |
+| **Outdoor swipe card brightness boost** | Boosts window screen brightness (50-100%) on active swipe screens for bright daylight viewing and restores system brightness cleanly on exit. |
+| **Per-app HTTP &amp; SOCKS5 proxy router** | Routes in-app Java HTTP/HTTPS/SOCKS5 network traffic through your configured proxy endpoint while bypassing localhost cleanly without root. |
 | **Remove offer notification pill** | Prevents floating promo discount pills (OfferNotificationPill) from appearing on the swipe deck and match list. |
 | **Remove plan banners &amp; upgrade cards** | Removes Gold/Platinum/Plus promo banners and cards across Profile, Settings, Discovery Preferences, and the Likes tab CTA. |
 | **Remove sponsored chat messages** | Suppresses sponsored ad messages (/7214/mat.tinder) in the chat tab without disrupting unrelated merged observers. |
@@ -1594,9 +1671,159 @@
 | **Screen orientation lock** | Locks Tinder windows to Portrait, Sensor Portrait, or Full Sensor with reversible restoration when disabled. |
 | **Settings menu** | Adds the bilingual (Vietnamese/English) 'Tinder X0R' Obsidian-Flame control hub accessible via Settings &gt; Legal &gt; Tinder X0R, floating X0R pill, launcher shortcut, and zaxor-tinder://settings deep link with live ON/OFF switches, search, Quick Profiles, Swipe Stats, Diagnostics, Cache Cleaner, and JSON Backup.<br><sub>Options: Default settings language</sub> |
 | **Spoof signature (Fix push notifications)** | Answers Tinder's verified official signing certificate on in-app own-package PackageInfo &amp; SigningInfo reads so Firebase Cloud Messaging push notifications work on non-root builds without hidden API hacks. |
+| **Storage &amp; media cache cleaner** | Measures and safely clears Tinder temporary photo, WebView, and media disk caches asynchronously without touching login or matches. |
 | **Swipe session stats &amp; counter** | Tracks local offline Likes, Passes, Super Likes, Rewinds, right-swipe rate, and blocked ads/upsells inside Tinder X0R. |
 | **Unlimited Rewind** | Allows rewinding the last swipe on free accounts without paywall or rewarded-video gates. Toggleable live in Tinder X0R. |
 | **Version badge watermark** | Appends a subtle '· Tinder X0R' badge to the App Info version line in Tinder Settings. |
+
+---
+
+## WhatsApp (com.whatsapp)
+
+<img src="https://publicmetadata.co.uk/com.whatsapp" width="48" height="48" alt="">
+
+**Supported versions:** `2.26.48.75` `2.26.47.82`
+
+| Patch | Details |
+|---|---|
+| **Block Falco usage telemetry** | Live-toggleable block on WAFalcoLoggerImpl analytics logging and uploads while leaving core registration intact (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **Change package name (Side-by-side clone)** | Renames WhatsApp's package, ContentProvider authorities, custom permissions, and relative components for side-by-side installation.<br><sub>Options: Clone package name</sub> |
+| **Crash handler and Safe Mode** | Captures redacted uncaught exceptions locally and engages Safe Mode after repeated crashes. |
+| **Custom app name** | Renames WhatsApp's launcher label (e.g. WhatsApp X0R).<br><sub>Options: Custom app name</sub> |
+| **Double-back to exit** | Requires pressing Back twice within 2 seconds on HomeActivity to prevent accidental app exits. |
+| **Enable local backup friendliness** | Sets android:allowBackup=true, fullBackupOnly=false, and relaxes client-side local backup gates for offline/degoogled backups (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **Floating X0R settings pill** | Displays a draggable in-window X0R quick-access pill on HomeActivity (zero overlay permission). |
+| **Freeze last seen** | Opt-in live-toggleable freeze of online/available presence updates (GPL-3.0 credit: BOPBOP-glitch/WhatsApp-share). |
+| **HD media quality** | Live-toggleable preference for high-definition outgoing photo and video processing via ProcessVideoQuality anchor (GPL-3.0 credit: BOPBOP-glitch/WhatsApp-share). |
+| **Hide read receipts (Blue ticks)** | Live-toggleable suppression of outgoing read receipts (blue ticks) while keeping local chat read state intact (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **Hide typing indicator** | Live-toggleable suppression of outgoing 'typing...' presence broadcasts (GPL-3.0 credit: BOPBOP-glitch/WhatsApp-share, mich111discord/MightyMichs-Patches). |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode across WhatsApp windows. |
+| **Keep deleted messages (Anti-Revoke)** | Live-toggleable Anti-Revoke that keeps 'Deleted for everyone' messages visible locally by cleanly returning WhatsApp's no-update ack object (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **Keep screen awake** | Opt-in FLAG_KEEP_SCREEN_ON toggle preventing display sleep during long chat sessions. |
+| **MicroG compatibility** | Live-toggleable MicroG friendliness treating Google Play Services availability checks as SUCCESS (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **OLED screen comfort dimmer** | Adds an adjustable warm amber or neutral night dimmer overlay (0–65%) across WhatsApp chats. |
+| **Privacy Recents shield (FLAG_SECURE)** | Opt-in FLAG_SECURE protection hiding WhatsApp screens in Android Recents and blocking screenshots. |
+| **Private contact notes vault** | Enables the 100% offline Private Contact Notes Vault inside the WhatsApp X0R Aurora Hub (zero cloud sync). |
+| **Pure AMOLED black surface** | Forces pure #000000 status bar, navigation bar, and window background when dark mode is active. |
+| **Quick reply templates** | Enables the 100% offline Quick Reply Templates studio inside the WhatsApp X0R Aurora Hub. |
+| **Remove Meta AI entry points** | Live-toggleable suppression of Meta AI FAB/pill entry points and bonsai_meta_ai show-gates without deleting existing Meta AI chats (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+| **Sanitize shared links** | Strips utm_*, fbclid, igshid, gclid, and referral parameters from shared URLs. |
+| **Settings menu** | Adds the Aurora X0R v3.5 'WhatsApp X0R' control hub (53 languages + RTL + Support Center + Contact Notes + Quick Replies + Quick Profiles + JSON Backup) accessible via Floating X0R Pill on HomeActivity, dynamic launcher shortcut, and zaxor-whatsapp://settings deep link.<br><sub>Options: Default settings language</sub> |
+| **Suppress software expired dialog** | Live-toggleable suppression of client-side software-expired and force-upgrade nags (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
+
+---
+
+## YouTube for Android TV (com.google.android.youtube.tv)
+
+<img src="https://publicmetadata.co.uk/com.google.android.youtube.tv" width="48" height="48" alt="">
+
+**Supported versions:** `8.03.302` `8.03.300` `8.02.300` `7.31.300`
+
+| Patch | Details |
+|---|---|
+| **Background audio playback** | Keeps YouTube TV audio running when switching away from the app. Toggleable live in the X0R Hub. |
+| **Change package name (Side-by-side clone)** | Installs YouTube TV X0R alongside official YouTube for Android TV.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the Android TV launcher label for YouTube for Android TV.<br><sub>Options: Custom app name</sub> |
+| **Disable start on boot** | Removes BOOT_COMPLETED intent-filter actions so YouTube TV does not start automatically when the TV boots. |
+| **Fix volume keys** | Routes remote volume up/down/mute keys to Android instead of Cobalt's web IME. Toggleable live in the X0R Hub. |
+| **GmsCore support (MicroG)** | Opt-in package and authority rewrite for MicroG-RE / GmsCore sign-in on YouTube for Android TV.<br><sub>Options: GmsCore vendor group ID</sub> |
+| **Hide Shorts shelf** | Filters Shorts shelves (reelShelfRenderer) out of Android TV browse feeds. |
+| **Performance diagnostics HUD** | Optional live diagnostic flag for monitoring Cobalt JS bridge and playback state. |
+| **Picture-in-Picture mode** | Enables Android TV Picture-in-Picture (16:9) on MainActivity when pressing Home during playback. |
+| **Skip video &amp; banner ads (Cobalt JS)** | Strips adPlacements, playerAds, and adSlots inside YouTube for Android TV's Cobalt web runtime. Toggleable live in the X0R Hub. |
+| **SponsorBlock auto-skip** | Enables SponsorBlock segment auto-skipping inside the YouTube for Android TV Cobalt script bridge. |
+| **YouTube TV X0R Settings Hub &amp; Cobalt Bridge** | Embeds the Aurora X0R v3.5 Control Hub (53 languages, RTL, Theme Studio, Support Center, D-pad friendly cards) and hooks Cobalt's StartupGuardNavigationObserver for JS injection via zaxor-youtubetv://settings. |
+
+---
+
+## YouTube Kids (com.google.android.apps.youtube.kids)
+
+<img src="https://publicmetadata.co.uk/com.google.android.apps.youtube.kids" width="48" height="48" alt="">
+
+**Supported versions:** `11.47.542` `11.47.541`
+
+| Patch | Details |
+|---|---|
+| **Block tracking &amp; telemetry** | Drops QoE, error, ad-measurement pings and InnerTube log_event batches while preserving Watch It Again playback history. Toggleable live in the X0R Hub. |
+| **Change package name (Side-by-side clone)** | Installs YouTube Kids X0R alongside official YouTube Kids by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Channel allow-list &amp; GMS resilience** | Prevents BaseGmsClient SecurityException crashes on non-root re-signed YouTube Kids APKs and enables the local parent channel allow-list vault. |
+| **Custom app name** | Changes the launcher display name of YouTube Kids.<br><sub>Options: Custom app name</sub> |
+| **GmsCore support (MicroG)** | Opt-in package and authority rewrite for MicroG-RE / GmsCore sign-in on non-root YouTube Kids.<br><sub>Options: GmsCore vendor group ID</sub> |
+| **Hide Sign in tab** | Hides the bottom Sign in tab when signed out. Opt-in and toggleable live in the X0R Hub. |
+| **Hide review prompt** | Suppresses the in-app rate YouTube Kids prompt card. Toggleable live in the X0R Hub. |
+| **Hide video ads** | Stops pre-roll and mid-roll video ads in YouTube Kids while preserving slot expiration triggers. Toggleable live in the X0R Hub. |
+| **OLED Night Dimmer** | Adds an adjustable warm amber bedtime screen dimmer (0–65%) inside the YouTube Kids X0R Hub. |
+| **Remove unneeded permissions** | Strips microphone, external storage, boot auto-start, package size, and GServices permissions and hides the disabled voice search button. |
+| **Skip parent feature tour** | Automatically completes the onboarding parent feature tour slides. Toggleable live in the X0R Hub. |
+| **YouTube Kids X0R Settings Hub** | Embeds the Aurora X0R v3.5 Control Hub (53 languages, RTL, Theme Studio, Support Center, live toggles, OLED Night Dimmer &amp; hook diagnostics) with floating X0R pill and zaxor-youtubekids://settings deep link. |
+
+---
+
+## YouTube TV (com.google.android.apps.youtube.unplugged)
+
+<img src="https://publicmetadata.co.uk/com.google.android.apps.youtube.unplugged" width="48" height="48" alt="">
+
+**Supported versions:** `10.49.0` `10.47.0` `10.46.0`
+
+| Patch | Details |
+|---|---|
+| **Block telemetry** | Stops QoE reports, interaction logging (log_event), ad measurement pings, and analytics while preserving watch history and resume points. |
+| **Change app name** | Renames YouTube TV on the home screen so it is easy to tell apart.<br><sub>Options: Custom app name</sub> |
+| **Change skip interval** | Configures skip button and double-tap jump duration (5–60s) inside YouTube TV.<br><sub>Options: Skip interval (seconds)</sub> |
+| **Disable live previews** | Stops live channel tiles from auto-playing previews so live sports scores are not spoiled. |
+| **Fix picture-in-picture** | Keeps the Picture-in-Picture window locked to the video aspect ratio without size flickering. |
+| **GmsCore support** | Signs in with Google through MicroG-RE / GmsCore instead of Google Play Services and guards CastContext on non-root builds.<br><sub>Options: GmsCore vendor group ID</sub> |
+| **Hide membership upsell** | Hides the Add to membership upsell shelf on home and search screens. |
+| **Hide prompts and promos** | Hides promo banners, app tours, and Watch on YouTube dialogs. |
+| **Hide rating prompt** | Suppresses Google Play's in-app rate-this-app prompt sheet. |
+| **Mask live ad breaks** | Covers and mutes DAI-inserted ads in live TV breaks while leaving in-broadcast commercials untouched. |
+| **Press and hold to speed up** | Hold on the player to speed up playback temporarily and release to restore normal speed. |
+| **Set playback speed** | Sets a custom default playback speed (0.5x–2.5x) for YouTube TV videos. |
+| **Skip ads** | Turns off server-inserted VOD/DVR Google DAI ads and client overlay/pause ads cleanly. Toggleable live in the X0R Hub. |
+| **Start at high quality** | Starts VOD and DVR recordings at high quality immediately instead of stepping up from low bitrate. |
+| **Volume and brightness sliders** | Adds fullscreen swipe controls on the left edge for brightness and right edge for volume. |
+| **YouTube TV Mobile X0R Settings Hub** | Embeds the Aurora X0R v3.5 Control Hub (53 languages, RTL, Theme Studio, Support Center, live toggles) accessible via zaxor-youtubeunplugged://settings. |
+
+---
+
+## YouTube TV (Android TV) (com.google.android.youtube.tvunplugged)
+
+<img src="https://publicmetadata.co.uk/com.google.android.youtube.tvunplugged" width="48" height="48" alt="">
+
+**Supported versions:** `4.01.03` `3.83.01`
+
+| Patch | Details |
+|---|---|
+| **Block analytics &amp; ad pings** | Drops pagead, doubleclick, and QoE beacon pings inside the Cobalt runtime. |
+| **Change package name (Side-by-side clone)** | Installs YouTube TV (Android TV) X0R alongside official YouTube TV.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of YouTube TV (Android TV).<br><sub>Options: Custom app name</sub> |
+| **Disable start on boot** | Removes BOOT_COMPLETED filters so YouTube TV does not start automatically when the TV turns on. |
+| **Fix volume keys** | Routes Android TV remote volume up/down/mute keys to Android instead of Cobalt IME. |
+| **GmsCore support (MicroG)** | Opt-in package and authority rewrite for MicroG-RE / GmsCore sign-in.<br><sub>Options: GmsCore vendor group ID</sub> |
+| **Skip ads** | Removes YouTube-inserted on-demand and DVR recording ads on Chromium-Cobalt 4.01.03+ builds (commercials inside live broadcasts still play). Toggleable live in the X0R Hub. |
+| **YouTube TV (Android TV) X0R Settings Hub** | Embeds the Aurora X0R v3.5 Control Hub (53 languages, RTL, Theme Studio, Support Center) and wires Chromium-Cobalt StartupGuardNavigationObserver hooks on 4.01.03+ builds (gracefully falling back on 3.83.01 classic Cobalt). |
+
+---
+
+## YouTube VR (com.google.android.apps.youtube.vr.oculus)
+
+<img src="https://publicmetadata.co.uk/com.google.android.apps.youtube.vr.oculus" width="48" height="48" alt="">
+
+**Supported versions:** `1.92.11` `1.91.10`
+
+| Patch | Details |
+|---|---|
+| **App name** | Changes the app name displayed in the Meta Quest library and App Info.<br><sub>Options: App name</sub> |
+| **Default video quality** | Starts every VR video at a preferred resolution cap (0=Auto, 1080, 1440, 2160, 4320 for 8K).<br><sub>Options: Preferred quality height (0 = Auto, 2160 = 4K, 4320 = 8K)</sub> |
+| **Extension** | Injects the YouTube VR X0R extension runtime and Aurora X0R v3.5 Control Hub (53 languages, RTL, Theme Studio, Support Center) via zaxor-youtubevr://settings. |
+| **Hide ads** | Hides pre-roll, mid-roll, post-roll, PlayerBytes, and SABR cue-point video ads using zero-R8 structural hooks. Toggleable live in the X0R Hub. |
+| **Install as clone** | Installs YouTube VR X0R alongside the Horizon Store YouTube VR app under a separate package name.<br><sub>Options: Clone package name</sub> |
+| **Patch settings** | Exposes the in-headset Aurora X0R Patch Settings &amp; SponsorBlock configuration screen. |
+| **QUIC (HTTP/3)** | Adds an in-headset switch for Cronet QUIC (HTTP/3 over UDP). Disable on networks throttling UDP 443 to force TCP/TLS.<br><sub>Options: QUIC (HTTP/3)</sub> |
+| **Remove viewer discretion dialog** | Auto-accepts the viewer discretion dialog on eligible videos without bypassing age restrictions. |
+| **SponsorBlock** | Enables SponsorBlock segment skipping controls in the YouTube VR X0R headset hub. |
+| **Spoof app version** | Overrides the reported app version name and code sent to YouTube VR servers.<br><sub>Options: Spoofed version name</sub> |
+| **Spoof package name in User-Agent** | Reports the official YouTube VR package name in Cronet User-Agent headers on side-by-side clones.<br><sub>Options: Spoofed package name</sub> |
 
 ---
 

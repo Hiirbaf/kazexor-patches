@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "wave": "Wave R",
+  "generated_at": "2026-12-08T18:01:13Z",
+  "directive": "XOR ULTIMATE MASTER GOAL — Autonomous Overnight Engineering",
+  "requirements": [
+    {
+      "id": "REQ-01",
+      "category": "Portfolio Scope",
+      "requirement": "Process all 15 active authorized applications; document owner-removed ChatGPT cleanly",
+      "status": "VERIFIED",
+      "evidence": "15/15 apps, 1,600 live patches in patches-list.json; ChatGPT excluded per 42ab9f0"
+    },
+    {
+      "id": "REQ-02",
+      "category": "GitHub Issues",
+      "requirement": "Live audit of all GitHub issues (#5-#23) including descriptions, comments, and attachments",
+      "status": "VERIFIED",
+      "evidence": "16 issues audited in docs/registries/issue-registry.json; #22 fixed+verified; #23 honestly documented POLICY_BLOCKED"
+    },
+    {
+      "id": "REQ-03",
+      "category": "P0 Bug Repair",
+      "requirement": "Fix Zalo Issue #22 QuickCommentView.R6 VerifyError + minSdk=32 on 26.12.01",
+      "status": "VERIFIED",
+      "evidence": "WallCommentPhotoPicker ThreadLocal WeakRef fix + 132 Zalo patches minSdk=32 + WallCommentPhotoPickerTest + 8/8 DEX dexdump PASS"
+    },
+    {
+      "id": "REQ-04",
+      "category": "D8 Safety",
+      "requirement": "Audit and harden RETURN_VOID bytecode hooks against D8 register clobbering across portfolio",
+      "status": "VERIFIED",
+      "evidence": "Shared ReturnVoidSafety.kt + ReturnVoidSafetyTest.kt + hardened Netflix, Messenger (x2), Discord, Locket & Threads playInternal"
+    },
+    {
+      "id": "REQ-05",
+      "category": "Mini Chat Repair",
+      "requirement": "Verify Zalo and Messenger Mini Chat zero unintended full-screen touch blockers",
+      "status": "VERIFIED",
+      "evidence": "Live dumpsys window + dumpsys input audit on Wave R zalo_clone & messenger_clone (0 touch_modal_blockers, 0 fatals)"
+    },
+    {
+      "id": "REQ-06",
+      "category": "Source Discovery",
+      "requirement": "Refresh global patch provider discovery and reconcile feature-gap matrix",
+      "status": "VERIFIED",
+      "evidence": "source_discovery_engine.py refreshed 41 providers; feature_gap_gate.py --strict PASS (1,534 candidates, 0 blockers)"
+    },
+    {
+      "id": "REQ-07",
+      "category": "Feature Expansion",
+      "requirement": "Integrate verified upstream improvements and invent high-value original non-root features",
+      "status": "VERIFIED",
+      "evidence": "Wave R +26 verified patches (Photos +6, Tinder +5, CapCut +4, Chess +4, Spotify +4, Netflix +3 -> 1,600 total) + Instagram HushGram bytecode hooks"
+    },
+    {
+      "id": "REQ-08",
+      "category": "Policy & Security",
+      "requirement": "100% Non-Root production, zero DRM/Widevine/billing/VIP/fair-play/anti-tamper bypasses, zero forbidden perms",
+      "status": "VERIFIED",
+      "evidence": "portfolio_quality_gate.py --strict-warnings PASS (2,114 prod files, 0 blockers, 0 warnings); 0 forbidden permissions across 17/17 APKs"
+    },
+    {
+      "id": "REQ-09",
+      "category": "Aurora UI & L10n",
+      "requirement": "Aurora X0R v3.5, 53 global languages (4 RTL), 15/15 In-App Support Center & redaction",
+      "status": "VERIFIED",
+      "evidence": "localization_quality_gate.py --strict PASS (10,176 strings); support_center_gate.py --strict PASS (15/15); 6/6 Aurora markers in 17/17 APKs"
+    },
+    {
+      "id": "REQ-10",
+      "category": "Dual-Device Verification",
+      "requirement": "Patch all 15/15 stock APKs and verify via FIFO locks on ARM64 Android 15 + Genuine Non-Root Android 12L",
+      "status": "VERIFIED",
+      "evidence": "17/17 APKs patched (308/308 DEX dexdump PASS) + dual-device FIFO E2E report in release-validation.json"
+    },
+    {
+      "id": "REQ-11",
+      "category": "Machine Registries",
+      "requirement": "Complete all 21 Section-69 JSON registries and reconcile documentation",
+      "status": "VERIFIED",
+      "evidence": "All 21/21 JSON registries generated and schema-verified under docs/registries/"
+    }
+  ]
+}

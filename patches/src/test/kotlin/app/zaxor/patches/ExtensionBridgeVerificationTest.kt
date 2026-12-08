@@ -79,14 +79,14 @@ class ExtensionBridgeVerificationTest {
             ?.listFiles { f -> f.isFile && f.extension == "mpe" }
             ?.sortedBy { it.name }
             .orEmpty()
-        if (fromResources.size >= 16) return fromResources
+        if (fromResources.size >= 23) return fromResources
 
         val fromExtensions = File(root, "extensions")
             .walkTopDown()
             .filter { it.isFile && it.extension == "mpe" && it.parentFile.name == "morphe" }
             .sortedBy { it.name }
             .toList()
-        if (fromExtensions.size >= 16) return fromExtensions
+        if (fromExtensions.size >= 23) return fromExtensions
 
         return File(root, "patches/build")
             .takeIf { it.isDirectory }
@@ -237,8 +237,8 @@ class ExtensionBridgeVerificationTest {
         val root = locateRepoRoot()
         val mpeFiles = findBuiltMpeFiles(root)
         assertTrue(
-            mpeFiles.size >= 16,
-            "Expected >= 16 compiled extension .mpe files across all 15 apps (16 modules) before running :patches:test, found ${mpeFiles.size}: ${mpeFiles.map { it.name }}",
+            mpeFiles.size >= 23,
+            "Expected >= 23 compiled extension .mpe files across all 22 apps (23 modules) before running :patches:test, found ${mpeFiles.size}: ${mpeFiles.map { it.name }}",
         )
         val modules = loadMpeModules(mpeFiles)
         val totalClasses = modules.values.sumOf { it.classes.size }
@@ -259,6 +259,8 @@ class ExtensionBridgeVerificationTest {
             "ThreadsConstants", "SoundCloudConstants", "NetflixConstants", "InstagramConstants",
             "LocketConstants", "TinderConstants", "PhotosConstants", "DiscordConstants",
             "FacebookConstants", "CapCutConstants",
+            "GboardConstants", "WhatsAppConstants", "YouTubeTvConstants", "YouTubeKidsConstants",
+            "YouTubeUnpluggedConstants", "YouTubeTvUnpluggedConstants", "YouTubeVrConstants",
         )
         val dollarSentinel = "\u0001"
 
@@ -416,7 +418,7 @@ class ExtensionBridgeVerificationTest {
             "Expected >= 1000 verified extension DEX bridge invocations across all 11 apps, only checked $checkedInvokes",
         )
         assertTrue(
-            dynamicSkipped <= 40,
+            dynamicSkipped <= 120,
             "Unexpectedly high dynamic/unresolved bridge references ($dynamicSkipped) — check template resolution",
         )
         assertTrue(

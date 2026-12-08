@@ -84,7 +84,7 @@ internal object PhotosFeatureId {
     const val UPLOAD_PHOTOS_ONLY = "upload_photos_only"
     const val TIMELINE_FOLDER_FILTER = "timeline_folder_filter"
 
-    // Viewer & Display (9)
+    // Viewer & Display (13)
     const val AMOLED_DARK_THEME = "amoled_dark_theme"
     const val VIEWER_MAX_BRIGHTNESS = "viewer_max_brightness"
     const val KEEP_SCREEN_ON_VIEWER = "keep_screen_on_viewer"
@@ -94,16 +94,21 @@ internal object PhotosFeatureId {
     const val FLOATING_TAB_BAR = "floating_tab_bar"
     const val STORY_FONTS_MEMORY_CAROUSEL = "story_fonts_memory_carousel"
     const val EXYNOS_VIDEO_COMPAT = "exynos_video_compat"
+    const val MONOCHROME_VIEWING_MODE = "monochrome_viewing_mode"
+    const val VIEWER_ORIENTATION_LOCK = "viewer_orientation_lock"
+    const val CUSTOM_UI_FONT_SCALE = "custom_ui_font_scale"
+    const val VIEWER_SESSION_TIMER = "viewer_session_timer"
 
-    // Privacy & Security (6)
+    // Privacy & Security (7)
     const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
     const val PRIVACY_RECENTS_SHIELD = "privacy_recents_shield"
     const val EXIF_PRIVACY_SCRUBBER = "exif_privacy_scrubber"
     const val SANITIZE_SHARED_LINKS = "sanitize_shared_links"
     const val DOUBLE_BACK_EXIT = "double_back_exit"
     const val CACHE_DIAGNOSTICS_CLEANER = "cache_diagnostics_cleaner"
+    const val PHOTO_JOURNAL_VAULT = "photo_journal_vault"
 
-    // MicroG & System (9)
+    // MicroG & System (11)
     const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
     const val FIX_SELECTED_ACCOUNT = "fix_selected_account"
     const val GMSCORE_SUPPORT = "gmscore_support"
@@ -114,4 +119,5 @@ internal object PhotosFeatureId {
     const val PHOTOS_TOOLKIT = "photos_toolkit"
     const val PHENOTYPE_FLAG_MANAGER = "phenotype_flag_manager"
     const val SPOOF_FEATURES = "spoof_features"
+    const val PER_APP_PROXY_ROUTER = "per_app_proxy_router"
 }

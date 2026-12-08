@@ -46,8 +46,8 @@ private const val PATCH = "Filter comments"
 internal const val COMMENTS = "$EXTENSION_PACKAGE/comments/CommentFilter;"
 
 /**
- * What parses an opened post's replies: its screen coordinator from 457 on, the repository up to 456.
- * Its name survives Redex; its methods' names don't.
+ * What parses an opened post's replies: its screen coordinator from 457 on (moved into
+ * `.data.repository.` in 458+). Its name survives Redex; its methods' names don't.
  */
 internal const val PERMALINK_SCREEN = "Lcom/instagram/barcelona/permalink/data/PermalinkScreenCoordinator;"
 internal const val PERMALINK_SCREEN_REPO = "Lcom/instagram/barcelona/permalink/data/repository/PermalinkScreenCoordinator;"
@@ -101,7 +101,6 @@ internal object RepliesParseRepoFingerprint : Fingerprint(
 
 internal fun BytecodePatchContext.resolveRepliesParseMethod(): MutableMethod =
     RepliesParseFingerprint.methodOrNull ?: RepliesParseRepoFingerprint.method
-
 /**
  * Takes replies that match the user's patterns, or that carry a link while links are hidden, out of
  * an opened post before Threads parses them into rows.

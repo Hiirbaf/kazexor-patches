@@ -7,13 +7,18 @@ package app.zaxor.extension.tinder;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Display;
 import android.view.Gravity;
@@ -52,6 +57,10 @@ public final class TinderWindowController {
     private static final Set<Window> OWNED_HIGH_REFRESH = Collections.newSetFromMap(new WeakHashMap<>());
     private static final WeakHashMap<Window, AmoledOrigin> OWNED_AMOLED = new WeakHashMap<>();
     private static final WeakHashMap<Activity, Integer> OWNED_ORIENTATION = new WeakHashMap<>();
+    private static final WeakHashMap<Window, Float> OWNED_BRIGHTNESS = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Float> OWNED_FONT_SCALE = new WeakHashMap<>();
+    private static final Set<View> OWNED_MONOCHROME = Collections.newSetFromMap(new WeakHashMap<>());
+    private static volatile Paint monochromePaint;
 
     private static volatile long lastBackPressMs;
 
@@ -78,7 +87,117 @@ public final class TinderWindowController {
         applyHighRefreshRate(activity);
         applyAmoledSurface(activity);
         applyNightDimmer(activity);
+        applyGrayscaleMindfulMode(activity);
+        applyOutdoorCardBrightness(activity);
+        applyCustomFontScale(activity);
         syncFloatingPill(activity);
+    }
+
+    public static void applyGrayscaleMindfulMode(Activity activity) {
+        if (activity == null || activity instanceof TinderSettingsActivity) return;
+        Window w = activity.getWindow();
+        if (w == null) return;
+        View decor = w.getDecorView();
+        if (decor == null) return;
+        boolean want = TinderSettings.isFeatureActive(TinderPatchFeature.GRAYSCALE_MINDFUL_MODE);
+        try {
+            if (want) {
+                Paint p = monochromePaint;
+                if (p == null) {
+                    p = new Paint();
+                    ColorMatrix cm = new ColorMatrix();
+                    cm.setSaturation(0f);
+                    p.setColorFilter(new ColorMatrixColorFilter(cm));
+                    monochromePaint = p;
+                }
+                decor.setLayerType(View.LAYER_TYPE_HARDWARE, p);
+                synchronized (OWNED_MONOCHROME) {
+                    OWNED_MONOCHROME.add(decor);
+                }
+                TinderHooks.recordHit(TinderPatchFeature.GRAYSCALE_MINDFUL_MODE.featureId);
+            } else {
+                boolean owned;
+                synchronized (OWNED_MONOCHROME) {
+                    owned = OWNED_MONOCHROME.remove(decor);
+                }
+                if (owned) {
+                    decor.setLayerType(View.LAYER_TYPE_NONE, null);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void applyOutdoorCardBrightness(Activity activity) {
+        if (activity == null || activity instanceof TinderSettingsActivity) return;
+        Window w = activity.getWindow();
+        if (w == null) return;
+        boolean want = TinderSettings.isFeatureActive(TinderPatchFeature.OUTDOOR_CARD_BRIGHTNESS);
+        try {
+            WindowManager.LayoutParams lp = w.getAttributes();
+            if (lp == null) return;
+            if (want) {
+                synchronized (OWNED_BRIGHTNESS) {
+                    if (!OWNED_BRIGHTNESS.containsKey(w)) {
+                        OWNED_BRIGHTNESS.put(w, lp.screenBrightness);
+                    }
+                }
+                float target = TinderSettings.getBrightnessPct() / 100f;
+                if (Math.abs(lp.screenBrightness - target) > 0.01f) {
+                    lp.screenBrightness = target;
+                    w.setAttributes(lp);
+                    TinderHooks.recordHit(TinderPatchFeature.OUTDOOR_CARD_BRIGHTNESS.featureId);
+                }
+            } else {
+                Float orig;
+                synchronized (OWNED_BRIGHTNESS) {
+                    orig = OWNED_BRIGHTNESS.remove(w);
+                }
+                if (orig != null) {
+                    lp.screenBrightness = orig;
+                    w.setAttributes(lp);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void applyCustomFontScale(Activity activity) {
+        if (activity == null || activity instanceof TinderSettingsActivity) return;
+        try {
+            Resources res = activity.getResources();
+            if (res == null) return;
+            Configuration cfg = res.getConfiguration();
+            DisplayMetrics dm = res.getDisplayMetrics();
+            if (cfg == null || dm == null) return;
+            boolean active = TinderSettings.isFeatureActive(TinderPatchFeature.CUSTOM_UI_FONT_SCALE);
+            int pct = TinderSettings.getFontScalePct();
+            if (active && pct != 100) {
+                float target = pct / 100f;
+                synchronized (OWNED_FONT_SCALE) {
+                    if (!OWNED_FONT_SCALE.containsKey(activity)) {
+                        OWNED_FONT_SCALE.put(activity, cfg.fontScale);
+                    }
+                }
+                if (Math.abs(cfg.fontScale - target) > 0.01f) {
+                    cfg.fontScale = target;
+                    dm.scaledDensity = dm.density * target;
+                    res.updateConfiguration(cfg, dm);
+                    TinderHooks.recordHit(TinderPatchFeature.CUSTOM_UI_FONT_SCALE.featureId);
+                }
+            } else {
+                Float orig;
+                synchronized (OWNED_FONT_SCALE) {
+                    orig = OWNED_FONT_SCALE.remove(activity);
+                }
+                if (orig != null && Math.abs(cfg.fontScale - orig) > 0.01f) {
+                    cfg.fontScale = orig;
+                    dm.scaledDensity = dm.density * orig;
+                    res.updateConfiguration(cfg, dm);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     public static void applyOrientationLock(Activity activity) {

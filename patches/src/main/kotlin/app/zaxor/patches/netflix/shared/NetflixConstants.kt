@@ -137,4 +137,7 @@ internal object NetflixFeatureId {
     const val SCENE_BOOKMARKS = "scene_bookmarks"
     const val AUDIO_CHANNEL_BALANCE = "audio_channel_balance"
     const val WATCHLIST_NOTES = "watchlist_notes"
+    const val GRAYSCALE_BROWSE_MODE = "grayscale_browse_mode"
+    const val CUSTOM_BROWSE_FONT_SCALE = "custom_browse_font_scale"
+    const val STORAGE_ARTWORK_CLEANER = "storage_artwork_cleaner"
 }

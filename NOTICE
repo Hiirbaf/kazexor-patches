@@ -258,6 +258,54 @@ projects under GPL-3.0:
     Facebook X0R Wave O zero-Redex feed, media, privacy, reels, stories, groups/marketplace,
     and UI customization superset expansion).
 
+- Wave S Overnight Upstream Sync & Hardening (GPL-3.0 attributions):
+  - Just-a-lurker/facebook-morphe-patches (@603ab8d5, GPL-3.0: Facebook Fix internal links
+    after re-signing via own-UID Process.myUid() TrustedApp self-trust check).
+  - Akash-Sriram/morphe-google-photos (@bed01b4c, GPL-3.0: Google Photos v8.3
+    TimelineSqlRewriter hardening for qualified media.owner_package_name IN(...) and
+    cloud-only timeline query preservation).
+  - fyfixCOM/fifix (@2d810923, GPL-3.0: Discord Mute keywords & long messages with
+    ReDoS-safe rule compilation and RowGenerator non-mutating collapse, plus passive
+    500-entry LRU last-seen tracker across PRESENCE_UPDATES and VOICE_STATE_UPDATES).
+
+- Wave R Overnight Master Consolidation, Bug Resolution & 1,602-Patch Milestone (GPL-3.0 attributions):
+  - SysAdminDoc/HushGram (@39ec39c, GPL-3.0: Reels Share button ClipsViewerConfig check and
+    recent-search truncation lift adapted with clean zero-Redex guards inside Instagram X0R's
+    Granular UFI button hider and Explore & search power tools).
+  - Clean-room KazeXor Wave R original innovations (+26 verified patches across Google Photos +6,
+    Tinder +5, CapCut +4, Chess.com +4, Spotify +4, and Netflix +3 Widevine-L1-safe browse
+    enhancements), plus shared D8 RETURN_VOID register-safety utility (ReturnVoidSafety.kt),
+    Zalo 26.12.01 minSdk=32 metadata alignment, and Threads 458+ playInternal &
+    PermalinkScreenCoordinator compatibility hardening.
+
+- Wave P 7-App Expansion & Live GitHub Issue Hardening (15 -> 22 apps; GPL-3.0 attributions):
+  - Gboard X0R (com.google.android.inputmethod.latin 18.8.3, 38 non-root patches, zero R8
+    names): jasonwu1994/Gboard-patches (@cd1053467a), havaem/Gboard-patches (@735946a7a3),
+    johninnld/nl-morphe-patches (@d1942d5fbe), JZ6/Flexboard (@ce1c16cbdb),
+    kveld9/kveld-morphe-patches (@568c5cadc0), ImNoammm/Noams-Morphe-Patches (@5803bc4222),
+    lokesh-sparrow/loki-patches (@1499deadee), Akshayykadam/PixelBoard (@76bb00aa77),
+    muhib-karim/Rambler-Bangla (@0b7560bee3), vortexnode/GboardSamsung (@95ccbcca41),
+    bin0culars/bin0culars-patches (@13b78bb9a5), abotmaker/gboard-rambler-enhancements
+    (@eafc498384), JacksonJones2003/immersive-keyboard-patches (@544496bf35),
+    and leverageinventions/GboardTweaks (@97af22726b).
+  - WhatsApp X0R (com.whatsapp 2.26.48.75/2.26.47.82, 24 policy-compliant non-root patches,
+    strictly excluding ephemeral View-Once / Anti-Detector bypasses):
+    mich111discord/MightyMichs-Patches (@6224c138b7) and
+    BOPBOP-glitch/WhatsApp-share (@41d88355fe).
+  - YouTube Kids X0R (com.google.android.apps.youtube.kids 11.47.542/11.47.541, 12 non-root
+    patches): JoFSlash/morphe-patches (@89a6e8a09f) and
+    titaniumgui/yt-kids-morphe-patches (@3a335a40d2).
+  - YouTube for Android TV X0R (com.google.android.youtube.tv 8.03.300/8.03.302, 12 non-root
+    patches): BIRDY141/Birdy-Patches (@c2ae3a91db), KyVexo/farotv-patches (@e4b965b200),
+    ajstrick81/morphe-androidtv-patches (@580fc7208e), ysamjo/morphe-patches (@058eabefef),
+    and semicoloncolonel/tv-morphe-patches (@1ec78e79de).
+  - YouTube TV Mobile X0R (com.google.android.apps.youtube.unplugged 10.47.0/10.49.0, 16
+    non-root patches): semicoloncolonel/mobile-morphe-patches (@9890c8eaf9).
+  - YouTube TV Android TV X0R (com.google.android.youtube.tvunplugged 4.01.03/3.83.01, 8
+    non-root patches): semicoloncolonel/tv-morphe-patches (@1ec78e79de).
+  - YouTube VR X0R (com.google.android.apps.youtube.vr.oculus 1.92.11/1.91.10, 11 non-root
+    zero-R8 patches): commit-regrets/morphe-youtube-vr-patches (@6857458310).
+
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
 are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,

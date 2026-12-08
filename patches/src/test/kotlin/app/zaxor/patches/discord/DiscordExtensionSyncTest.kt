@@ -151,6 +151,7 @@ import app.zaxor.patches.discord.ui.discordMessageRemindersPatch
 import app.zaxor.patches.discord.ui.discordMeteredDataSaverPatch
 import app.zaxor.patches.discord.ui.discordMobileQuickSwitcherPatch
 import app.zaxor.patches.discord.ui.discordModPauseInvitesPatch
+import app.zaxor.patches.discord.ui.discordMuteKeywordsLongMessagesPatch
 import app.zaxor.patches.discord.ui.discordMutualGroupDmsPatch
 import app.zaxor.patches.discord.ui.discordOfflineChatExporterPatch
 import app.zaxor.patches.discord.ui.discordOledBurnInGuardPatch
@@ -248,7 +249,7 @@ class DiscordExtensionSyncTest {
         discordRevealMaskedLinksPatch,
         discordSafeScreenshotsRedactorPatch,
         discordUnfriendRequestGuardPatch,
-        // Clean UI & Anti-Upsell (34)
+        // Clean UI & Anti-Upsell (35)
         discordAccordionServerFoldersPatch,
         discordAlwaysExpandBiosPatch,
         discordBannersInDndPatch,
@@ -276,6 +277,7 @@ class DiscordExtensionSyncTest {
         discordHideTypingClutterPatch,
         discordLandscapeFullscreenChatPatch,
         discordMessageHighlightGutterPatch,
+        discordMuteKeywordsLongMessagesPatch,
         discordPerChannelDensityPatch,
         discordReduceChatAnimationsPatch,
         discordRemoveAnythingEditorPatch,
@@ -495,6 +497,7 @@ class DiscordExtensionSyncTest {
         discordMaterialYouColorsPatch,
         discordMessageHighlightGutterPatch,
         discordModPauseInvitesPatch,
+        discordMuteKeywordsLongMessagesPatch,
         discordOledBurnInGuardPatch,
         discordOneHandedErgonomicsPatch,
         discordOpenLinksExternallyPatch,
@@ -560,8 +563,8 @@ class DiscordExtensionSyncTest {
             DiscordConstants.CATEGORY_VOICE_MEDIA,
             DiscordConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(206, allPatches.size, "Expected 206 Discord patches (1 base + 205 features).")
-        assertEquals(206, allPatches.mapNotNull { it.name }.toSet().size, "All Discord patch names must be unique.")
+        assertEquals(207, allPatches.size, "Expected 207 Discord patches (1 base + 206 features).")
+        assertEquals(207, allPatches.mapNotNull { it.name }.toSet().size, "All Discord patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -597,7 +600,7 @@ class DiscordExtensionSyncTest {
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(205, javaFeatureIds.size, "Expected 205 enum entries in DiscordPatchFeature.java.")
+        assertEquals(206, javaFeatureIds.size, "Expected 206 enum entries in DiscordPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             DiscordFeatureId.BLOCK_ANALYTICS,
@@ -658,6 +661,7 @@ class DiscordExtensionSyncTest {
             DiscordFeatureId.DYSLEXIA_READING_MODE,
             DiscordFeatureId.FOCUS_WORKSPACE_MODE,
             DiscordFeatureId.PER_CHANNEL_DENSITY,
+            DiscordFeatureId.MUTE_KEYWORDS_LONG_MESSAGES,
             DiscordFeatureId.FIX_SOCIAL_EMBEDS,
             DiscordFeatureId.SPLIT_LONG_MESSAGES,
             DiscordFeatureId.SEND_SAFETY_GUARD,
@@ -813,7 +817,7 @@ class DiscordExtensionSyncTest {
             .joinToString("\n") { it.readText() }
         val markRegex = Regex("""markDiscordFeatureApplied\(DiscordFeatureId\.([A-Z0-9_]+)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(205, markedConsts.size, "All 205 feature patches must call markDiscordFeatureApplied(...).")
+        assertEquals(206, markedConsts.size, "All 206 feature patches must call markDiscordFeatureApplied(...).")
     }
 
     @Test

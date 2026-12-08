@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "wave": "Wave R",
+  "generated_at": "2026-12-08T18:01:13Z",
+  "gradle_ci_command": "gradlew test :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList --console=plain",
+  "gradle_ci_status": "BUILD_SUCCESSFUL",
+  "gradle_tasks_verified": 819,
+  "animalsniffer_api26_violations": 0,
+  "live_patches_verified": 1602,
+  "unique_apps_verified": 15,
+  "per_app_patch_counts": {
+    "com.chess": 56,
+    "com.discord": 200,
+    "com.facebook.katana": 152,
+    "com.facebook.orca": 167,
+    "com.google.android.apps.maps": 102,
+    "com.google.android.apps.photos": 46,
+    "com.instagram.android": 240,
+    "com.instagram.barcelona": 69,
+    "com.lemon.lvoverseas": 48,
+    "com.locket.Locket": 137,
+    "com.netflix.mediaclient": 71,
+    "com.soundcloud.android": 74,
+    "com.spotify.music": 63,
+    "com.tinder": 45,
+    "com.zing.zalo": 132
+  },
+  "static_apk_targets_passed": "17/17",
+  "dex_files_verified": "308/308"
+}

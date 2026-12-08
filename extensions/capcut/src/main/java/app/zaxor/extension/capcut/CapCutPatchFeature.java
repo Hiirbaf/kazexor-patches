@@ -328,6 +328,30 @@ public enum CapCutPatchFeature {
             "Change package name (Side-by-side install)", "Đổi tên gói (Cài song song bản gốc)",
             "Renames package ID, custom permissions, and ContentProvider authorities so CapCut X0R coexists with stock CapCut.",
             "Đổi mã gói và quyền/provider để cài CapCut X0R song song mượt mà cạnh bản gốc."
+    ),
+    MONOCHROME_LUMA_CHECK(
+            "monochrome_luma_check", Section.EDITOR, false, false,
+            "B&W luminance contrast check mode", "Chế độ kiểm tra tương phản đen trắng",
+            "Applies a GPU grayscale layer on Editor/Preview screens for exposure and luminance inspection (never baked into exports).",
+            "Bật lớp xem đen trắng tăng tốc phần cứng trong trình dựng để soi độ tương phản và phơi sáng (không ghi vào file xuất)."
+    ),
+    CUSTOM_UI_FONT_SCALE(
+            "custom_ui_font_scale", Section.EDITOR, false, false,
+            "Custom UI font scale for dense timelines", "Tùy chỉnh cỡ chữ cho timeline dày đặc",
+            "Scales CapCut interface font size cleanly between 85% and 125% without altering system font settings.",
+            "Điều chỉnh tỷ lệ chữ trong giao diện CapCut từ 85% đến 125% cho dễ đọc trên màn hình nhỏ."
+    ),
+    RENDER_SESSION_LEDGER(
+            "render_session_ledger", Section.DRAFTS, true, false,
+            "Offline editing & render session ledger", "Sổ thống kê phiên dựng & xuất ngoại tuyến",
+            "Tracks daily offline editing sessions, cumulative timeline minutes, and completed render timings locally.",
+            "Theo dõi số phiên dựng, tổng phút chỉnh sửa và thời gian xuất video hằng ngày hoàn toàn trên máy."
+    ),
+    PER_APP_PROXY_ROUTER(
+            "per_app_proxy_router", Section.PRIVACY, false, false,
+            "Per-app HTTP & SOCKS5 proxy router", "Bộ định tuyến Proxy HTTP & SOCKS5 riêng",
+            "Routes in-app Java HTTP/SOCKS5 traffic through your custom proxy host/port while bypassing localhost without root.",
+            "Định tuyến lưu lượng mạng HTTP/SOCKS5 trong CapCut qua proxy riêng mà không cần quyền root."
     );
 
     public enum Section {

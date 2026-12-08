@@ -24,6 +24,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
@@ -98,7 +99,7 @@ val chatHeadsPatch = patch(
         description = "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.12.01", minSdk = 26), AppTarget(version = null, minSdk = 26, isExperimental = true)),
+        targets = listOf(AppTarget(version = "26.12.01", minSdk = 32), AppTarget(version = null, minSdk = 26, isExperimental = true)),
     ))
 
     dependsOn(nativeSignaturePatch)
@@ -406,35 +407,47 @@ val chatHeadsPatch = patch(
                     var touched = false
                     for (idx in insns.indices) {
                         val ins = insns[idx]
-                        if (ins.opcode != Opcode.INVOKE_INTERFACE) continue
+                        if (ins.opcode != Opcode.INVOKE_INTERFACE && ins.opcode != Opcode.INVOKE_INTERFACE_RANGE) continue
                         val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
-                        val fr = ins as FiveRegisterInstruction
+                        val isRange = ins.opcode == Opcode.INVOKE_INTERFACE_RANGE
+                        val invokeOp = if (isRange) "invoke-static/range" else "invoke-static"
+                        val regExpr = if (isRange) {
+                            val rr = ins as RegisterRangeInstruction
+                            "{v${rr.startRegister} .. v${rr.startRegister + rr.registerCount - 1}}"
+                        } else {
+                            val fr = ins as FiveRegisterInstruction
+                            val regs = listOf("v${fr.registerC}", "v${fr.registerD}", "v${fr.registerE}").take(fr.registerCount)
+                            "{${regs.joinToString(", ")}}"
+                        }
                         when (ref.toString()) {
-                            "Landroid/view/ViewManager;->addView(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V" -> {
+                            "Landroid/view/ViewManager;->addView(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
+                            "Landroid/view/WindowManager;->addView(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V" -> {
                                 m.replaceInstruction(
                                     idx,
-                                    "invoke-static {v${fr.registerC}, v${fr.registerD}, v${fr.registerE}}, $CHAT_HEAD_ACTION->safeAddOverlayView(Landroid/view/ViewManager;Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
+                                    "$invokeOp $regExpr, $CHAT_HEAD_ACTION->safeAddOverlayView(Landroid/view/ViewManager;Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
                                 )
                                 touched = true
                             }
-                            "Landroid/view/ViewManager;->updateViewLayout(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V" -> {
+                            "Landroid/view/ViewManager;->updateViewLayout(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
+                            "Landroid/view/WindowManager;->updateViewLayout(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V" -> {
                                 m.replaceInstruction(
                                     idx,
-                                    "invoke-static {v${fr.registerC}, v${fr.registerD}, v${fr.registerE}}, $CHAT_HEAD_ACTION->safeUpdateOverlayLayout(Landroid/view/ViewManager;Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
+                                    "$invokeOp $regExpr, $CHAT_HEAD_ACTION->safeUpdateOverlayLayout(Landroid/view/ViewManager;Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
                                 )
                                 touched = true
                             }
-                            "Landroid/view/ViewManager;->removeView(Landroid/view/View;)V" -> {
+                            "Landroid/view/ViewManager;->removeView(Landroid/view/View;)V",
+                            "Landroid/view/WindowManager;->removeView(Landroid/view/View;)V" -> {
                                 m.replaceInstruction(
                                     idx,
-                                    "invoke-static {v${fr.registerC}, v${fr.registerD}}, $CHAT_HEAD_ACTION->safeRemoveOverlayView(Landroid/view/ViewManager;Landroid/view/View;)V",
+                                    "$invokeOp $regExpr, $CHAT_HEAD_ACTION->safeRemoveOverlayView(Landroid/view/ViewManager;Landroid/view/View;)V",
                                 )
                                 touched = true
                             }
                             "Landroid/view/WindowManager;->removeViewImmediate(Landroid/view/View;)V" -> {
                                 m.replaceInstruction(
                                     idx,
-                                    "invoke-static {v${fr.registerC}, v${fr.registerD}}, $CHAT_HEAD_ACTION->safeRemoveOverlayViewImmediate(Landroid/view/WindowManager;Landroid/view/View;)V",
+                                    "$invokeOp $regExpr, $CHAT_HEAD_ACTION->safeRemoveOverlayViewImmediate(Landroid/view/WindowManager;Landroid/view/View;)V",
                                 )
                                 touched = true
                             }

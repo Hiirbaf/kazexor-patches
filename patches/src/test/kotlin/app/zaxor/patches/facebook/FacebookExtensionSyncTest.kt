@@ -1,5 +1,5 @@
 // patches/src/test/kotlin/app/zaxor/patches/facebook/FacebookExtensionSyncTest.kt
-// Kotlin / kotlin.test + JUnit 5 (JVM 11) / Contract sync, 100% zero-stub, non-root & zero-Redex-hardcoding test for Facebook X0R Wave O (151 Patches / 150 Features)
+// Kotlin / kotlin.test + JUnit 5 (JVM 11) / Contract sync, 100% zero-stub, non-root & zero-Redex-hardcoding test for Facebook X0R Wave S (152 Patches / 151 Features)
 
 package app.zaxor.patches.facebook
 
@@ -150,6 +150,7 @@ import app.zaxor.patches.facebook.system.facebookCustomAccentColorPatch
 import app.zaxor.patches.facebook.system.facebookCustomLauncherIconPatch
 import app.zaxor.patches.facebook.system.facebookDisablePlayStoreUpdatesPatch
 import app.zaxor.patches.facebook.system.facebookDisableScreenTransitionsPatch
+import app.zaxor.patches.facebook.system.facebookFixInternalLinksPatch
 import app.zaxor.patches.facebook.system.facebookFloatingPillBackGuardPatch
 import app.zaxor.patches.facebook.system.facebookForceDarkModePatch
 import app.zaxor.patches.facebook.system.facebookHideMetaUpsellsPatch
@@ -309,7 +310,7 @@ class FacebookExtensionSyncTest {
         facebookHideTabBadgesPatch,
         facebookSellerViewProfilePatch,
         facebookHideGetMessengerCardPatch,
-        // 11. System, Security & Coexistence (14)
+        // 11. System, Security & Coexistence (15)
         facebookAmoledDarkThemePatch,
         facebookOledDimmer120HzPatch,
         facebookBiometricAppLockPatch,
@@ -319,6 +320,7 @@ class FacebookExtensionSyncTest {
         facebookStopUpdatePromptsPatch,
         facebookDisablePlayStoreUpdatesPatch,
         facebookCoexistMetaRestoreTrustPatch,
+        facebookFixInternalLinksPatch,
         facebookChangePackageNamePatch,
         facebookHideMetaUpsellsPatch,
         facebookDisableScreenTransitionsPatch,
@@ -359,8 +361,8 @@ class FacebookExtensionSyncTest {
     }
 
     @Test
-    fun `Facebook X0R exposes exactly 158 unique zero-stub patches targeting 589_0_0_103_55`() {
-        assertEquals(158, allPatches.size, "Expected 158 Facebook X0R patches (1 base + 157 real zero-stub features)")
+    fun `Facebook X0R exposes exactly 159 unique zero-stub patches targeting 589_0_0_103_55`() {
+        assertEquals(159, allPatches.size, "Expected 159 Facebook X0R patches (1 base + 158 real zero-stub features)")
         val names = allPatches.map { p ->
             assertNotNull(p.name, "Every Facebook patch must have a non-null name")
             p.name!!
@@ -378,7 +380,7 @@ class FacebookExtensionSyncTest {
         val content = javaEnumFile.readText()
         val regex = Regex("""[A-Z0-9_]+\("([a-z0-9_]+)",\s*Section\.""")
         val javaIds = regex.findAll(content).map { it.groupValues[1] }.toList()
-        assertEquals(157, javaIds.size, "Expected 157 enum entries in FacebookPatchFeature.java")
+        assertEquals(158, javaIds.size, "Expected 158 enum entries in FacebookPatchFeature.java")
         assertEquals(FacebookFeatureId.ALL.toSet(), javaIds.toSet(), "Kotlin FacebookFeatureId and Java FacebookPatchFeature out of sync")
     }
 

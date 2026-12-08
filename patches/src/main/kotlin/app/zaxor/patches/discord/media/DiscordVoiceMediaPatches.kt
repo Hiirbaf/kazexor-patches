@@ -27,6 +27,8 @@ import app.zaxor.patches.discord.shared.DiscordFeatureId
 import app.zaxor.patches.discord.shared.discordLocalRegisterCount
 import app.zaxor.patches.discord.shared.discordMethodRef
 import app.zaxor.patches.discord.shared.markDiscordFeatureApplied
+import app.zaxor.patches.shared.insertSafeReturnVoidHook
+import app.zaxor.patches.shared.isParamRegisterClobbered
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -85,19 +87,20 @@ val discordPauseGifPickerPatch = patch(
         } ?: throw PatchException("Discord: FastImageViewManager.onAfterUpdateTransaction(_) not found.")
 
         val onAfterInsns = onAfterUpdate.implementation!!.instructions.toList()
-        val returnIndices = onAfterInsns.indices.filter { onAfterInsns[it].opcode == Opcode.RETURN_VOID }.reversed()
-        if (returnIndices.isEmpty()) {
+        val hasReturnVoid = onAfterInsns.any { it.opcode == Opcode.RETURN_VOID }
+        if (!hasReturnVoid || isParamRegisterClobbered(onAfterUpdate, 0, 1)) {
             onAfterUpdate.addInstruction(
                 0,
                 "invoke-static/range { p0 .. p1 }, $GIF_PAUSE_CLASS->onTransaction(Ljava/lang/Object;Landroid/view/View;)V",
             )
         } else {
-            for (rIdx in returnIndices) {
-                onAfterUpdate.addInstruction(
-                    rIdx,
-                    "invoke-static/range { p0 .. p1 }, $GIF_PAUSE_CLASS->onTransaction(Ljava/lang/Object;Landroid/view/View;)V",
-                )
-            }
+            insertSafeReturnVoidHook(
+                onAfterUpdate,
+                "invoke-static/range { p0 .. p1 }, $GIF_PAUSE_CLASS->onTransaction(Ljava/lang/Object;Landroid/view/View;)V",
+                "DiscordGifGridPause",
+                0,
+                1,
+            )
         }
     }
 }

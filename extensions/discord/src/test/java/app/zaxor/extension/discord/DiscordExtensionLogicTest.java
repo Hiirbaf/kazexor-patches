@@ -30,7 +30,7 @@ public class DiscordExtensionLogicTest {
 
     @Test
     public void testFeatureCountAndUniqueIds() {
-        assertEquals(205, DiscordPatchFeature.values().length);
+        assertEquals(206, DiscordPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         for (DiscordPatchFeature f : DiscordPatchFeature.values()) {
             assertTrue("Duplicate id: " + f.id, ids.add(f.id));

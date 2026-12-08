@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "apps_verified": 15,
+  "developer_email": "nguyenngocanhtuwork@gmail.com",
+  "github_issues": "https://github.com/k4z3x0r/kazexor-patches/issues",
+  "telegram_configured": false,
+  "app_coverage": {
+    "capcut": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "chess": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "discord": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "facebook": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "instagram": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "locket": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "maps": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "messenger": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "netflix": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "photos": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "soundcloud": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "spotify": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "threads": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "tinder": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    },
+    "zalo": {
+      "support_center": true,
+      "language_picker": true,
+      "rtl_layout": true
+    }
+  },
+  "errors": [],
+  "warnings": [],
+  "generated_at": "2026-12-08T18:01:13Z"
+}

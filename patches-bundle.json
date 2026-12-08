@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-08T14:02:25",
-  "description": "## [1.67.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.66.1...v1.67.0) (2026-12-08)\n\n### ✨ New Features\n\n* **photos:** add full 40-patch suite (Spoof features, Phenotype, Toolkit, Timeline Filter, Floating Bar, AI Models, Made for You, Story Fonts, Upload Photos Only) & fix Wave O build ([51e7d71](https://github.com/k4z3x0r/kazexor-patches/commit/51e7d71fcc73163fa7a00841be74fad606a2dd21))\n* **wave-o:** complete 15-app 1,574-patch superset (IG 240, Discord 199, FB 151, CapCut 44), Aurora v3.5 (53 locales), Mini Chat/[#22](https://github.com/k4z3x0r/kazexor-patches/issues/22) fix & Round 3 audit hardening ([f24da1b](https://github.com/k4z3x0r/kazexor-patches/commit/f24da1bcef69da29f4618796952e7e6787764452))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.67.0/patches-1.67.0.mpp",
+  "created_at": "2026-12-08T18:11:35",
+  "description": "## [1.70.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.69.0...v1.70.0) (2026-12-08)\n\n### ✨ New Features\n\n* **portfolio:** add 7 Wave P apps (Gboard, WhatsApp, YouTube Kids/TV/Unplugged/VR) expanding suite to 22 apps ([8091c00](https://github.com/k4z3x0r/kazexor-patches/commit/8091c00151a451845fac71a9f8139db304f7bf2f))\n* **tinder:** add opt-in GmsCore support for Google Login and push ([#21](https://github.com/k4z3x0r/kazexor-patches/issues/21)) ([0efb06f](https://github.com/k4z3x0r/kazexor-patches/commit/0efb06f31822be1f4cf9fbdab61dc13853b8adcc))\n\n### 🐛 Bug Fixes\n\n* **capcut:** allowlist regional CapCut effect/filter CDNs in Helios host check ([#24](https://github.com/k4z3x0r/kazexor-patches/issues/24)) ([b122401](https://github.com/k4z3x0r/kazexor-patches/commit/b12240193f1cf250ce0f809dc7bec1b85023a349))\n* **capcut:** block regional mon-/log-/applog- telemetry prefixes in functional host allowlist ([#24](https://github.com/k4z3x0r/kazexor-patches/issues/24)) ([e1498eb](https://github.com/k4z3x0r/kazexor-patches/commit/e1498ebefcdec6690baf48fb947b1f5f0eff2ad1))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.70.0/patches-1.70.0.mpp",
   "signature_download_url": "",
-  "version": "1.67.0"
+  "version": "1.70.0"
 }

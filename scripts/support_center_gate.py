@@ -28,6 +28,7 @@ REQUIRED_APPS: Dict[str, Tuple[str, ...]] = {
     "chess": ("extensions/chess/src/main/java/app/zaxor/extension/chess/settings/ChessX0RSettingsActivity.java",),
     "discord": ("extensions/discord/src/main/java/app/zaxor/extension/discord/DiscordSettingsDialog.java",),
     "facebook": ("extensions/facebook/src/main/java/app/zaxor/extension/facebook/FacebookSettingsDialog.java",),
+    "gboard": ("extensions/gboard/src/main/java/app/zaxor/extension/gboard/GboardSettingsDialog.java",),
     "instagram": ("extensions/instagram/src/main/java/app/zaxor/extension/instagram/InstagramSettingsDialog.java",),
     "locket": ("extensions/locket/src/main/java/app/zaxor/extension/locket/LocketPatchesDialog.java",),
     "maps": ("extensions/maps/src/main/java/org/ungoogled/ui/CustomizationActivity.java",),
@@ -38,6 +39,12 @@ REQUIRED_APPS: Dict[str, Tuple[str, ...]] = {
     "spotify": ("extensions/spotify/src/main/java/app/zaxor/extension/spotify/SpotifySettingsDialog.java",),
     "threads": ("extensions/threads/src/main/java/app/zaxor/extension/threads/settings/SettingsDialog.java",),
     "tinder": ("extensions/tinder/src/main/java/app/zaxor/extension/tinder/TinderSettingsDialog.java",),
+    "whatsapp": ("extensions/whatsapp/src/main/java/app/zaxor/extension/whatsapp/WhatsAppSettingsDialog.java",),
+    "youtubekids": ("extensions/youtubekids/src/main/java/app/zaxor/extension/youtubekids/YouTubeKidsSettingsActivity.java",),
+    "youtubetv": ("extensions/youtubetv/src/main/java/app/zaxor/extension/youtubetv/YouTubeTvSettingsActivity.java",),
+    "youtubetvunplugged": ("extensions/youtubetvunplugged/src/main/java/app/zaxor/extension/youtubetvunplugged/YouTubeTvUnpluggedSettingsActivity.java",),
+    "youtubeunplugged": ("extensions/youtubeunplugged/src/main/java/app/zaxor/extension/youtubeunplugged/YouTubeUnpluggedSettingsActivity.java",),
+    "youtubevr": ("extensions/youtubevr/src/main/java/app/zaxor/extension/youtubevr/YouTubeVrSettingsActivity.java",),
     "zalo": ("extensions/zalo/src/main/java/app/zaxor/extension/zalo/settings/ZaxorSettingsPage.java",),
 }
 

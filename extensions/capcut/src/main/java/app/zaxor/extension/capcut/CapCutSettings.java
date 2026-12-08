@@ -43,6 +43,7 @@ public final class CapCutSettings {
     public static final String KEY_BATTERY_MIN_PCT = "capcut_battery_min_pct"; // 5..40, default 15
     public static final String KEY_AUTO_TRIM_MB = "capcut_auto_trim_mb"; // 128..4096, default 512
     public static final String KEY_PINNED_DRAFTS = "capcut_pinned_drafts"; // newline-delimited draft names
+    public static final String KEY_FONT_SCALE_PCT = "capcut_font_scale_pct";
 
     private static final String PREFIX_FEAT = "feat_";
     private static final String PREFIX_UNDO = "undo_";
@@ -318,6 +319,14 @@ public final class CapCutSettings {
         putString(KEY_PINNED_DRAFTS, sb.toString());
         CapCutLogger.recordHit(CapCutPatchFeature.PINNED_PROJECTS_LEDGER.id);
         return pinned;
+    }
+
+    public static int getFontScalePct() {
+        return clamp(getInt(KEY_FONT_SCALE_PCT, 100), 85, 125);
+    }
+
+    public static void setFontScalePct(int pct) {
+        putInt(KEY_FONT_SCALE_PCT, clamp(pct, 85, 125));
     }
 
     public static int getRealVersionCode() {

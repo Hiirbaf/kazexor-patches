@@ -856,3 +856,16 @@ val discordLocalMilestonesSocialPatch = patch(
     extendWith(EXTENSION_FILE)
     execute { markDiscordFeatureApplied(DiscordFeatureId.LOCAL_MILESTONES_SOCIAL, jsDefaultOn = false) }
 }
+
+@Suppress("unused")
+val discordMuteKeywordsLongMessagesPatch = patch(
+    name = "Mute keywords & long messages",
+    description = "Hides or collapses incoming messages matching ReDoS-safe keyword rules or exceeding character/line caps without mutating raw MessageRecords, with 1-tap reveal (GPL-3.0 upstream credit: fyfixCOM/fifix).",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_DISCORD)
+    category(CATEGORY_CLEAN_UI)
+    dependsOn(discordSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markDiscordFeatureApplied(DiscordFeatureId.MUTE_KEYWORDS_LONG_MESSAGES, jsDefaultOn = false) }
+}

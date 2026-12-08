@@ -54,6 +54,14 @@ PORTFOLIO_APPS: Dict[str, str] = {
     "com.chess": "Chess.com",
     "com.tinder": "Tinder",
     "com.google.android.apps.photos": "Google Photos",
+    # Wave P — 7 New Portfolio Applications
+    "com.google.android.inputmethod.latin": "Gboard",
+    "com.whatsapp": "WhatsApp",
+    "com.google.android.youtube.tv": "YouTube for Android TV",
+    "com.google.android.apps.youtube.kids": "YouTube Kids",
+    "com.google.android.apps.youtube.unplugged": "YouTube TV",
+    "com.google.android.youtube.tvunplugged": "YouTube TV (Android TV)",
+    "com.google.android.apps.youtube.vr.oculus": "YouTube VR",
 }
 
 PRIORITY_PACKAGES: Set[str] = {
@@ -61,6 +69,13 @@ PRIORITY_PACKAGES: Set[str] = {
     "com.discord",
     "com.facebook.katana",
     "com.lemon.lvoverseas",
+    "com.google.android.inputmethod.latin",
+    "com.whatsapp",
+    "com.google.android.youtube.tv",
+    "com.google.android.apps.youtube.kids",
+    "com.google.android.apps.youtube.unplugged",
+    "com.google.android.youtube.tvunplugged",
+    "com.google.android.apps.youtube.vr.oculus",
 }
 
 # Known self-hosted/external mirrors discovered outside GitHub when repos migrated
@@ -265,11 +280,17 @@ def run_discovery(root: pathlib.Path, refresh_catalog: bool, fetch_meta: bool, p
     store = catalog.get("store") or {}
     our_patches = load_local_patches(root)
 
-    # Index compatibilities -> packages + versions
+    # Index compatibilities -> packages + versions (supports both Morphe v2 list-of-dicts AND legacy dict-of-versions!)
     compat_pkgs: Dict[int, List[Tuple[str, List[str]]]] = {}
     for idx, entry in enumerate(compats):
         items: List[Tuple[str, List[str]]] = []
-        if isinstance(entry, list):
+        if isinstance(entry, dict):
+            for pk, vers in entry.items():
+                if not pk:
+                    continue
+                vlist = [str(v) for v in vers if v] if isinstance(vers, list) else []
+                items.append((str(pk), vlist))
+        elif isinstance(entry, list):
             for c in entry:
                 if not isinstance(c, dict):
                     continue
@@ -280,6 +301,8 @@ def run_discovery(root: pathlib.Path, refresh_catalog: bool, fetch_meta: bool, p
                 for t in c.get("targets") or []:
                     if isinstance(t, dict) and t.get("version"):
                         vers.append(str(t["version"]))
+                if not vers and isinstance(c.get("versions"), list):
+                    vers = [str(v) for v in c["versions"] if v]
                 items.append((pk, vers))
         compat_pkgs[idx] = items
 
@@ -303,6 +326,8 @@ def run_discovery(root: pathlib.Path, refresh_catalog: bool, fetch_meta: bool, p
             if not isinstance(p, dict):
                 continue
             ck = p.get("compatiblePackagesKey")
+            if ck is None:
+                ck = p.get("compatibilityKey")
             if ck is None or ck not in compat_pkgs:
                 continue
             for pk, vers in compat_pkgs[ck]:
@@ -537,7 +562,7 @@ def run_discovery(root: pathlib.Path, refresh_catalog: bool, fetch_meta: bool, p
             encoding="utf-8",
         )
 
-    print("\n=== LIVE 15-APP MORPHE ECOSYSTEM SUMMARY ===")
+    print(f"\n=== LIVE {len(app_registry)}-APP MORPHE ECOSYSTEM SUMMARY ===")
     for row in app_registry:
         mark = " [PRIORITY]" if row["priority"] else ""
         print(

@@ -38,6 +38,9 @@ public final class DiscordSettings {
     public static final String KEY_PIN_LOCKOUT_WALL_MS = "discord_pin_lockout_wall_ms";
     public static final String KEY_PIN_LOCKOUT_DUR_MS = "discord_pin_lockout_dur_ms";
     public static final String KEY_KEYWORD_FILTERS = "discord_keyword_filters";
+    public static final String KEY_WORD_MUTE_MODE = "discord_word_mute_mode";
+    public static final String KEY_WORD_MUTE_MAX_CHARS = "discord_word_mute_max_chars";
+    public static final String KEY_WORD_MUTE_MAX_LINES = "discord_word_mute_max_lines";
 
     private static final Set<String> NON_EXPORTABLE_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             KEY_MASTER_PAUSE,
@@ -58,11 +61,14 @@ public final class DiscordSettings {
             KEY_DIMMER_INTENSITY_PCT,
             KEY_ANIM_SPEED_PCT,
             KEY_PILL_X,
-            KEY_PILL_Y
+            KEY_PILL_Y,
+            KEY_WORD_MUTE_MAX_CHARS,
+            KEY_WORD_MUTE_MAX_LINES
     )));
     private static final Set<String> EXPORTABLE_STRING_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             KEY_LANGUAGE,
-            KEY_KEYWORD_FILTERS
+            KEY_KEYWORD_FILTERS,
+            KEY_WORD_MUTE_MODE
     )));
 
     private static final Set<String> APPLIED_FEATURES = Collections.newSetFromMap(new ConcurrentHashMap<>());
@@ -282,6 +288,37 @@ public final class DiscordSettings {
         if (sp != null) sp.edit().putString(KEY_KEYWORD_FILTERS, csv != null ? csv.trim() : "").apply();
     }
 
+    public static String getWordMuteMode() {
+        SharedPreferences sp = prefs;
+        String raw = sp != null ? sp.getString(KEY_WORD_MUTE_MODE, "collapse") : "collapse";
+        return "hide".equalsIgnoreCase(raw) ? "hide" : "collapse";
+    }
+
+    public static void setWordMuteMode(String mode) {
+        SharedPreferences sp = prefs;
+        if (sp != null) sp.edit().putString(KEY_WORD_MUTE_MODE, "hide".equalsIgnoreCase(mode) ? "hide" : "collapse").apply();
+    }
+
+    public static int getWordMuteMaxChars() {
+        SharedPreferences sp = prefs;
+        return sp != null ? clamp(sp.getInt(KEY_WORD_MUTE_MAX_CHARS, 1800), 0, 8000) : 1800;
+    }
+
+    public static void setWordMuteMaxChars(int maxChars) {
+        SharedPreferences sp = prefs;
+        if (sp != null) sp.edit().putInt(KEY_WORD_MUTE_MAX_CHARS, clamp(maxChars, 0, 8000)).apply();
+    }
+
+    public static int getWordMuteMaxLines() {
+        SharedPreferences sp = prefs;
+        return sp != null ? clamp(sp.getInt(KEY_WORD_MUTE_MAX_LINES, 25), 0, 200) : 25;
+    }
+
+    public static void setWordMuteMaxLines(int maxLines) {
+        SharedPreferences sp = prefs;
+        if (sp != null) sp.edit().putInt(KEY_WORD_MUTE_MAX_LINES, clamp(maxLines, 0, 200)).apply();
+    }
+
     public static SharedPreferences rawPrefs() {
         return prefs;
     }
@@ -293,6 +330,10 @@ public final class DiscordSettings {
             root.put("version", BuildConfig.BUNDLE_VERSION);
             root.put("paused", isMasterPaused() || DiscordLogger.isSafeModeActive());
             root.put("keywords", getKeywordFilters());
+            root.put("wordMuteRules", getKeywordFilters());
+            root.put("wordMuteMode", getWordMuteMode());
+            root.put("wordMuteMaxChars", getWordMuteMaxChars());
+            root.put("wordMuteMaxLines", getWordMuteMaxLines());
             root.put("animSpeedPct", getAnimSpeedPct());
             root.put("metered", DiscordNativeWaveO.isNetworkMetered(null));
             root.put("batteryPct", DiscordNativeWaveO.getBatteryPercent(null));

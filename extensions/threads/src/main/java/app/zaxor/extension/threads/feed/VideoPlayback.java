@@ -106,6 +106,16 @@ public final class VideoPlayback {
         }
     }
 
+    /** Compatibility alias delegating to {@link #onPlayInternalEnter(Object)}. */
+    public static void rememberPlayInternal(Object heroServicePlayer) {
+        onPlayInternalEnter(heroServicePlayer);
+    }
+
+    /** Compatibility alias delegating to {@link #onPlayInternalExit()}. */
+    public static void onPlayInternalPending() {
+        onPlayInternalExit();
+    }
+
     /**
      * Called at the end of HeroServicePlayer.playInternal so every video adopts the user's speed
      * immediately even when Threads never explicitly invokes setPlaybackSpeed.

@@ -1,5 +1,5 @@
 // extensions/discord/src/main/java/app/zaxor/extension/discord/DiscordPatchFeature.java
-// Java / Android API 26+ / Canonical 198-Feature Registry for Discord X0R Wave O (100% Non-Root, Zero Paid-Nitro Bypass)
+// Java / Android API 26+ / Canonical 199-Feature Registry for Discord X0R Wave S (100% Non-Root, Zero Paid-Nitro Bypass)
 
 package app.zaxor.extension.discord;
 
@@ -240,6 +240,10 @@ public enum DiscordPatchFeature {
             "Mật độ hiển thị & cỡ chữ theo từng kênh", "Per-channel chat density & scale",
             "Cho phép dùng giao diện gọn 85% ở kênh log/cảnh báo và cỡ chữ lớn 120% ở khung DM đọc dài.",
             "Configures per-server and per-channel compact/cozy chat density and typography scale locally."),
+    MUTE_KEYWORDS_LONG_MESSAGES("mute_keywords_long_messages", Section.CLEAN_UI, false,
+            "Ẩn / thu gọn từ khóa rác & tin nhắn quá dài", "Mute keywords & long messages",
+            "Ẩn hoặc thu gọn cục bộ các tin chứa từ khóa chặn (chống ReDoS) hoặc vượt ngưỡng độ dài/số dòng, chạm để xem lại mà không sửa tin gốc.",
+            "Hides or collapses messages matching ReDoS-safe word rules or exceeding character/line caps without mutating raw messages, with 1-tap reveal."),
 
     // 3. Chat & Productivity (74)
     FIX_SOCIAL_EMBEDS("fix_social_embeds", Section.CHAT, false,

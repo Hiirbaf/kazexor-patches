@@ -5,7 +5,9 @@
 package app.zaxor.patches.threads.feed.playback
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.string
@@ -137,12 +139,13 @@ val videoPlaybackSpeedPatch = bytecodePatch(
         )
 
         // Insert exit calls in reverse order before entry capture so return indices stay exact.
-        // Capturing p0 at entry tolerates Threads 458+ builds where Redex reuses p0 mid-method.
+        // Capturing p0 at entry via a bounded per-thread stack tolerates Threads 458+ D8/Redex register reuse.
         for (retIdx in playReturns.asReversed()) {
-            playInternal.addInstructions(
+            playInternal.replaceInstruction(
                 retIdx,
                 "invoke-static {}, $VIDEO_PLAYBACK->onPlayInternalExit()V",
             )
+            playInternal.addInstruction(retIdx + 1, "return-void")
         }
         playInternal.addInstructions(
             0,

@@ -661,6 +661,50 @@ public enum SpotifyPatchFeature {
             "Chẩn đoán ứng dụng Spotify (chỉ đọc)",
             "Logs own signing certificate SHA-256, allowlisted HTTP service status codes, and ClientToken acquisition outcomes without modifying playback or logging tokens",
             "Ghi nhật ký chỉ đọc mã băm chứng chỉ ký, trạng thái dịch vụ HTTP cho phép và kết quả ClientToken mà không sửa phát nhạc hay lộ khóa bí mật"
+    ),
+    GRAYSCALE_FOCUS_MODE(
+            "grayscale_focus_mode",
+            "sp_grayscale_focus_mode",
+            false,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Grayscale focus listening mode",
+            "Chế độ nghe nhạc đơn sắc tập trung",
+            "Applies a GPU hardware B&W grayscale layer across Spotify screens for calm distraction-free study and late-night listening",
+            "Áp dụng lớp hiển thị đen trắng tăng tốc phần cứng trên Spotify giúp tập trung làm việc và dịu mắt ban đêm"
+    ),
+    TRACK_NOTES_VAULT(
+            "track_notes_vault",
+            "sp_track_notes_vault",
+            true,
+            Section.PRIVACY_NAV,
+            ToggleMode.LIVE,
+            "Offline track & lyrics notes vault",
+            "Sổ tay ghi chú bài hát & lời nhạc ngoại tuyến",
+            "Stores up to 100 private local song timestamps, lyric snippets, and playlist curation notes inside Spotify X0R with zero cloud upload",
+            "Lưu trữ tối đa 100 ghi chú bài hát, đoạn lời nhạc và ý tưởng danh sách phát hoàn toàn trên máy"
+    ),
+    PER_APP_PROXY_ROUTER(
+            "per_app_proxy_router",
+            "sp_per_app_proxy_router",
+            false,
+            Section.PRIVACY_NAV,
+            ToggleMode.LIVE,
+            "Per-app HTTP & SOCKS5 proxy router",
+            "Bộ định tuyến Proxy HTTP & SOCKS5 riêng",
+            "Routes in-app Java HTTP/SOCKS5 traffic through your custom proxy host/port while bypassing LAN/localhost for Spotify Connect",
+            "Định tuyến lưu lượng mạng HTTP/SOCKS5 trong Spotify qua proxy riêng và tự bỏ qua mạng LAN cho Spotify Connect"
+    ),
+    STORAGE_CACHE_CLEANER(
+            "storage_cache_cleaner",
+            "sp_storage_cache_cleaner",
+            true,
+            Section.CAR_SYSTEM,
+            ToggleMode.LIVE,
+            "Storage & cache diagnostics cleaner",
+            "Trình phân tích & dọn bộ nhớ đệm an toàn",
+            "Safely measures and clears temporary image/UI caches without ever touching login sessions or offline downloaded tracks",
+            "Đo và dọn sạch bộ nhớ đệm tạm an toàn mà tuyệt đối không chạm tới đăng nhập hay nhạc đã tải ngoại tuyến"
     );
 
     public enum Section {

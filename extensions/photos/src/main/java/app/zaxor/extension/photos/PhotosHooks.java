@@ -363,6 +363,10 @@ public final class PhotosHooks {
         return PhotosTimelineFilter.shouldShowFolder(folderPathOrBucket);
     }
 
+    public static String rewriteTimelineSql(String sql) {
+        return PhotosTimelineFilter.rewriteTimelineSql(sql);
+    }
+
     public static int getFloatingTabBarStyleCode() {
         if (!PhotosSettings.isFeatureActive(PhotosPatchFeature.FLOATING_TAB_BAR)) {
             return 0;

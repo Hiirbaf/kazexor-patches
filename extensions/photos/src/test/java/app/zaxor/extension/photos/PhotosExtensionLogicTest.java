@@ -35,7 +35,7 @@ public class PhotosExtensionLogicTest {
 
     @Test
     public void testFeatureCountAndUniqueIds() {
-        assertEquals(39, PhotosPatchFeature.values().length);
+        assertEquals(45, PhotosPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         for (PhotosPatchFeature f : PhotosPatchFeature.values()) {
             assertTrue("Duplicate id: " + f.id, ids.add(f.id));
@@ -266,6 +266,66 @@ public class PhotosExtensionLogicTest {
     }
 
     @Test
+    public void testTimelineSqlRewriterV83Hardening() {
+        // 1. Folder, item, memory, and upload-queue queries must NEVER be rewritten
+        String folderSql = "SELECT * FROM media JOIN local_media ON media.dedup_key = local_media.dedup_key WHERE local_media.bucket_id = 12345";
+        assertTrue(PhotosTimelineSqlRewriter.isFolderQuery(folderSql));
+        assertEquals(folderSql, PhotosTimelineSqlRewriter.rewriteTimelineSqlQuery(folderSql, java.util.Collections.singleton("999")));
+        assertTrue(PhotosTimelineSqlRewriter.isFolderQuery("SELECT * FROM memories WHERE state = 0"));
+        assertTrue(PhotosTimelineSqlRewriter.isFolderQuery("SELECT * FROM edits WHERE status = 1"));
+
+        // 2. Google Photos v8.3 qualified media.owner_package_name IN(...) neutralized while NOT owner_package_name IN(...) stays intact
+        String v83Timeline = "SELECT * FROM media WHERE media.is_deleted = 0 AND burst_media.bucket_id IS NULL "
+                + "AND (media.owner_package_name IN('com.android.systemui') OR media.has_local = 1) "
+                + "AND NOT owner_package_name IN('com.hidden.app') AND local_media.in_camera_folder = 1";
+        Set<String> customOnly = new HashSet<>(java.util.Arrays.asList("123456"));
+        String rewritten = PhotosTimelineSqlRewriter.rewriteTimelineSqlQuery(v83Timeline, customOnly);
+        assertTrue(rewritten.contains("0=1 AND media.owner_package_name IN("));
+        assertTrue(rewritten.contains("NOT owner_package_name IN("));
+        assertFalse(rewritten.contains(" OR media.has_local = 1"));
+        assertTrue(rewritten.contains("local_media.bucket_id IN (123456)"));
+        // Pure cloud-only syncing media (media.has_local = 0) preserved
+        assertTrue(rewritten.contains("media.has_local = 0"));
+
+        // 3. Rejects SQL-injection tokens in bucket IDs & verifies AOSP MediaStore bucket ID formula
+        assertFalse(PhotosTimelineSqlRewriter.isSafeBucketId("123; DROP TABLE media"));
+        assertTrue(PhotosTimelineSqlRewriter.isSafeBucketId("-1739773001"));
+        assertEquals(
+                PhotosTimelineSqlRewriter.DEFAULT_CAMERA_BUCKET_ID,
+                PhotosTimelineSqlRewriter.computeMediaStoreBucketId("/storage/emulated/0/DCIM/Camera")
+        );
+
+        // 4. Review regressions: NOT (owner_package_name IN(...)), unspaced in_camera_folder=1,
+        //    +local_in_camera_folder = 1, unspaced bucket_id=, and outer media.is_deleted = 0 anchoring
+        assertTrue(PhotosTimelineSqlRewriter.isFolderQuery("SELECT * FROM media WHERE bucket_id=99"));
+        assertTrue(PhotosTimelineSqlRewriter.isFolderQuery("SELECT * FROM media WHERE local_media.bucket_id IN(1,2)"));
+        String notParenSql = "SELECT * FROM media WHERE media.is_deleted = 0 AND is_hidden = 0 "
+                + "AND NOT (media.owner_package_name IN('com.hidden')) "
+                + "AND local_media.in_camera_folder=1 AND +local_in_camera_folder = 1";
+        String notParenOut = PhotosTimelineSqlRewriter.rewriteTimelineSqlQuery(notParenSql, customOnly);
+        assertTrue("NOT (owner_package_name IN(...)) must NOT be inverted",
+                notParenOut.contains("NOT (media.owner_package_name IN('com.hidden'))"));
+        assertTrue("Unspaced local_media.in_camera_folder=1 must rewrite to custom buckets",
+                notParenOut.contains("local_media.bucket_id IN (123456)"));
+        assertTrue("+local_in_camera_folder = 1 must rewrite when camera is hidden",
+                notParenOut.contains("+local_in_camera_folder = -1"));
+        // Verify outer WHERE anchor ran before nested customMatch insertion
+        int firstDeletedIdx = notParenOut.indexOf("media.is_deleted = 0");
+        assertTrue(firstDeletedIdx >= 0 && notParenOut.substring(firstDeletedIdx).startsWith("media.is_deleted = 0 AND ((((media.canonical_media_key"));
+
+        // 5. End-to-end live hook via PhotosHooks.rewriteTimelineSql (both numeric IDs and named UI folders)
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.TIMELINE_FOLDER_FILTER, true);
+        PhotosTimelineFilter.setMode(PhotosTimelineFilter.MODE_ALLOWLIST);
+        PhotosTimelineFilter.setConfiguredFolders(customOnly);
+        String hookOut = PhotosHooks.rewriteTimelineSql(v83Timeline);
+        assertTrue(hookOut.contains("local_media.bucket_id IN (123456)"));
+        PhotosTimelineFilter.setConfiguredFolders(java.util.Collections.singleton("Screenshots"));
+        String namedHookOut = PhotosHooks.rewriteTimelineSql(v83Timeline);
+        assertTrue("Named UI folder allowlist must bridge to MediaStore bucket IDs",
+                namedHookOut.contains("local_media.bucket_id IN ("));
+    }
+
+    @Test
     public void testToolkitQueueAndHooks() {
         PhotosToolkit.ExportItem item = PhotosToolkit.enqueueExport("content://media/1", "photo.jpg", 4096L);
         assertNotNull(item);
@@ -322,6 +382,42 @@ public class PhotosExtensionLogicTest {
         PhotosSettings.setSpoofProfile("pixel_9_pro_xl");
         assertEquals("Pixel 9 Pro XL", PhotosHooks.spoofBuildField("MODEL", "Galaxy S24"));
         assertEquals(Boolean.TRUE, PhotosHooks.checkSpoofedSystemFeature("com.google.android.apps.photos.PIXEL_2024_EXPERIENCE"));
+    }
+
+    @Test
+    public void testWaveRJournalVaultProxyAndDisplaySettings() throws Exception {
+        // 1. Offline Photo Journal Vault
+        assertTrue(PhotosJournalVault.addNote("Kyoto Sunrise", "35mm f/1.8 golden hour"));
+        assertTrue(PhotosJournalVault.addNote("Da Lat Pine Forest", "50mm foggy morning"));
+        assertEquals(2, PhotosJournalVault.listNotes().size());
+        assertEquals(1, PhotosJournalVault.searchNotes("kyoto").size());
+        String exported = PhotosJournalVault.exportPlainText();
+        assertTrue(exported.contains("Kyoto Sunrise"));
+        assertTrue(exported.contains("Da Lat Pine Forest"));
+        long firstId = PhotosJournalVault.listNotes().get(0).id;
+        assertTrue(PhotosJournalVault.deleteNote(firstId));
+        assertEquals(1, PhotosJournalVault.listNotes().size());
+
+        // 2. Per-App Proxy Router (strict localhost bypass & valid endpoint routing)
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PER_APP_PROXY_ROUTER, true);
+        PhotosProxyRouter.configure("socks", "10.0.0.5", 1080);
+        java.util.List<java.net.Proxy> extProxies = PhotosProxyRouter.resolveForUri(new java.net.URI("https://photos.google.com/"), null);
+        assertEquals(1, extProxies.size());
+        assertEquals(java.net.Proxy.Type.SOCKS, extProxies.get(0).type());
+        java.util.List<java.net.Proxy> localProxies = PhotosProxyRouter.resolveForUri(new java.net.URI("http://127.0.0.1:8080/"), null);
+        assertEquals(java.net.Proxy.NO_PROXY, localProxies.get(0));
+
+        // 3. Orientation Lock, Font Scale & Session Guard clamping
+        PhotosSettings.setOrientationMode("sensor_landscape");
+        assertEquals("sensor_landscape", PhotosSettings.getOrientationMode());
+        PhotosSettings.setOrientationMode("invalid_mode");
+        assertEquals("auto", PhotosSettings.getOrientationMode());
+        PhotosSettings.setFontScalePct(150);
+        assertEquals(130, PhotosSettings.getFontScalePct());
+        PhotosSettings.setFontScalePct(50);
+        assertEquals(85, PhotosSettings.getFontScalePct());
+        PhotosSessionGuard.setReminderMinutes(45);
+        assertEquals(45, PhotosSessionGuard.getReminderMinutes());
     }
 
     private static final class InMemoryPrefs implements SharedPreferences {

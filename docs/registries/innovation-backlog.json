@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T19:13:09+07:00",
-  "wave": "Wave O",
+  "generated_at": "2026-12-08T18:01:13Z",
+  "wave": "Wave R (Cumulative Wave O + Wave R)",
   "total_wave_o_original_innovations": 74,
   "by_application": {
     "com.lemon.lvoverseas": {
@@ -48,5 +48,102 @@
         "Smart Cache & Media Disk Budget Trimmer + Accessibility Contrast & Touch-Target Enlarger"
       ]
     }
-  }
+  },
+  "latest_wave": "Wave S",
+  "wave_s_additions": [
+    {
+      "app": "Facebook",
+      "feature": "Fix internal links after re-signing (FacebookTrustedSelf own-UID fail-closed)",
+      "source": "GPL-3.0 Just-a-lurker/facebook-morphe-patches@603ab8d5"
+    },
+    {
+      "app": "Discord",
+      "feature": "Mute keywords & long messages (ReDoS-safe hide/collapse + 1-tap reveal) + passive lastSeen v2",
+      "source": "GPL-3.0 fyfixCOM/fifix@2d810923"
+    },
+    {
+      "app": "Google Photos",
+      "feature": "v8.3 SQL hardening (PhotosTimelineSqlRewriter with SQL-injection guard)",
+      "source": "GPL-3.0 Akash-Sriram/morphe-google-photos@bed01b4c"
+    },
+    {
+      "app": "Portfolio QA",
+      "feature": "Section 41 Automated Crash Triage & Clustering Engine (scripts/crash_triage_engine.py) + RETURN_VOID hook static verifier",
+      "source": "Original KazeXor innovation"
+    }
+  ],
+  "total_wave_r_original_innovations": 26,
+  "total_cumulative_wave_o_and_r_innovations": 100,
+  "wave_r_additions": {
+    "com.google.android.apps.photos": {
+      "count": 6,
+      "patches": [
+        "Private album journal & local photo notes vault",
+        "Local viewing session break guard",
+        "Per-app SOCKS5 / HTTP proxy router",
+        "Grayscale low-distraction gallery mode",
+        "Viewer screen orientation lock",
+        "Custom UI font scale for captions & albums"
+      ]
+    },
+    "com.tinder": {
+      "count": 5,
+      "patches": [
+        "Per-app SOCKS5 / HTTP proxy router",
+        "Grayscale mindful swipe mode",
+        "Outdoor swipe card brightness boost",
+        "Custom UI font scale for bio & chat readability",
+        "Local storage & media cache cleaner"
+      ]
+    },
+    "com.lemon.lvoverseas": {
+      "count": 4,
+      "patches": [
+        "B&W luminance contrast check mode (Editor/Preview)",
+        "Per-app SOCKS5 / HTTP proxy router",
+        "Local editing session & export ledger",
+        "Custom UI font scale for editor panels"
+      ]
+    },
+    "com.chess": {
+      "count": 4,
+      "patches": [
+        "Grayscale board focus study mode (100% Fair-Play)",
+        "Outdoor tournament board brightness boost",
+        "Offline opening repertoire flashcards vault",
+        "Per-app SOCKS5 / HTTP proxy router (LAN sf-bridge bypass)"
+      ]
+    },
+    "com.spotify.music": {
+      "count": 4,
+      "patches": [
+        "Grayscale late-night focus mode",
+        "Local track & album study notes vault",
+        "Per-app SOCKS5 / HTTP proxy router",
+        "Safe storage & cover cache cleaner"
+      ]
+    },
+    "com.netflix.mediaclient": {
+      "count": 3,
+      "patches": [
+        "Grayscale late-night browse mode (Widevine L1 PlayerActivity-exempt)",
+        "Custom UI font scale for browse cards (Widevine L1 PlayerActivity-exempt)",
+        "Storage & artwork cache cleaner (DRM/offline-protected)"
+      ]
+    }
+  },
+  "future_backlog": [
+    {
+      "app": "Threads",
+      "idea": "Structural Compose-free bytecode migration for 458.0.0.54.164+ once Meta's stripped UFI/MainTabs call graphs stabilize"
+    },
+    {
+      "app": "Google Maps",
+      "idea": "Offline GPX/KML waypoint pack import/export with zero Play Services dependency"
+    },
+    {
+      "app": "Zalo",
+      "idea": "Offline message search index with PBKDF2 local encryption"
+    }
+  ]
 }

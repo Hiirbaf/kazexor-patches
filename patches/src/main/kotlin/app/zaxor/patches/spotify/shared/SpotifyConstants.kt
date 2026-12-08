@@ -123,8 +123,9 @@ internal object SpotifyFeatureId {
     const val HIDE_NPV_COMMENTS_POLLS = "hide_npv_comments_polls"
     const val HIDE_CLIPS_MERCH_MINICHAT = "hide_clips_merch_minichat"
     const val HD_COVER_ART_SAVER = "hd_cover_art_saver"
+    const val GRAYSCALE_FOCUS_MODE = "grayscale_focus_mode"
 
-    // Section 3: Privacy, Navigation & Input (7)
+    // Section 3: Privacy, Navigation & Input (9)
     const val SANITIZE_SHARING_LINKS = "sanitize_sharing_links"
     const val LOCAL_LISTENING_STATS = "local_listening_stats"
     const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
@@ -132,8 +133,10 @@ internal object SpotifyFeatureId {
     const val DISABLE_HAPTICS = "disable_haptics"
     const val VOLUME_KEY_TRACK_SKIP = "volume_key_track_skip"
     const val EAR_HEALTH_GUARD = "ear_health_guard"
+    const val TRACK_NOTES_VAULT = "track_notes_vault"
+    const val PER_APP_PROXY_ROUTER = "per_app_proxy_router"
 
-    // Section 4: Car, Widgets & System (6)
+    // Section 4: Car, Widgets & System (8)
     const val FIX_THIRD_PARTY_WIDGETS = "fix_third_party_widgets"
     const val ANDROID_AUTO_SUPPORT = "android_auto_support"
     const val ORIENTATION_CAR_MODE = "orientation_car_mode"
@@ -141,4 +144,5 @@ internal object SpotifyFeatureId {
     const val CHANGE_PACKAGE_NAME = "change_package_name"
     const val DISABLE_PLAY_AUTO_UPDATES = "disable_play_auto_updates"
     const val DIAGNOSE_CLIENT = "diagnose_client"
+    const val STORAGE_CACHE_CLEANER = "storage_cache_cleaner"
 }

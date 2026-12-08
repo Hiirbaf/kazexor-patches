@@ -39,7 +39,7 @@ internal object CapCutConstants {
     val COMPATIBILITY_CAPCUT = Compatibility(
         name = "CapCut",
         packageName = PACKAGE_NAME,
-        description = "Customize CapCut with CapCut X0R (53 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (96 languages + 9 RTL), pure non-root signing certificate restoration (fixes Security Notice #23/#25), Effects & Filters WAF loading fix (#24), clone deeplink scoping, 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, cinema aspect-ratio matte & 18% gray reference bar, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, ear-health & loudness audio monitor, sensitive clipboard guard + auto-clear, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+        description = "Customize CapCut with CapCut X0R (57 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (96 languages + 9 RTL), pure non-root signing certificate restoration (fixes Security Notice #23/#25), Effects & Filters WAF loading fix (#24), clone deeplink scoping, 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, monochrome luma check & custom UI font scale, cinema aspect-ratio matte & 18% gray reference bar, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector, Render Session Ledger, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, ear-health & loudness audio monitor, sensitive clipboard guard + auto-clear, per-app proxy router, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x00E5FF,
         formFactor = FormFactor.MOBILE,
@@ -85,8 +85,10 @@ internal object CapCutFeatureId {
     const val CLEAN_HOME_BADGES = "clean_home_badges"
     const val ASPECT_RATIO_CINEMA_MATTE = "aspect_ratio_cinema_matte"
     const val WHITE_BALANCE_REF_PILL = "white_balance_ref_pill"
+    const val MONOCHROME_LUMA_CHECK = "monochrome_luma_check"
+    const val CUSTOM_UI_FONT_SCALE = "custom_ui_font_scale"
 
-    // Drafts, Projects & Storage (13)
+    // Drafts, Projects & Storage (14)
     const val PROJECT_NOTES_VAULT = "project_notes_vault"
     const val DRAFT_METADATA_INSPECTOR = "draft_metadata_inspector"
     const val SAFE_DRAFT_BACKUP_EXPORT = "safe_draft_backup_export"
@@ -100,6 +102,7 @@ internal object CapCutFeatureId {
     const val EXPORT_BATTERY_GUARD = "export_battery_guard"
     const val AUTO_TRIM_CACHE_ON_BG = "auto_trim_cache_on_bg"
     const val PINNED_PROJECTS_LEDGER = "pinned_projects_ledger"
+    const val RENDER_SESSION_LEDGER = "render_session_ledger"
 
     // Audio, Playback & Monitoring (5)
     const val HEADPHONE_DISCONNECT_AUTOPAUSE = "headphone_disconnect_autopause"
@@ -120,6 +123,7 @@ internal object CapCutFeatureId {
     const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
     const val PRIVACY_RECENTS_SHIELD = "privacy_recents_shield"
     const val STRICT_PRIVACY_CLIPBOARD = "strict_privacy_clipboard"
+    const val PER_APP_PROXY_ROUTER = "per_app_proxy_router"
 
     // System, Diagnostics & Coexistence (9)
     const val RESTORE_SIGNING_CERTIFICATE = "restore_signing_certificate"
@@ -185,5 +189,9 @@ internal object CapCutFeatureId {
         DISABLE_PLAY_AUTO_UPDATES,
         CUSTOM_LAUNCHER_APP_NAME,
         CHANGE_PACKAGE_NAME,
+        MONOCHROME_LUMA_CHECK,
+        CUSTOM_UI_FONT_SCALE,
+        RENDER_SESSION_LEDGER,
+        PER_APP_PROXY_ROUTER,
     )
 }

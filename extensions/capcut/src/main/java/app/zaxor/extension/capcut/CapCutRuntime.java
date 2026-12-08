@@ -37,6 +37,7 @@ public final class CapCutRuntime {
         CapCutSettings.init(app);
         CapCutSignature.init(app);
         CapCutLogger.init(app);
+        CapCutProxyRouter.applyIfConfigured();
         CapCutAudioController.registerNoisyReceiver(app);
         CapCutDraftManager.ensureNoMediaGuards(app);
 

@@ -34,7 +34,9 @@ class CapCutExtensionSyncTest {
         capcutCleanHomeBadgesPatch,
         capcutAspectRatioCinemaMattePatch,
         capcutWhiteBalanceRefPillPatch,
-        // Drafts & Storage (13)
+        capcutMonochromeLumaCheckPatch,
+        capcutCustomUiFontScalePatch,
+        // Drafts & Storage (14)
         capcutProjectNotesVaultPatch,
         capcutDraftMetadataInspectorPatch,
         capcutSafeDraftBackupExportPatch,
@@ -48,13 +50,14 @@ class CapCutExtensionSyncTest {
         capcutExportBatteryGuardPatch,
         capcutAutoTrimCacheOnBgPatch,
         capcutPinnedProjectsLedgerPatch,
+        capcutRenderSessionLedgerPatch,
         // Audio & Playback (5)
         capcutHeadphoneDisconnectAutoPausePatch,
         capcutEarHealthVolumeGuardPatch,
         capcutPreviewLoudnessMonitorPatch,
         capcutBluetoothA2dpLatencyBadgePatch,
         capcutBackgroundPreviewAutoPausePatch,
-        // Privacy & Network (11)
+        // Privacy & Network (12)
         capcutBlockTelemetryTrackersPatch,
         capcutAllowFunctionalHostsPatch,
         capcutFixEffectsFiltersLoadingPatch,
@@ -66,6 +69,7 @@ class CapCutExtensionSyncTest {
         capcutBiometricAppLockPatch,
         capcutPrivacyRecentsShieldPatch,
         capcutStrictPrivacyClipboardPatch,
+        capcutPerAppProxyRouterPatch,
         // System & Coexistence (9)
         capcutRestoreSigningCertificatePatch,
         capcutScopeCloneDeeplinksPatch,
@@ -88,10 +92,10 @@ class CapCutExtensionSyncTest {
     }
 
     @Test
-    fun `capcut patch suite has 53 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
-        assertEquals(53, allPatches.size)
+    fun `capcut patch suite has 57 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
+        assertEquals(57, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
-        assertEquals(53, names.size, "Every CapCut patch must declare a non-null name")
+        assertEquals(57, names.size, "Every CapCut patch must declare a non-null name")
         assertEquals(names.toSet().size, names.size, "Duplicate CapCut patch names detected")
 
         val versions = CapCutConstants.COMPATIBILITY_CAPCUT.targets.mapNotNull { it.version }
@@ -102,6 +106,14 @@ class CapCutExtensionSyncTest {
         val javaEnum = File(root, "extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutPatchFeature.java").readText()
         val enumIds = Regex(""""([a-z0-9_]+)",\s*Section\.""").findAll(javaEnum).map { it.groupValues[1] }.toSet()
         assertEquals(CapCutFeatureId.ALL.toSet(), enumIds, "CapCutFeatureId.ALL must match CapCutPatchFeature 1-to-1")
+
+        // Regression guard: side-by-side clone must rename oldPkg: process suffixes, multi-entry targetProcesses, android:process, schemes, cct hosts, and pkg actions
+        val coexistKt = File(root, "patches/src/main/kotlin/app/zaxor/patches/capcut/system/CapCutSystemAndCoexistPatches.kt").readText()
+        assertTrue(coexistKt.contains("\$oldPkg:"), "CapCut clone must rename targetProcesses suffixes like com.lemon.lvoverseas:smp")
+        assertTrue(coexistKt.contains("targetProcs.split(',')"), "CapCut clone must split comma-separated android:targetProcesses lists")
+        assertTrue(coexistKt.contains("\"android:process\""), "CapCut clone must rename package-qualified android:process")
+        assertTrue(coexistKt.contains("android:scheme"), "CapCut clone must rename package-owned URI schemes")
+        assertTrue(coexistKt.contains("cct.\$oldPkg"), "CapCut clone must rename cct.<oldPkg> hosts")
     }
 
     @Test
