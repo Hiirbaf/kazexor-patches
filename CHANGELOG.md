@@ -1,3 +1,13 @@
+## [1.78.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.77.0...v1.78.0) (2026-12-09)
+
+### ✨ New Features
+
+* **aurora:** add AuroraPerformanceGovernor, CRC32 X0R1 theme share codes, and 68-locale / 6-RTL localization ([9ce0ed6](https://github.com/k4z3x0r/kazexor-patches/commit/9ce0ed6749f105c6ba0ca1ac96a9788fded34f53))
+
+### 🐛 Bug Fixes
+
+* **wave-t:** fix Zalo [#22](https://github.com/k4z3x0r/kazexor-patches/issues/22) QuickCommentView VerifyError, harden Mini Chat overlays, CapCut [#24](https://github.com/k4z3x0r/kazexor-patches/issues/24) CDN, and D8 return hooks ([fc1198e](https://github.com/k4z3x0r/kazexor-patches/commit/fc1198ec118fb789c8daed55e119ad031ee843fb))
+
 ## [1.77.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.76.0...v1.77.0) (2026-12-09)
 
 ### ✨ New Features
