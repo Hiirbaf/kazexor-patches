@@ -1,3 +1,16 @@
+## [1.77.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.76.0...v1.77.0) (2026-12-09)
+
+### ✨ New Features
+
+* **wave-v:** add +169 verified non-root patches across all 22 portfolio apps (1780 -> 1949) ([b2730a8](https://github.com/k4z3x0r/kazexor-patches/commit/b2730a8e84437450544db2b4864def8eb60e4395))
+* **wave-v:** deliver Wave V full 22-app integration, security/review remediation & 48-app sync (2,308 unique patches) ([877c076](https://github.com/k4z3x0r/kazexor-patches/commit/877c076d88c54fa6bd16d40eff0efb7e007b1c84))
+* **wave-v:** freeze audit baseline, merge AuroraPerformanceGovernor & X0R1 theme codes, harden all 43 RETURN_VOID hooks ([94d703b](https://github.com/k4z3x0r/kazexor-patches/commit/94d703b0587f164fac6e5ec98a1353f84376951b))
+
+### 🐛 Bug Fixes
+
+* **wave-v:** remediate all security & code review findings across 22 apps (audit PASS/APPROVE) ([0665e73](https://github.com/k4z3x0r/kazexor-patches/commit/0665e73e1ed6f6f6f058cb35500c114e5994f6bd))
+* **zalo:** eliminate D8 p0-clobber in ChatDrawerButton and MinimalTopBar & reconcile Wave V ledgers ([50c3fba](https://github.com/k4z3x0r/kazexor-patches/commit/50c3fbab77f5eeb8e2eb9f1493de95dff2d39614))
+
 ## [1.76.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.75.0...v1.76.0) (2026-12-09)
 
 ### ✨ New Features
