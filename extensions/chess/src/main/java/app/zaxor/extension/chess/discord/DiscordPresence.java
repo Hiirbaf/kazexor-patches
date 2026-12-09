@@ -171,6 +171,16 @@ public final class DiscordPresence {
                 timestamps.put("start", sessionStart);
                 activity.put("timestamps", timestamps);
             }
+            String user = DiscordSettings.chessComUser();
+            ChessComProfile.refresh(user, () -> MAIN.post(DiscordPresence::send));
+            if (!user.isEmpty()) {
+                String elo = ChessComProfile.rating();
+                activity.put("state", elo.isEmpty() ? user : user + " · " + elo);
+                String profile = "https://www.chess.com/member/" + user;
+                activity.put("buttons", new JSONArray().put("Ver perfil").put("Retarme"));
+                activity.put("metadata", new JSONObject().put("button_urls",
+                    new JSONArray().put(profile).put(profile)));
+            }
             JSONArray activities = new JSONArray();
             activities.put(activity);
 
