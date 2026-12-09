@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.75.0** (`main`) · **2007 patches** across **37 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.76.0** (`main`) · **2221 patches** across **51 apps** · back to [README](README.md)
 
 ---
 
@@ -20,6 +20,137 @@
 | **High refresh rate (120Hz)** | Requests the highest supported display refresh rate for smooth navigation. |
 | **Keep screen awake** | Keeps the screen awake while viewing live DNS/WARP connection diagnostics. |
 | **Recents privacy curtain (FLAG_SECURE)** | Hides VPN endpoints, DNS logs, and IP diagnostic details from Android Recents thumbnails. Toggleable live in the X0R Hub. |
+
+---
+
+## Alight Motion (com.alightcreative.motion)
+
+<img src="https://publicmetadata.co.uk/com.alightcreative.motion" width="48" height="48" alt="">
+
+**Supported versions:** `5.0.273.1028425` `5.0.270.1002578`
+
+| Patch | Details |
+|---|---|
+| **Clean workspace &amp; promo clutter** | Live-toggleable UI filter hiding distracting tutorial and promotional nag cards (Pro/Subscription/License/Watermark/PairIP bypasses strictly EXCLUDED). |
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, ContentProvider authorities, and launcher label so Alight Motion X0R installs side-by-side alongside stock Alight Motion.<br><sub>Options: Clone package name (blank = com.alightcreative.motion.x0r), Custom app name</sub> |
+| **Disable ads &amp; mediation SDKs** | Strips Advertising ID / Privacy Sandbox permissions and live-toggleably blocks AdMob, AppLovin, and IronSource ad SDK initialization without touching paid entitlements. |
+| **Disable analytics &amp; telemetry** | Disables Firebase Analytics, Crashlytics, Adjust, and AppsFlyer telemetry cleanly via manifest opt-out flags and live-toggleable SDK guards. |
+| **Disable screenshot detection** | Removes Android 14/15 DETECT_SCREEN_CAPTURE permissions and live-toggleably guards screen-capture callbacks. |
+| **Floating X0R pill &amp; CrashGuard** | Attaches a draggable non-blocking Aurora X0R control pill and redacted CrashGuard Safe Mode diagnostics. |
+| **OLED dimmer, Keep awake &amp; 120Hz+** | Adds a warm/neutral OLED dimmer (0–65%), Keep Screen Awake during long exports, and highest display refresh rate selection. |
+| **Privacy recents shield** | Adds an opt-in FLAG_SECURE recents shield concealing private media projects in Android Recents. |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center &amp; CrashGuard) into Alight Motion via zaxor-alightmotion://settings and floating X0R pill. |
+
+---
+
+## Brave Beta (com.brave.browser_beta)
+
+<img src="https://publicmetadata.co.uk/com.brave.browser_beta" width="48" height="48" alt="">
+
+**Supported versions:** `1.102.64`
+
+| Patch | Details |
+|---|---|
+| **AMOLED black theme** | Live-toggleable dark-mode color remapper turning charcoal browser surfaces into true #000000 AMOLED black and #0C0C0E elevated cards while keeping light themes &amp; accents intact (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Allow incognito screenshots** | Opt-in structural removal of FLAG_SECURE (0x2000) restrictions on Incognito tabs so screenshots and recents previews work in Incognito mode (GPL-3.0 credit: beepboopmachine/brave-patches). |
+| **Auto-hide toolbar with accessibility** | Allows the address bar to auto-hide on scroll even when an Android accessibility service is active (GPL-3.0 credit: zimza1abim/kanye-morphe-patches). |
+| **Block motion sensors** | Live-toggleable neutralization of PlatformSensorProvider.hasSensorType and PlatformSensor.create to prevent accelerometer/gyroscope browser fingerprinting (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Block popups &amp; rating dialogs** | Live-toggleable suppression of Rate Brave surveys, ad-free callouts, and Open-in-Brave promotional dialogs (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Block telemetry &amp; crash uploads** | Live-toggleable disabling of Brave P3A and usage-stats reporting via LocalStatePrefs, plus stripping Play install referrer and disabling Chrome minidump crash upload services (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **Brave NTP four-column tiles** | Keeps pinned and most-visited New Tab tiles in a four-column downward grid even when a New Tab background image is enabled (GPL-3.0 credit: dh6k/morphe-patches). |
+| **Brave privacy permissions** | Removes advertising attribution, promoted notifications, unused XR/AR hardware, and partner extras permissions from AndroidManifest.xml while preserving safe core permissions (GPL-3.0 credit: kveld9/kveld-morphe-patches).<br><sub>Options: Strip advertising attribution, Strip promoted notifications, Strip unused XR/AR hardware tracking, +4 more</sub> |
+| **Clean New Tab Page** | Live-toggleable PrefService filter suppressing sponsored wallpapers, Brave Stats, sponsored tiles, and Brave News clutter on the New Tab Page (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, FileProvider/ContentProvider authorities, and launcher label so Brave X0R installs side-by-side alongside stock Brave without conflicts.<br><sub>Options: Clone package name (blank = auto &lt;pkg&gt;.x0r), Custom app name</sub> |
+| **Close tab in group order** | Live-toggleable pre-selection of the previous tab in the same tab group when closing the active tab (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Disable sponsored NTP &amp; Rewards ads** | Live-toggleable blocking of sponsored new-tab takeover wallpapers and Brave Rewards signup ad popups (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Floating X0R pill &amp; CrashGuard** | Adds a draggable non-blocking floating X0R Hub pill on Brave activities and redacted CrashGuard Safe Mode crash diagnostics. |
+| **Force max refresh rate** | Live-toggleable display mode selector forcing Chromium WindowAndroid to run at your screen's highest native-resolution refresh rate (90/120/144Hz) (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Keep all tabs loaded** | Live-toggleable prevention of Brave opening a blank NTP over your active tab after background inactivity (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **OLED comfort dimmer &amp; Keep awake** | Live-toggleable adjustable warm OLED eye-comfort tint dimmer (0–65%) and optional Keep Screen Awake while reading articles. |
+| **Privacy recents shield** | Live-toggleable FLAG_SECURE privacy shield hiding Brave thumbnails in the Android Recents task switcher. |
+| **Settings menu** | Adds the Aurora X0R v4.0 'Brave X0R' control hub (96 global languages + 9 RTL + Support Center + Quick Profiles + JSON Backup) accessible via Floating X0R Pill, dynamic launcher shortcut, and zaxor-brave://settings deep link.<br><sub>Options: Default settings language</sub> |
+| **Skip welcome &amp; onboarding screens** | Live-toggleable bypass of first-run welcome, search engine choice, and onboarding screens on fresh installs (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Startup performance optimization** | Eliminates unused OEM/carrier partner startup I/O, ThreadPool waits, and 10s timeouts in PartnerBrowserCustomizations while draining callbacks immediately (GPL-3.0 credit: dh6k/morphe-patches). |
+| **Stop background sync wakeups** | Live-toggleable disabling of Chromium background sync launch tasks when Brave is idle (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **Stop promo notifications** | Live-toggleable block on Chromium tips scheduler, Brave Rewards onboarding reminders, and retention marketing notification publishers (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **Stop text sharing with system** | Live-toggleable block on Chromium OnscreenContentProvider.shouldCapture so page text is never streamed to Android's ContentCapture service (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Strip menu &amp; settings bloat** | Live-toggleable removal of Brave Wallet, Leo AI, Rewards, News, and VPN rows from the 3-dot page menu and Settings screen using D8-safe hooks (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Strip tracking parameters** | Live-toggleable removal of marketing, analytics, and ad tracking query parameters (utm_*, fbclid, gclid, igsh, si, etc.) from copied and shared links while preserving OAuth/login URLs (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Turn off Brave News** | Live-toggleable Brave News policy disable removing the Brave News feed from New Tab, settings, and feed startup (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+
+---
+
+## Brave Browser (com.brave.browser)
+
+<img src="https://publicmetadata.co.uk/com.brave.browser" width="48" height="48" alt="">
+
+**Supported versions:** `1.100.62`
+
+| Patch | Details |
+|---|---|
+| **AMOLED black theme** | Live-toggleable dark-mode color remapper turning charcoal browser surfaces into true #000000 AMOLED black and #0C0C0E elevated cards while keeping light themes &amp; accents intact (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Allow incognito screenshots** | Opt-in structural removal of FLAG_SECURE (0x2000) restrictions on Incognito tabs so screenshots and recents previews work in Incognito mode (GPL-3.0 credit: beepboopmachine/brave-patches). |
+| **Auto-hide toolbar with accessibility** | Allows the address bar to auto-hide on scroll even when an Android accessibility service is active (GPL-3.0 credit: zimza1abim/kanye-morphe-patches). |
+| **Block motion sensors** | Live-toggleable neutralization of PlatformSensorProvider.hasSensorType and PlatformSensor.create to prevent accelerometer/gyroscope browser fingerprinting (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Block popups &amp; rating dialogs** | Live-toggleable suppression of Rate Brave surveys, ad-free callouts, and Open-in-Brave promotional dialogs (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Block telemetry &amp; crash uploads** | Live-toggleable disabling of Brave P3A and usage-stats reporting via LocalStatePrefs, plus stripping Play install referrer and disabling Chrome minidump crash upload services (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **Brave NTP four-column tiles** | Keeps pinned and most-visited New Tab tiles in a four-column downward grid even when a New Tab background image is enabled (GPL-3.0 credit: dh6k/morphe-patches). |
+| **Brave privacy permissions** | Removes advertising attribution, promoted notifications, unused XR/AR hardware, and partner extras permissions from AndroidManifest.xml while preserving safe core permissions (GPL-3.0 credit: kveld9/kveld-morphe-patches).<br><sub>Options: Strip advertising attribution, Strip promoted notifications, Strip unused XR/AR hardware tracking, +4 more</sub> |
+| **Clean New Tab Page** | Live-toggleable PrefService filter suppressing sponsored wallpapers, Brave Stats, sponsored tiles, and Brave News clutter on the New Tab Page (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, FileProvider/ContentProvider authorities, and launcher label so Brave X0R installs side-by-side alongside stock Brave without conflicts.<br><sub>Options: Clone package name (blank = auto &lt;pkg&gt;.x0r), Custom app name</sub> |
+| **Close tab in group order** | Live-toggleable pre-selection of the previous tab in the same tab group when closing the active tab (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Disable sponsored NTP &amp; Rewards ads** | Live-toggleable blocking of sponsored new-tab takeover wallpapers and Brave Rewards signup ad popups (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Floating X0R pill &amp; CrashGuard** | Adds a draggable non-blocking floating X0R Hub pill on Brave activities and redacted CrashGuard Safe Mode crash diagnostics. |
+| **Force max refresh rate** | Live-toggleable display mode selector forcing Chromium WindowAndroid to run at your screen's highest native-resolution refresh rate (90/120/144Hz) (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Keep all tabs loaded** | Live-toggleable prevention of Brave opening a blank NTP over your active tab after background inactivity (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **OLED comfort dimmer &amp; Keep awake** | Live-toggleable adjustable warm OLED eye-comfort tint dimmer (0–65%) and optional Keep Screen Awake while reading articles. |
+| **Privacy recents shield** | Live-toggleable FLAG_SECURE privacy shield hiding Brave thumbnails in the Android Recents task switcher. |
+| **Settings menu** | Adds the Aurora X0R v4.0 'Brave X0R' control hub (96 global languages + 9 RTL + Support Center + Quick Profiles + JSON Backup) accessible via Floating X0R Pill, dynamic launcher shortcut, and zaxor-brave://settings deep link.<br><sub>Options: Default settings language</sub> |
+| **Skip welcome &amp; onboarding screens** | Live-toggleable bypass of first-run welcome, search engine choice, and onboarding screens on fresh installs (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Startup performance optimization** | Eliminates unused OEM/carrier partner startup I/O, ThreadPool waits, and 10s timeouts in PartnerBrowserCustomizations while draining callbacks immediately (GPL-3.0 credit: dh6k/morphe-patches). |
+| **Stop background sync wakeups** | Live-toggleable disabling of Chromium background sync launch tasks when Brave is idle (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **Stop promo notifications** | Live-toggleable block on Chromium tips scheduler, Brave Rewards onboarding reminders, and retention marketing notification publishers (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **Stop text sharing with system** | Live-toggleable block on Chromium OnscreenContentProvider.shouldCapture so page text is never streamed to Android's ContentCapture service (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Strip menu &amp; settings bloat** | Live-toggleable removal of Brave Wallet, Leo AI, Rewards, News, and VPN rows from the 3-dot page menu and Settings screen using D8-safe hooks (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Strip tracking parameters** | Live-toggleable removal of marketing, analytics, and ad tracking query parameters (utm_*, fbclid, gclid, igsh, si, etc.) from copied and shared links while preserving OAuth/login URLs (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Turn off Brave News** | Live-toggleable Brave News policy disable removing the Brave News feed from New Tab, settings, and feed startup (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+
+---
+
+## Brave Nightly (com.brave.browser_nightly)
+
+<img src="https://publicmetadata.co.uk/com.brave.browser_nightly" width="48" height="48" alt="">
+
+**Supported versions:** `1.103.19`
+
+| Patch | Details |
+|---|---|
+| **AMOLED black theme** | Live-toggleable dark-mode color remapper turning charcoal browser surfaces into true #000000 AMOLED black and #0C0C0E elevated cards while keeping light themes &amp; accents intact (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Allow incognito screenshots** | Opt-in structural removal of FLAG_SECURE (0x2000) restrictions on Incognito tabs so screenshots and recents previews work in Incognito mode (GPL-3.0 credit: beepboopmachine/brave-patches). |
+| **Auto-hide toolbar with accessibility** | Allows the address bar to auto-hide on scroll even when an Android accessibility service is active (GPL-3.0 credit: zimza1abim/kanye-morphe-patches). |
+| **Block motion sensors** | Live-toggleable neutralization of PlatformSensorProvider.hasSensorType and PlatformSensor.create to prevent accelerometer/gyroscope browser fingerprinting (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Block popups &amp; rating dialogs** | Live-toggleable suppression of Rate Brave surveys, ad-free callouts, and Open-in-Brave promotional dialogs (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Block telemetry &amp; crash uploads** | Live-toggleable disabling of Brave P3A and usage-stats reporting via LocalStatePrefs, plus stripping Play install referrer and disabling Chrome minidump crash upload services (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **Brave NTP four-column tiles** | Keeps pinned and most-visited New Tab tiles in a four-column downward grid even when a New Tab background image is enabled (GPL-3.0 credit: dh6k/morphe-patches). |
+| **Brave privacy permissions** | Removes advertising attribution, promoted notifications, unused XR/AR hardware, and partner extras permissions from AndroidManifest.xml while preserving safe core permissions (GPL-3.0 credit: kveld9/kveld-morphe-patches).<br><sub>Options: Strip advertising attribution, Strip promoted notifications, Strip unused XR/AR hardware tracking, +4 more</sub> |
+| **Clean New Tab Page** | Live-toggleable PrefService filter suppressing sponsored wallpapers, Brave Stats, sponsored tiles, and Brave News clutter on the New Tab Page (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, FileProvider/ContentProvider authorities, and launcher label so Brave X0R installs side-by-side alongside stock Brave without conflicts.<br><sub>Options: Clone package name (blank = auto &lt;pkg&gt;.x0r), Custom app name</sub> |
+| **Close tab in group order** | Live-toggleable pre-selection of the previous tab in the same tab group when closing the active tab (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Disable sponsored NTP &amp; Rewards ads** | Live-toggleable blocking of sponsored new-tab takeover wallpapers and Brave Rewards signup ad popups (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Floating X0R pill &amp; CrashGuard** | Adds a draggable non-blocking floating X0R Hub pill on Brave activities and redacted CrashGuard Safe Mode crash diagnostics. |
+| **Force max refresh rate** | Live-toggleable display mode selector forcing Chromium WindowAndroid to run at your screen's highest native-resolution refresh rate (90/120/144Hz) (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Keep all tabs loaded** | Live-toggleable prevention of Brave opening a blank NTP over your active tab after background inactivity (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **OLED comfort dimmer &amp; Keep awake** | Live-toggleable adjustable warm OLED eye-comfort tint dimmer (0–65%) and optional Keep Screen Awake while reading articles. |
+| **Privacy recents shield** | Live-toggleable FLAG_SECURE privacy shield hiding Brave thumbnails in the Android Recents task switcher. |
+| **Settings menu** | Adds the Aurora X0R v4.0 'Brave X0R' control hub (96 global languages + 9 RTL + Support Center + Quick Profiles + JSON Backup) accessible via Floating X0R Pill, dynamic launcher shortcut, and zaxor-brave://settings deep link.<br><sub>Options: Default settings language</sub> |
+| **Skip welcome &amp; onboarding screens** | Live-toggleable bypass of first-run welcome, search engine choice, and onboarding screens on fresh installs (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Startup performance optimization** | Eliminates unused OEM/carrier partner startup I/O, ThreadPool waits, and 10s timeouts in PartnerBrowserCustomizations while draining callbacks immediately (GPL-3.0 credit: dh6k/morphe-patches). |
+| **Stop background sync wakeups** | Live-toggleable disabling of Chromium background sync launch tasks when Brave is idle (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **Stop promo notifications** | Live-toggleable block on Chromium tips scheduler, Brave Rewards onboarding reminders, and retention marketing notification publishers (GPL-3.0 credit: kveld9/kveld-morphe-patches, heval99/Heval-Morphe-Patches). |
+| **Stop text sharing with system** | Live-toggleable block on Chromium OnscreenContentProvider.shouldCapture so page text is never streamed to Android's ContentCapture service (GPL-3.0 credit: kveld9/kveld-morphe-patches). |
+| **Strip menu &amp; settings bloat** | Live-toggleable removal of Brave Wallet, Leo AI, Rewards, News, and VPN rows from the 3-dot page menu and Settings screen using D8-safe hooks (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Strip tracking parameters** | Live-toggleable removal of marketing, analytics, and ad tracking query parameters (utm_*, fbclid, gclid, igsh, si, etc.) from copied and shared links while preserving OAuth/login URLs (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
+| **Turn off Brave News** | Live-toggleable Brave News policy disable removing the Brave News feed from New Tab, settings, and feed startup (GPL-3.0 credit: heval99/Heval-Morphe-Patches). |
 
 ---
 
@@ -209,6 +340,26 @@
 | **Top-bar long-press Quick Menu** | Long-press the top bar anywhere in Chess.com for instant Zen Mode, Blindfold, Coordinates, Dimmer &amp; Audio toggles. |
 | **Unlimited Game Review** | Game Review asks who reviews the game: chess.com, Lichess's servers (online, with your Lichess account) or, with the Stockfish analysis patch, Stockfish on your phone (offline, no daily limit). A Lichess or phone review is scored the Lichess way (accuracy, centipawn loss, and inaccuracies, mistakes and blunders) and shown in chess.com's own review screen. Finished games only; a live game on screen is never analysed. |
 | **Zen / Focus mode** | Hides opponent rating, trophies/leagues, and chat bubbles during matches so you focus purely on the board. |
+
+---
+
+## Deezer (deezer.android.app)
+
+<img src="https://publicmetadata.co.uk/deezer.android.app" width="48" height="48" alt="">
+
+**Supported versions:** `9.0.27.3` `9.0.26.3` `1.0.1.1`
+
+| Patch | Details |
+|---|---|
+| **Clone package &amp; custom app name** | Installs Deezer X0R side-by-side alongside stock Deezer without package or provider conflicts.<br><sub>Options: Clone package name (blank = deezer.android.app.x0r), Custom app name</sub> |
+| **Disable Google Ads &amp; Privacy Sandbox** | Removes Advertising ID, Privacy Sandbox, Install Referrer, and Adjust preinstall permissions plus AdMob initialization metadata. |
+| **Disable screenshot detection** | Removes DETECT_SCREEN_CAPTURE permission and disables screen-capture callbacks. |
+| **Disable tracking &amp; analytics** | Disables Adjust, Braze, Firebase Analytics/Crashlytics/Perf/Sessions, and Facebook AutoLog/AdID telemetry (GPL-3.0 credit: johninnld/nl-morphe-patches). |
+| **Floating X0R pill &amp; CrashGuard** | Draggable Aurora X0R pill and CrashGuard Safe Mode diagnostics. |
+| **OLED dimmer, Keep awake &amp; 120Hz+** | Warm OLED comfort dimmer, Keep Awake for lyrics, and max refresh rate. |
+| **Privacy recents shield** | Opt-in FLAG_SECURE recents shield. |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center &amp; CrashGuard) into Deezer via zaxor-deezer://settings and floating X0R pill. |
+| **Unison playlist bridge (opt-in)** | Off-by-default zero-R8 observer on Deezer pipe Authorization headers enabling signed-in Unison playlist additions (GPL-3.0 credit: LuckyTheCookie/unison-morphe-patches). |
 
 ---
 
@@ -870,6 +1021,26 @@
 
 ---
 
+## InShot (com.camerasideas.instashot)
+
+<img src="https://publicmetadata.co.uk/com.camerasideas.instashot" width="48" height="48" alt="">
+
+**Supported versions:** `2.243.1555` `2.214.1539`
+
+| Patch | Details |
+|---|---|
+| **Clean workspace &amp; promo clutter** | Live-toggleable UI filter hiding distracting tutorial and promotional nag cards (InShot Pro/Watermark/Paid-FX bypasses strictly EXCLUDED). |
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, ContentProvider authorities, and launcher label so InShot X0R installs side-by-side alongside stock InShot.<br><sub>Options: Clone package name (blank = com.camerasideas.instashot.x0r), Custom app name</sub> |
+| **Disable ads &amp; mediation SDKs** | Strips Advertising ID / Privacy Sandbox permissions and live-toggleably blocks AdMob, AppLovin, and IronSource ad SDK initialization without touching paid entitlements. |
+| **Disable analytics &amp; telemetry** | Disables Firebase Analytics, Crashlytics, Adjust, and AppsFlyer telemetry cleanly via manifest opt-out flags and live-toggleable SDK guards. |
+| **Disable screenshot detection** | Removes Android 14/15 DETECT_SCREEN_CAPTURE permissions and live-toggleably guards screen-capture callbacks. |
+| **Floating X0R pill &amp; CrashGuard** | Attaches a draggable non-blocking Aurora X0R control pill and redacted CrashGuard Safe Mode diagnostics. |
+| **OLED dimmer, Keep awake &amp; 120Hz+** | Adds a warm/neutral OLED dimmer (0–65%), Keep Screen Awake during long exports, and highest display refresh rate selection. |
+| **Privacy recents shield** | Adds an opt-in FLAG_SECURE recents shield concealing private media projects in Android Recents. |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center &amp; CrashGuard) into InShot via zaxor-inshot://settings and floating X0R pill. |
+
+---
+
 ## Instagram (com.instagram.android)
 
 <img src="https://publicmetadata.co.uk/com.instagram.android" width="48" height="48" alt="">
@@ -1178,6 +1349,47 @@
 | **Your Activity select-all cleanup** | Adds Select All batch selection support inside Your Activity screens (likes, comments, interactions) for rapid privacy cleanup. [Toggle in Settings: Live] |
 | **iOS-style shared post Story cards** | Styles reposted feed posts on your Story canvas with cleaner iOS-inspired rounded corners and refined header typography. [Toggle in Settings: Live] |
 | **microG and GmsCore support** | Rewrites Google Play Services and cloud messaging namespaces to microG/GmsCore for de-Googled Android devices. [Opt-in] |
+
+---
+
+## KineMaster (com.nexstreaming.app.kinemasterfree)
+
+<img src="https://publicmetadata.co.uk/com.nexstreaming.app.kinemasterfree" width="48" height="48" alt="">
+
+**Supported versions:** `8.2.20.37538.GP`
+
+| Patch | Details |
+|---|---|
+| **Clean workspace &amp; promo clutter** | Live-toggleable UI filter hiding distracting tutorial and promotional nag cards (KineMaster Premium/Watermark/Asset Store entitlement bypasses strictly EXCLUDED). |
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, ContentProvider authorities, and launcher label so KineMaster X0R installs side-by-side alongside stock KineMaster.<br><sub>Options: Clone package name (blank = com.nexstreaming.app.kinemasterfree.x0r), Custom app name</sub> |
+| **Disable ads &amp; mediation SDKs** | Strips Advertising ID / Privacy Sandbox permissions and live-toggleably blocks AdMob, AppLovin, and IronSource ad SDK initialization without touching paid entitlements. |
+| **Disable analytics &amp; telemetry** | Disables Firebase Analytics, Crashlytics, Adjust, and AppsFlyer telemetry cleanly via manifest opt-out flags and live-toggleable SDK guards. |
+| **Disable screenshot detection** | Removes Android 14/15 DETECT_SCREEN_CAPTURE permissions and live-toggleably guards screen-capture callbacks. |
+| **Floating X0R pill &amp; CrashGuard** | Attaches a draggable non-blocking Aurora X0R control pill and redacted CrashGuard Safe Mode diagnostics. |
+| **OLED dimmer, Keep awake &amp; 120Hz+** | Adds a warm/neutral OLED dimmer (0–65%), Keep Screen Awake during long exports, and highest display refresh rate selection. |
+| **Privacy recents shield** | Adds an opt-in FLAG_SECURE recents shield concealing private media projects in Android Recents. |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center &amp; CrashGuard) into KineMaster via zaxor-kinemaster://settings and floating X0R pill. |
+
+---
+
+## Lightroom Mobile (com.adobe.lrmobile)
+
+<img src="https://publicmetadata.co.uk/com.adobe.lrmobile" width="48" height="48" alt="">
+
+**Supported versions:** `12.0.02` `11.5.31` `6.2.1`
+
+| Patch | Details |
+|---|---|
+| **Clean workspace &amp; promo clutter** | Live-toggleable UI filter hiding distracting tutorial and promotional nag cards (Creative Cloud Premium/Adobe Login/Cloud Storage bypasses strictly EXCLUDED). |
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, ContentProvider authorities, and launcher label so Lightroom X0R installs side-by-side alongside stock Lightroom Mobile.<br><sub>Options: Clone package name (blank = com.adobe.lrmobile.x0r), Custom app name</sub> |
+| **Disable Adobe Experience analytics** | Live-toggleable guard suppressing Adobe Marketing / Experience analytics dispatches while preserving authentication and photo editing. |
+| **Disable ads &amp; mediation SDKs** | Strips Advertising ID / Privacy Sandbox permissions and live-toggleably blocks AdMob, AppLovin, and IronSource ad SDK initialization without touching paid entitlements. |
+| **Disable analytics &amp; telemetry** | Disables Firebase Analytics, Crashlytics, Adjust, and AppsFlyer telemetry cleanly via manifest opt-out flags and live-toggleable SDK guards. |
+| **Disable screenshot detection** | Removes Android 14/15 DETECT_SCREEN_CAPTURE permissions and live-toggleably guards screen-capture callbacks. |
+| **Floating X0R pill &amp; CrashGuard** | Attaches a draggable non-blocking Aurora X0R control pill and redacted CrashGuard Safe Mode diagnostics. |
+| **OLED dimmer, Keep awake &amp; 120Hz+** | Adds a warm/neutral OLED dimmer (0–65%), Keep Screen Awake during long exports, and highest display refresh rate selection. |
+| **Privacy recents shield** | Adds an opt-in FLAG_SECURE recents shield concealing private media projects in Android Recents. |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center &amp; CrashGuard) into Lightroom Mobile via zaxor-lightroom://settings and floating X0R pill. |
 
 ---
 
@@ -1646,6 +1858,116 @@
 
 ---
 
+## Pinterest (com.pinterest)
+
+<img src="https://publicmetadata.co.uk/com.pinterest" width="48" height="48" alt="">
+
+**Supported versions:** `14.46.0` `14.45.0` `14.44.0` `14.30.0` `14.25.0`
+
+| Patch | Details |
+|---|---|
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, ContentProvider authorities, and launcher label so Pinterest X0R installs side-by-side alongside stock Pinterest (GPL-3.0 credit: SysAdminDoc/HushPinterest).<br><sub>Options: Clone package name (blank = com.pinterest.x0r), Custom app name</sub> |
+| **Disable AppsFlyer tracking** | Live-toggleable neutralization of AppsFlyerLib init() and isStopped() so attribution data is never transmitted (GPL-3.0 credit: SouBryan/pinterest-morphed). |
+| **Disable Bugsnag crash tracking** | Removes Bugsnag API_KEY metadata so crash telemetry never initializes or uploads (GPL-3.0 credit: SouBryan/pinterest-morphed, binarymend/morphe-patches). |
+| **Disable Firebase &amp; Google Analytics** | Deactivates Firebase Analytics/Crashlytics/Performance SDKs and sets all four Google Analytics consent defaults to false (GPL-3.0 credit: SouBryan/pinterest-morphed, ineednotitle/Proteus-Patches). |
+| **Disable Google Ads &amp; Privacy Sandbox** | Removes AdMob initialization metadata, AD_SERVICES_CONFIG Privacy Sandbox property, and Advertising ID / Attribution permissions (GPL-3.0 credit: SouBryan/pinterest-morphed, Mubelotix/my-morphe-patches). |
+| **Disable Google Engage integration** | Removes GoogleEngageBroadcastReceiver and live-toggleably neutralizes GoogleEngageWorker.createWork() (GPL-3.0 credit: SouBryan/pinterest-morphed). |
+| **Disable screenshot detection** | Removes Android 14+ DETECT_SCREEN_CAPTURE permission and live-toggleably disables screen capture callbacks. |
+| **Floating X0R pill &amp; CrashGuard** | Attaches a draggable non-blocking Aurora X0R floating control pill and redacted CrashGuard Safe Mode diagnostics. |
+| **Hide ad views** | Live-toggleably collapses Pinterest's ad-specific views (TextAdView, promoted closeup bars, board sponsor headers) to View.GONE on construction (GPL-3.0 credit: SouBryan/pinterest-morphed). |
+| **Hide promoted pins** | Live-toggleable zero-R8 Gson @SerializedName neutralizer for promoted pins, shopping-carousel ads, native ads, and ad_data payloads (GPL-3.0 credit: SouBryan/pinterest-morphed). |
+| **Hide shopping &amp; product pins** | Live-toggleable zero-R8 neutralizer for shopping, buyable, and product pin flags across Pinterest feeds (GPL-3.0 credit: SysAdminDoc/HushPinterest). |
+| **OLED dimmer, Keep awake &amp; 120Hz+** | Adds a warm OLED eye-comfort dimmer (0–65%), Keep Screen Awake toggle, and automatic highest display refresh rate selection. |
+| **Privacy recents shield** | Adds an opt-in FLAG_SECURE recents privacy shield concealing Pinterest screens in Android Recents. |
+| **Sanitize copied links** | Live-toggleably resolves pin.it / url_shortener links and strips tracking parameters before placing URLs on the clipboard (GPL-3.0 credit: SouBryan/pinterest-morphed, browzomje/browzomje-patches). |
+| **Sanitize sharing links** | Live-toggleably strips UTM, sfo, epik, and sender tracking parameters from the Android share sheet Intent (GPL-3.0 credit: SouBryan/pinterest-morphed). |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center, Quick Profiles &amp; CrashGuard) into Pinterest via zaxor-pinterest://settings, launcher shortcut, and floating X0R pill. |
+
+---
+
+## Reddit (com.reddit.frontpage)
+
+<img src="https://publicmetadata.co.uk/com.reddit.frontpage" width="48" height="48" alt="">
+
+**Supported versions:** `2026.49.0` `2026.48.2` `2026.48.0` `2026.47.0` `2026.46.0` `2026.44.0`
+
+| Patch | Details |
+|---|---|
+| **Block NSFW content** | Opt-in safe-search enforcement, over-18 lockout, NSFW thumbnail blurring, and mature feed post filtering (GPL-3.0 credit: warleysr/reddit-nsfw-blocker). |
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, FileProvider/ContentProvider authorities, and launcher label so Reddit X0R installs side-by-side alongside stock Reddit.<br><sub>Options: Clone package name (blank = com.reddit.frontpage.x0r), Custom app name</sub> |
+| **Collapse or hide AutoModerator &amp; bot comments** | Live-configurable collapse or hide for u/AutoModerator, App-badged bots, and stickied mod notices across comment threads (GPL-3.0 credit: bin0culars/bin0culars-patches, henr1klmb/henr1k-patches). |
+| **Disable QUIC (Force TCP)** | Live-toggleable hook on CronetEngine.Builder.enableQuic(Z) routing Reddit requests over TCP for VPN/proxy stability (GPL-3.0 credit: bryceaspringfield/morphe, TahmidSummy/proxy-patches). |
+| **Disable bottom navigation bar auto-hide** | Live-toggleable pin keeping the bottom navigation bar visible while scrolling feeds (GPL-3.0 credit: jkennethcarino/adobo, bin0culars/bin0culars-patches). |
+| **Disable home feed auto-refresh** | Stops automatic home feed resets after reading a post or returning to Reddit (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Disable home feed swipe** | Disables the horizontal page swipe gesture between Home and Popular feeds (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Disable home screen redirect** | Live-toggleable block on automatic redirects back to the Home screen after returning from background (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Disable post detail swipe** | Disables horizontal swiping between adjacent posts on the post detail screen (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Disable screenshot banner &amp; detection** | Removes Android 14+ DETECT_SCREEN_CAPTURE permission and live-toggleably disables Reddit's screenshot callback banner (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Enable guest mode** | Live-toggleable guest browsing bypass allowing Reddit browsing without forced sign-in (GPL-3.0 credit: jkennethcarino/adobo, Santodan/santodan-patches). |
+| **Hide Reddit Answers &amp; Ask button** | Live-toggleable removal of the Reddit Answers AI preview and trailing Ask search bar button (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide awards** | Live-toggleable hiding of Reddit awards and Gold entry points on posts and comments (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide community highlights** | Live-toggleable hiding of the pinned Community Highlights carousel in subreddits (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide community menu badge** | Live-toggleable hiding of the red unread badge on the community drawer menu button (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide crosspost** | Live-toggleable hiding of the Crosspost/Repost button on Reddit posts (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide post view counts** | Live-toggleable removal of view count indicators from post headers (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide related posts** | Live-toggleable removal of the Related Posts recommendation section at the bottom of posts (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide share count** | Live-toggleable hiding of numeric share counters on posts (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide upvote scores** | Live-toggleable hiding of upvote scores on posts and comments (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide user community badges** | Live-toggleable hiding of user achievement badges on comments (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide user flairs** | Live-toggleable hiding of user flairs next to usernames in comments (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Hide videos for you carousel** | Live-toggleable removal of the Videos For You recommendation carousel between feed posts (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Keyword &amp; subreddit content filter** | Live-configurable filtering of Reddit feed posts by custom blocked keywords, subreddits, and authors configured inside Reddit X0R Control Hub (GPL-3.0 credit: bryceaspringfield/morphe, ineednotitle/Proteus-Patches). |
+| **Make system navigation bar transparent** | Makes the Android system navigation bar fully transparent edge-to-edge (GPL-3.0 credit: jkennethcarino/adobo). |
+| **OLED comfort dimmer, Keep awake &amp; 120Hz+** | Adds a live-adjustable warm OLED eye-comfort tint dimmer (0–65%), Keep Screen Awake while reading, and automatic highest display refresh rate selection. |
+| **Open external links directly** | Live-toggleable bypass of out.reddit.com click-tracking redirects when opening external URLs (GPL-3.0 credit: jkennethcarino/adobo, ineednotitle/Proteus-Patches). |
+| **Privacy recents shield &amp; Floating X0R pill** | Adds an opt-in FLAG_SECURE recents privacy shield, draggable non-blocking floating Aurora X0R pill, and redacted CrashGuard Safe Mode diagnostics. |
+| **Remove ads and telemetry** | Live-toggleable removal of GraphQL feed, search, and comment ads plus blocking Reddit/Branch telemetry and deactivating Firebase Analytics/Perf (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Sanitize share links** | Live-toggleable unshortening and tracking-parameter removal for shared Reddit URLs (GPL-3.0 credit: jkennethcarino/adobo). |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center, Quick Profiles &amp; CrashGuard) into Reddit via zaxor-reddit://settings, launcher shortcut, and floating X0R pill. |
+
+---
+
+## Remini (com.bigwinepot.nwdn.international)
+
+<img src="https://publicmetadata.co.uk/com.bigwinepot.nwdn.international" width="48" height="48" alt="">
+
+**Supported versions:** `3.7.1481.202527932`
+
+| Patch | Details |
+|---|---|
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, ContentProvider authorities, and launcher label so Remini X0R installs side-by-side alongside stock Remini.<br><sub>Options: Clone package name (blank = com.bigwinepot.nwdn.international.x0r), Custom app name</sub> |
+| **Disable ads &amp; mediation SDKs** | Strips Advertising ID / Privacy Sandbox permissions and live-toggleably blocks AdMob, AppLovin, and IronSource ad SDK initialization without touching paid entitlements. |
+| **Disable analytics &amp; telemetry** | Disables Firebase Analytics, Crashlytics, Adjust, and AppsFlyer telemetry cleanly via manifest opt-out flags and live-toggleable SDK guards. |
+| **Disable screenshot detection** | Removes Android 14/15 DETECT_SCREEN_CAPTURE permissions and live-toggleably guards screen-capture callbacks. |
+| **Floating X0R pill &amp; CrashGuard** | Attaches a draggable non-blocking Aurora X0R control pill and redacted CrashGuard Safe Mode diagnostics. |
+| **OLED dimmer, Keep awake &amp; 120Hz+** | Adds a warm/neutral OLED dimmer (0–65%), Keep Screen Awake during long exports, and highest display refresh rate selection. |
+| **Privacy recents shield** | Adds an opt-in FLAG_SECURE recents shield concealing private media projects in Android Recents. |
+| **Remove media location permission** | Removes ACCESS_MEDIA_LOCATION from AndroidManifest so photo GPS EXIF coordinates remain private. |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center &amp; CrashGuard) into Remini via zaxor-remini://settings and floating X0R pill. |
+
+---
+
+## Snapchat (com.snapchat.android)
+
+<img src="https://publicmetadata.co.uk/com.snapchat.android" width="48" height="48" alt="">
+
+**Supported versions:** `14.35.1.0` `14.33.1.0`
+
+| Patch | Details |
+|---|---|
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, ContentProvider authorities, and launcher label so Snapchat X0R installs side-by-side alongside stock Snapchat.<br><sub>Options: Clone package name (blank = com.snapchat.android.x0r), Custom app name</sub> |
+| **Disable ads &amp; Blizzard analytics** | Live-toggleable blocking of Stories/Spotlight/Chat ad gates, chat feed sponsored requests, Blizzard analytics uploads, and Advertising ID permissions (GPL-3.0 credit: josselinonduty/morphe-patches). |
+| **Disable location &amp; Loda services** | Removes location permissions, disables Loda location services, and live-toggleably reports no usable location provider (GPL-3.0 credit: josselinonduty/morphe-patches). |
+| **Disable screenshot &amp; recording flags** | Removes Android 14/15 DETECT_SCREEN_CAPTURE &amp; DETECT_SCREEN_RECORDING permissions and disables screen-capture callbacks. |
+| **Floating X0R pill &amp; CrashGuard** | Attaches a draggable non-blocking Aurora X0R floating control pill and redacted CrashGuard Safe Mode diagnostics. |
+| **Hide My AI &amp; Team Snapchat rows** | Live-toggleable chat feed filter hiding My AI and Team Snapchat rows without hardcoded R8 class names (GPL-3.0 credit: josselinonduty/morphe-patches). |
+| **OLED dimmer, Keep awake &amp; 120Hz+** | Adds a warm OLED eye-comfort dimmer (0–65%), Keep Screen Awake toggle, and highest display refresh rate selection. |
+| **Privacy recents shield** | Adds an opt-in FLAG_SECURE recents privacy shield concealing Snapchat previews in Android Recents. |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center &amp; CrashGuard) into Snapchat via zaxor-snapchat://settings and floating X0R pill. |
+| **Show honest compatibility disclaimer** | Shows a one-time disclaimer noting signature spoofing is strictly excluded and recommending secondary accounts (GPL-3.0 credit: josselinonduty/morphe-patches). |
+
+---
+
 ## SoundCloud (com.soundcloud.android)
 
 <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="48" height="48" alt="">
@@ -1991,6 +2313,31 @@
 
 ---
 
+## TikTok Lite (com.zhiliaoapp.musically.go)
+
+<img src="https://publicmetadata.co.uk/com.zhiliaoapp.musically.go" width="48" height="48" alt="">
+
+**Supported versions:** `48.1.2` `47.8.2`
+
+| Patch | Details |
+|---|---|
+| **Clean share links** | Live-toggleable removal of tracking query parameters and promotional text from shared and copied TikTok Lite links (GPL-3.0 credit: KyVexo/tiktok-lite-patches). |
+| **Clone package &amp; custom app name** | Rewrites package name, custom permissions, ContentProvider authorities, and launcher label so TikTok Lite X0R installs side-by-side alongside stock TikTok Lite.<br><sub>Options: Clone package name (blank = com.zhiliaoapp.musically.go.x0r), Custom app name</sub> |
+| **Disable screenshot detection** | Removes Android 14+ DETECT_SCREEN_CAPTURE permission and live-toggleably disables screen capture callbacks. |
+| **Floating X0R pill &amp; CrashGuard** | Attaches a draggable non-blocking Aurora X0R floating control pill and redacted CrashGuard Safe Mode diagnostics. |
+| **Hide feed ads** | Live-toggleable filtering of sponsored ad entries from MiniLite and main TikTok Lite feed lists (GPL-3.0 credit: KyVexo/tiktok-lite-patches). |
+| **OLED dimmer, Keep awake &amp; 120Hz+** | Adds a live-adjustable warm OLED comfort dimmer (0–65%), Keep Screen Awake toggle, and highest display refresh rate selection. |
+| **Pause first video on launch** | Adds an off-by-default switch to pause the first For You video on a fresh cold launch (GPL-3.0 credit: KyVexo/tiktok-lite-patches). |
+| **Prefer clean playback download** | Live-toggleable preference for the cleaner playback source URL on permitted video saves (GPL-3.0 credit: KyVexo/tiktok-lite-patches). |
+| **Privacy recents shield** | Adds an opt-in FLAG_SECURE recents privacy shield preventing Android Recents thumbnails from leaking TikTok Lite playback frames. |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center, Quick Profiles &amp; CrashGuard) into TikTok Lite via zaxor-tiktoklite://settings, launcher shortcut, and floating X0R pill. |
+| **Show exact counts** | Live-toggleable replacement of abbreviated 1.2K/1.0M counters with exact locale-formatted numbers (GPL-3.0 credit: KyVexo/tiktok-lite-patches). |
+| **Show video seekbar** | Live-toggleable forcing of the interactive video timeline scrubber on feed videos (GPL-3.0 credit: KyVexo/tiktok-lite-patches). |
+| **Stop video looping** | Live-toggleable hook on TTVideoEngine / TTVideoEngineImpl preventing automatic video replay (GPL-3.0 credit: KyVexo/tiktok-lite-patches). |
+| **Strip ad ID &amp; tracking permissions** | Removes Google AD_ID, Privacy Sandbox attribution, and Play Install Referrer permissions plus deactivates Firebase Analytics/Performance collection. |
+
+---
+
 ## Tinder (com.tinder)
 
 <img src="https://publicmetadata.co.uk/com.tinder" width="48" height="48" alt="">
@@ -2097,6 +2444,27 @@
 | **Keep screen awake** | Opt-in toggle keeping the display awake while watching streams or reading chat. |
 | **Stream Sleep Timer** | Adds an interactive Sleep Timer (15–90 min) in the Twitch X0R Hub. |
 | **Twitch X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles, Sleep Timer &amp; OLED Dimmer) with floating X0R pill and zaxor-twitch://settings deep link. |
+
+---
+
+## VSCO (com.vsco.cam)
+
+<img src="https://publicmetadata.co.uk/com.vsco.cam" width="48" height="48" alt="">
+
+**Supported versions:** `501.2` `489.1`
+
+| Patch | Details |
+|---|---|
+| **Clone package &amp; custom app name** | Installs VSCO X0R side-by-side alongside stock VSCO without package or provider conflicts.<br><sub>Options: Clone package name (blank = com.vsco.cam.x0r), Custom app name</sub> |
+| **Disable Google Ads &amp; tracking** | Removes AD_ID, Privacy Sandbox, Play Install Referrer permissions, AdMob metadata, and deactivates Firebase Analytics/Crashlytics/Performance. |
+| **Download original-quality posts** | Live-toggleable zero-R8 hooks on MediaDetailView capturing original-resolution media URLs for download (GPL-3.0 credit: Rov3r/morphe-patches). |
+| **Download profile photos** | Live-toggleable zero-R8 hooks on ProfileHeaderDelegate capturing full-resolution creator profile photos (GPL-3.0 credit: Rov3r/morphe-patches). |
+| **Floating X0R pill &amp; CrashGuard** | Attaches a draggable non-blocking Aurora X0R pill and CrashGuard Safe Mode diagnostics. |
+| **Hide upsell banners &amp; suggestions** | Live-toggleably collapses VSCO membership upsell banners, trial prompts, and suggested-user carousels (GPL-3.0 credit: Rov3r/morphe-patches). |
+| **OLED dimmer, Keep awake &amp; 120Hz+** | Adds a warm OLED comfort dimmer (0–65%), Keep Screen Awake toggle, and max display refresh rate. |
+| **Privacy recents shield** | Adds an opt-in FLAG_SECURE recents privacy shield. |
+| **Remove location permissions** | Strips coarse and media location permissions from VSCO. |
+| **Settings menu** | Integrates the Aurora X0R v4.0 Control Hub (96 global languages + 9 RTL, Theme Studio, Support Center &amp; CrashGuard) into VSCO via zaxor-vsco://settings and floating X0R pill. |
 
 ---
 
