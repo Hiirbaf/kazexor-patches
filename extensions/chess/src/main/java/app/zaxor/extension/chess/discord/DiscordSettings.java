@@ -26,6 +26,19 @@ public final class DiscordSettings {
     private static final String FILE = "discord_rpc";
     private static final String STATUS = "status";
 
+    private static final String CHESS_USER = "chess_user";
+
+    /** The chess.com username shown in the activity; empty when not set. */
+    public static String chessComUser() {
+        String user = get(CHESS_USER, "").trim();
+        return user.matches("[A-Za-z0-9_-]{3,25}") ? user : "";
+    }
+
+    public static void setChessComUser(String user) {
+        put(CHESS_USER, user == null ? "" : user.trim());
+        DiscordPresence.refresh();
+    }
+
     private DiscordSettings() {}
 
     public static String status() {
