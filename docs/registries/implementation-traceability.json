@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "wave": "Wave V",
-  "generated_at": "2026-12-08T21:02:37Z",
-  "source_commit": "b2730a8e",
-  "total_live_registered_patches": 1949,
-  "total_traced_external_capabilities": 1556,
+  "generated_at": "2026-12-09T02:41:30Z",
+  "source_commit": "924218fc",
+  "total_live_registered_patches": 1987,
+  "total_traced_external_capabilities": 1564,
   "wave_v_newly_reclaimed_capabilities": 132,
   "traced_capabilities": [
     {
@@ -10167,7 +10167,7 @@
       "commit_sha": "39ec39ccfdfe",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Ambient light backdrop"
+        "Ambient elevation glow behind Feed media"
       ]
     },
     {
@@ -10280,6 +10280,18 @@
       ]
     },
     {
+      "id": "CAP-ANDROID-0019",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Auto not interested",
+      "provider": "ahmedyarub/morphe-patches",
+      "commit_sha": "779ea8c1245a",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Quick Not-Interested topic filter on Reels"
+      ]
+    },
+    {
       "id": "CAP-ANDROID-0020",
       "package": "com.instagram.android",
       "app_name": "Instagram",
@@ -10375,7 +10387,7 @@
       "commit_sha": "39ec39ccfdfe",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Blur letterbox bars around Reels"
+        "Style letterboxing bars around Reels"
       ]
     },
     {
@@ -10436,6 +10448,42 @@
       "status": "ALREADY_IMPLEMENTED",
       "kazexor_patch_names": [
         "Custom sharing domain"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0035",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Change like animation",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Custom Like animation presets"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0036",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Change like animation - Instagram (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "commit_sha": "cbb9fb6a4727",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Custom Like animation presets"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0037",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Change the like animation",
+      "provider": "SysAdminDoc/HushGram",
+      "commit_sha": "39ec39ccfdfe",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Custom Like animation presets"
       ]
     },
     {
@@ -11448,7 +11496,7 @@
       "commit_sha": "39ec39ccfdfe",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Explore without personalization"
+        "Unpersonalized Explore feed mode"
       ]
     },
     {
@@ -11946,7 +11994,7 @@
       "commit_sha": "969c49f4e2b5",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Hide hidden DM requests button"
+        "Hide hidden message requests row"
       ]
     },
     {
@@ -12174,7 +12222,7 @@
       "commit_sha": "35e5927cc36b",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Hide pinned author comments on Reels"
+        "Hide Reel pinned author comments"
       ]
     },
     {
@@ -12210,7 +12258,7 @@
       "commit_sha": "969c49f4e2b5",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Hide Reels bottom comment bar"
+        "Hide Reels comment input bar"
       ]
     },
     {
@@ -12246,7 +12294,7 @@
       "commit_sha": "de158a4ebfc5",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Hide Save buttons on posts and Reels"
+        "Hide Reels and Feed save buttons"
       ]
     },
     {
@@ -12306,7 +12354,7 @@
       "commit_sha": "969c49f4e2b5",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Hide Save buttons on posts and Reels"
+        "Hide Reels and Feed save buttons"
       ]
     },
     {
@@ -12863,7 +12911,7 @@
       "commit_sha": "39ec39ccfdfe",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Keep Story buttons below the Story"
+        "Keep Story action buttons below canvas"
       ]
     },
     {
@@ -13454,7 +13502,7 @@
       "commit_sha": "779ea8c1245a",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Reels quick Interested and Not Interested pills"
+        "Quick Not-Interested topic filter on Reels"
       ]
     },
     {
@@ -13564,6 +13612,18 @@
       "status": "ALREADY_IMPLEMENTED",
       "kazexor_patch_names": [
         "Remove empty space under bottom bar"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0318",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Reorder menu options",
+      "provider": "ahmedyarub/morphe-patches",
+      "commit_sha": "779ea8c1245a",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Three-dot overflow menu declutter and reorder"
       ]
     },
     {
@@ -13700,6 +13760,30 @@
       ]
     },
     {
+      "id": "CAP-ANDROID-0331",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Save deleted messages",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Save deleted and unsent DM messages"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0332",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Save deleted messages - Instagram (Experimental)",
+      "provider": "SatanMerde/D-moniakPatches",
+      "commit_sha": "cbb9fb6a4727",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Save deleted and unsent DM messages"
+      ]
+    },
+    {
       "id": "CAP-ANDROID-0333",
       "package": "com.instagram.android",
       "app_name": "Instagram",
@@ -13708,7 +13792,7 @@
       "commit_sha": "39ec39ccfdfe",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Customize three-dot overflow menu items"
+        "Save button in Post three-dot menu"
       ]
     },
     {
@@ -13949,6 +14033,18 @@
       "status": "ALREADY_IMPLEMENTED",
       "kazexor_patch_names": [
         "Show if a profile follows you"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0357",
+      "package": "com.instagram.android",
+      "app_name": "Instagram",
+      "external_patch_name": "Show when someone was last active",
+      "provider": "SysAdminDoc/HushGram",
+      "commit_sha": "39ec39ccfdfe",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Shorter Active-Now and exact Last-Active badge"
       ]
     },
     {
@@ -14296,7 +14392,7 @@
       "commit_sha": "39ec39ccfdfe",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Swipe through photos and posts in chat"
+        "Swipe through chat photos and shared posts"
       ]
     },
     {
@@ -14406,7 +14502,7 @@
       "commit_sha": "39ec39ccfdfe",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Customize three-dot overflow menu items"
+        "Three-dot overflow menu declutter and reorder"
       ]
     },
     {

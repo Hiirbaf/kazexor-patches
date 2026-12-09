@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "wave": "Wave V",
-  "generated_at": "2026-12-08T21:02:37Z",
+  "generated_at": "2026-12-09T02:41:30Z",
   "baseline_incompatible_count": 188,
-  "current_incompatible_count": 56,
+  "current_incompatible_count": 48,
   "status_breakdown": {
     "EXCLUDED": 102,
-    "INCOMPATIBLE": 56,
+    "INCOMPATIBLE": 48,
     "LICENSE_RESTRICTED": 36
   },
-  "total_excluded_or_restricted": 194,
+  "total_excluded_or_restricted": 186,
   "owner_removed_apps": [
     {
       "name": "ChatGPT",
@@ -1070,16 +1070,6 @@
       "rationale": "Incompatible: downloads proprietary Apple Color Emoji font binary at runtime"
     },
     {
-      "id": "CAP-ANDROID-0019",
-      "package": "com.instagram.android",
-      "app_name": "Instagram",
-      "external_patch_name": "Auto not interested",
-      "provider": "ahmedyarub/morphe-patches",
-      "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "rationale": "Incompatible: automated Reels UI popup clicker"
-    },
-    {
       "id": "CAP-ANDROID-0032",
       "package": "com.instagram.android",
       "app_name": "Instagram",
@@ -1098,36 +1088,6 @@
       "license": "NONE",
       "status": "LICENSE_RESTRICTED",
       "rationale": "External repository 'hemk651/meta-patches' declares license 'NONE' (not GPL-3.0/MIT/Apache-2.0); source reuse legally restricted."
-    },
-    {
-      "id": "CAP-ANDROID-0035",
-      "package": "com.instagram.android",
-      "app_name": "Instagram",
-      "external_patch_name": "Change like animation",
-      "provider": "crimera/piko",
-      "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "rationale": "Incompatible: cosmetic Instagram Rings experiment tied to volatile server assets"
-    },
-    {
-      "id": "CAP-ANDROID-0036",
-      "package": "com.instagram.android",
-      "app_name": "Instagram",
-      "external_patch_name": "Change like animation - Instagram (Experimental)",
-      "provider": "SatanMerde/D-moniakPatches",
-      "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "rationale": "Incompatible: cosmetic Instagram Rings experiment tied to volatile server assets"
-    },
-    {
-      "id": "CAP-ANDROID-0037",
-      "package": "com.instagram.android",
-      "app_name": "Instagram",
-      "external_patch_name": "Change the like animation",
-      "provider": "SysAdminDoc/HushGram",
-      "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "rationale": "Incompatible: cosmetic Instagram Rings experiment tied to volatile server assets"
     },
     {
       "id": "CAP-ANDROID-0068",
@@ -1290,16 +1250,6 @@
       "rationale": "External repository 'hemk651/meta-patches' declares license 'NONE' (not GPL-3.0/MIT/Apache-2.0); source reuse legally restricted."
     },
     {
-      "id": "CAP-ANDROID-0318",
-      "package": "com.instagram.android",
-      "app_name": "Instagram",
-      "external_patch_name": "Reorder menu options",
-      "provider": "ahmedyarub/morphe-patches",
-      "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "rationale": "Incompatible: deeply coupled Instagram overflow bottom-sheet item re-sorter"
-    },
-    {
       "id": "CAP-ANDROID-0319",
       "package": "com.instagram.android",
       "app_name": "Instagram",
@@ -1308,26 +1258,6 @@
       "license": "GPL-3.0",
       "status": "INCOMPATIBLE",
       "rationale": "Incompatible: provider-specific internal IPC relay for HushGram settings"
-    },
-    {
-      "id": "CAP-ANDROID-0331",
-      "package": "com.instagram.android",
-      "app_name": "Instagram",
-      "external_patch_name": "Save deleted messages",
-      "provider": "crimera/piko",
-      "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "rationale": "Incompatible: Piko-specific SQLite Direct message retention hook"
-    },
-    {
-      "id": "CAP-ANDROID-0332",
-      "package": "com.instagram.android",
-      "app_name": "Instagram",
-      "external_patch_name": "Save deleted messages - Instagram (Experimental)",
-      "provider": "SatanMerde/D-moniakPatches",
-      "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "rationale": "Incompatible: Piko-specific SQLite Direct message retention hook"
     },
     {
       "id": "CAP-ANDROID-0340",
@@ -1348,16 +1278,6 @@
       "license": "GPL-3.0",
       "status": "INCOMPATIBLE",
       "rationale": "Incompatible: server-stripped on modern Instagram API responses when hidden by author"
-    },
-    {
-      "id": "CAP-ANDROID-0357",
-      "package": "com.instagram.android",
-      "app_name": "Instagram",
-      "external_patch_name": "Show when someone was last active",
-      "provider": "SysAdminDoc/HushGram",
-      "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "rationale": "Incompatible: modifies Direct presence formatter"
     },
     {
       "id": "CAP-ANDROID-0366",

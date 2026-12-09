@@ -9,6 +9,8 @@ import org.junit.Test;
 import java.util.Arrays;
 import java.util.List;
 
+import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerEngine;
+
 import static org.junit.Assert.*;
 
 public final class SoundCloudWaveVTest {
@@ -31,8 +33,15 @@ public final class SoundCloudWaveVTest {
         assertEquals(0.5f, SoundCloudWaveVController.computeCosineFadeGain(15_000L, 30_000L), 0.01f);
         assertEquals(0.0f, SoundCloudWaveVController.computeCosineFadeGain(0L, 30_000L), 0.001f);
 
+        // SleepTimerEngine last-15s cosine fade integration
+        assertEquals(1.0f, SleepTimerEngine.resolveFadeVolume(20_000L), 0.001f);
+        assertEquals(0.5f, SleepTimerEngine.resolveFadeVolume(7_500L), 0.02f);
+        assertEquals(0.02f, SleepTimerEngine.resolveFadeVolume(100L), 0.02f);
+
         SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.SC_SLEEP_TIMER_FADEOUT, false);
+        SoundCloudSettings.setSleepFadeOutEnabled(false);
         assertEquals(1.0f, SoundCloudWaveVController.computeCosineFadeGain(5_000L, 30_000L), 0.001f);
+        assertEquals(1.0f, SleepTimerEngine.resolveFadeVolume(5_000L), 0.001f);
     }
 
     @Test
@@ -44,10 +53,14 @@ public final class SoundCloudWaveVTest {
         assertEquals(hd, SoundCloudWaveVController.rewriteArtworkUrlForNetwork(hd, false));
         assertTrue(SoundCloudWaveVController.shouldDeferWaveformPrefetch(true));
         assertFalse(SoundCloudWaveVController.shouldDeferWaveformPrefetch(false));
+        assertTrue(SoundCloudWaveVController.shouldDeferRequestUrl("https://wave.sndcdn.com/abc_m.json", true));
+        assertFalse(SoundCloudWaveVController.shouldDeferRequestUrl("https://wave.sndcdn.com/abc_m.json", false));
+        assertFalse(SoundCloudWaveVController.shouldDeferRequestUrl("https://api-v2.soundcloud.com/tracks/1", true));
 
         SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.SC_METERED_ARTWORK_GUARD, false);
         assertEquals(hd, SoundCloudWaveVController.rewriteArtworkUrlForNetwork(hd, true));
         assertFalse(SoundCloudWaveVController.shouldDeferWaveformPrefetch(true));
+        assertFalse(SoundCloudWaveVController.shouldDeferRequestUrl("https://wave.sndcdn.com/abc_m.json", true));
     }
 
     @Test
@@ -64,8 +77,19 @@ public final class SoundCloudWaveVTest {
         assertEquals("Midnight Rain", parsed.get(0).title);
         assertEquals(180_000L, parsed.get(1).durationMs);
 
+        // Live queue recording, backup & JSON restore round-trip
+        SoundCloudWaveVController.recordTrackInLiveQueue("soundcloud:tracks:99", "Starlight", "Zaxor", 240_000L);
+        assertEquals(1, SoundCloudWaveVController.getLiveQueueSnapshots().size());
+        String savedJson = SoundCloudWaveVController.saveQueueSnapshot(queue, 1700000100L);
+        assertTrue(savedJson.contains("Neon Drift"));
+        assertEquals(2, SoundCloudWaveVController.loadSavedQueueSnapshot().size());
+        assertEquals(2, SoundCloudWaveVController.restoreQueueSnapshotFromJson(savedJson));
+        assertEquals(2, SoundCloudWaveVController.getLiveQueueSnapshots().size());
+        assertEquals(-1, SoundCloudWaveVController.restoreQueueSnapshotFromJson("{bad"));
+
         SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.SC_LOCAL_QUEUE_SNAPSHOT, false);
         assertEquals("", SoundCloudWaveVController.exportQueueSnapshotJson(queue, 1700000000L));
+        assertEquals(-1, SoundCloudWaveVController.restoreQueueSnapshotFromJson(savedJson));
     }
 
     @Test

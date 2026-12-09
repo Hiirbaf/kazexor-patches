@@ -135,6 +135,14 @@ public final class YouTubeTvUnpluggedSettingsActivity extends Activity {
                                 YouTubeTvUnpluggedCore.setLanguage(ch);
                                 rebuildUi();
                             })));
+            long sleepRemSec = YouTubeTvUnpluggedWaveVHelpers.getSleepRemainingSeconds(System.currentTimeMillis());
+            String sleepChipLabel = sleepRemSec > 0L
+                    ? YouTubeTvUnpluggedCore.t("Sleep " + ((sleepRemSec + 59) / 60) + "m", "Ngủ " + ((sleepRemSec + 59) / 60) + "p")
+                    : YouTubeTvUnpluggedCore.t("Sleep Timer", "Hẹn giờ ngủ");
+            if (YouTubeTvUnpluggedCore.isApplied(YouTubeTvUnpluggedCore.Feature.SLEEP_TIMER_ATV_SHUTDOWN)) {
+                quick.addView(AuroraComponents.makeChip(host, pal, sleepChipLabel, sleepRemSec > 0L, pal.accent, v ->
+                        YouTubeTvUnpluggedCore.showSleepTimerDialog(host, this::rebuildUi)));
+            }
             quick.addView(AuroraComponents.makeChip(host, pal,
                     YouTubeTvUnpluggedCore.t("Hook Hits", "Thống kê"), false, pal.accentTertiary, v ->
                             new AlertDialog.Builder(host).setTitle("YouTube TV Android TV X0R").setMessage(YouTubeTvUnpluggedCore.formatHits())

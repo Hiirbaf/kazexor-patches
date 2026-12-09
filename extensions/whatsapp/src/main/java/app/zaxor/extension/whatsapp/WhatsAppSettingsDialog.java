@@ -29,8 +29,10 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import app.zaxor.aurora.AuroraAboutDialog;
@@ -230,10 +232,12 @@ public final class WhatsAppSettingsDialog extends Dialog {
         grid.setOrientation(LinearLayout.VERTICAL);
         int notesCount = WhatsAppVaultStore.getNotes().size();
         int repliesCount = WhatsAppVaultStore.getBuiltInReplies(isViUi()).size() + WhatsAppVaultStore.getCustomReplies().size();
+        int slashCount = WhatsAppWaveVHelpers.getSlashTemplates().size();
 
         String[][] items = {
                 {"notes", WhatsAppI18n.t("Contact Notes", "Sổ ghi chú liên hệ"), notesCount + " " + WhatsAppI18n.t("offline", "cục bộ")},
                 {"replies", WhatsAppI18n.t("Quick Replies", "Mẫu trả lời nhanh"), repliesCount + " " + WhatsAppI18n.t("templates", "mẫu sẵn")},
+                {"slash_templates", WhatsAppI18n.t("Slash Templates", "Lệnh tắt /trả lời"), slashCount + " " + WhatsAppI18n.t("/commands", "lệnh tắt")},
                 {"profiles", WhatsAppI18n.t("Quick Profiles", "Hồ sơ nhanh"), WhatsAppI18n.t("1-tap + Undo", "1 chạm + Hoàn tác")},
                 {"display", WhatsAppI18n.t("OLED Dimmer", "Lọc dịu mắt OLED"), WhatsAppSettings.getDimmerLevel() + "% " + WhatsAppI18n.t("tint", "giảm sáng")},
                 {"diag", WhatsAppI18n.t("Diagnostics", "Chẩn đoán"), WhatsAppI18n.t("Hits & redacted logs", "Hook & log ẩn danh")},
@@ -440,6 +444,7 @@ public final class WhatsAppSettingsDialog extends Dialog {
         switch (id) {
             case "notes": openNotesModal(); break;
             case "replies": openRepliesModal(); break;
+            case "slash_templates": openSlashTemplatesManagerModal(); break;
             case "profiles": openProfilesModal(); break;
             case "display": openDimmerModal(); break;
             case "diag": openDiagnosticsModal(); break;
@@ -505,7 +510,106 @@ public final class WhatsAppSettingsDialog extends Dialog {
                             })
                             .setNegativeButton(WhatsAppI18n.t("Cancel", "Hủy"), null).show();
                 })
+                .setNegativeButton(WhatsAppI18n.t("/Slash Commands", "Lệnh tắt /"), (d, w) -> openSlashTemplatesManagerModal())
                 .setPositiveButton(WhatsAppI18n.t("Close", "Đóng"), null).show();
+    }
+
+    private void openSlashTemplatesManagerModal() {
+        Map<String, String> templates = WhatsAppWaveVHelpers.getSlashTemplates();
+        List<Map.Entry<String, String>> entries = new ArrayList<>(templates.entrySet());
+        String[] labels = new String[entries.size()];
+        for (int i = 0; i < entries.size(); i++) {
+            labels[i] = entries.get(i).getKey() + "  →  " + entries.get(i).getValue();
+        }
+        new AlertDialog.Builder(host)
+                .setTitle(WhatsAppI18n.t(
+                        "Quick-Reply /Slash Templates (" + entries.size() + ")",
+                        "Quản lý lệnh tắt /Trả lời nhanh (" + entries.size() + ")"))
+                .setItems(labels, (d, idx) -> {
+                    Map.Entry<String, String> sel = entries.get(idx);
+                    String expanded = WhatsAppWaveVHelpers.expandQuickReplyIfActive(sel.getKey());
+                    new AlertDialog.Builder(host)
+                            .setTitle(sel.getKey())
+                            .setMessage(sel.getValue())
+                            .setPositiveButton(WhatsAppI18n.t("Copy Expanded", "Chép nội dung"), (sd, sw) -> {
+                                WhatsAppRuntime.copySensitiveToClipboard(host, sel.getKey(), expanded);
+                                Toast.makeText(host, WhatsAppI18n.t("Copied template", "Đã sao chép mẫu"), Toast.LENGTH_SHORT).show();
+                            })
+                            .setNegativeButton(WhatsAppI18n.t("Delete", "Xóa"), (sd, sw) -> {
+                                if (WhatsAppWaveVHelpers.removeSlashTemplate(sel.getKey())) {
+                                    Toast.makeText(host, WhatsAppI18n.t("Deleted " + sel.getKey(), "Đã xóa " + sel.getKey()), Toast.LENGTH_SHORT).show();
+                                    rebuildUi();
+                                } else {
+                                    Toast.makeText(host, WhatsAppI18n.t("Built-in default cannot be removed", "Không thể xóa lệnh mặc định"), Toast.LENGTH_SHORT).show();
+                                }
+                            })
+                            .setNeutralButton(WhatsAppI18n.t("Close", "Đóng"), null)
+                            .show();
+                })
+                .setPositiveButton(WhatsAppI18n.t("Add /Command", "Thêm lệnh"), (d, w) -> {
+                    LinearLayout box = new LinearLayout(host);
+                    box.setOrientation(LinearLayout.VERTICAL);
+                    box.setPadding(dp(18), dp(10), dp(18), dp(8));
+                    EditText triggerEt = new EditText(host);
+                    triggerEt.setHint(WhatsAppI18n.t("Trigger (e.g. /meet)", "Lệnh tắt (vd: /meet)"));
+                    triggerEt.setSingleLine(true);
+                    box.addView(triggerEt);
+                    EditText bodyEt = new EditText(host);
+                    bodyEt.setHint(WhatsAppI18n.t("Reply text (supports {time}, {date})", "Nội dung (hỗ trợ {time}, {date})"));
+                    bodyEt.setMinLines(2);
+                    box.addView(bodyEt);
+                    new AlertDialog.Builder(host)
+                            .setTitle(WhatsAppI18n.t("New /Slash Template", "Thêm lệnh tắt mới"))
+                            .setView(box)
+                            .setPositiveButton(WhatsAppI18n.t("Save", "Lưu"), (sd, sw) -> {
+                                if (WhatsAppWaveVHelpers.addSlashTemplate(
+                                        triggerEt.getText().toString(), bodyEt.getText().toString())) {
+                                    Toast.makeText(host, WhatsAppI18n.t("Template saved", "Đã lưu lệnh tắt"), Toast.LENGTH_SHORT).show();
+                                    rebuildUi();
+                                } else {
+                                    Toast.makeText(host, WhatsAppI18n.t("Invalid trigger or empty text", "Lệnh tắt hoặc nội dung không hợp lệ"), Toast.LENGTH_SHORT).show();
+                                }
+                            })
+                            .setNegativeButton(WhatsAppI18n.t("Cancel", "Hủy"), null)
+                            .show();
+                })
+                .setNeutralButton(WhatsAppI18n.t("JSON I/O", "Xuất/Nhập JSON"), (d, w) -> {
+                    String[] opts = {
+                            WhatsAppI18n.t("Copy Templates JSON", "Sao chép JSON mẫu"),
+                            WhatsAppI18n.t("Paste & Import JSON", "Dán & Nhập JSON")
+                    };
+                    new AlertDialog.Builder(host)
+                            .setTitle(WhatsAppI18n.t("Slash Templates JSON Backup", "Sao lưu JSON lệnh tắt"))
+                            .setItems(opts, (sd, which) -> {
+                                if (which == 0) {
+                                    WhatsAppRuntime.copySensitiveToClipboard(
+                                            host, "WhatsApp X0R Slash Templates", WhatsAppWaveVHelpers.exportSlashTemplatesJson());
+                                    Toast.makeText(host, WhatsAppI18n.t("Copied templates JSON", "Đã sao chép JSON lệnh tắt"), Toast.LENGTH_SHORT).show();
+                                } else {
+                                    EditText jsonEt = new EditText(host);
+                                    jsonEt.setHint("{\"schema\":\"zaxor-whatsapp-templates-v1\",\"templates\":{...}}");
+                                    jsonEt.setMinLines(4);
+                                    new AlertDialog.Builder(host)
+                                            .setTitle(WhatsAppI18n.t("Paste Templates JSON", "Dán JSON lệnh tắt"))
+                                            .setView(jsonEt)
+                                            .setPositiveButton(WhatsAppI18n.t("Import", "Nhập"), (idlg, iw) -> {
+                                                boolean ok = WhatsAppWaveVHelpers.importSlashTemplatesJson(
+                                                        jsonEt.getText() != null ? jsonEt.getText().toString() : "");
+                                                Toast.makeText(host,
+                                                        ok ? WhatsAppI18n.t("Templates imported", "Đã nhập lệnh tắt")
+                                                                : WhatsAppI18n.t("Invalid templates JSON", "JSON lệnh tắt không hợp lệ"),
+                                                        Toast.LENGTH_SHORT).show();
+                                                if (ok) rebuildUi();
+                                            })
+                                            .setNegativeButton(WhatsAppI18n.t("Cancel", "Hủy"), null)
+                                            .show();
+                                }
+                            })
+                            .setNegativeButton(WhatsAppI18n.t("Close", "Đóng"), null)
+                            .show();
+                })
+                .setNegativeButton(WhatsAppI18n.t("Close", "Đóng"), null)
+                .show();
     }
 
     private void openProfilesModal() {

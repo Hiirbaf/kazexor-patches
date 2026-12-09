@@ -56,6 +56,7 @@ object SoundCloudConstants {
     const val AUDIO_DEVICE_PROFILE_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudDeviceAudioProfile;"
     const val PLAYER_EXTRAS_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudPlayerExtras;"
     const val APP_LOCK_CLASS = "${EXTENSION_PREFIX}SoundCloudAppLock;"
+    const val WAVE_V_CLASS = "${EXTENSION_PREFIX}SoundCloudWaveVController;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.soundcloud.SoundCloudSettingsActivity"
 
     /** Verified SoundCloud publisher SHA-256 certificate across 2026.08.26 – 2026.12.03 releases. */

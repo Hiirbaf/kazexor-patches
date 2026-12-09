@@ -21,6 +21,7 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -233,6 +234,83 @@ public class TinderWaveVTest {
     }
 
     @Test
+    public void preUploadExifStripperStrictAllowlistPreservesOrientationProgressiveAdobeAndRejectsMalformed() throws Exception {
+        TinderSettings.markApplied(TinderPatchFeature.TINDER_PRE_UPLOAD_EXIF_STRIP.featureId);
+        assertEquals(32 * 1024 * 1024, TinderWaveVController.MAX_JPEG_BYTES);
+
+        // Progressive multi-scan JPEG with JFIF thumbnail, Orientation=6 + GPS EXIF, ICC_PROFILE, Adobe APP14,
+        // post-SOS COM, second SOS scan, and post-EOI Motion Photo trailer
+        ByteArrayOutputStream jpeg = new ByteArrayOutputStream();
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xD8});
+        writeSegment(jpeg, 0xE0, new byte[]{
+                'J', 'F', 'I', 'F', 0, 1, 2, 0, 0, 1, 0, 1,
+                2, 1, 10, 20, 30, 40, 50, 60
+        });
+        ByteArrayOutputStream exif = new ByteArrayOutputStream();
+        exif.write(new byte[]{'E', 'x', 'i', 'f', 0, 0, 'M', 'M', 0x00, 0x2A, 0, 0, 0, 8, 0, 2});
+        exif.write(new byte[]{0x01, 0x12, 0x00, 0x03, 0, 0, 0, 1, 0x00, 0x06, 0x00, 0x00});
+        exif.write(new byte[]{(byte) 0x88, 0x25, 0x00, 0x04, 0, 0, 0, 1, 0, 0, 0, 0x30});
+        exif.write(new byte[]{0, 0, 0, 0});
+        exif.write("TINDER_GPS_SECRET".getBytes(StandardCharsets.US_ASCII));
+        writeSegment(jpeg, 0xE1, exif.toByteArray());
+        writeSegment(jpeg, 0xE2, "ICC_PROFILE\0\u0001\u0001P3".getBytes(StandardCharsets.ISO_8859_1));
+        writeSegment(jpeg, 0xE2, "MPF\0DROP_ME".getBytes(StandardCharsets.ISO_8859_1));
+        writeSegment(jpeg, 0xEE, "Adobe\0d\0\0\0\0\0".getBytes(StandardCharsets.ISO_8859_1));
+        writeSegment(jpeg, 0xDA, new byte[]{0x01, 0x01, 0x00, 0x00, 0x3F, 0x00});
+        jpeg.write(new byte[]{0x11, (byte) 0xFF, 0x00, 0x22});
+        writeSegment(jpeg, 0xFE, "POST_SOS_SECRET".getBytes(StandardCharsets.US_ASCII));
+        writeSegment(jpeg, 0xDA, new byte[]{0x01, 0x02, 0x00, 0x01, 0x3F, 0x00});
+        jpeg.write(new byte[]{0x33, 0x44});
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xD9});
+        jpeg.write("ftypmp42_TRAILER".getBytes(StandardCharsets.US_ASCII));
+
+        byte[] clean = TinderWaveVController.stripJpegExifIfEnabled(jpeg.toByteArray());
+        assertNotNull(clean);
+        String ascii = new String(clean, StandardCharsets.ISO_8859_1);
+        assertTrue(ascii.contains("JFIF"));
+        assertTrue(ascii.contains("ICC_PROFILE"));
+        assertTrue(ascii.contains("Adobe"));
+        assertFalse(ascii.contains("MPF\0DROP_ME"));
+        assertFalse(ascii.contains("TINDER_GPS_SECRET"));
+        assertFalse(ascii.contains("POST_SOS_SECRET"));
+        assertFalse(ascii.contains("ftypmp42_TRAILER"));
+        // JFIF thumbnail zeroed to segLen=16, Xthumb=0, Ythumb=0
+        assertEquals(16, ((clean[4] & 0xFF) << 8) | (clean[5] & 0xFF));
+        assertEquals(0, clean[18] & 0xFF);
+        assertEquals(0, clean[19] & 0xFF);
+        // Orientation=6 preserved via minimal 34-byte EXIF
+        assertEquals(0xFF, clean[20] & 0xFF);
+        assertEquals(0xE1, clean[21] & 0xFF);
+        assertEquals(34, ((clean[22] & 0xFF) << 8) | (clean[23] & 0xFF));
+        assertEquals(6, clean[20 + 29] & 0xFF);
+        // Both progressive SOS scans preserved
+        int sosCount = 0;
+        for (int k = 0; k + 1 < clean.length; k++) {
+            if ((clean[k] & 0xFF) == 0xFF && (clean[k + 1] & 0xFF) == 0xDA) sosCount++;
+        }
+        assertEquals(2, sosCount);
+
+        // Illegal 0x00 marker outside scan rejected cleanly
+        byte[] illegalZero = new byte[]{
+                (byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x00,
+                (byte) 0xFF, (byte) 0xDA, 0x00, 0x04, 0x01, 0x02, 0x11, (byte) 0xFF, (byte) 0xD9
+        };
+        assertFalse(TinderWaveVController.inspectJpegMetadata(illegalZero).validJpeg);
+        assertNull(TinderWaveVController.scrubJpegStrictOrNull(illegalZero));
+
+        // Unsigned-long TIFF IFD0 overflow offset (0xFFFFFFFF) handled safely without crash
+        ByteArrayOutputStream badTiff = new ByteArrayOutputStream();
+        badTiff.write(new byte[]{(byte) 0xFF, (byte) 0xD8});
+        writeSegment(badTiff, 0xE1, new byte[]{
+                'E', 'x', 'i', 'f', 0, 0, 'M', 'M', 0x00, 0x2A,
+                (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, 0, 0, 0, 0
+        });
+        writeSegment(badTiff, 0xDA, new byte[]{0x01, 0x02});
+        badTiff.write(new byte[]{0x55, (byte) 0xFF, (byte) 0xD9});
+        assertNotNull(TinderWaveVController.scrubJpegStrictOrNull(badTiff.toByteArray()));
+    }
+
+    @Test
     public void offlineSafetyChecklistSupportsBilingualTipsCrudAndRespectsOffToggle() {
         TinderSettings.markApplied(TinderPatchFeature.TINDER_OFFLINE_SAFETY_CHECKLIST.featureId);
 
@@ -277,10 +355,15 @@ public class TinderWaveVTest {
         out.write(new byte[]{(byte) 0xFF, (byte) 0xD8});
         // APP0 JFIF (preserved)
         writeSegment(out, 0xE0, "JFIF\0\u0001\u0001\0\0\u0001\0\u0001\0\0".getBytes(StandardCharsets.ISO_8859_1));
-        // APP1 EXIF + GPS IFD tag 0x8825 (must be stripped)
+        // APP1 EXIF + valid TIFF IFD0 carrying GPS IFD pointer tag 0x8825 (must be stripped)
         ByteArrayOutputStream exif = new ByteArrayOutputStream();
-        exif.write("Exif\0\0MM\0*".getBytes(StandardCharsets.ISO_8859_1));
-        exif.write(new byte[]{(byte) 0x88, 0x25, 'G', 'P', 'S', 0x01, 0x02});
+        exif.write(new byte[]{
+                'E', 'x', 'i', 'f', 0x00, 0x00,
+                'M', 'M', 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08,
+                0x00, 0x01,
+                (byte) 0x88, 0x25, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x20,
+                0x00, 0x00, 0x00, 0x00
+        });
         writeSegment(out, 0xE1, exif.toByteArray());
         // APP2 ICC_PROFILE (preserved)
         writeSegment(out, 0xE2, "ICC_PROFILE\0\u0001\u0001sRGB".getBytes(StandardCharsets.ISO_8859_1));

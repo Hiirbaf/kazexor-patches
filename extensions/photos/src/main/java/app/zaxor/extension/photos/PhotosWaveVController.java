@@ -5,6 +5,7 @@
 package app.zaxor.extension.photos;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Application;
 import android.content.ComponentCallbacks2;
 import android.content.ContentResolver;
@@ -26,7 +27,9 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
 import java.nio.file.DirectoryStream;
@@ -74,6 +77,9 @@ public final class PhotosWaveVController {
     );
 
     private static final AtomicBoolean MEM_CALLBACK_REGISTERED = new AtomicBoolean(false);
+    private static final AtomicBoolean TRIM_IN_FLIGHT = new AtomicBoolean(false);
+    private static final AtomicBoolean DUP_SCAN_IN_FLIGHT = new AtomicBoolean(false);
+    private static final AtomicBoolean EXIF_AUDIT_IN_FLIGHT = new AtomicBoolean(false);
     private static final AtomicLong TOTAL_TRIMMED_BYTES = new AtomicLong(0L);
     private static final AtomicLong TOTAL_TRIM_EVENTS = new AtomicLong(0L);
 
@@ -250,6 +256,103 @@ public final class PhotosWaveVController {
         return new DuplicateScanResult(res.featureActive, scanned, res.groups, res.totalReclaimableBytes);
     }
 
+    public static String formatDuplicateScanReport(DuplicateScanResult res, boolean vi) {
+        if (res == null || !res.featureActive) {
+            return vi
+                    ? "Tính năng Quét ảnh trùng lặp đang tắt."
+                    : "Duplicate Photo Hash Inspector is disabled.";
+        }
+        String reclaim = formatByteSize(res.totalReclaimableBytes);
+        StringBuilder sb = new StringBuilder();
+        sb.append(vi ? "Đã quét (chỉ đọc MediaStore): " : "Scanned (read-only MediaStore): ")
+                .append(res.totalScanned).append(vi ? " ảnh\n" : " photos\n");
+        sb.append(vi ? "Nhóm ảnh trùng khớp SHA-256: " : "Exact SHA-256 duplicate groups: ")
+                .append(res.groups.size()).append('\n');
+        sb.append(vi ? "Dung lượng có thể thu hồi: " : "Reclaimable space: ")
+                .append(reclaim).append("\n\n");
+        if (res.groups.isEmpty()) {
+            sb.append(vi
+                    ? "Không phát hiện ảnh trùng lặp trong phạm vi quét gần nhất."
+                    : "No exact duplicate photos detected in the scanned gallery window.");
+        } else {
+            int maxGroups = Math.min(res.groups.size(), 10);
+            for (int i = 0; i < maxGroups; i++) {
+                DuplicateGroup g = res.groups.get(i);
+                sb.append("#").append(i + 1).append(" (")
+                        .append(g.items.size()).append("× ")
+                        .append(formatByteSize(g.sizeBytes)).append("):\n");
+                int maxItems = Math.min(g.items.size(), 4);
+                for (int j = 0; j < maxItems; j++) {
+                    sb.append("  • ").append(g.items.get(j).displayName).append('\n');
+                }
+            }
+            if (res.groups.size() > maxGroups) {
+                sb.append("… +").append(res.groups.size() - maxGroups)
+                        .append(vi ? " nhóm khác" : " more groups");
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    private static String formatByteSize(long bytes) {
+        if (bytes < 1024L) return bytes + " B";
+        if (bytes < 1024L * 1024L) return String.format(Locale.US, "%.1f KB", bytes / 1024.0);
+        return String.format(Locale.US, "%.2f MB", bytes / (1024.0 * 1024.0));
+    }
+
+    /**
+     * Runs {@link #scanMediaStoreDuplicates(Context, int)} asynchronously on a guarded background Thread
+     * and presents a read-only Duplicate Photo Hash report dialog on the UI thread.
+     */
+    public static void openDuplicateScannerDialog(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        if (!PhotosSettings.isFeatureActive(PhotosPatchFeature.PHOTOS_DUPLICATE_HASH_SCANNER)) {
+            Toast.makeText(activity, PhotosI18n.t(
+                    "Enable 'Local duplicate photo hash inspector' first",
+                    "Hãy bật 'Quét ảnh trùng lặp bằng mã băm cục bộ' trước"),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!DUP_SCAN_IN_FLIGHT.compareAndSet(false, true)) {
+            Toast.makeText(activity, PhotosI18n.t("Duplicate scan already running…", "Đang quét ảnh trùng lặp…"),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(activity, PhotosI18n.t("Scanning gallery for duplicates…", "Đang quét ảnh trùng lặp cục bộ…"),
+                Toast.LENGTH_SHORT).show();
+        final Context appCtx = activity.getApplicationContext() != null ? activity.getApplicationContext() : activity;
+        Thread worker = new Thread(() -> {
+            DuplicateScanResult result = null;
+            try {
+                result = scanMediaStoreDuplicates(appCtx, 500);
+            } catch (Throwable e) {
+                PhotosLogger.warn("Async duplicate scan failed", e);
+            } finally {
+                DUP_SCAN_IN_FLIGHT.set(false);
+            }
+            final DuplicateScanResult finalRes = result;
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                final String report = formatDuplicateScanReport(finalRes, PhotosI18n.isVietnamese());
+                AlertDialog dlg = new AlertDialog.Builder(activity)
+                        .setTitle(PhotosI18n.t("Duplicate Photo Hash Inspector", "Báo cáo Quét ảnh trùng lặp"))
+                        .setMessage(report)
+                        .setPositiveButton(PhotosI18n.t("Copy Report", "Sao chép báo cáo"), (d, w) -> {
+                            PhotosRuntime.copySensitiveToClipboard(activity, "Photos X0R Duplicates", report);
+                            Toast.makeText(activity, PhotosI18n.t("Report copied", "Đã sao chép báo cáo"),
+                                    Toast.LENGTH_SHORT).show();
+                        })
+                        .setNegativeButton(PhotosI18n.t("Close", "Đóng"), null)
+                        .create();
+                PhotosAppLock.secureDialog(dlg);
+                PhotosAppLock.trackOwnedDialog(dlg);
+                dlg.show();
+            });
+        }, "PhotosX0R-DupScan");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
     private static String computePartialStreamHash(ContentResolver cr, Uri uri, long size) {
         try (InputStream in = cr.openInputStream(uri)) {
             if (in == null) return "";
@@ -324,6 +427,10 @@ public final class PhotosWaveVController {
             return new PrivacyAuditSummary(true, false, false, false, false, false, "EXIF Guard", "Bảo vệ EXIF");
         }
         PhotosExifScrubber.ScrubResult res = PhotosExifScrubber.inspectAndScrub(jpegBytes);
+        return summarizeScrubResult(res);
+    }
+
+    static PrivacyAuditSummary summarizeScrubResult(PhotosExifScrubber.ScrubResult res) {
         PhotosHooks.recordHit("photos_exif_privacy_preview");
         if (res == null || res.report == null || !res.report.validJpeg) {
             return new PrivacyAuditSummary(true, false, false, false, false, false, "EXIF Guard", "Bảo vệ EXIF");
@@ -362,6 +469,191 @@ public final class PhotosWaveVController {
         }
         return new PrivacyAuditSummary(true, true, gps, exif, xmp, trailer,
                 "Audit: " + en, "Cảnh báo: " + vi);
+    }
+
+    public static final class LatestJpegAuditReport {
+        public final String displayName;
+        public final PhotosExifScrubber.InspectionReport report;
+        public final PrivacyAuditSummary summary;
+        public final String errorMessage;
+
+        public LatestJpegAuditReport(
+                String displayName,
+                PhotosExifScrubber.InspectionReport report,
+                PrivacyAuditSummary summary,
+                String errorMessage
+        ) {
+            this.displayName = displayName != null ? displayName : "";
+            this.report = report;
+            this.summary = summary;
+            this.errorMessage = errorMessage != null ? errorMessage : "";
+        }
+    }
+
+    public static String formatExifAuditReport(
+            String displayName,
+            PhotosExifScrubber.InspectionReport report,
+            boolean vi
+    ) {
+        if (report == null || !report.validJpeg) {
+            return vi
+                    ? "Không tìm thấy tệp JPEG hợp lệ để kiểm tra EXIF/GPS."
+                    : "No valid JPEG image found to audit EXIF/GPS metadata.";
+        }
+        String yes = vi ? "CÓ (Rủi ro riêng tư)" : "PRESENT (Privacy risk)";
+        String no = vi ? "Sạch" : "Clean";
+        StringBuilder sb = new StringBuilder();
+        sb.append(vi ? "Ảnh mới nhất: " : "Latest JPEG: ")
+                .append(displayName == null || displayName.isEmpty() ? "JPEG" : displayName)
+                .append(" (").append(formatByteSize(report.inputBytes)).append(")\n\n");
+        sb.append("• GPS Tag: ").append(report.hasGpsTag ? yes : no).append('\n');
+        sb.append("• EXIF (APP1): ").append(report.hasExif ? yes : no).append('\n');
+        sb.append("• XMP (APP1): ").append(report.hasXmp ? yes : no).append('\n');
+        sb.append("• IPTC (APP13): ").append(report.hasIptc ? yes : no).append('\n');
+        sb.append("• Comment (COM): ").append(report.hasComment ? yes : no).append('\n');
+        sb.append("• Motion/UltraHDR Trailer: ").append(report.hasPostEoiTrailer ? yes : no).append('\n');
+        sb.append(vi ? "\nPhân đoạn có thể xóa sạch không mất nét: " : "\nLosslessly strippable segments: ")
+                .append(report.strippedSegments);
+        if (report.segmentNames != null && !report.segmentNames.isEmpty()) {
+            sb.append("\n[").append(String.join(", ", report.segmentNames)).append("]");
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Queries the latest JPEG in MediaStore.Images.Media (read-only) and runs {@link PhotosExifScrubber#inspectAndScrub(byte[])}.
+     * Must only be invoked on a background worker thread.
+     */
+    public static LatestJpegAuditReport inspectLatestGalleryJpeg(Context ctx) {
+        if (ctx == null) {
+            return new LatestJpegAuditReport("", null, null, "No context");
+        }
+        ContentResolver cr = ctx.getContentResolver();
+        if (cr == null) {
+            return new LatestJpegAuditReport("", null, null, "No ContentResolver");
+        }
+        String[] proj = {
+                MediaStore.Images.Media._ID,
+                MediaStore.Images.Media.DISPLAY_NAME,
+                MediaStore.Images.Media.MIME_TYPE,
+                MediaStore.Images.Media.SIZE
+        };
+        try (Cursor c = cr.query(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                proj,
+                MediaStore.Images.Media.MIME_TYPE + "=?",
+                new String[]{"image/jpeg"},
+                MediaStore.Images.Media.DATE_MODIFIED + " DESC"
+        )) {
+            if (c == null || !c.moveToFirst()) {
+                return new LatestJpegAuditReport("", null, null,
+                        PhotosI18n.t("No JPEG images found in MediaStore (grant Photos permission if needed).",
+                                "Không tìm thấy ảnh JPEG trong thư viện (kiểm tra quyền truy cập ảnh)."));
+            }
+            int idCol = c.getColumnIndex(MediaStore.Images.Media._ID);
+            int nameCol = c.getColumnIndex(MediaStore.Images.Media.DISPLAY_NAME);
+            int sizeCol = c.getColumnIndex(MediaStore.Images.Media.SIZE);
+            long id = idCol >= 0 ? c.getLong(idCol) : -1L;
+            String name = nameCol >= 0 ? c.getString(nameCol) : ("IMG_" + id + ".jpg");
+            long size = sizeCol >= 0 ? c.getLong(sizeCol) : 0L;
+            if (id < 0L) {
+                return new LatestJpegAuditReport(name, null, null, "Invalid MediaStore row");
+            }
+            if (size > PhotosExifScrubber.MAX_JPEG_BYTES) {
+                return new LatestJpegAuditReport(name, null, null,
+                        PhotosI18n.t("Latest JPEG exceeds 32 MB inspection cap.", "Ảnh JPEG mới nhất vượt giới hạn 32 MB."));
+            }
+            Uri uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id);
+            byte[] jpegBytes = readBoundedBytes(cr, uri, PhotosExifScrubber.MAX_JPEG_BYTES);
+            if (jpegBytes == null || jpegBytes.length < 4) {
+                return new LatestJpegAuditReport(name, null, null,
+                        PhotosI18n.t("Unable to read latest JPEG stream.", "Không thể đọc dữ liệu ảnh JPEG mới nhất."));
+            }
+            PhotosExifScrubber.ScrubResult scrub = PhotosExifScrubber.inspectAndScrub(jpegBytes);
+            PrivacyAuditSummary summary = summarizeScrubResult(scrub);
+            return new LatestJpegAuditReport(name, scrub != null ? scrub.report : null, summary, "");
+        } catch (Throwable e) {
+            PhotosLogger.warn("Latest JPEG EXIF audit failed", e);
+            return new LatestJpegAuditReport("", null, null,
+                    PhotosI18n.t("Gallery audit unavailable: " + e.getMessage(),
+                            "Không thể kiểm tra thư viện ảnh: " + e.getMessage()));
+        }
+    }
+
+    private static byte[] readBoundedBytes(ContentResolver cr, Uri uri, int maxBytes) {
+        try (InputStream in = cr.openInputStream(uri);
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            if (in == null) return null;
+            byte[] buf = new byte[16384];
+            int total = 0;
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                if (n == 0) continue;
+                total += n;
+                if (total > maxBytes) return null;
+                out.write(buf, 0, n);
+            }
+            return out.toByteArray();
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Audits the latest gallery JPEG on a background worker Thread using {@link PhotosExifScrubber#inspectAndScrub(byte[])}
+     * and presents a live GPS/EXIF/XMP/IPTC privacy report dialog on the UI thread.
+     */
+    public static void openLatestExifPrivacyPreviewDialog(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        if (!PhotosSettings.isFeatureActive(PhotosPatchFeature.PHOTOS_EXIF_PRIVACY_PREVIEW)) {
+            Toast.makeText(activity, PhotosI18n.t(
+                    "Enable 'Pre-share EXIF & GPS privacy audit badge' first",
+                    "Hãy bật 'Huy hiệu kiểm tra EXIF & GPS trước khi chia sẻ' trước"),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!EXIF_AUDIT_IN_FLIGHT.compareAndSet(false, true)) {
+            Toast.makeText(activity, PhotosI18n.t("EXIF audit already running…", "Đang kiểm tra EXIF…"),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final Context appCtx = activity.getApplicationContext() != null ? activity.getApplicationContext() : activity;
+        Thread worker = new Thread(() -> {
+            LatestJpegAuditReport res;
+            try {
+                res = inspectLatestGalleryJpeg(appCtx);
+            } finally {
+                EXIF_AUDIT_IN_FLIGHT.set(false);
+            }
+            final LatestJpegAuditReport finalRes = res;
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                String msg = (finalRes != null && finalRes.report != null && finalRes.report.validJpeg)
+                        ? formatExifAuditReport(finalRes.displayName, finalRes.report, PhotosI18n.isVietnamese())
+                        : (finalRes != null && !finalRes.errorMessage.isEmpty()
+                        ? finalRes.errorMessage
+                        : PhotosI18n.t("No JPEG image available to audit.", "Không có ảnh JPEG nào để kiểm tra."));
+                AlertDialog.Builder b = new AlertDialog.Builder(activity)
+                        .setTitle(PhotosI18n.t("Live EXIF/GPS Privacy Preview", "Kiểm tra Quyền riêng tư EXIF/GPS"))
+                        .setMessage(msg)
+                        .setNeutralButton(PhotosI18n.t("Copy Report", "Chép báo cáo"), (d, w) -> {
+                            PhotosRuntime.copySensitiveToClipboard(activity, "Photos X0R EXIF Audit", msg);
+                            Toast.makeText(activity, PhotosI18n.t("Copied securely", "Đã chép an toàn"),
+                                    Toast.LENGTH_SHORT).show();
+                        })
+                        .setNegativeButton(PhotosI18n.t("Close", "Đóng"), null);
+                if (activity instanceof PhotosSettingsActivity) {
+                    b.setPositiveButton(PhotosI18n.t("Scrub JPEG…", "Xóa sạch EXIF…"), (d, w) ->
+                            ((PhotosSettingsActivity) activity).launchSafPickExifJpeg());
+                }
+                AlertDialog dlg = b.create();
+                PhotosAppLock.secureDialog(dlg);
+                PhotosAppLock.trackOwnedDialog(dlg);
+                dlg.show();
+            });
+        }, "PhotosX0R-ExifAudit");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private static void applyExifPrivacyPreviewBadge(Activity activity, boolean isViewer) {
@@ -409,7 +701,7 @@ public final class PhotosWaveVController {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
         lp.setMarginEnd(Math.round(12f * dm.density));
         lp.topMargin = Math.round(44f * dm.density);
-        badge.setOnClickListener(v -> PhotosRuntime.openSettingsHub(activity));
+        badge.setOnClickListener(v -> openLatestExifPrivacyPreviewDialog(activity));
         vg.addView(badge, lp);
         PhotosHooks.recordHit("photos_exif_privacy_preview");
     }
@@ -670,6 +962,10 @@ public final class PhotosWaveVController {
                 || lowerName.contains("bitmap");
     }
 
+    public static boolean isTrimInFlight() {
+        return TRIM_IN_FLIGHT.get();
+    }
+
     public static long onMemoryTrim(Context ctx, int trimLevel) {
         if (ctx == null || !shouldTrimAtLevel(trimLevel)) return 0L;
         long now = System.currentTimeMillis();
@@ -680,13 +976,35 @@ public final class PhotosWaveVController {
         return freed;
     }
 
+    /**
+     * Offloads recursive thumbnail cache deletion to a guarded background daemon Thread.
+     * NEVER executes recursive file deletion on the main UI thread.
+     */
+    public static boolean onMemoryTrimAsync(Context ctx, int trimLevel) {
+        if (ctx == null || !shouldTrimAtLevel(trimLevel)) return false;
+        if (!TRIM_IN_FLIGHT.compareAndSet(false, true)) return false;
+        final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        Thread worker = new Thread(() -> {
+            try {
+                onMemoryTrim(appCtx, trimLevel);
+            } catch (Throwable ignored) {
+            } finally {
+                TRIM_IN_FLIGHT.set(false);
+            }
+        }, "PhotosX0R-ThumbTrim");
+        worker.setDaemon(true);
+        worker.setPriority(Thread.MIN_PRIORITY);
+        worker.start();
+        return true;
+    }
+
     public static void registerMemoryCallbacks(Application app) {
         if (app == null || !MEM_CALLBACK_REGISTERED.compareAndSet(false, true)) return;
         try {
             app.registerComponentCallbacks(new ComponentCallbacks2() {
                 @Override
                 public void onTrimMemory(int level) {
-                    onMemoryTrim(app, level);
+                    onMemoryTrimAsync(app, level);
                 }
 
                 @Override
@@ -695,7 +1013,7 @@ public final class PhotosWaveVController {
 
                 @Override
                 public void onLowMemory() {
-                    onMemoryTrim(app, ComponentCallbacks2.TRIM_MEMORY_COMPLETE);
+                    onMemoryTrimAsync(app, ComponentCallbacks2.TRIM_MEMORY_COMPLETE);
                 }
             });
         } catch (Throwable e) {
@@ -728,6 +1046,9 @@ public final class PhotosWaveVController {
     }
 
     public static void resetForTesting() {
+        TRIM_IN_FLIGHT.set(false);
+        DUP_SCAN_IN_FLIGHT.set(false);
+        EXIF_AUDIT_IN_FLIGHT.set(false);
         TOTAL_TRIMMED_BYTES.set(0L);
         TOTAL_TRIM_EVENTS.set(0L);
         synchronized (OWNED_DATE_HEADERS) {

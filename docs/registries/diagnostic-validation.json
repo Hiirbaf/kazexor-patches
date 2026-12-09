@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T01:30:37+07:00",
-  "wave": "Unified Wave P+Q+R+S",
+  "generated_at": "2026-12-09T03:33:44Z",
+  "wave": "Wave V Ultimate Portfolio Integration (Post-Audit Final)",
   "components": [
     "shared-ui/src/main/java/app/zaxor/aurora/AuroraDiagnosticReport.java",
     "shared-ui/src/main/java/app/zaxor/aurora/AuroraRedactor.java",
@@ -8,13 +8,7 @@
     "scripts/crash_triage_engine.py",
     "scripts/portfolio_quality_gate.py"
   ],
-  "portfolio_quality_gate": {
-    "status": "PASS",
-    "strict_warnings": true,
-    "so_16kb_aligned": "1/1",
-    "blockers": 0,
-    "warnings": 0
-  },
+  "portfolio_quality_gate": "PASS (prod_files=2245, secret_files=2716, so_16kb=1/1, blockers=0, warnings=0)",
   "art_verify_gate_enabled": true,
   "root_free_verified": true
 }

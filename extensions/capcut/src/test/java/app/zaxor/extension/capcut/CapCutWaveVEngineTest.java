@@ -118,10 +118,23 @@ public class CapCutWaveVEngineTest {
         assertEquals(2000L, CapCutWaveVEngine.evaluateAbLoopPosition(7000L));
         assertEquals(2000L, CapCutWaveVEngine.evaluateAbLoopPosition(500L));
         assertEquals("00:02.00", CapCutWaveVEngine.formatTimecodeMs(2000L));
+        assertEquals(2000, CapCutWaveVEngine.clampPreviewSeekMs(8500));
+        assertEquals(3500, CapCutWaveVEngine.clampPreviewSeekMs(3500));
+
+        // Playhead Mark A / Mark B / Clear Loop round-trip
+        CapCutWaveVEngine.clearAbLoop();
+        CapCutWaveVEngine.updatePreviewPositionMs(1250L);
+        assertTrue(CapCutWaveVEngine.markAbLoopAFromPlayhead());
+        CapCutWaveVEngine.updatePreviewPositionMs(6250L);
+        assertTrue(CapCutWaveVEngine.markAbLoopBFromPlayhead());
+        assertEquals(1250L, CapCutWaveVEngine.getAbLoopInMs());
+        assertEquals(6250L, CapCutWaveVEngine.getAbLoopOutMs());
+        assertEquals(1250L, CapCutWaveVEngine.evaluateAbLoopPosition(7000L));
 
         CapCutSettings.setFeatureToggled(CapCutPatchFeature.PREVIEW_AB_LOOP_REGION, false);
         assertFalse(CapCutWaveVEngine.isAbLoopConfigured());
         assertEquals(9000L, CapCutWaveVEngine.evaluateAbLoopPosition(9000L));
+        assertEquals(9000, CapCutWaveVEngine.clampPreviewSeekMs(9000));
     }
 
     @Test
@@ -193,6 +206,9 @@ public class CapCutWaveVEngineTest {
         assertEquals(Arrays.asList("4K", "LUT"), CapCutWaveVEngine.getProjectTags("Vlog_Tokyo"));
         assertEquals(1, CapCutWaveVEngine.filterDraftsByTag(drafts, "Travel").size());
         assertEquals("Vlog_Tokyo", CapCutWaveVEngine.filterDraftsByTag(drafts, "LUT").get(0).name);
+        assertEquals(Arrays.asList("Vlog_Tokyo"), CapCutWaveVEngine.listAllTaggedDraftNames());
+        assertTrue(CapCutWaveVEngine.listAllFoldersAndTags().contains("Travel"));
+        assertTrue(CapCutWaveVEngine.listAllFoldersAndTags().contains("LUT"));
         assertTrue(CapCutWaveVEngine.removeProjectTag("Vlog_Tokyo", "LUT"));
         assertEquals(1, CapCutWaveVEngine.getProjectTags("Vlog_Tokyo").size());
 
@@ -275,7 +291,7 @@ public class CapCutWaveVEngineTest {
         assertEquals(1, CapCutWaveVEngine.getTransientCacheSize());
         assertEquals(0, CapCutWaveVEngine.getOomShieldTriggerCount());
 
-        // ON flushes non-essential UI cache during active export
+        // ON flushes non-essential UI cache during active export and on RUNNING_LOW/RUNNING_CRITICAL
         CapCutWaveVEngine.clearForTests();
         CapCutWaveVEngine.setExportActive(true);
         CapCutWaveVEngine.trackTransientCacheEntry("bitmap_ref_1");
@@ -283,11 +299,18 @@ public class CapCutWaveVEngineTest {
         assertTrue(CapCutWaveVEngine.handleTrimMemory(null, ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE));
         assertEquals(0, CapCutWaveVEngine.getTransientCacheSize());
         assertEquals(1, CapCutWaveVEngine.getOomShieldTriggerCount());
+        assertFalse(CapCutWaveVEngine.isDiskTrimInFlight());
+
+        CapCutWaveVEngine.setExportActive(false);
+        CapCutWaveVEngine.trackTransientCacheEntry("overlay_pill_1");
+        assertTrue(CapCutWaveVEngine.handleTrimMemory(null, ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW));
+        assertEquals(0, CapCutWaveVEngine.getTransientCacheSize());
+        assertEquals(2, CapCutWaveVEngine.getOomShieldTriggerCount());
 
         // OFF stops triggering
         CapCutSettings.setFeatureToggled(CapCutPatchFeature.LOW_MEM_RENDER_OOM_SHIELD, false);
         assertFalse(CapCutWaveVEngine.handleTrimMemory(null, ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL));
-        assertEquals(1, CapCutWaveVEngine.getOomShieldTriggerCount());
+        assertEquals(2, CapCutWaveVEngine.getOomShieldTriggerCount());
     }
 
     @Test
@@ -326,9 +349,24 @@ public class CapCutWaveVEngineTest {
         assertEquals(CapCutWaveVEngine.OKABE_VERMILION,
                 CapCutWaveVEngine.evaluateAudioHeadroom(0.98f, 1.0f).indicatorColor);
 
+        // Live AudioManager headroom sampler (idle vs active multi-stream + volume + loudness boost)
+        CapCutWaveVEngine.AudioHeadroomReading idle = CapCutWaveVEngine.sampleLiveAudioHeadroom(12, 15, 0, 0);
+        assertEquals(CapCutWaveVEngine.HeadroomLevel.SAFE, idle.level);
+        assertTrue(CapCutWaveVEngine.formatHeadroomBadge(idle, 0).startsWith("IDLE "));
+
+        CapCutWaveVEngine.AudioHeadroomReading activeSafe = CapCutWaveVEngine.sampleLiveAudioHeadroom(8, 15, 1, 0);
+        assertEquals(CapCutWaveVEngine.HeadroomLevel.SAFE, activeSafe.level);
+        assertTrue(CapCutWaveVEngine.formatHeadroomBadge(activeSafe, 1).contains("(1)"));
+
+        CapCutWaveVEngine.AudioHeadroomReading activeClip = CapCutWaveVEngine.sampleLiveAudioHeadroom(15, 15, 3, 600);
+        assertEquals(CapCutWaveVEngine.HeadroomLevel.CLIPPING_RISK, activeClip.level);
+        assertTrue(CapCutWaveVEngine.formatHeadroomBadge(activeClip, 3).startsWith("CLIP!"));
+
         CapCutSettings.setFeatureToggled(CapCutPatchFeature.AUDIO_PEAK_HEADROOM_METER, false);
         assertEquals(CapCutWaveVEngine.HeadroomLevel.DISABLED,
                 CapCutWaveVEngine.evaluateAudioHeadroom(0.98f, 1.0f).level);
+        assertEquals(CapCutWaveVEngine.HeadroomLevel.DISABLED,
+                CapCutWaveVEngine.sampleLiveAudioHeadroom(15, 15, 2, 0).level);
     }
 
     @Test

@@ -4,8 +4,12 @@
 package app.zaxor.extension.spotify;
 
 import android.graphics.BitmapFactory;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
 
 import org.junit.After;
 import org.junit.Before;
@@ -13,7 +17,9 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import app.zaxor.extension.spotify.playback.SpotifyEsperanto;
 import app.zaxor.extension.spotify.ui.SpotifyHomeListBridge;
@@ -219,6 +225,131 @@ public class SpotifyWaveVHelpersTest {
         // Toggled OFF restores stock bright backdrop cleanly
         SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIGH_CONTRAST_NOW_PLAYING, false);
         assertEquals(brightArt, SpotifyPlayerTheme.transformPlayerColor(brightArt));
+    }
+
+    private static class FakeScrimView extends View {
+        final Map<Integer, Object> tags = new HashMap<>();
+        Drawable background;
+        int lastBgColor;
+        boolean bgColorSet;
+
+        FakeScrimView(Drawable initialBg) {
+            super(null);
+            this.background = initialBg;
+        }
+
+        @Override public Object getTag(int key) { return tags.get(key); }
+        @Override public void setTag(int key, Object tag) {
+            if (tag == null) tags.remove(key); else tags.put(key, tag);
+        }
+        @Override public Drawable getBackground() { return background; }
+        @Override public void setBackground(Drawable bg) {
+            this.background = bg;
+            this.bgColorSet = false;
+        }
+        @Override public void setBackgroundColor(int color) {
+            this.lastBgColor = color;
+            this.bgColorSet = true;
+            this.background = new ColorDrawable(color);
+        }
+    }
+
+    private static class FakeContainerGroup extends ViewGroup {
+        final Map<Integer, Object> tags = new HashMap<>();
+        final View[] children;
+        Drawable background;
+        int lastBgColor;
+        boolean bgColorSet;
+
+        FakeContainerGroup(Drawable initialBg, View... children) {
+            super(null);
+            this.background = initialBg;
+            this.children = children;
+        }
+
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { }
+        @Override public int getChildCount() { return children.length; }
+        @Override public View getChildAt(int index) { return children[index]; }
+        @Override public Object getTag(int key) { return tags.get(key); }
+        @Override public void setTag(int key, Object tag) {
+            if (tag == null) tags.remove(key); else tags.put(key, tag);
+        }
+        @Override public Drawable getBackground() { return background; }
+        @Override public void setBackground(Drawable bg) {
+            this.background = bg;
+            this.bgColorSet = false;
+        }
+        @Override public void setBackgroundColor(int color) {
+            this.lastBgColor = color;
+            this.bgColorSet = true;
+            this.background = new ColorDrawable(color);
+        }
+    }
+
+    private static final class FakeNowPlayingControlsGroup extends FakeContainerGroup {
+        FakeNowPlayingControlsGroup(Drawable initialBg, View... children) {
+            super(initialBg, children);
+        }
+    }
+
+    @Test
+    public void highContrastNowPlayingScrim_scopesStrictlyToNowPlayingAndRestoresBackgroundReversibly() {
+        // 1. Now Playing marker filter accepts Now Playing surfaces and rejects Home/Search/Settings/MiniPlayer
+        assertTrue(SpotifyWaveVHelpers.isNowPlayingClassOrResName("com.spotify.nowplaying.scroll.view.PeekScrollView"));
+        assertTrue(SpotifyWaveVHelpers.isNowPlayingClassOrResName("com.spotify.music.NowPlayingActivity"));
+        assertTrue(SpotifyWaveVHelpers.isNowPlayingClassOrResName("npv_player_controls_container"));
+        assertFalse(SpotifyWaveVHelpers.isNowPlayingClassOrResName("com.spotify.music.MainActivity"));
+        assertFalse(SpotifyWaveVHelpers.isNowPlayingClassOrResName("com.spotify.home.HomeFragment"));
+        assertFalse(SpotifyWaveVHelpers.isNowPlayingClassOrResName("now_playing_bar"));
+        assertFalse(SpotifyWaveVHelpers.isNowPlayingClassOrResName("mini_player_container"));
+        assertFalse(SpotifyWaveVHelpers.isNowPlayingClassOrResName("SpotifySettingsActivity"));
+
+        // 2. Dark translucent scrim composited over pure white achieves >= 4.5:1 WCAG AA contrast
+        int scrim = SpotifyWaveVHelpers.HC_NPV_SCRIM_BG_COLOR;
+        double alpha = ((scrim >>> 24) & 0xFF) / 255.0;
+        assertTrue("Scrim must be translucent (not opaque black sheet)", alpha > 0.5 && alpha < 0.85);
+        int sr = (int) Math.round(((scrim >>> 16) & 0xFF) * alpha + 255.0 * (1.0 - alpha));
+        int sg = (int) Math.round(((scrim >>> 8) & 0xFF) * alpha + 255.0 * (1.0 - alpha));
+        int sb = (int) Math.round((scrim & 0xFF) * alpha + 255.0 * (1.0 - alpha));
+        int compositedOverWhite = (0xFF << 24) | (sr << 16) | (sg << 8) | sb;
+        assertTrue("Scrim over pure white album art must exceed 4.5:1 WCAG AA",
+                SpotifyWaveVHelpers.contrastRatio(0xFFFFFFFF, compositedOverWhite) >= 4.5);
+
+        // 3. Non-Now-Playing screen hierarchy is NEVER touched
+        Drawable homeOrigBg = new ColorDrawable(0xFF223344);
+        FakeScrimView homeChild = new FakeScrimView(homeOrigBg);
+        FakeContainerGroup homeRoot = new FakeContainerGroup(null, homeChild);
+        assertEquals(0, SpotifyWaveVHelpers.applyScrimInsideNowPlayingHierarchy(homeRoot, false));
+        assertSame("Non-Now-Playing view background must stay untouched", homeOrigBg, homeChild.getBackground());
+        assertNull(homeChild.getTag(SpotifyWaveVHelpers.TAG_HC_NPV_APPLIED));
+
+        // 4. Now Playing container applies reversible dark translucent background behind controls & restores cleanly
+        Drawable npvOrigBg = new ColorDrawable(0xFF112233);
+        FakeNowPlayingControlsGroup npvControls = new FakeNowPlayingControlsGroup(npvOrigBg);
+        FakeContainerGroup rootWithNpv = new FakeContainerGroup(null, npvControls);
+        assertEquals(1, SpotifyWaveVHelpers.applyScrimInsideNowPlayingHierarchy(rootWithNpv, false));
+        assertTrue(npvControls.bgColorSet);
+        assertEquals(SpotifyWaveVHelpers.HC_NPV_SCRIM_BG_COLOR, npvControls.lastBgColor);
+        assertEquals(Boolean.TRUE, npvControls.getTag(SpotifyWaveVHelpers.TAG_HC_NPV_APPLIED));
+        assertSame(npvOrigBg, npvControls.getTag(SpotifyWaveVHelpers.TAG_HC_NPV_ORIG_BG));
+
+        // Repeated apply does NOT overwrite saved original background with the scrim ColorDrawable
+        SpotifyWaveVHelpers.applyReversibleScrimBackground(npvControls);
+        assertSame(npvOrigBg, npvControls.getTag(SpotifyWaveVHelpers.TAG_HC_NPV_ORIG_BG));
+
+        // Toggle OFF restores the exact original Drawable and clears tags cleanly
+        SpotifyWaveVHelpers.restoreReversibleScrimBackground(npvControls);
+        assertSame(npvOrigBg, npvControls.getBackground());
+        assertNull(npvControls.getTag(SpotifyWaveVHelpers.TAG_HC_NPV_APPLIED));
+        assertNull(npvControls.getTag(SpotifyWaveVHelpers.TAG_HC_NPV_ORIG_BG));
+
+        // Null original background also restores cleanly to null
+        FakeScrimView nullBgView = new FakeScrimView(null);
+        SpotifyWaveVHelpers.applyReversibleScrimBackground(nullBgView);
+        assertTrue(nullBgView.bgColorSet);
+        SpotifyWaveVHelpers.restoreReversibleScrimBackground(nullBgView);
+        assertNull(nullBgView.getBackground());
+        assertNull(nullBgView.getTag(SpotifyWaveVHelpers.TAG_HC_NPV_APPLIED));
     }
 
     @Test

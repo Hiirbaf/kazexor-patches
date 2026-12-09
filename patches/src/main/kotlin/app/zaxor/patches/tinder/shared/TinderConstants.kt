@@ -31,6 +31,7 @@ internal object TinderConstants {
     const val BLOCK_BUTTON_CLASS = "Lapp/zaxor/extension/tinder/TinderBlockButton;"
     const val PRIVACY_BRIDGE_CLASS = "Lapp/zaxor/extension/tinder/TinderPrivacyBridge;"
     const val WINDOW_CONTROLLER_CLASS = "Lapp/zaxor/extension/tinder/TinderWindowController;"
+    const val WAVE_V_CONTROLLER_CLASS = "Lapp/zaxor/extension/tinder/TinderWaveVController;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.tinder.TinderSettingsActivity"
 
     const val CATEGORY_SETTINGS = "Settings"

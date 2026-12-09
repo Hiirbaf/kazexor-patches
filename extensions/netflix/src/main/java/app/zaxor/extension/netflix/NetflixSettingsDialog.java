@@ -357,11 +357,12 @@ public final class NetflixSettingsDialog {
             // Local Watch Statistics card
             container.addView(makeWatchStatsCard(activity, rebuild));
 
-            // Quick Actions (Hidden Categories, Surprise Me, Profile Languages & Wave B Studios)
+            // Quick Actions (Hidden Categories, Surprise Me, Profile Languages, Wave B & Wave V Studios)
             if (NetflixSettings.isApplied(NetflixPatchFeature.HIDDEN_CATEGORIES)
                     || NetflixSettings.isApplied(NetflixPatchFeature.UNLOCK_CATALOG_LANGUAGES)
                     || NetflixSettings.isApplied(NetflixPatchFeature.EAR_HEALTH_GUARD)
-                    || NetflixSettings.isApplied(NetflixPatchFeature.PER_DEVICE_AUDIO_PROFILES)) {
+                    || NetflixSettings.isApplied(NetflixPatchFeature.PER_DEVICE_AUDIO_PROFILES)
+                    || NetflixSettings.isApplied(NetflixPatchFeature.NF_LOCAL_WATCH_NOTES_VAULT)) {
                 container.addView(makeQuickActionsCard(activity, rebuild));
             }
         }
@@ -568,6 +569,19 @@ public final class NetflixSettingsDialog {
     }
 
     private static View buildSubOptions(final Activity activity, NetflixPatchFeature f, final Runnable rebuild) {
+        if (f == NetflixPatchFeature.NF_LOCAL_WATCH_NOTES_VAULT) {
+            int count = NetflixWaveVController.loadWatchNotes().size();
+            return makeChipRow(activity, new String[]{
+                    NetflixI18n.t("Mở sổ ghi chú timecode (" + count + ")", "Open Timecode Notes Vault (" + count + ")"),
+            }, new Runnable[]{
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            NetflixWaveVController.openWatchNotesVaultDialog(activity, rebuild);
+                        }
+                    }
+            });
+        }
         if (f == NetflixPatchFeature.AUTO_SKIP) {
             return makeChipRow(activity, new String[]{
                     (NetflixSettings.isSkipIntros() ? "✓ " : "") + NetflixI18n.t("Intro", "Intros"),
@@ -1676,6 +1690,22 @@ public final class NetflixSettingsDialog {
                 }
             });
             row.addView(notesBtn);
+        }
+
+        if (NetflixSettings.isApplied(NetflixPatchFeature.NF_LOCAL_WATCH_NOTES_VAULT)) {
+            Button tcNotesBtn = makeChipButton(activity, NetflixI18n.t("Ghi chú Timecode", "Timecode Notes")
+                    + " (" + NetflixWaveVController.loadWatchNotes().size() + ")");
+            if (!first) {
+                ((LinearLayout.LayoutParams) tcNotesBtn.getLayoutParams()).leftMargin = dp(activity, 8);
+            }
+            first = false;
+            tcNotesBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    NetflixWaveVController.openWatchNotesVaultDialog(activity, rebuild);
+                }
+            });
+            row.addView(tcNotesBtn);
         }
 
         if (NetflixSettings.isApplied(NetflixPatchFeature.UNLOCK_CATALOG_LANGUAGES)) {

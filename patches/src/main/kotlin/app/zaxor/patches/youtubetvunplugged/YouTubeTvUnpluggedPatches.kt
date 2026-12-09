@@ -169,7 +169,7 @@ val youtubeTvUnpluggedSettingsMenuPatch = patch(
                         addInstructions(
                             0,
                             """
-                                invoke-static { p0 }, $CORE_CLASS->onObserverDocument(Ljava/lang/Object;)V
+                                invoke-static/range { p0 .. p0 }, $CORE_CLASS->onObserverDocument(Ljava/lang/Object;)V
                                 return-void
                             """.trimIndent(),
                         )
@@ -191,7 +191,7 @@ val youtubeTvUnpluggedSettingsMenuPatch = patch(
                         addInstructions(
                             0,
                             """
-                                invoke-static { p1 }, $CORE_CLASS->onTitle(Ljava/lang/String;)V
+                                invoke-static/range { p1 .. p1 }, $CORE_CLASS->onTitle(Ljava/lang/String;)V
                                 return-void
                             """.trimIndent(),
                         )
@@ -290,7 +290,7 @@ val youtubeTvUnpluggedFixVolumeKeysPatch = patch(
                 m.addInstructionsWithLabels(
                     0,
                     """
-                        invoke-static { p1 }, $CORE_CLASS->shouldInterceptVolumeKey(I)Z
+                        invoke-static/range { p1 .. p1 }, $CORE_CLASS->shouldInterceptVolumeKey(I)Z
                         move-result v0
                         if-eqz v0, :tvu_keep_ime_key
                         const/4 v0, 0x0

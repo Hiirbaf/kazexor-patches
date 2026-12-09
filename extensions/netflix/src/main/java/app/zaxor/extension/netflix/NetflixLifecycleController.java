@@ -147,10 +147,16 @@ public final class NetflixLifecycleController implements Application.ActivityLif
         }
     }
 
+    private static final class Api30 {
+        static Display getDisplay(Activity activity) {
+            return activity.getDisplay();
+        }
+    }
+
     @SuppressWarnings("deprecation")
     private static Display getDisplayCompat(Activity activity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Display d = activity.getDisplay();
+            Display d = Api30.getDisplay(activity);
             if (d != null) {
                 return d;
             }

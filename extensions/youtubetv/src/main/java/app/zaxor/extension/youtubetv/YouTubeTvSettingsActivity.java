@@ -135,6 +135,14 @@ public final class YouTubeTvSettingsActivity extends Activity {
                                 YouTubeTvCore.setLanguage(ch);
                                 rebuildUi();
                             })));
+            long sleepRemSec = YouTubeTvWaveVHelpers.getSleepRemainingSeconds(System.currentTimeMillis());
+            String sleepChipLabel = sleepRemSec > 0L
+                    ? YouTubeTvCore.t("Sleep " + ((sleepRemSec + 59) / 60) + "m", "Ngủ " + ((sleepRemSec + 59) / 60) + "p")
+                    : YouTubeTvCore.t("Sleep Timer", "Hẹn giờ ngủ");
+            if (YouTubeTvCore.isApplied(YouTubeTvCore.Feature.SLEEP_TIMER_TV_FADEOUT)) {
+                quick.addView(AuroraComponents.makeChip(host, pal, sleepChipLabel, sleepRemSec > 0L, pal.accent, v ->
+                        YouTubeTvCore.showSleepTimerDialog(host, this::rebuildUi)));
+            }
             quick.addView(AuroraComponents.makeChip(host, pal,
                     YouTubeTvCore.t("Hook Hits", "Thống kê"), false, pal.accentTertiary, v ->
                             new AlertDialog.Builder(host).setTitle("YouTube TV X0R").setMessage(YouTubeTvCore.formatHits())

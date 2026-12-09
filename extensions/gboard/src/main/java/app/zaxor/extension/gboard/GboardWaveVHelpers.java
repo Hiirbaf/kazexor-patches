@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("unused")
@@ -57,9 +58,18 @@ public final class GboardWaveVHelpers {
     private static final Pattern TOKEN_RE = Pattern.compile("(?:eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,})");
     private static final Pattern CARD_CANDIDATE_RE = Pattern.compile("(?:\\d[ -]?){13,19}");
 
+    private static final AtomicBoolean CACHE_TRIM_RUNNING = new AtomicBoolean(false);
+    private static final AtomicBoolean CLIP_LISTENER_REGISTERED = new AtomicBoolean(false);
+
     private static volatile SharedPreferences prefs;
     private static volatile long lastSensitiveClipTimeMs = 0L;
     private static volatile int lastSensitiveClipHash = 0;
+
+    private static final class Api28 {
+        static void clearPrimaryClip(ClipboardManager cm) {
+            cm.clearPrimaryClip();
+        }
+    }
 
     private GboardWaveVHelpers() {
     }
@@ -85,19 +95,70 @@ public final class GboardWaveVHelpers {
         prefs = null;
         lastSensitiveClipTimeMs = 0L;
         lastSensitiveClipHash = 0;
+        CACHE_TRIM_RUNNING.set(false);
+        CLIP_LISTENER_REGISTERED.set(false);
     }
 
     public static void onApplicationCreate(Context app) {
         if (app == null) return;
         init(app);
+        registerLiveClipboardAutoExpireListener(app);
         if (isGifStickerCacheCapActive()) {
-            try {
-                File cacheDir = app.getCacheDir();
-                if (cacheDir != null) {
-                    enforceGifStickerCacheCap(cacheDir);
-                }
-            } catch (Throwable ignored) {
+            scheduleBackgroundGifStickerCacheTrim(app);
+        }
+    }
+
+    public static boolean registerLiveClipboardAutoExpireListener(Context ctx) {
+        if (ctx == null) return false;
+        if (!CLIP_LISTENER_REGISTERED.compareAndSet(false, true)) return false;
+        try {
+            final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+            final ClipboardManager cm = (ClipboardManager) appCtx.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm == null) {
+                CLIP_LISTENER_REGISTERED.set(false);
+                return false;
             }
+            cm.addPrimaryClipChangedListener(() -> {
+                try {
+                    if (!isSensitiveClipboardAutoExpireActive()) {
+                        lastSensitiveClipHash = 0;
+                        lastSensitiveClipTimeMs = 0L;
+                        return;
+                    }
+                    String text = readPrimaryClipPlainText(appCtx, cm);
+                    scheduleSensitiveClipboardAutoExpire(appCtx, text);
+                } catch (Throwable ignored) {
+                }
+            });
+            return true;
+        } catch (Throwable ignored) {
+            CLIP_LISTENER_REGISTERED.set(false);
+            return false;
+        }
+    }
+
+    public static boolean scheduleBackgroundGifStickerCacheTrim(Context ctx) {
+        if (ctx == null || !isGifStickerCacheCapActive()) return false;
+        if (!CACHE_TRIM_RUNNING.compareAndSet(false, true)) return false;
+        final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        try {
+            Thread worker = new Thread(() -> {
+                try {
+                    File cacheDir = appCtx.getCacheDir();
+                    if (cacheDir != null && isGifStickerCacheCapActive()) {
+                        enforceGifStickerCacheCap(cacheDir);
+                    }
+                } catch (Throwable ignored) {
+                } finally {
+                    CACHE_TRIM_RUNNING.set(false);
+                }
+            }, "GboardX0R-CacheCap");
+            worker.setDaemon(true);
+            worker.start();
+            return true;
+        } catch (Throwable ignored) {
+            CACHE_TRIM_RUNNING.set(false);
+            return false;
         }
     }
 
@@ -268,28 +329,83 @@ public final class GboardWaveVHelpers {
         return expired;
     }
 
+    public static boolean onClipboardTextObserved(String text, long nowMs) {
+        if (!isSensitiveClipboardAutoExpireActive() || text == null || !looksLikeSensitiveText(text)) {
+            lastSensitiveClipHash = 0;
+            lastSensitiveClipTimeMs = 0L;
+            return false;
+        }
+        lastSensitiveClipHash = text.hashCode();
+        lastSensitiveClipTimeMs = nowMs;
+        return true;
+    }
+
+    public static boolean shouldClearPrimaryClipNow(int expectedHash, long expectedCopiedAtMs, String currentPrimaryClipText) {
+        if (!isSensitiveClipboardAutoExpireActive()) return false;
+        if (expectedHash == 0 || lastSensitiveClipHash != expectedHash || lastSensitiveClipTimeMs != expectedCopiedAtMs) {
+            return false;
+        }
+        return currentPrimaryClipText != null && currentPrimaryClipText.hashCode() == expectedHash;
+    }
+
+    static int getLastSensitiveClipHashForTests() {
+        return lastSensitiveClipHash;
+    }
+
+    static long getLastSensitiveClipTimeMsForTests() {
+        return lastSensitiveClipTimeMs;
+    }
+
+    private static String readPrimaryClipPlainText(Context ctx, ClipboardManager cm) {
+        if (cm == null || !cm.hasPrimaryClip()) return null;
+        ClipData clip = cm.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) return null;
+        ClipData.Item item = clip.getItemAt(0);
+        if (item == null) return null;
+        CharSequence cs = item.getText();
+        if (cs == null && ctx != null) {
+            cs = item.coerceToText(ctx);
+        }
+        return cs != null ? cs.toString() : null;
+    }
+
     public static void scheduleSensitiveClipboardAutoExpire(Context ctx, String text) {
-        if (ctx == null || text == null || !isSensitiveClipboardAutoExpireActive()) return;
-        if (!looksLikeSensitiveText(text)) return;
-        final int hash = text.hashCode();
+        if (!isSensitiveClipboardAutoExpireActive()) {
+            lastSensitiveClipHash = 0;
+            lastSensitiveClipTimeMs = 0L;
+            return;
+        }
+        if (text == null || !looksLikeSensitiveText(text)) {
+            lastSensitiveClipHash = 0;
+            lastSensitiveClipTimeMs = 0L;
+            return;
+        }
+        final int expectedHash = text.hashCode();
         final long copiedAt = System.currentTimeMillis();
         lastSensitiveClipTimeMs = copiedAt;
-        lastSensitiveClipHash = hash;
+        lastSensitiveClipHash = expectedHash;
         GboardHooks.recordHit(GboardPatchFeature.SENSITIVE_CLIPBOARD_AUTO_EXPIRE.featureId);
+        if (ctx == null) return;
         try {
             final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
             long delayMs = getSensitiveClipboardTtlSeconds() * 1000L;
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
                 if (!isSensitiveClipboardAutoExpireActive()) return;
-                if (lastSensitiveClipHash != hash || lastSensitiveClipTimeMs != copiedAt) return;
+                if (lastSensitiveClipHash != expectedHash || lastSensitiveClipTimeMs != copiedAt) return;
                 try {
                     ClipboardManager cm = (ClipboardManager) appCtx.getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm == null) return;
+                    String currentText = readPrimaryClipPlainText(appCtx, cm);
+                    if (!shouldClearPrimaryClipNow(expectedHash, copiedAt, currentText)) {
+                        return;
+                    }
                     if (Build.VERSION.SDK_INT >= 28) {
-                        cm.clearPrimaryClip();
+                        Api28.clearPrimaryClip(cm);
                     } else {
                         cm.setPrimaryClip(ClipData.newPlainText("", ""));
                     }
+                    lastSensitiveClipHash = 0;
+                    lastSensitiveClipTimeMs = 0L;
                 } catch (Throwable ignored) {
                 }
             }, delayMs);

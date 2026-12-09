@@ -19,6 +19,7 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
+import android.view.Display;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -69,6 +70,18 @@ public final class MapsWaveVController {
     private static final WeakHashMap<Window, Float> OWNED_REFRESH_ORIG = new WeakHashMap<>();
     private static final WeakHashMap<TextView, SavedTurnStyle> OWNED_TURN_VIEWS = new WeakHashMap<>();
     private static volatile WeakReference<AlertDialog> activeNotesDialog = new WeakReference<>(null);
+
+    private static final class Api29 {
+        static int getCurrentThermalStatus(PowerManager pm) {
+            return pm.getCurrentThermalStatus();
+        }
+    }
+
+    private static final class Api30 {
+        static Display getDisplay(Activity activity) {
+            return activity.getDisplay();
+        }
+    }
 
     private MapsWaveVController() {
     }
@@ -173,10 +186,24 @@ public final class MapsWaveVController {
         if (ctx == null || Build.VERSION.SDK_INT < 29) return 0;
         try {
             PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
-            return pm != null ? pm.getCurrentThermalStatus() : 0;
+            return pm != null ? Api29.getCurrentThermalStatus(pm) : 0;
         } catch (Throwable ignored) {
             return 0;
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Display getDisplayCompat(Activity activity) {
+        if (activity == null) return null;
+        if (Build.VERSION.SDK_INT >= 30) {
+            try {
+                Display d = Api30.getDisplay(activity);
+                if (d != null) return d;
+            } catch (Throwable ignored) {
+            }
+        }
+        WindowManager wm = activity.getWindowManager();
+        return wm != null ? wm.getDefaultDisplay() : null;
     }
 
     // ---- 3. Battery-Saver GPS Accuracy Diagnostic Pill ----

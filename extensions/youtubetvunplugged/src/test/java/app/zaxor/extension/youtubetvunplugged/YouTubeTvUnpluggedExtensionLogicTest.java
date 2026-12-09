@@ -127,4 +127,56 @@ public final class YouTubeTvUnpluggedExtensionLogicTest {
         YouTubeTvUnpluggedCore.setEnabled(YouTubeTvUnpluggedCore.Feature.LOW_RAM_ATV_CACHE_TRIM, false);
         assertEquals(0L, YouTubeTvUnpluggedWaveVHelpers.enforceLowRamCacheCapBytes(dir, 100L));
     }
+
+    @Test
+    public void reversibleDomCleanupSleepTickAndBackgroundTrimWork() throws Exception {
+        for (YouTubeTvUnpluggedCore.Feature f : YouTubeTvUnpluggedCore.Feature.values()) {
+            YouTubeTvUnpluggedCore.markApplied(f.featureId);
+        }
+
+        // ON state injects styles/elements before one-time __zaxorTvuDone guard
+        String jsOn = YouTubeTvUnpluggedCore.buildInjectedScript();
+        assertTrue(jsOn.contains("zaxor-bug-css"));
+        assertTrue(jsOn.contains("zaxor-oled-bug-dim"));
+        assertTrue(jsOn.contains("zaxor-epg-css"));
+        assertTrue(jsOn.indexOf("window.__zaxorTvuV=") < jsOn.indexOf("if(window.__zaxorTvuDone)return;"));
+
+        // OFF state emits explicit DOM cleanup removing styles, elements, timers & body transforms
+        YouTubeTvUnpluggedCore.setEnabled(YouTubeTvUnpluggedCore.Feature.OLED_BURNIN_CHANNEL_BUG_DIM, false);
+        YouTubeTvUnpluggedCore.setEnabled(YouTubeTvUnpluggedCore.Feature.HIGH_CONTRAST_EPG_TEXT, false);
+        YouTubeTvUnpluggedCore.setEnabled(YouTubeTvUnpluggedCore.Feature.NIGHT_MODE_VOLUME_LEVELER, false);
+        String jsOff = YouTubeTvUnpluggedWaveVHelpers.buildWaveVJsSnippet();
+        assertTrue(jsOff.contains("getElementById('zaxor-bug-css');if(bs)bs.remove()"));
+        assertTrue(jsOff.contains("getElementById('zaxor-oled-bug-dim');if(d)d.remove()"));
+        assertTrue(jsOff.contains("getElementById('zaxor-epg-css');if(es)es.remove()"));
+        assertTrue(jsOff.contains("document.body.style.transform=''"));
+        assertTrue(jsOff.contains("document.body.style.transformOrigin=''"));
+        assertTrue(jsOff.contains("clearInterval(window.__zaxorTvuOledTimer)"));
+        assertTrue(jsOff.contains("clearInterval(window.__zaxorTvuCompTimer)"));
+
+        // Sleep timer arm -> remaining -> tick expiry -> disarm & HUD cleanup
+        YouTubeTvUnpluggedWaveVHelpers.armSleepTimerMinutes(15, 200_000L);
+        assertTrue(YouTubeTvUnpluggedWaveVHelpers.isSleepTimerArmed());
+        assertEquals(900L, YouTubeTvUnpluggedWaveVHelpers.getSleepRemainingSeconds(200_000L));
+        assertFalse(YouTubeTvUnpluggedWaveVHelpers.onSleepTimerTick(500_000L));
+        assertTrue(YouTubeTvUnpluggedWaveVHelpers.onSleepTimerTick(1_100_000L));
+        assertFalse(YouTubeTvUnpluggedWaveVHelpers.isSleepTimerArmed());
+        assertTrue(YouTubeTvUnpluggedWaveVHelpers.buildWaveVJsSnippet().contains("getElementById('zaxor-tvu-sleep-hud');if(sh)sh.remove()"));
+
+        // Background cache trim runs asynchronously and frees oldest files
+        File bgDir = tmp.newFolder("tvu_bg_cache");
+        File oldF = new File(bgDir, "old.dat");
+        File newF = new File(bgDir, "new.dat");
+        try (FileOutputStream fos = new FileOutputStream(oldF)) { fos.write(new byte[4096]); }
+        assertTrue(oldF.setLastModified(1_000_000L));
+        try (FileOutputStream fos = new FileOutputStream(newF)) { fos.write(new byte[4096]); }
+        assertTrue(newF.setLastModified(2_000_000L));
+        assertTrue(YouTubeTvUnpluggedWaveVHelpers.scheduleBackgroundCacheTrim(bgDir, 5000L));
+        long deadline = System.currentTimeMillis() + 3_000L;
+        while ((oldF.exists() || YouTubeTvUnpluggedWaveVHelpers.isCacheTrimRunning()) && System.currentTimeMillis() < deadline) {
+            Thread.sleep(15L);
+        }
+        assertFalse(oldF.exists());
+        assertTrue(newF.exists());
+    }
 }

@@ -549,10 +549,15 @@ public final class CapCutSettingsDialog extends Dialog {
                     for (int i = 0; i < Math.min(20, list.size()); i++) {
                         CapCutDraftManager.DraftSummary d = list.get(i);
                         boolean isPinned = pinned.contains(d.name);
+                        String folder = CapCutWaveVEngine.getProjectFolder(d.name);
+                        List<String> tags = CapCutWaveVEngine.getProjectTags(d.name);
+                        StringBuilder metaSuffix = new StringBuilder();
+                        if (!folder.isEmpty()) metaSuffix.append(" [").append(folder).append("]");
+                        if (!tags.isEmpty()) metaSuffix.append(" #").append(String.join(" #", tags));
                         TextView row = new TextView(host);
                         row.setText((isPinned ? "★ " : "☆ ") + d.name + " — "
                                 + CapCutDraftManager.formatBytes(d.sizeBytes)
-                                + " (" + d.fileCount + " files)");
+                                + " (" + d.fileCount + " files)" + metaSuffix);
                         row.setTextColor(isPinned ? aurora.accent : aurora.textPrimary);
                         row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
                         row.setPadding(dp(8), dp(8), dp(8), dp(8));
@@ -570,6 +575,17 @@ public final class CapCutSettingsDialog extends Dialog {
                         }
                         box.addView(row);
                     }
+                }
+                if (CapCutSettings.isFeatureActive(CapCutPatchFeature.PROJECT_FOLDER_TAGS)) {
+                    TextView orgBtn = AuroraComponents.makeButton(host, aurora,
+                            CapCutI18n.t("Manage Project Folders & Tags", "Quản lý Thư mục & Nhãn dự án"), 1, v -> {
+                                if (modalRef[0] != null) modalRef[0].dismiss();
+                                CapCutWaveVEngine.openProjectTagOrganizerDialog(host);
+                            });
+                    LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    olp.topMargin = dp(8);
+                    box.addView(orgBtn, olp);
                 }
                 modalRef[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
                 modalRef[0].show();
@@ -831,6 +847,65 @@ public final class CapCutSettingsDialog extends Dialog {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp2.bottomMargin = dp(8);
         box.addView(scrubBtn, lp2);
+
+        CapCutWaveVEngine.AudioHeadroomReading hr = CapCutWaveVEngine.pollAudioManagerHeadroom(host);
+        String hrSummary = CapCutWaveVEngine.formatHeadroomBadge(hr, CapCutWaveVEngine.getLastActivePlaybackCount());
+        addModalText(box, CapCutI18n.t("Live Preview A-B Loop & Audio Headroom", "Vòng lặp A-B & Đo mức Âm thanh trực tiếp"),
+                CapCutI18n.t("A-B Loop: ", "Vòng lặp A-B: ") + CapCutWaveVEngine.formatAbLoopSummary()
+                        + "  •  " + CapCutI18n.t("Audio: ", "Âm thanh: ") + hrSummary);
+
+        LinearLayout abRow = new LinearLayout(host);
+        abRow.setOrientation(LinearLayout.HORIZONTAL);
+        TextView markABtn = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Mark A", "Đặt mốc A"), 1, v -> {
+                    boolean ok = CapCutWaveVEngine.markAbLoopAFromPlayhead();
+                    Toast.makeText(host, ok
+                            ? CapCutI18n.t("Marked A: " + CapCutWaveVEngine.formatTimecodeMs(CapCutWaveVEngine.getAbLoopInMs()),
+                                    "Đã đặt A: " + CapCutWaveVEngine.formatTimecodeMs(CapCutWaveVEngine.getAbLoopInMs()))
+                            : CapCutI18n.t("Enable Preview A-B loop region first", "Hãy bật Vòng lặp A-B trước"),
+                            Toast.LENGTH_SHORT).show();
+                    CapCutRuntime.refreshActiveWindow();
+                });
+        TextView markBBtn = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Mark B", "Đặt mốc B"), 1, v -> {
+                    boolean ok = CapCutWaveVEngine.markAbLoopBFromPlayhead();
+                    if (ok) {
+                        CapCutWaveVEngine.evaluateAbLoopPosition(CapCutWaveVEngine.getLastPreviewPositionMs());
+                    }
+                    Toast.makeText(host, ok
+                            ? CapCutI18n.t("Marked B: " + CapCutWaveVEngine.formatTimecodeMs(CapCutWaveVEngine.getAbLoopOutMs()),
+                                    "Đã đặt B: " + CapCutWaveVEngine.formatTimecodeMs(CapCutWaveVEngine.getAbLoopOutMs()))
+                            : CapCutI18n.t("Enable Preview A-B loop region first", "Hãy bật Vòng lặp A-B trước"),
+                            Toast.LENGTH_SHORT).show();
+                    CapCutRuntime.refreshActiveWindow();
+                });
+        TextView clearAbBtn = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Clear Loop", "Xóa A-B"), 2, v -> {
+                    CapCutWaveVEngine.clearAbLoop();
+                    Toast.makeText(host, CapCutI18n.t("Cleared A-B loop", "Đã xóa vùng lặp A-B"),
+                            Toast.LENGTH_SHORT).show();
+                    CapCutRuntime.refreshActiveWindow();
+                });
+        LinearLayout.LayoutParams abLp1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        abLp1.setMarginEnd(dp(6));
+        LinearLayout.LayoutParams abLp2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        abLp2.setMarginEnd(dp(6));
+        LinearLayout.LayoutParams abLp3 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        abRow.addView(markABtn, abLp1);
+        abRow.addView(markBBtn, abLp2);
+        abRow.addView(clearAbBtn, abLp3);
+        LinearLayout.LayoutParams abRowLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        abRowLp.bottomMargin = dp(8);
+        box.addView(abRow, abRowLp);
+
+        TextView tagOrgBtn = AuroraComponents.makeButton(host, aurora,
+                CapCutI18n.t("Project Folder & Tag Organizer", "Quản lý Thư mục & Nhãn dự án"), 1, v ->
+                        CapCutWaveVEngine.openProjectTagOrganizerDialog(host));
+        LinearLayout.LayoutParams lpTags = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpTags.bottomMargin = dp(8);
+        box.addView(tagOrgBtn, lpTags);
 
         TextView dupBtn = AuroraComponents.makeButton(host, aurora,
                 CapCutI18n.t("Scan Local Media Duplicates", "Quét clip trùng lặp cục bộ"), 0, v -> {

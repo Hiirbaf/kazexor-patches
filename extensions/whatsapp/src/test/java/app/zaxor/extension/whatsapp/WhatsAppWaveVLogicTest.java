@@ -3,6 +3,8 @@
 
 package app.zaxor.extension.whatsapp;
 
+import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 
 import org.junit.After;
@@ -10,16 +12,20 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class WhatsAppWaveVLogicTest {
@@ -64,6 +70,12 @@ public class WhatsAppWaveVLogicTest {
         // OFF: passes straight through
         WhatsAppSettings.setFeatureEnabled(WhatsAppPatchFeature.CONFIRM_VOICE_VIDEO_CALL, false);
         assertFalse(WhatsAppWaveVHelpers.shouldConfirmOutgoingCall("voice", 30_000L));
+        assertFalse(WhatsAppWaveVHelpers.shouldBlockAccidentalCall());
+
+        // Re-enable ON: live wrappers block first tap cleanly even without Android Context
+        WhatsAppSettings.setFeatureEnabled(WhatsAppPatchFeature.CONFIRM_VOICE_VIDEO_CALL, true);
+        assertTrue(WhatsAppWaveVHelpers.shouldBlockAccidentalCall());
+        assertFalse(WhatsAppWaveVHelpers.shouldBlockAccidentalCall());
     }
 
     @Test
@@ -73,6 +85,11 @@ public class WhatsAppWaveVLogicTest {
 
         WhatsAppSettings.setFeatureEnabled(WhatsAppPatchFeature.CONFIRM_STATUS_POST, false);
         assertFalse(WhatsAppWaveVHelpers.shouldConfirmStatusPost(10_000L));
+        assertFalse(WhatsAppWaveVHelpers.shouldBlockUnconfirmedStatusPost());
+
+        WhatsAppSettings.setFeatureEnabled(WhatsAppPatchFeature.CONFIRM_STATUS_POST, true);
+        assertTrue(WhatsAppWaveVHelpers.shouldBlockUnconfirmedStatusPost());
+        assertFalse(WhatsAppWaveVHelpers.shouldBlockUnconfirmedStatusPost());
     }
 
     @Test
@@ -147,36 +164,122 @@ public class WhatsAppWaveVLogicTest {
         WhatsAppWaveVHelpers.registerVoiceNotePauseAction(() -> paused.set(true));
         assertFalse(WhatsAppWaveVHelpers.onAudioBecomingNoisy());
         assertFalse(paused.get());
+
+        // Lifecycle hook path with non-null Context must ONLY arm pause on start (NEVER touch AudioManager/dispatch pause)
+        // and fire dispatchMediaPauseAndFocusDrop strictly when onAudioBecomingNoisy() occurs!
+        WhatsAppWaveVHelpers.clearForTests();
+        WhatsAppWaveVHelpers.initForTests(waveVPrefs);
+        WhatsAppSettings.setFeatureEnabled(WhatsAppPatchFeature.HEADPHONE_UNPLUG_AUTOPAUSE, true);
+        final AtomicInteger audioServiceTouches = new AtomicInteger(0);
+        Context fakeCtx = new ContextWrapper(null) {
+            @Override
+            public Context getApplicationContext() {
+                return this;
+            }
+
+            @Override
+            public Object getSystemService(String name) {
+                if (Context.AUDIO_SERVICE.equals(name)) {
+                    audioServiceTouches.incrementAndGet();
+                }
+                return null;
+            }
+        };
+        WhatsAppWaveVHelpers.onVoiceNotePlaybackStarted(fakeCtx);
+        assertEquals("Playback start must NEVER dispatch media pause without headphone unplug",
+                0, audioServiceTouches.get());
+        assertTrue(WhatsAppWaveVHelpers.onAudioBecomingNoisy());
+        assertEquals("Headphone unplug noisy event must invoke armed media pause dispatcher once",
+                1, audioServiceTouches.get());
+        assertFalse(WhatsAppWaveVHelpers.onAudioBecomingNoisy());
+        assertEquals(1, audioServiceTouches.get());
     }
 
     @Test
-    public void stripUploadExifRemovesApp1AndComSegmentsWhilePreservingImageDataOnAndOff() {
+    public void stripUploadExifRemovesApp1AndComSegmentsWhilePreservingImageDataOnAndOff() throws Exception {
+        assertEquals(32 * 1024 * 1024, WhatsAppWaveVHelpers.MAX_JPEG_BYTES);
         ByteArrayOutputStream jpeg = new ByteArrayOutputStream();
         // SOI
         jpeg.write(0xFF); jpeg.write(0xD8);
-        // APP0 JFIF (len=6: 2 length bytes + 4 payload bytes) -> MUST KEEP
-        jpeg.write(0xFF); jpeg.write(0xE0); jpeg.write(0x00); jpeg.write(0x06);
-        jpeg.write('J'); jpeg.write('F'); jpeg.write('I'); jpeg.write('F');
-        // APP1 EXIF/GPS (len=8) -> MUST STRIP
-        jpeg.write(0xFF); jpeg.write(0xE1); jpeg.write(0x00); jpeg.write(0x08);
-        jpeg.write('E'); jpeg.write('x'); jpeg.write('i'); jpeg.write('f'); jpeg.write(0x00); jpeg.write(0x00);
-        // COM comment (len=5) -> MUST STRIP
-        jpeg.write(0xFF); jpeg.write(0xFE); jpeg.write(0x00); jpeg.write(0x05);
-        jpeg.write('G'); jpeg.write('P'); jpeg.write('S');
-        // SOS + dummy scan data + EOI -> MUST KEEP
-        jpeg.write(0xFF); jpeg.write(0xDA); jpeg.write(0x01); jpeg.write(0x02);
+        // APP0 JFIF (standard 14-byte header with embedded 2x1 thumbnail -> thumbnail must be stripped & zeroed)
+        byte[] jfifThumb = new byte[]{
+                'J', 'F', 'I', 'F', 0, 1, 2, 0, 0, 1, 0, 1,
+                2, 1, 10, 20, 30, 40, 50, 60
+        };
+        writeJpegSeg(jpeg, 0xE0, jfifThumb);
+        // APP1 EXIF with Orientation=6 (0x0112) + GPS IFD pointer (0x8825) + secret -> minimal 34B Orientation kept, GPS stripped
+        ByteArrayOutputStream exif = new ByteArrayOutputStream();
+        exif.write(new byte[]{'E', 'x', 'i', 'f', 0, 0, 'M', 'M', 0x00, 0x2A, 0, 0, 0, 8, 0, 2});
+        exif.write(new byte[]{0x01, 0x12, 0x00, 0x03, 0, 0, 0, 1, 0x00, 0x06, 0x00, 0x00});
+        exif.write(new byte[]{(byte) 0x88, 0x25, 0x00, 0x04, 0, 0, 0, 1, 0, 0, 0, 0x30});
+        exif.write(new byte[]{0, 0, 0, 0});
+        exif.write("WA_GPS_LAT_SECRET".getBytes(StandardCharsets.US_ASCII));
+        writeJpegSeg(jpeg, 0xE1, exif.toByteArray());
+        // APP2 ICC_PROFILE & APP14 Adobe -> MUST KEEP
+        writeJpegSeg(jpeg, 0xE2, "ICC_PROFILE\0\u0001\u0001sRGB".getBytes(StandardCharsets.ISO_8859_1));
+        writeJpegSeg(jpeg, 0xEE, "Adobe\0d\0\0\0\0\0".getBytes(StandardCharsets.ISO_8859_1));
+        // COM comment -> MUST STRIP
+        writeJpegSeg(jpeg, 0xFE, "CAMERA_SERIAL_SECRET".getBytes(StandardCharsets.US_ASCII));
+        // Progressive Scan 1 + post-SOS COM + Progressive Scan 2 + EOI + Motion Photo trailer
+        writeJpegSeg(jpeg, 0xDA, new byte[]{0x01, 0x01, 0x00, 0x00, 0x3F, 0x00});
+        jpeg.write(new byte[]{0x11, (byte) 0xFF, 0x00, 0x22});
+        writeJpegSeg(jpeg, 0xFE, "POST_SOS_LEAK".getBytes(StandardCharsets.US_ASCII));
+        writeJpegSeg(jpeg, 0xDA, new byte[]{0x01, 0x02, 0x00, 0x01, 0x3F, 0x00});
+        jpeg.write(new byte[]{0x33, 0x44});
         jpeg.write(0xFF); jpeg.write(0xD9);
+        jpeg.write("ftypmp42_MOTION_TRAILER".getBytes(StandardCharsets.US_ASCII));
 
         byte[] raw = jpeg.toByteArray();
         byte[] stripped = WhatsAppWaveVHelpers.stripJpegExifAndGps(raw);
         assertTrue("Stripped JPEG should be smaller", stripped.length < raw.length);
-        // Verify SOI, APP0 preserved, APP1 removed, EOI preserved
         assertEquals((byte) 0xFF, stripped[0]);
         assertEquals((byte) 0xD8, stripped[1]);
         assertEquals((byte) 0xFF, stripped[2]);
         assertEquals((byte) 0xE0, stripped[3]);
+        // JFIF thumbnail zeroed (segLen = 16, Xthumb=0, Ythumb=0)
+        assertEquals(16, ((stripped[4] & 0xFF) << 8) | (stripped[5] & 0xFF));
+        assertEquals(0, stripped[18] & 0xFF);
+        assertEquals(0, stripped[19] & 0xFF);
+        // Orientation=6 preserved via minimal 34-byte EXIF
+        assertEquals(0xFF, stripped[20] & 0xFF);
+        assertEquals(0xE1, stripped[21] & 0xFF);
+        assertEquals(34, ((stripped[22] & 0xFF) << 8) | (stripped[23] & 0xFF));
+        assertEquals(6, stripped[20 + 29] & 0xFF);
         assertEquals((byte) 0xFF, stripped[stripped.length - 2]);
         assertEquals((byte) 0xD9, stripped[stripped.length - 1]);
+
+        String ascii = new String(stripped, StandardCharsets.ISO_8859_1);
+        assertTrue(ascii.contains("JFIF"));
+        assertTrue(ascii.contains("ICC_PROFILE"));
+        assertTrue(ascii.contains("Adobe"));
+        assertFalse(ascii.contains("WA_GPS_LAT_SECRET"));
+        assertFalse(ascii.contains("CAMERA_SERIAL_SECRET"));
+        assertFalse(ascii.contains("POST_SOS_LEAK"));
+        assertFalse(ascii.contains("MOTION_TRAILER"));
+        int sosCount = 0;
+        for (int k = 0; k + 1 < stripped.length; k++) {
+            if ((stripped[k] & 0xFF) == 0xFF && (stripped[k + 1] & 0xFF) == 0xDA) sosCount++;
+        }
+        assertEquals(2, sosCount);
+
+        // Illegal 0x00 marker outside scan rejected cleanly
+        byte[] badZero = new byte[]{
+                (byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x00,
+                (byte) 0xFF, (byte) 0xDA, 0x00, 0x04, 0x01, 0x02, 0x11, (byte) 0xFF, (byte) 0xD9
+        };
+        assertNull(WhatsAppWaveVHelpers.scrubJpegStrictOrNull(badZero));
+        assertArrayEquals(badZero, WhatsAppWaveVHelpers.stripJpegExifAndGps(badZero));
+
+        // Unsigned-long TIFF IFD0 offset overflow (0xFFFFFFFF) handled safely
+        ByteArrayOutputStream badTiff = new ByteArrayOutputStream();
+        badTiff.write(new byte[]{(byte) 0xFF, (byte) 0xD8});
+        writeJpegSeg(badTiff, 0xE1, new byte[]{
+                'E', 'x', 'i', 'f', 0, 0, 'M', 'M', 0x00, 0x2A,
+                (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, 0, 0, 0, 0
+        });
+        writeJpegSeg(badTiff, 0xDA, new byte[]{0x01, 0x02});
+        badTiff.write(new byte[]{0x55, (byte) 0xFF, (byte) 0xD9});
+        assertNotNull(WhatsAppWaveVHelpers.scrubJpegStrictOrNull(badTiff.toByteArray()));
 
         WhatsAppSettings.setFeatureEnabled(WhatsAppPatchFeature.STRIP_UPLOAD_EXIF, false);
         assertArrayEquals(raw, WhatsAppWaveVHelpers.stripJpegExifAndGps(raw));
@@ -190,6 +293,17 @@ public class WhatsAppWaveVLogicTest {
         assertFalse(expanded.contains("{time}"));
         assertFalse(expanded.contains("{date}"));
 
+        // Live composer TextWatcher expansion helper triggers on trailing whitespace only
+        assertNull(WhatsAppWaveVHelpers.expandComposerTextIfTriggered("/omw", 0L));
+        assertEquals("On my way! ", WhatsAppWaveVHelpers.expandComposerTextIfTriggered("/omw ", 0L));
+        assertEquals("Hey Busy right now, I will reply shortly.\n",
+                WhatsAppWaveVHelpers.expandComposerTextIfTriggered("Hey /busy\n", 0L));
+        assertEquals("Can I call you back in 5 minutes? ",
+                WhatsAppWaveVHelpers.expandComposerTextIfTriggered("/call5 ", 0L));
+        String liveCustom = WhatsAppWaveVHelpers.expandComposerTextIfTriggered("Hi /meet ", 0L);
+        assertNotNull(liveCustom);
+        assertTrue(liveCustom.startsWith("Hi Joining at ") && liveCustom.endsWith(" "));
+
         String json = WhatsAppWaveVHelpers.exportSlashTemplatesJson();
         assertTrue(json.contains("zaxor-whatsapp-templates-v1"));
         assertTrue(WhatsAppWaveVHelpers.removeSlashTemplate("/meet"));
@@ -198,6 +312,16 @@ public class WhatsAppWaveVLogicTest {
 
         WhatsAppSettings.setFeatureEnabled(WhatsAppPatchFeature.LOCAL_QUICK_REPLY_TEMPLATES, false);
         assertEquals("/omw", WhatsAppWaveVHelpers.expandQuickReplyCommand("/omw", 0L));
+        assertNull(WhatsAppWaveVHelpers.expandComposerTextIfTriggered("/omw ", 0L));
+    }
+
+    private static void writeJpegSeg(ByteArrayOutputStream out, int marker, byte[] payload) throws Exception {
+        out.write(0xFF);
+        out.write(marker);
+        int len = payload.length + 2;
+        out.write((len >>> 8) & 0xFF);
+        out.write(len & 0xFF);
+        out.write(payload);
     }
 
     @Test

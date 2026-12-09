@@ -32,9 +32,11 @@ public final class SoundCloudWaveVController {
     public static final int HC_WAVEFORM_BG_REFERENCE_ARGB = 0xFF0B0F14;
 
     public static final long BT_SUPPRESSION_WINDOW_MS = 4_500L;
+    public static final String KEY_SAVED_QUEUE_SNAPSHOT_JSON = "sc_wavev_queue_snapshot_json";
     private static final int MAX_QUEUE_SNAPSHOT_ITEMS = 250;
 
     private static final AtomicBoolean BT_GUARD_REGISTERED = new AtomicBoolean(false);
+    private static final List<TrackSnapshot> LIVE_QUEUE_SNAPSHOTS = new ArrayList<>();
     private static volatile long lastBtConnectElapsedMs;
     private static volatile boolean wasPlayingBeforeBtConnect;
     private static volatile int btSuppressCount;
@@ -104,6 +106,28 @@ public final class SoundCloudWaveVController {
         return isMetered && SoundCloudSettings.isActive("sc_metered_artwork_guard");
     }
 
+    /** Context-aware live bridge used by artwork/request hooks and cover-art loaders. */
+    public static String rewriteArtworkUrlLive(String url) {
+        if (url == null || url.isEmpty()) return url;
+        if (!SoundCloudSettings.isActive("sc_metered_artwork_guard")) return url;
+        return rewriteArtworkUrlForNetwork(url, isActiveNetworkMetered(SoundCloudSettings.getAppContext()));
+    }
+
+    /** Context-aware live bridge used by waveform prefetch hooks. */
+    public static boolean shouldDeferWaveformPrefetchLive() {
+        if (!SoundCloudSettings.isActive("sc_metered_artwork_guard")) return false;
+        return shouldDeferWaveformPrefetch(isActiveNetworkMetered(SoundCloudSettings.getAppContext()));
+    }
+
+    /** Returns true when a background waveform CDN prefetch request should be deferred on metered networks. */
+    public static boolean shouldDeferRequestUrl(String url, boolean isMetered) {
+        if (url == null || url.isEmpty() || !shouldDeferWaveformPrefetch(isMetered)) {
+            return false;
+        }
+        String lower = url.toLowerCase(Locale.ROOT);
+        return lower.contains("wave.sndcdn.com/") || lower.contains("/waveforms/");
+    }
+
     // ---- 3. Local Queue & Track Metadata JSON Exporter ----
 
     public static final class TrackSnapshot {
@@ -170,6 +194,99 @@ public final class SoundCloudWaveVController {
         } catch (Throwable ignored) {
         }
         return out;
+    }
+
+    /** Records an observed playing/queued track into the live local queue ring buffer. */
+    public static void recordTrackInLiveQueue(String urn, String title, String artist, long durationMs) {
+        String cleanUrn = urn != null ? urn.trim() : "";
+        String cleanTitle = title != null ? title.trim() : "";
+        if (cleanUrn.isEmpty() && cleanTitle.isEmpty()) return;
+        TrackSnapshot snap = new TrackSnapshot(cleanUrn, cleanTitle, artist, durationMs);
+        synchronized (LIVE_QUEUE_SNAPSHOTS) {
+            for (int i = LIVE_QUEUE_SNAPSHOTS.size() - 1; i >= 0; i--) {
+                TrackSnapshot existing = LIVE_QUEUE_SNAPSHOTS.get(i);
+                boolean sameUrn = !cleanUrn.isEmpty() && cleanUrn.equals(existing.urn);
+                boolean sameTitle = cleanUrn.isEmpty() && cleanTitle.equals(existing.title)
+                        && snap.artist.equals(existing.artist);
+                if (sameUrn || sameTitle) {
+                    LIVE_QUEUE_SNAPSHOTS.remove(i);
+                }
+            }
+            LIVE_QUEUE_SNAPSHOTS.add(0, snap);
+            while (LIVE_QUEUE_SNAPSHOTS.size() > MAX_QUEUE_SNAPSHOT_ITEMS) {
+                LIVE_QUEUE_SNAPSHOTS.remove(LIVE_QUEUE_SNAPSHOTS.size() - 1);
+            }
+        }
+    }
+
+    /** Replaces the live queue buffer with a freshly observed queue snapshot (e.g. from QueueExport). */
+    public static void syncLiveQueue(List<TrackSnapshot> tracks) {
+        if (tracks == null || tracks.isEmpty()) return;
+        synchronized (LIVE_QUEUE_SNAPSHOTS) {
+            LIVE_QUEUE_SNAPSHOTS.clear();
+            int limit = Math.min(tracks.size(), MAX_QUEUE_SNAPSHOT_ITEMS);
+            for (int i = 0; i < limit; i++) {
+                TrackSnapshot t = tracks.get(i);
+                if (t != null && (!t.urn.isEmpty() || !t.title.isEmpty())) {
+                    LIVE_QUEUE_SNAPSHOTS.add(t);
+                }
+            }
+        }
+    }
+
+    public static List<TrackSnapshot> getLiveQueueSnapshots() {
+        synchronized (LIVE_QUEUE_SNAPSHOTS) {
+            return new ArrayList<>(LIVE_QUEUE_SNAPSHOTS);
+        }
+    }
+
+    /** Exports and persists a queue snapshot JSON locally in SoundCloudSettings. */
+    public static String saveQueueSnapshot(List<TrackSnapshot> tracks, long exportedAtMs) {
+        String json = exportQueueSnapshotJson(tracks, exportedAtMs);
+        if (json.isEmpty()) return "";
+        SoundCloudSettings.putString(KEY_SAVED_QUEUE_SNAPSHOT_JSON, json);
+        return json;
+    }
+
+    public static String getSavedQueueSnapshotJson() {
+        return SoundCloudSettings.getString(KEY_SAVED_QUEUE_SNAPSHOT_JSON, "");
+    }
+
+    public static List<TrackSnapshot> loadSavedQueueSnapshot() {
+        if (!SoundCloudSettings.isActive("sc_local_queue_snapshot")) {
+            return Collections.emptyList();
+        }
+        return parseQueueSnapshotJson(getSavedQueueSnapshotJson());
+    }
+
+    /** Validates, persists, and restores a queue snapshot JSON string; returns track count or -1 on invalid JSON / OFF. */
+    public static int restoreQueueSnapshotFromJson(String json) {
+        if (!SoundCloudSettings.isActive("sc_local_queue_snapshot")) {
+            return -1;
+        }
+        List<TrackSnapshot> parsed = parseQueueSnapshotJson(json);
+        if (parsed.isEmpty()) {
+            return -1;
+        }
+        String normalized = exportQueueSnapshotJson(parsed, System.currentTimeMillis());
+        if (normalized.isEmpty()) return -1;
+        SoundCloudSettings.putString(KEY_SAVED_QUEUE_SNAPSHOT_JSON, normalized);
+        syncLiveQueue(parsed);
+        return parsed.size();
+    }
+
+    public static String getQueueSnapshotSummary() {
+        if (!SoundCloudSettings.isActive("sc_local_queue_snapshot")) {
+            return SoundCloudI18n.t("Off", "Tắt");
+        }
+        int saved = loadSavedQueueSnapshot().size();
+        int live = getLiveQueueSnapshots().size();
+        if (saved > 0) {
+            return SoundCloudI18n.t(saved + " saved · " + live + " live", saved + " đã lưu · " + live + " đang phát");
+        }
+        return live > 0
+                ? SoundCloudI18n.t(live + " tracks ready", live + " bài sẵn sàng")
+                : SoundCloudI18n.t("Backup / Restore JSON", "Sao lưu / Khôi phục JSON");
     }
 
     // ---- 4. High-Contrast Accessibility Waveform Palette (Okabe-Ito WCAG AAA) ----
@@ -279,5 +396,8 @@ public final class SoundCloudWaveVController {
         lastBtConnectElapsedMs = 0L;
         wasPlayingBeforeBtConnect = false;
         btSuppressCount = 0;
+        synchronized (LIVE_QUEUE_SNAPSHOTS) {
+            LIVE_QUEUE_SNAPSHOTS.clear();
+        }
     }
 }

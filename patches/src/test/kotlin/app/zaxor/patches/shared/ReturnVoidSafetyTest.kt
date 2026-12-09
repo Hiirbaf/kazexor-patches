@@ -85,4 +85,35 @@ class ReturnVoidSafetyTest {
         assertEquals(setOf(3, 4), parameterRegistersFor(m, 0, 1))
         assertFalse(isParamRegisterClobbered(m, 0, 1, 2))
     }
+
+    @Test
+    fun failsClosedWhenAnyParamIndexIsOutOfRange() {
+        val instanceMethod = buildMethod(
+            isStatic = false,
+            params = listOf("Landroid/view/View;"),
+            registerCount = 5,
+        ) {
+            addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 1))
+            addInstruction(BuilderInstruction10x(Opcode.RETURN_VOID))
+        }
+        assertFalse(isParamRegisterClobbered(instanceMethod, 0, 1))
+        assertEquals(emptySet<Int>(), parameterRegistersFor(instanceMethod, 2))
+        assertTrue(isParamRegisterClobbered(instanceMethod, 2))
+        assertEquals(emptySet<Int>(), parameterRegistersFor(instanceMethod, 0, 2))
+        assertTrue(isParamRegisterClobbered(instanceMethod, 0, 2))
+        assertEquals(emptySet<Int>(), parameterRegistersFor(instanceMethod, -1))
+        assertTrue(isParamRegisterClobbered(instanceMethod, -1))
+
+        val staticMethod = buildMethod(
+            isStatic = true,
+            params = listOf("Landroid/view/View;"),
+            registerCount = 4,
+        ) {
+            addInstruction(BuilderInstruction11n(Opcode.CONST_4, 0, 0))
+            addInstruction(BuilderInstruction10x(Opcode.RETURN_VOID))
+        }
+        assertFalse(isParamRegisterClobbered(staticMethod, 0))
+        assertEquals(emptySet<Int>(), parameterRegistersFor(staticMethod, 1))
+        assertTrue(isParamRegisterClobbered(staticMethod, 1))
+    }
 }

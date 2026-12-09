@@ -4,7 +4,10 @@
 package app.zaxor.extension.youtubekids;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Application;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -23,6 +26,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -226,7 +230,12 @@ public final class YouTubeKidsCore {
     public static String t(String en, String vi) { String l = getLanguage(); AuroraI18n.syncActiveLanguageMode(l); return AuroraI18n.selectEnViOrTr(l, en, vi); }
 
     public static boolean isMasterPaused() { SharedPreferences p = prefs; return p != null && p.getBoolean(KEY_PAUSE, false); }
-    public static void setMasterPaused(boolean v) { SharedPreferences p = prefs; if (p != null) p.edit().putBoolean(KEY_PAUSE, v).commit(); }
+    public static void setMasterPaused(boolean v) {
+        SharedPreferences p = prefs;
+        if (p != null) p.edit().putBoolean(KEY_PAUSE, v).commit();
+        Activity a = topAct.get();
+        if (a != null) applyWindow(a);
+    }
 
     public static boolean isToggledOn(Feature f) {
         if (f == null) return false;
@@ -239,6 +248,8 @@ public final class YouTubeKidsCore {
     public static void setEnabled(Feature f, boolean on) {
         SharedPreferences p = prefs;
         if (f != null && p != null) p.edit().putBoolean(f.prefKey, on).commit();
+        Activity a = topAct.get();
+        if (a != null) applyWindow(a);
     }
     public static int getActiveCount() {
         int c = 0;
@@ -387,8 +398,40 @@ public final class YouTubeKidsCore {
         return sb.toString().trim();
     }
 
+    public static void openWatchTimeSummaryDialog(final Activity host) {
+        if (host == null || host.isFinishing() || host.isDestroyed()) return;
+        YouTubeKidsWaveVHelpers.init(host);
+        String today = YouTubeKidsWaveVHelpers.getTodayDateKey();
+        String report = YouTubeKidsWaveVHelpers.formatWatchSummaryReport(today);
+        final String exportedJson = YouTubeKidsWaveVHelpers.exportWatchSummaryJson();
+        new AlertDialog.Builder(host)
+                .setTitle(t("Local Watch Time Summary", "Thống kê thời lượng xem cục bộ"))
+                .setMessage(report)
+                .setPositiveButton("OK", null)
+                .setNeutralButton(t("Copy JSON", "Sao chép JSON"), (d, w) -> {
+                    try {
+                        ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) {
+                            cm.setPrimaryClip(ClipData.newPlainText("zaxor_ytkids_watchtime", exportedJson));
+                            Toast.makeText(host, t("Watch time JSON copied", "Đã sao chép JSON thời lượng xem"), Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Throwable ignored) {}
+                })
+                .setNegativeButton(t("Share JSON", "Chia sẻ JSON"), (d, w) -> {
+                    try {
+                        Intent share = new Intent(Intent.ACTION_SEND);
+                        share.setType("text/plain");
+                        share.putExtra(Intent.EXTRA_SUBJECT, "YouTube Kids X0R Watch Time Summary");
+                        share.putExtra(Intent.EXTRA_TEXT, exportedJson);
+                        host.startActivity(Intent.createChooser(share, t("Share Watch Summary", "Chia sẻ báo cáo xem")));
+                    } catch (Throwable ignored) {}
+                })
+                .show();
+    }
+
     public static void applyWindow(Activity a) {
         if (a == null || a.isFinishing() || a.isDestroyed()) return;
+        YouTubeKidsWaveVHelpers.applyHighContrastCaptionsToDecor(a);
         Window w = a.getWindow();
         if (w == null) return;
         ViewGroup decor = (ViewGroup) w.getDecorView();

@@ -31,6 +31,8 @@ public final class ChatHeadAction {
     static final int FLAG_NOT_TOUCHABLE = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
     static final int FLAG_NOT_TOUCH_MODAL = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
     static final int TYPE_APPLICATION_OVERLAY = 2038;
+    // App-scoped View tag key (prefix 0x5A satisfies Android View.setTag key >>> 24 >= 2, zero 0x7f... IDs)
+    static final int TAG_SAVED_PROXY_SIZE = 0x5A434850;
 
     @SuppressWarnings("deprecation")
     static boolean isOverlayWindowType(int type) {
@@ -49,12 +51,14 @@ public final class ChatHeadAction {
         final int width;
         final int height;
         final int appliedHiddenFlags;
+        final boolean fromHidden;
 
-        SavedOverlayState(int flags, int width, int height, int appliedHiddenFlags) {
+        SavedOverlayState(int flags, int width, int height, int appliedHiddenFlags, boolean fromHidden) {
             this.flags = flags;
             this.width = width;
             this.height = height;
             this.appliedHiddenFlags = appliedHiddenFlags;
+            this.fromHidden = fromHidden;
         }
     }
 
@@ -166,7 +170,7 @@ public final class ChatHeadAction {
                 saved = SAVED_VISIBLE_STATES.remove(viewToken);
             }
             if (saved != null) {
-                if (origFlags == saved.appliedHiddenFlags) {
+                if (saved.fromHidden && origFlags == saved.appliedHiddenFlags) {
                     origFlags = saved.flags;
                 }
                 if (origWidth == 0 && origHeight == 0 && (saved.width != 0 || saved.height != 0)) {
@@ -174,22 +178,35 @@ public final class ChatHeadAction {
                     origHeight = saved.height;
                 }
             }
-        }
-
-        int safeFlags = computeSafeOverlayFlags(origFlags, origWidth, origHeight, isVisible);
-        if (!isVisible && viewToken != null) {
-            synchronized (SAVED_VISIBLE_STATES) {
-                if (!SAVED_VISIBLE_STATES.containsKey(viewToken)) {
-                    SAVED_VISIBLE_STATES.put(
-                        viewToken,
-                        new SavedOverlayState(origFlags, origWidth, origHeight, safeFlags)
-                    );
+            if (origWidth == 0 && origHeight == 0 && viewToken instanceof View) {
+                int[] taggedSize = readSavedProxySizeTag((View) viewToken);
+                if (taggedSize != null && (taggedSize[0] != 0 || taggedSize[1] != 0)) {
+                    origWidth = taggedSize[0];
+                    origHeight = taggedSize[1];
                 }
             }
         }
 
+        int safeFlags = computeSafeOverlayFlags(origFlags, origWidth, origHeight, isVisible);
         boolean notTouchable = (safeFlags & FLAG_NOT_TOUCHABLE) != 0;
         boolean isEmptyTouchProxy = (isPlainViewClass && notTouchable);
+
+        if (viewToken != null && (!isVisible || (isEmptyTouchProxy && (origWidth != 0 || origHeight != 0)))) {
+            synchronized (SAVED_VISIBLE_STATES) {
+                if (!SAVED_VISIBLE_STATES.containsKey(viewToken)) {
+                    SAVED_VISIBLE_STATES.put(
+                        viewToken,
+                        new SavedOverlayState(origFlags, origWidth, origHeight, safeFlags, !isVisible)
+                    );
+                }
+            }
+            if (isVisible && isEmptyTouchProxy && (origWidth != 0 || origHeight != 0) && viewToken instanceof View) {
+                saveProxySizeTag((View) viewToken, origWidth, origHeight);
+            }
+        } else if (isVisible && !isEmptyTouchProxy && viewToken instanceof View) {
+            clearProxySizeTag((View) viewToken);
+        }
+
         inoutFlagsWH[0] = safeFlags;
         inoutFlagsWH[1] = isEmptyTouchProxy ? 0 : origWidth;
         inoutFlagsWH[2] = isEmptyTouchProxy ? 0 : origHeight;
@@ -198,10 +215,70 @@ public final class ChatHeadAction {
         );
     }
 
+    private static int[] readSavedProxySizeTag(View view) {
+        if (view == null) return null;
+        try {
+            Object tag = view.getTag(TAG_SAVED_PROXY_SIZE);
+            if (tag instanceof int[]) {
+                int[] arr = (int[]) tag;
+                if (arr.length == 2) return arr;
+            }
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    private static void saveProxySizeTag(View view, int width, int height) {
+        if (view == null) return;
+        try {
+            if (readSavedProxySizeTag(view) == null) {
+                view.setTag(TAG_SAVED_PROXY_SIZE, new int[]{ width, height });
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private static void clearProxySizeTag(View view) {
+        if (view == null) return;
+        try {
+            view.setTag(TAG_SAVED_PROXY_SIZE, null);
+        } catch (Throwable ignored) { }
+    }
+
+    static void restoreSavedProxySize(View view) {
+        if (view == null) return;
+        SavedOverlayState saved;
+        synchronized (SAVED_VISIBLE_STATES) {
+            saved = SAVED_VISIBLE_STATES.remove(view);
+        }
+        int[] tagged = readSavedProxySizeTag(view);
+        int restoreW = tagged != null ? tagged[0] : (saved != null ? saved.width : 0);
+        int restoreH = tagged != null ? tagged[1] : (saved != null ? saved.height : 0);
+        clearProxySizeTag(view);
+        if (restoreW != 0 || restoreH != 0) {
+            try {
+                ViewGroup.LayoutParams lp = view.getLayoutParams();
+                if (lp != null && lp.width == 0 && lp.height == 0) {
+                    lp.width = restoreW;
+                    lp.height = restoreH;
+                }
+            } catch (Throwable ignored) { }
+        }
+    }
+
     static void clearSavedOverlayState(Object viewToken) {
         if (viewToken == null) return;
+        if (viewToken instanceof View) {
+            restoreSavedProxySize((View) viewToken);
+            return;
+        }
         synchronized (SAVED_VISIBLE_STATES) {
             SAVED_VISIBLE_STATES.remove(viewToken);
+        }
+    }
+
+    static boolean hasSavedOverlayStateForTest(Object viewToken) {
+        if (viewToken == null) return false;
+        synchronized (SAVED_VISIBLE_STATES) {
+            return SAVED_VISIBLE_STATES.containsKey(viewToken);
         }
     }
 
@@ -227,7 +304,7 @@ public final class ChatHeadAction {
                 if (dm != null && dm.widthPixels > 0 && dm.heightPixels > 0) {
                     int minVisiblePx = Math.max(24, Math.round(48f * dm.density));
                     int[] clamped = WaveVZaloSuite.clampOverlayCoordinates(
-                        lp.x, lp.y, lp.width, lp.height, dm.widthPixels, dm.heightPixels, minVisiblePx
+                        lp.x, lp.y, lp.width, lp.height, dm.widthPixels, dm.heightPixels, minVisiblePx, lp.gravity
                     );
                     lp.x = clamped[0];
                     lp.y = clamped[1];
@@ -292,6 +369,7 @@ public final class ChatHeadAction {
     /** Drop-in replacement for {@link ViewManager#updateViewLayout} inside Mini Chat overlay managers. */
     public static void safeUpdateOverlayLayout(ViewManager vm, View view, ViewGroup.LayoutParams rawLp) {
         if (vm == null || view == null) return;
+        attachDetachCleanupListener(view);
         if (rawLp instanceof WindowManager.LayoutParams) {
             sanitizeOverlayLayoutParams(view.getContext(), view, (WindowManager.LayoutParams) rawLp);
         }

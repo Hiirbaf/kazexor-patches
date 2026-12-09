@@ -1,66 +1,90 @@
 {
-  "generated_at": "2026-12-08T20:50:20Z",
-  "wave": "Wave T — Instagram 300-Patch Mega-Expansion & Discord Issue #26 Hardening",
+  "generated_at": "2026-12-09T03:33:44Z",
+  "wave": "Wave V Ultimate Portfolio Integration (Post-Audit Final)",
   "permanent_regressions": [
     {
-      "id": "REG-ZALO-ISSUE22",
-      "suite": "WallCommentPhotoPickerTest + art_verify_gate.py",
+      "id": "REG-DISCORD-26",
+      "app": "Discord",
+      "issue": "#26",
       "status": "PASS",
-      "scope": "Prevents Android 17 QuickCommentView.R6 D8 VerifyError & enforces Zalo minSdk=32"
+      "evidence": "scripts/test_discord_bootstrap.mjs + real Discord 356.11 patched 119/119 + dual-device 0 fatals; user confirmed fixed"
     },
     {
-      "id": "REG-PHOTOS-ART-ZERO-SCRATCH",
-      "suite": "PhotosExtensionSyncTest + art_verify_gate.py",
+      "id": "REG-ZALO-22-D8",
+      "app": "Zalo",
+      "issue": "#22",
       "status": "PASS",
-      "scope": "Locks 55 Photos patches & zero-scratch Build.* forwarders (40 live ART VerifyErrors -> 0)"
+      "evidence": "ReturnVoidSafetyTest + ChatDrawerButton/MinimalTopBar/QuickCommentView.R6 zero D8 p0-clobber + dex2oat64 0 VerifyError + user confirmed fixed"
     },
     {
-      "id": "REG-SOUNDCLOUD-WHOLECOVER-ART",
-      "suite": "SoundCloudWholeCover + art_verify_gate.py",
+      "id": "REG-MINICHAT-BOUNDS",
+      "app": "Zalo & Messenger",
+      "issue": "Section 23",
       "status": "PASS",
-      "scope": "Prevents D8 p0-reuse VerifyError & branch-skip in PlayerTrackArtworkView.onSizeChanged"
+      "evidence": "ChatHeadActionTest + MessengerExtensionTest gravity-aware clamping, TAG_SAVED_PROXY_SIZE save/restore, detach cleanup in add & update, live unintended_modal_overlay_blockers=0"
     },
     {
-      "id": "REG-MESSENGER-MINICHAT",
-      "suite": "MessengerExtensionTest",
+      "id": "REG-CHESS-FAIRPLAY",
+      "app": "Chess.com",
+      "issue": "SEC-H2",
       "status": "PASS",
-      "scope": "Locks setChatHeadVisibilityAndSync + empty plain-View touch-proxy 0x0 collapse/restore"
+      "evidence": "ChessWaveVStudioTest unconditional fail-closed GameReview.isLiveMatch on null/blank/whitespace/live/puzzle + Utils.hasActiveLiveGameplayActivity"
     },
     {
-      "id": "REG-TINDER-ISSUE21",
-      "suite": "TinderExtensionSyncTest + TinderExtensionLogicTest",
+      "id": "REG-EXIF-ALLOWLIST",
+      "app": "Messenger, Threads, WhatsApp, Tinder, Photos",
+      "issue": "SEC-H1/H3/M1",
       "status": "PASS",
-      "scope": "Locks 52 Tinder patches incl. opt-in GmsCore support, Login compatibility helper & OAuth URL preservation"
+      "evidence": "Strict ITU-T T.81 allowlist, 32 MiB cap, unsigned-long TIFF IFD0 overflow test (0x7FFFFFFF), Orientation 0x0112 dedup, JFIF thumb zeroing, multi-scan SOS, post-EOI drop, symlink-safe atomic move"
     },
     {
-      "id": "REG-CAPCUT-ISSUE24-POLICY",
-      "suite": "CapCutExtensionSyncTest + CapCutExtensionLogicTest",
+      "id": "REG-WA-HEADPHONE-PAUSE",
+      "app": "WhatsApp",
+      "issue": "CR-B1-WA",
       "status": "PASS",
-      "scope": "Locks 58 CapCut patches, Issue #24 regional CDN allowlist & forbidden anti-tamper token policy"
+      "evidence": "WhatsAppWaveVLogicTest non-null ContextWrapper spy asserts 0 AudioManager touches on onVoiceNotePlaybackStarted and 1 touch strictly on onAudioBecomingNoisy"
     },
     {
-      "id": "REG-GLOBAL-80-LOCALE-IMPORT",
-      "suite": "AuroraDesignSystemTest + 22-App Settings",
+      "id": "REG-ZALO-DRAFT-ISOLATION",
+      "app": "Zalo",
+      "issue": "SEC-M2/M3",
       "status": "PASS",
-      "scope": "Locks 80 locales / 8 RTL (15,360 strings) & AuroraI18n.isSupportedMode JSON backup validation"
+      "evidence": "WaveVZaloSuiteTest per-conversation fail-closed draft key isolation + API 33 EXTRA_IS_SENSITIVE + PatchTest ownerLookup"
     },
     {
-      "id": "REG-WAVE-Q-NO-FAKE-SWITCHES",
-      "suite": "Discord/Facebook/Instagram Extension & Sync Tests",
+      "id": "REG-GBOARD-CLIP-HASH",
+      "app": "Gboard",
+      "issue": "SEC-M3/CR-H4",
       "status": "PASS",
-      "scope": "Locks 0 fake switches across Discord/FB/IG & per-clone Meta permissions"
+      "evidence": "GboardWaveVLogicTest non-sensitive reset + primary-clip hash match verification before clearPrimaryClip + background daemon cache trim"
     },
     {
-      "id": "REG-WAVE-T-INSTAGRAM-300-LIVE-WIRING",
-      "suite": "InstagramExtensionSyncTest + InstagramExtensionTest + dex2oat64",
+      "id": "REG-FB-BOOKMARK-URI",
+      "app": "Facebook",
+      "issue": "SEC-L1",
       "status": "PASS",
-      "scope": "Locks 300 unique Instagram patches (299 Feature IDs), 57/57 live non-test Wave T helper callers, FLAG_IMMUTABLE clearing FLAG_MUTABLE, App PIN & Focus Lock immunity in Quick Profiles, O(N) phishing/secret guards, and 0 dex2oat64 hard fails"
+      "evidence": "FacebookWaveVHooksTest strict ^[A-Za-z0-9_.:-]{1,96}$ + dot-traversal rejection + Uri.encode"
     },
     {
-      "id": "REG-DISCORD-ISSUE26-QUESTDOCK",
-      "suite": "test_discord_bootstrap.mjs + dex2oat64",
+      "id": "REG-SPOTIFY-NPV-SCRIM",
+      "app": "Spotify",
+      "issue": "CR-B4",
       "status": "PASS",
-      "scope": "Prevents Discord 356.11 post-login null '.type' crash via frozen AdCreativeType.NO_FILL sentinel, pre-enum fallback, direct-enum QUEST_HOME_HERO detection, and useIsMobileQuestDockRenderedBase"
+      "evidence": "SpotifyWaveVHelpersTest Now Playing container-scoped reversible background restoration (0 decor veil)"
+    },
+    {
+      "id": "REG-RETURNVOID-FAILCLOSED",
+      "app": "Shared Patcher",
+      "issue": "CR-H6",
+      "status": "PASS",
+      "evidence": "ReturnVoidSafetyTest failsClosedWhenAnyParamIndexIsOutOfRange + verify_return_hooks_audit.py --strict (0 unguarded)"
+    },
+    {
+      "id": "REG-YT-DOM-REVERSIBLE",
+      "app": "YouTube Family (5 apps)",
+      "issue": "CR-H2/H4/B1",
+      "status": "PASS",
+      "evidence": "5 YouTube module unit test suites + live Cobalt DOM teardown on OFF + invoke-static/range + Api29 outlining + WeakReference<Window.Callback>"
     }
   ]
 }

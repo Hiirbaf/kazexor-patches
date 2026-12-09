@@ -23,6 +23,7 @@ import java.util.List;
 
 import app.zaxor.extension.chess.crash.CrashHandler;
 import app.zaxor.extension.chess.discord.DiscordPresence;
+import app.zaxor.extension.chess.gamereview.GameReview;
 import app.zaxor.extension.chess.logs.AppLog;
 import app.zaxor.extension.chess.misc.KeepScreenOn;
 import app.zaxor.extension.chess.settings.GestureInterceptor;
@@ -104,6 +105,20 @@ public final class Utils {
             }
         }
         return null;
+    }
+
+    /** Returns true if any non-finishing Activity on the back stack is an active live/daily/puzzle match. */
+    public static boolean hasActiveLiveGameplayActivity() {
+        synchronized (LIVE_ACTIVITIES) {
+            for (WeakReference<Activity> reference : LIVE_ACTIVITIES) {
+                Activity activity = reference.get();
+                if (activity == null || activity.isFinishing() || activity.isDestroyed()) continue;
+                if (GameReview.isActiveLiveMatchActivity(activity.getClass().getName())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static Activity activityOwning(Object fragmentManager) {

@@ -51,7 +51,7 @@ val youtubeTvUnpluggedDpadChannelSurfDebouncePatch = patch(
                 m.addInstructionsWithLabels(
                     0,
                     """
-                        invoke-static { p1 }, $WAVE_V_HELPERS_CLASS->shouldDebounceChannelKeyNow(I)Z
+                        invoke-static/range { p1 .. p1 }, $WAVE_V_HELPERS_CLASS->shouldDebounceChannelKeyNow(I)Z
                         move-result v0
                         if-eqz v0, :tvu_allow_chan_key
                         const/4 v0, 0x1

@@ -9,6 +9,9 @@
 package app.zaxor.extension.chess.x0r;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -21,10 +24,13 @@ import android.os.BatteryManager;
 import android.os.Build;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.text.InputType;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -43,6 +49,7 @@ import java.util.regex.Pattern;
 
 import app.zaxor.extension.chess.ChessI18n;
 import app.zaxor.extension.chess.Features;
+import app.zaxor.extension.chess.Utils;
 import app.zaxor.extension.chess.gamereview.GameReview;
 
 @SuppressWarnings("unused")
@@ -92,10 +99,21 @@ public final class ChessWaveVStudio {
         }
     }
 
-    public static int resolvePaletteColorLive(String role, int stockColor) {
-        boolean active = Features.colorblindHighlightPalettePatched()
+    public static boolean isColorblindPaletteActive() {
+        return Features.colorblindHighlightPalettePatched()
                 && Features.isEnabled(Features.CHESS_COLORBLIND_HIGHLIGHT_PALETTE);
-        return resolvePaletteColor(role, stockColor, active);
+    }
+
+    public static int resolveColorblindColor(String role, int stockColor) {
+        return resolvePaletteColor(role, stockColor, isColorblindPaletteActive());
+    }
+
+    public static int resolveColorblindColor(String role, int stockColor, boolean enabled) {
+        return resolvePaletteColor(role, stockColor, enabled);
+    }
+
+    public static int resolvePaletteColorLive(String role, int stockColor) {
+        return resolvePaletteColor(role, stockColor, isColorblindPaletteActive());
     }
 
     // ---- 2. Session Fatigue & Tilt-Break Reminder Timer ----
@@ -303,8 +321,17 @@ public final class ChessWaveVStudio {
         return sb.toString().trim();
     }
 
+    public static boolean isAllowedVaultUiScreen(String screenClassName) {
+        if (screenClassName == null || screenClassName.trim().isEmpty()) return false;
+        if ("app.zaxor.extension.chess.settings.ChessX0RSettingsActivity".equals(screenClassName)) {
+            return true;
+        }
+        return !GameReview.isLiveMatch(screenClassName);
+    }
+
     /**
-     * Saves a post-game PGN study note locally. Strictly enforces Fair-Play: refuses any active live/puzzle screen!
+     * Saves a post-game PGN study note locally. Strictly enforces Fair-Play (fail-closed):
+     * refuses null/blank screen names and any active live/daily/puzzle/bot screen!
      */
     public static boolean savePgnStudyNote(
             SharedPreferences sp,
@@ -316,8 +343,8 @@ public final class ChessWaveVStudio {
             boolean enabled
     ) {
         if (!enabled || sp == null) return false;
-        // Strict Fair-Play gate: never operate on live/daily/puzzle/bot gameplay screens
-        if (screenClassName != null && !screenClassName.isEmpty() && GameReview.isLiveMatch(screenClassName)) {
+        // Strict Fair-Play gate (fail-closed): null, blank, and live/daily/puzzle/bot screens are ALWAYS blocked
+        if (GameReview.isLiveMatch(screenClassName)) {
             return false;
         }
         String cleanPgn = sanitizeStudyText(pgn, 4096);
@@ -380,6 +407,177 @@ public final class ChessWaveVStudio {
             sb.append("\n\n");
         }
         return sb.toString();
+    }
+
+    public static boolean deletePgnStudyNote(SharedPreferences sp, long id, boolean enabled) {
+        if (!enabled || sp == null) return false;
+        List<PgnStudyEntry> cur = listPgnStudyNotes(sp, true);
+        boolean removed = false;
+        for (Iterator<PgnStudyEntry> it = cur.iterator(); it.hasNext(); ) {
+            if (it.next().id == id) {
+                it.remove();
+                removed = true;
+                break;
+            }
+        }
+        return removed && persistPgnNotes(sp, cur);
+    }
+
+    public static boolean clearPgnStudyNotes(SharedPreferences sp, boolean enabled) {
+        if (!enabled || sp == null) return false;
+        sp.edit().remove(KEY_PGN_VAULT_JSON).apply();
+        return true;
+    }
+
+    /**
+     * Opens the Offline Post-Game PGN & Study Notes Vault dialog (fail-closed against live matches).
+     */
+    public static void openPgnStudyVaultDialog(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        String screenClass = activity.getClass().getName();
+        if (!isAllowedVaultUiScreen(screenClass) || Utils.hasActiveLiveGameplayActivity()) {
+            Utils.toast(ChessI18n.t(
+                    "Kho PGN Study Vault bị khóa trong ván đấu trực tiếp (Chế độ Fair-Play).",
+                    "PGN Study Vault is strictly blocked during live/daily/puzzle matches (Fair-Play)."));
+            return;
+        }
+        if (!Features.localPgnNotesVaultPatched() || !Features.isEnabled(Features.CHESS_LOCAL_PGN_NOTES_VAULT)) {
+            Utils.toast(ChessI18n.t(
+                    "Hãy bật Kho PGN hậu-ván trong cài đặt Chess X0R trước.",
+                    "Enable Offline post-game PGN & study notes vault in Chess X0R settings first."));
+            return;
+        }
+        SharedPreferences sp = Features.preferences();
+        if (sp == null) return;
+        List<PgnStudyEntry> notes = listPgnStudyNotes(sp, true);
+        boolean canSaveHere = !GameReview.isLiveMatch(screenClass);
+
+        AlertDialog.Builder b = new AlertDialog.Builder(activity);
+        b.setTitle(ChessI18n.t(
+                "Kho PGN & Ghi chú hậu-ván (" + notes.size() + "/" + MAX_PGN_NOTES + ")",
+                "Post-Game PGN Study Vault (" + notes.size() + "/" + MAX_PGN_NOTES + ")"));
+        if (notes.isEmpty()) {
+            b.setMessage(ChessI18n.t(
+                    "Chưa có ghi chú PGN nào được lưu.\nChỉ hoạt động trên ván đấu đã kết thúc / Game Review (100% Fair-Play).",
+                    "No post-game PGN study notes saved yet.\nStrictly available for finished/archived/review games (100% Fair-Play)."));
+        } else {
+            String[] items = new String[notes.size()];
+            for (int i = 0; i < notes.size(); i++) {
+                PgnStudyEntry e = notes.get(i);
+                String prefix = e.eco.isEmpty() ? "" : "[" + e.eco + "] ";
+                String snippet = e.pgn.length() > 48 ? e.pgn.substring(0, 48) + "..." : e.pgn;
+                items[i] = prefix + e.title + "\n" + snippet;
+            }
+            b.setItems(items, (dialog, which) -> {
+                if (which < 0 || which >= notes.size()) return;
+                openPgnStudyEntryDetailDialog(activity, sp, notes.get(which));
+            });
+        }
+
+        if (!notes.isEmpty()) {
+            b.setNeutralButton(ChessI18n.t("Xuất PGN", "Export PGN"), (d, w) -> {
+                String pack = exportPgnStudyPack(sp, true);
+                if (!pack.isEmpty()) {
+                    copyTextToClipboard(activity, "Chess X0R PGN Vault", pack);
+                    Utils.toast(ChessI18n.t(
+                            "Đã sao chép " + notes.size() + " ván PGN vào bộ nhớ tạm.",
+                            "Copied " + notes.size() + " PGN study entries to clipboard."));
+                }
+            });
+        }
+        if (canSaveHere) {
+            b.setPositiveButton(ChessI18n.t("+ Thêm ghi chú", "+ Add Note"), (d, w) ->
+                    openAddPgnStudyNoteDialog(activity, sp, screenClass));
+        } else if (!notes.isEmpty()) {
+            b.setPositiveButton(ChessI18n.t("Xóa hết", "Clear All"), (d, w) -> {
+                clearPgnStudyNotes(sp, true);
+                Utils.toast(ChessI18n.t("Đã xóa sạch kho PGN hậu-ván.", "Cleared PGN study vault."));
+            });
+        }
+        b.setNegativeButton(ChessI18n.t("Đóng", "Close"), null);
+        try {
+            b.show();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void openPgnStudyEntryDetailDialog(Activity activity, SharedPreferences sp, PgnStudyEntry entry) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed() || entry == null) return;
+        StringBuilder msg = new StringBuilder();
+        if (!entry.eco.isEmpty()) msg.append("ECO: ").append(entry.eco).append("\n\n");
+        msg.append(entry.pgn);
+        if (!entry.note.isEmpty()) msg.append("\n\nNote:\n").append(entry.note);
+        new AlertDialog.Builder(activity)
+                .setTitle(entry.title)
+                .setMessage(msg.toString())
+                .setPositiveButton(ChessI18n.t("Sao chép PGN", "Copy PGN"), (d, w) -> {
+                    copyTextToClipboard(activity, entry.title, entry.pgn);
+                    Utils.toast(ChessI18n.t("Đã sao chép PGN.", "PGN copied."));
+                })
+                .setNeutralButton(ChessI18n.t("Xóa", "Delete"), (d, w) -> {
+                    deletePgnStudyNote(sp, entry.id, true);
+                    openPgnStudyVaultDialog(activity);
+                })
+                .setNegativeButton(ChessI18n.t("Quay lại", "Back"), (d, w) -> openPgnStudyVaultDialog(activity))
+                .show();
+    }
+
+    private static void openAddPgnStudyNoteDialog(Activity activity, SharedPreferences sp, String screenClass) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        if (GameReview.isLiveMatch(screenClass) || Utils.hasActiveLiveGameplayActivity()) return;
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(16f * activity.getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad / 2, pad, pad / 2);
+
+        EditText titleIn = new EditText(activity);
+        titleIn.setHint(ChessI18n.t("Tiêu đề ván học (VD: Sicilian Najdorf)", "Study title (e.g. Sicilian Najdorf)"));
+        titleIn.setSingleLine(true);
+        EditText ecoIn = new EditText(activity);
+        ecoIn.setHint("ECO (e.g. B90)");
+        ecoIn.setSingleLine(true);
+        EditText pgnIn = new EditText(activity);
+        pgnIn.setHint("PGN (e.g. 1. e4 c5 2. Nf3 d6)");
+        pgnIn.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        EditText noteIn = new EditText(activity);
+        noteIn.setHint(ChessI18n.t("Ghi chú rút kinh nghiệm...", "Post-game takeaway note..."));
+        noteIn.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+
+        box.addView(titleIn);
+        box.addView(ecoIn);
+        box.addView(pgnIn);
+        box.addView(noteIn);
+
+        new AlertDialog.Builder(activity)
+                .setTitle(ChessI18n.t("Lưu ghi chú PGN hậu-ván", "Save Post-Game PGN Note"))
+                .setView(box)
+                .setPositiveButton(ChessI18n.t("Lưu", "Save"), (d, w) -> {
+                    boolean ok = savePgnStudyNote(
+                            sp,
+                            screenClass,
+                            ecoIn.getText() == null ? "" : ecoIn.getText().toString(),
+                            titleIn.getText() == null ? "" : titleIn.getText().toString(),
+                            pgnIn.getText() == null ? "" : pgnIn.getText().toString(),
+                            noteIn.getText() == null ? "" : noteIn.getText().toString(),
+                            true
+                    );
+                    Utils.toast(ok
+                            ? ChessI18n.t("Đã lưu ghi chú PGN vào kho học tập.", "Saved PGN note to study vault.")
+                            : ChessI18n.t("Không thể lưu (thiếu PGN hoặc đang trong ván đấu).", "Could not save (missing PGN or live match active)."));
+                    if (ok) openPgnStudyVaultDialog(activity);
+                })
+                .setNegativeButton(ChessI18n.t("Hủy", "Cancel"), null)
+                .show();
+    }
+
+    private static void copyTextToClipboard(Context ctx, String label, String text) {
+        try {
+            ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText(label, text));
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     private static boolean persistPgnNotes(SharedPreferences sp, List<PgnStudyEntry> list) {
@@ -458,9 +656,15 @@ public final class ChessWaveVStudio {
         if (ctx == null || Build.VERSION.SDK_INT < 29) return 0;
         try {
             PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
-            return pm != null ? pm.getCurrentThermalStatus() : 0;
+            return pm != null ? Api29.getCurrentThermalStatus(pm) : 0;
         } catch (Throwable ignored) {
             return 0;
+        }
+    }
+
+    private static final class Api29 {
+        static int getCurrentThermalStatus(PowerManager pm) {
+            return pm.getCurrentThermalStatus();
         }
     }
 

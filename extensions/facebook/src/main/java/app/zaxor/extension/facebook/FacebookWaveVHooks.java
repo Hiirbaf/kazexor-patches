@@ -76,6 +76,7 @@ public final class FacebookWaveVHooks {
 
     private static final Pattern STORY_ID_PATTERN = Pattern.compile(
             "(?:story_fbid|legacy_story_api_id|cache_id|fbid|story_id|post_id)[=:\"]+([A-Za-z0-9_\\-]{5,48})");
+    private static final Pattern STRICT_STORY_ID_PATTERN = Pattern.compile("^[A-Za-z0-9_.:-]{1,96}$");
     private static final Pattern WHITESPACE_RUN_PATTERN = Pattern.compile("[ \\t\\x0B\\f]+");
     private static final Pattern MULTI_NEWLINE_PATTERN = Pattern.compile("\\n{3,}");
     private static final Pattern SHORT_TIME_PATTERN = Pattern.compile("^(\\d{1,3})\\s*([mhdw])$", Pattern.CASE_INSENSITIVE);
@@ -1121,6 +1122,50 @@ public final class FacebookWaveVHooks {
 
     // ==================== 12. Feed Scroll Position & Crash-Restore Bookmark ====================
 
+    /** Strictly validates bookmark story IDs against {@code ^[A-Za-z0-9_.:-]{1,96}$} and rejects dot-traversal. */
+    public static boolean isValidBookmarkStoryId(String storyId) {
+        if (storyId == null || storyId.isEmpty() || storyId.length() > 96) {
+            return false;
+        }
+        if (!STRICT_STORY_ID_PATTERN.matcher(storyId).matches()) {
+            return false;
+        }
+        return !".".equals(storyId) && !"..".equals(storyId) && !storyId.contains("..");
+    }
+
+    /** Validates and URL-encodes a story ID for safe Facebook deep-link construction. */
+    public static String buildBookmarkDeepLinkUrl(String storyId) {
+        if (!isValidBookmarkStoryId(storyId)) {
+            return null;
+        }
+        String encoded = encodeStoryId(storyId);
+        if (encoded == null || encoded.isEmpty()) {
+            return null;
+        }
+        return "https://www.facebook.com/" + encoded;
+    }
+
+    private static String encodeStoryId(String storyId) {
+        String encoded = Uri.encode(storyId);
+        if (encoded != null && !encoded.isEmpty()) {
+            return encoded;
+        }
+        // Pure JVM fallback when android.net.Uri is a returnDefaultValues stub in unit tests
+        StringBuilder sb = new StringBuilder(storyId.length() + 8);
+        for (int i = 0; i < storyId.length(); i++) {
+            char c = storyId.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                    || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.') {
+                sb.append(c);
+            } else {
+                sb.append('%');
+                sb.append(Character.toUpperCase(Character.forDigit((c >>> 4) & 0xF, 16)));
+                sb.append(Character.toUpperCase(Character.forDigit(c & 0xF, 16)));
+            }
+        }
+        return sb.toString();
+    }
+
     public static void recordViewedFeedUnit(Object feedUnitObj) {
         if (feedUnitObj == null || !isWaveVActive(FacebookPatchFeature.FB_FEED_SCROLL_POSITION_BOOKMARK)) {
             return;
@@ -1128,7 +1173,7 @@ public final class FacebookWaveVHooks {
         try {
             String raw = String.valueOf(feedUnitObj);
             String storyId = extractStoryIdentifier(feedUnitObj, raw);
-            if (storyId == null || storyId.isEmpty()) return;
+            if (!isValidBookmarkStoryId(storyId)) return;
             String excerpt = buildShortExcerpt(raw);
             long now = System.currentTimeMillis();
             pendingBookmarkStoryId = storyId;
@@ -1146,13 +1191,12 @@ public final class FacebookWaveVHooks {
         if (!isWaveVActive(FacebookPatchFeature.FB_FEED_SCROLL_POSITION_BOOKMARK)) {
             return false;
         }
-        if (storyId == null || storyId.trim().isEmpty()) return false;
-        String cleanId = storyId.trim();
-        if (cleanId.length() > 96) cleanId = cleanId.substring(0, 96);
+        if (!isValidBookmarkStoryId(storyId)) return false;
+        if (buildBookmarkDeepLinkUrl(storyId) == null) return false;
         String cleanExcerpt = excerpt == null ? "" : excerpt.trim();
         if (cleanExcerpt.length() > 140) cleanExcerpt = cleanExcerpt.substring(0, 140);
         long ts = timestampMs > 0L ? timestampMs : System.currentTimeMillis();
-        FacebookSettings.setStringSetting(FacebookSettings.KEY_FEED_BOOKMARK_STORY_ID, cleanId, 96);
+        FacebookSettings.setStringSetting(FacebookSettings.KEY_FEED_BOOKMARK_STORY_ID, storyId, 96);
         FacebookSettings.setStringSetting(FacebookSettings.KEY_FEED_BOOKMARK_EXCERPT, cleanExcerpt, 140);
         FacebookSettings.setStringSetting(FacebookSettings.KEY_FEED_BOOKMARK_TS_MS, String.valueOf(ts), 24);
         FacebookLogger.recordHit("wave_v_feed_bookmark_saved");
@@ -1191,7 +1235,7 @@ public final class FacebookWaveVHooks {
         }
         String id = getSavedFeedBookmarkStoryId();
         long ts = getSavedFeedBookmarkTimestampMs();
-        if (id.isEmpty() || ts <= 0L) return null;
+        if (!isValidBookmarkStoryId(id) || ts <= 0L) return null;
         long ageMs = nowMs - ts;
         if (ageMs < BOOKMARK_MIN_RESUME_DELTA_MS || ageMs > BOOKMARK_MAX_AGE_MS) {
             return null;
@@ -1224,7 +1268,7 @@ public final class FacebookWaveVHooks {
         if (!BOOKMARK_BANNER_SHOWN.compareAndSet(false, true)) return;
         final String summary = buildBookmarkRestoreSummary(System.currentTimeMillis());
         final String storyId = getSavedFeedBookmarkStoryId();
-        if (summary == null || storyId.isEmpty()) return;
+        if (summary == null || !isValidBookmarkStoryId(storyId)) return;
         try {
             final View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
             if (!(decor instanceof ViewGroup)) return;
@@ -1259,7 +1303,9 @@ public final class FacebookWaveVHooks {
         chip.setOnClickListener(v -> {
             removeBookmarkBanner(activity);
             try {
-                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/" + storyId));
+                String safeUrl = buildBookmarkDeepLinkUrl(storyId);
+                if (safeUrl == null) return;
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl));
                 i.setPackage(activity.getPackageName());
                 activity.startActivity(i);
             } catch (Throwable ignored) {}

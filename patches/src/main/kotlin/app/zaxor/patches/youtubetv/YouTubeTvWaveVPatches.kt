@@ -62,7 +62,7 @@ val youtubeTvDpadFastSeekMultiplierPatch = patch(
         markYouTubeTvFeatureApplied(YouTubeTvFeatureId.DPAD_FAST_SEEK_MULTIPLIER)
         TvDispatchKeyToImeFingerprint.methodOrNull?.addInstruction(
             0,
-            "invoke-static { p1 }, $WAVE_V_HELPERS_CLASS->onRemoteKey(I)V",
+            "invoke-static/range { p1 .. p1 }, $WAVE_V_HELPERS_CLASS->onRemoteKey(I)V",
         )
     }
 }

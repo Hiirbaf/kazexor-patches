@@ -196,4 +196,31 @@ public final class YouTubeKidsExtensionLogicTest {
         assertFalse(YouTubeKidsWaveVHelpers.recordWatchSessionSeconds("2026-12-08", 600));
         assertEquals("{}", YouTubeKidsWaveVHelpers.exportWatchSummaryJson());
     }
+
+    @Test
+    public void captionCandidateScalingAndWatchTimeReportWork() {
+        for (YouTubeKidsCore.Feature f : YouTubeKidsCore.Feature.values()) {
+            YouTubeKidsCore.markApplied(f.featureId);
+        }
+
+        // Caption view matching & reversible scaling
+        assertTrue(YouTubeKidsWaveVHelpers.isCaptionViewCandidate("com.google.android.libraries.youtube.CaptionTextView", ""));
+        assertTrue(YouTubeKidsWaveVHelpers.isCaptionViewCandidate("android.widget.TextView", "player_subtitle_text"));
+        assertFalse(YouTubeKidsWaveVHelpers.isCaptionViewCandidate("android.widget.TextView", "channel_title"));
+        assertEquals(23.0f, YouTubeKidsWaveVHelpers.computeScaledCaptionSizePx(20.0f), 0.01f);
+        YouTubeKidsCore.setEnabled(YouTubeKidsCore.Feature.HIGH_CONTRAST_CAPTIONS, false);
+        assertEquals(20.0f, YouTubeKidsWaveVHelpers.computeScaledCaptionSizePx(20.0f), 0.01f);
+        YouTubeKidsWaveVHelpers.applyHighContrastCaptionsToDecor(null);
+
+        // Watch time summary report formatting & multi-day totals
+        assertTrue(YouTubeKidsWaveVHelpers.recordWatchSessionSeconds("2026-12-08", 1200));
+        assertTrue(YouTubeKidsWaveVHelpers.recordWatchSessionSeconds("2026-12-09", 1800));
+        String report = YouTubeKidsWaveVHelpers.formatWatchSummaryReport("2026-12-09");
+        assertTrue(report.contains("2026-12-09"));
+        assertTrue(report.contains("30"));
+        assertTrue(report.contains("50"));
+        assertTrue(report.contains("2026-12-08"));
+        assertEquals(30, YouTubeKidsWaveVHelpers.getDailyWatchMinutes("2026-12-09"));
+        assertTrue(YouTubeKidsWaveVHelpers.exportWatchSummaryJson().contains("1800"));
+    }
 }

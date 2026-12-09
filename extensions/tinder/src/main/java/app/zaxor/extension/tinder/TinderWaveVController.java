@@ -12,6 +12,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -20,6 +21,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,6 +32,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,6 +58,7 @@ public final class TinderWaveVController {
     public static final int MAX_SAFETY_ITEMS = 50;
     public static final int MAX_SAFETY_TITLE_LEN = 120;
     public static final int MAX_SAFETY_NOTE_LEN = 280;
+    public static final int MAX_JPEG_BYTES = 32 * 1024 * 1024;
 
     // WCAG AAA high-contrast scrim palette: #FFFFFF on #D9101218 (~15.8:1 contrast ratio)
     public static final int BIO_SCRIM_BG_ARGB = 0xD9101218;
@@ -505,7 +510,7 @@ public final class TinderWaveVController {
     }
 
     // =========================================================================
-    // 4. TINDER_PRE_UPLOAD_EXIF_STRIP — Lossless JPEG EXIF / GPS / XMP Stripper
+    // 4. TINDER_PRE_UPLOAD_EXIF_STRIP — Strict ITU-T T.81 Lossless JPEG Scrubber
     // =========================================================================
 
     public static boolean isPreUploadExifStripActive() {
@@ -513,88 +518,71 @@ public final class TinderWaveVController {
     }
 
     /**
-     * Inspects a JPEG byte buffer for EXIF APP1, GPS IFD markers, XMP/IPTC, COM comments, or trailing payloads.
+     * Structural {@link Bitmap#compress} intercept for outgoing JPEG profile uploads:
+     * losslessly strips EXIF/GPS/XMP/IPTC/COM, JFIF thumbnails, and post-EOI trailers when ON.
      */
-    public static ExifAuditResult inspectJpegMetadata(byte[] jpegBytes) {
-        if (!isValidJpegHeader(jpegBytes)) {
-            int len = jpegBytes != null ? jpegBytes.length : 0;
-            return new ExifAuditResult(false, false, false, false, false, false, len, len);
+    public static boolean compressBitmapStrippingExif(
+            Bitmap bitmap,
+            Bitmap.CompressFormat format,
+            int quality,
+            OutputStream out
+    ) {
+        if (bitmap == null || format == null || out == null) return false;
+        if (format != Bitmap.CompressFormat.JPEG || !isPreUploadExifStripActive()) {
+            return bitmap.compress(format, quality, out);
         }
-        boolean hasExif = false;
-        boolean hasGps = false;
-        boolean hasXmpOrIptc = false;
-        boolean hasCom = false;
-        boolean hasTrailing = false;
-
-        int pos = 2;
-        int n = jpegBytes.length;
-        int eoiEnd = n;
-        while (pos + 1 < n) {
-            if ((jpegBytes[pos] & 0xFF) != 0xFF) break;
-            while (pos < n && (jpegBytes[pos] & 0xFF) == 0xFF) pos++;
-            if (pos >= n) break;
-            int marker = jpegBytes[pos++] & 0xFF;
-            if (marker == 0xD9) { // EOI
-                eoiEnd = pos;
-                if (pos < n) hasTrailing = true;
-                break;
+        byte[] clean;
+        try {
+            ByteArrayOutputStream buf = new ByteArrayOutputStream(65536);
+            if (!bitmap.compress(format, quality, buf)) {
+                return false;
             }
-            if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD8)) {
-                continue;
-            }
-            if (pos + 2 > n) break;
-            int segLen = ((jpegBytes[pos] & 0xFF) << 8) | (jpegBytes[pos + 1] & 0xFF);
-            if (segLen < 2 || pos + segLen > n) break;
-            int payloadStart = pos + 2;
-            int payloadLen = segLen - 2;
-
-            if (marker == 0xE1) { // APP1 (EXIF or XMP)
-                if (startsWithAscii(jpegBytes, payloadStart, payloadLen, "Exif\0\0")) {
-                    hasExif = true;
-                    if (containsGpsHint(jpegBytes, payloadStart, payloadLen)) {
-                        hasGps = true;
-                    }
-                } else if (startsWithAscii(jpegBytes, payloadStart, payloadLen, "http://ns.adobe.com/xap/")) {
-                    hasXmpOrIptc = true;
-                } else {
-                    hasExif = true;
-                }
-            } else if (marker == 0xED) { // APP13 IPTC
-                hasXmpOrIptc = true;
-            } else if (marker == 0xFE) { // COM comment
-                hasCom = true;
-            } else if (marker == 0xDA) { // SOS — scan to EOI
-                int scanPos = pos + segLen;
-                int foundEoi = findEoiOffset(jpegBytes, scanPos);
-                if (foundEoi > 0) {
-                    eoiEnd = foundEoi;
-                    if (foundEoi < n) hasTrailing = true;
-                }
-                break;
-            }
-            pos += segLen;
+            byte[] raw = buf.toByteArray();
+            clean = stripJpegExifIfEnabled(raw);
+        } catch (Throwable ignored) {
+            return bitmap.compress(format, quality, out);
         }
-        byte[] cleaned = stripJpegMetadataUnconditional(jpegBytes);
-        return new ExifAuditResult(true, hasExif, hasGps, hasXmpOrIptc, hasCom, hasTrailing,
-                jpegBytes.length, cleaned.length);
+        try {
+            out.write(clean);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /**
-     * Strips EXIF/GPS/XMP/IPTC/COM and trailing bytes before upload ONLY when the feature is ON.
-     * When OFF, returns the original byte array completely untouched.
+     * Inspects a JPEG byte buffer using a strict ITU-T T.81 parser for EXIF APP1, GPS IFD0 tags,
+     * XMP/IPTC, COM comments, JFIF thumbnails, or post-EOI trailing payloads.
+     */
+    public static ExifAuditResult inspectJpegMetadata(byte[] jpegBytes) {
+        ScrubInternalResult res = inspectAndScrubStrictInternal(jpegBytes);
+        return res.audit;
+    }
+
+    /**
+     * Strips EXIF/GPS/XMP/IPTC/COM, JFIF embedded thumbnails, unknown APPn, and post-EOI trailing
+     * payloads before upload ONLY when the feature is ON, preserving Orientation (0x0112 values 2..8),
+     * JFIF APP0, ICC_PROFILE APP2, Adobe APP14, coding tables, and progressive multi-scan streams.
+     * When OFF or when input fails strict validation, returns the original byte array untouched.
      */
     public static byte[] stripJpegExifIfEnabled(byte[] jpegBytes) {
         if (jpegBytes == null || !isPreUploadExifStripActive()) {
             return jpegBytes;
         }
-        if (!isValidJpegHeader(jpegBytes)) {
+        ScrubInternalResult res = inspectAndScrubStrictInternal(jpegBytes);
+        if (!res.audit.validJpeg || res.cleanedBytes == null) {
             return jpegBytes;
         }
-        byte[] cleaned = stripJpegMetadataUnconditional(jpegBytes);
-        if (cleaned.length < jpegBytes.length) {
+        if (res.strippedCount > 0) {
             TinderHooks.recordHit(TinderPatchFeature.TINDER_PRE_UPLOAD_EXIF_STRIP.featureId);
+            return res.cleanedBytes;
         }
-        return cleaned;
+        return jpegBytes;
+    }
+
+    static byte[] scrubJpegStrictOrNull(byte[] jpegBytes) {
+        ScrubInternalResult res = inspectAndScrubStrictInternal(jpegBytes);
+        return res.audit.validJpeg ? res.cleanedBytes : null;
     }
 
     public static byte[] stripStreamIfEnabled(InputStream in) throws IOException {
@@ -602,32 +590,83 @@ public final class TinderWaveVController {
         ByteArrayOutputStream raw = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
         int read;
+        long total = 0L;
         while ((read = in.read(buf)) != -1) {
+            total += read;
+            if (total > MAX_JPEG_BYTES) {
+                throw new IOException("JPEG stream exceeds 32 MiB cap");
+            }
             raw.write(buf, 0, read);
         }
         return stripJpegExifIfEnabled(raw.toByteArray());
     }
 
-    private static byte[] stripJpegMetadataUnconditional(byte[] data) {
-        if (!isValidJpegHeader(data)) return data;
-        int n = data.length;
-        ByteArrayOutputStream out = new ByteArrayOutputStream(n);
+    private static final class ScrubInternalResult {
+        final ExifAuditResult audit;
+        final byte[] cleanedBytes;
+        final int strippedCount;
+
+        ScrubInternalResult(ExifAuditResult audit, byte[] cleanedBytes, int strippedCount) {
+            this.audit = audit;
+            this.cleanedBytes = cleanedBytes;
+            this.strippedCount = strippedCount;
+        }
+    }
+
+    private static ScrubInternalResult inspectAndScrubStrictInternal(byte[] data) {
+        int inputLen = data != null ? data.length : 0;
+        if (data == null || data.length < 4 || data.length > MAX_JPEG_BYTES
+                || (data[0] & 0xFF) != 0xFF || (data[1] & 0xFF) != 0xD8) {
+            return new ScrubInternalResult(
+                    new ExifAuditResult(false, false, false, false, false, false, inputLen, inputLen),
+                    null, 0);
+        }
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream(data.length);
         out.write(0xFF);
         out.write(0xD8);
 
+        boolean hasExif = false;
+        boolean hasGps = false;
+        boolean hasXmpOrIptc = false;
+        boolean hasCom = false;
+        boolean hasTrailing = false;
+        boolean sawSos = false;
+        boolean sawEoi = false;
+        boolean orientationEmitted = false;
+        int stripped = 0;
+
         int pos = 2;
-        while (pos + 1 < n) {
+        int n = data.length;
+        while (pos < n) {
             if ((data[pos] & 0xFF) != 0xFF) {
-                out.write(data, pos, n - pos);
-                break;
+                return new ScrubInternalResult(
+                        new ExifAuditResult(false, hasExif, hasGps, hasXmpOrIptc, hasCom, false, n, n),
+                        null, 0);
             }
             while (pos < n && (data[pos] & 0xFF) == 0xFF) pos++;
-            if (pos >= n) break;
+            if (pos >= n) {
+                return new ScrubInternalResult(
+                        new ExifAuditResult(false, hasExif, hasGps, hasXmpOrIptc, hasCom, false, n, n),
+                        null, 0);
+            }
             int marker = data[pos++] & 0xFF;
+
+            // 0x00 is byte-stuffing only valid inside entropy-coded scans, never as a marker
+            if (marker == 0x00) {
+                return new ScrubInternalResult(
+                        new ExifAuditResult(false, hasExif, hasGps, hasXmpOrIptc, hasCom, false, n, n),
+                        null, 0);
+            }
 
             if (marker == 0xD9) {
                 out.write(0xFF);
                 out.write(0xD9);
+                sawEoi = true;
+                if (pos < n) {
+                    hasTrailing = true;
+                    stripped++;
+                }
                 break;
             }
             if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD8)) {
@@ -635,66 +674,200 @@ public final class TinderWaveVController {
                 out.write(marker);
                 continue;
             }
-            if (pos + 2 > n) return data;
-            int segLen = ((data[pos] & 0xFF) << 8) | (data[pos + 1] & 0xFF);
-            if (segLen < 2 || pos + segLen > n) return data;
-
-            boolean drop = (marker == 0xE1) || (marker == 0xED) || (marker == 0xFE);
-            if (marker == 0xDA) { // Start of Scan — copy through EOI, drop trailing payload
-                out.write(0xFF);
-                out.write(marker);
-                int eoiEnd = findEoiOffset(data, pos + segLen);
-                int copyEnd = eoiEnd > 0 ? eoiEnd : n;
-                out.write(data, pos, copyEnd - pos);
-                break;
+            if (pos + 2 > n) {
+                return new ScrubInternalResult(
+                        new ExifAuditResult(false, hasExif, hasGps, hasXmpOrIptc, hasCom, false, n, n),
+                        null, 0);
             }
-            if (!drop) {
+            int segLen = ((data[pos] & 0xFF) << 8) | (data[pos + 1] & 0xFF);
+            if (segLen < 2 || pos + segLen > n) {
+                return new ScrubInternalResult(
+                        new ExifAuditResult(false, hasExif, hasGps, hasXmpOrIptc, hasCom, false, n, n),
+                        null, 0);
+            }
+
+            // Progressive multi-scan loop: copy SOS header + entropy scan up to next real marker
+            if (marker == 0xDA) {
+                sawSos = true;
                 out.write(0xFF);
                 out.write(marker);
                 out.write(data, pos, segLen);
+                int scanStart = pos + segLen;
+                int nextMarkerPos = findNextMarkerAfterScan(data, scanStart);
+                if (nextMarkerPos < 0) {
+                    return new ScrubInternalResult(
+                            new ExifAuditResult(false, hasExif, hasGps, hasXmpOrIptc, hasCom, false, n, n),
+                            null, 0);
+                }
+                out.write(data, scanStart, nextMarkerPos - scanStart);
+                pos = nextMarkerPos;
+                continue;
+            }
+
+            int payloadStart = pos + 2;
+            int payloadLen = segLen - 2;
+            boolean keep = shouldKeepJpegSegment(marker, data, payloadStart, payloadLen);
+
+            int preservedOrientation = 1;
+            if (marker == 0xE1) {
+                if (startsWithAscii(data, payloadStart, payloadLen, "Exif\u0000\u0000")) {
+                    hasExif = true;
+                    int[] meta = inspectTiffIfd0(data, payloadStart + 6, payloadLen - 6);
+                    if (meta[0] == 1) hasGps = true;
+                    if (meta[1] >= 2 && meta[1] <= 8) preservedOrientation = meta[1];
+                } else if (startsWithAscii(data, payloadStart, payloadLen, "http://ns.adobe.com/xap/")) {
+                    hasXmpOrIptc = true;
+                } else {
+                    hasExif = true;
+                }
+            } else if (marker == 0xED) {
+                hasXmpOrIptc = true;
+            } else if (marker == 0xFE) {
+                hasCom = true;
+            }
+
+            if (marker == 0xE1 && preservedOrientation >= 2 && preservedOrientation <= 8) {
+                if (!orientationEmitted) {
+                    writeMinimalOrientationExif(out, preservedOrientation);
+                    orientationEmitted = true;
+                }
+                stripped++;
+            } else if (marker == 0xE0 && keep && (payloadLen > 14
+                    || data[payloadStart + 12] != 0 || data[payloadStart + 13] != 0)) {
+                out.write(0xFF);
+                out.write(0xE0);
+                out.write(0x00);
+                out.write(16);
+                out.write(data, payloadStart, 12);
+                out.write(0x00);
+                out.write(0x00);
+                stripped++;
+            } else if (keep) {
+                out.write(0xFF);
+                out.write(marker);
+                out.write(data, pos, segLen);
+            } else {
+                stripped++;
             }
             pos += segLen;
         }
-        return out.toByteArray();
+
+        boolean valid = sawSos && sawEoi;
+        byte[] cleaned = valid ? out.toByteArray() : null;
+        ExifAuditResult audit = new ExifAuditResult(
+                valid, hasExif, hasGps, hasXmpOrIptc, hasCom, hasTrailing,
+                n, cleaned != null ? cleaned.length : n);
+        return new ScrubInternalResult(audit, cleaned, stripped);
     }
 
-    private static boolean isValidJpegHeader(byte[] data) {
-        return data != null && data.length >= 4
-                && (data[0] & 0xFF) == 0xFF && (data[1] & 0xFF) == 0xD8;
+    private static boolean shouldKeepJpegSegment(int marker, byte[] data, int payloadStart, int payloadLen) {
+        if (marker == 0xC4 || marker == 0xDB || marker == 0xDD || marker == 0xDC || marker == 0xDE || marker == 0xDF) {
+            return true;
+        }
+        if (marker >= 0xC0 && marker <= 0xCF && marker != 0xC8) {
+            return true;
+        }
+        if (marker == 0xE0) {
+            return payloadLen >= 14 && startsWithAscii(data, payloadStart, payloadLen, "JFIF\u0000");
+        }
+        if (marker == 0xE2) {
+            return startsWithAscii(data, payloadStart, payloadLen, "ICC_PROFILE\u0000");
+        }
+        if (marker == 0xEE) {
+            return startsWithAscii(data, payloadStart, payloadLen, "Adobe");
+        }
+        return false;
     }
 
-    private static int findEoiOffset(byte[] data, int from) {
-        for (int i = Math.max(0, from); i + 1 < data.length; i++) {
-            if ((data[i] & 0xFF) == 0xFF && (data[i + 1] & 0xFF) == 0xD9) {
-                return i + 2;
+    private static int findNextMarkerAfterScan(byte[] data, int start) {
+        int i = start;
+        int len = data.length;
+        while (i < len - 1) {
+            if ((data[i] & 0xFF) == 0xFF) {
+                int j = i + 1;
+                while (j < len && (data[j] & 0xFF) == 0xFF) {
+                    j++;
+                }
+                if (j >= len) return -1;
+                int next = data[j] & 0xFF;
+                if (next == 0x00 || (next >= 0xD0 && next <= 0xD7)) {
+                    i = j + 1;
+                    continue;
+                }
+                return i;
             }
+            i++;
         }
         return -1;
     }
 
     private static boolean startsWithAscii(byte[] data, int offset, int len, String prefix) {
-        byte[] p = prefix.getBytes(StandardCharsets.US_ASCII);
-        if (len < p.length || offset + p.length > data.length) return false;
+        byte[] p = prefix.getBytes(StandardCharsets.ISO_8859_1);
+        if (len < p.length || offset < 0 || offset + p.length > data.length) return false;
         for (int i = 0; i < p.length; i++) {
             if (data[offset + i] != p[i]) return false;
         }
         return true;
     }
 
-    private static boolean containsGpsHint(byte[] data, int offset, int len) {
-        // Check for GPS IFD pointer tag (0x8825 in BE or LE) or ASCII "GPS" marker inside APP1
-        int end = Math.min(data.length, offset + len);
-        for (int i = offset; i + 1 < end; i++) {
-            int b0 = data[i] & 0xFF;
-            int b1 = data[i + 1] & 0xFF;
-            if ((b0 == 0x88 && b1 == 0x25) || (b0 == 0x25 && b1 == 0x88)) {
-                return true;
+    private static void writeMinimalOrientationExif(ByteArrayOutputStream out, int orientation) {
+        byte[] seg = new byte[]{
+                (byte) 0xFF, (byte) 0xE1, 0x00, 34,
+                'E', 'x', 'i', 'f', 0x00, 0x00,
+                'M', 'M', 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08,
+                0x00, 0x01,
+                0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01,
+                0x00, (byte) orientation, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00
+        };
+        out.write(seg, 0, seg.length);
+    }
+
+    private static int[] inspectTiffIfd0(byte[] data, int tiffStart, int tiffLen) {
+        int[] out = new int[]{0, 1};
+        try {
+            if (tiffStart < 0 || tiffLen < 14 || tiffStart > data.length - tiffLen) return out;
+            boolean little = data[tiffStart] == 'I' && data[tiffStart + 1] == 'I';
+            boolean big = data[tiffStart] == 'M' && data[tiffStart + 1] == 'M';
+            if (!little && !big) return out;
+            if (readU16(data, tiffStart + 2, little) != 0x002A) return out;
+            long ifdOffset = readU32(data, tiffStart + 4, little) & 0xFFFFFFFFL;
+            if (ifdOffset < 8L || ifdOffset > (long) tiffLen - 2L) return out;
+            int pos = tiffStart + (int) ifdOffset;
+            int tiffEnd = tiffStart + tiffLen;
+            int entryCount = readU16(data, pos, little);
+            pos += 2;
+            for (int i = 0; i < entryCount && pos <= tiffEnd - 12; i++, pos += 12) {
+                int tag = readU16(data, pos, little);
+                if (tag == 0x8825) {
+                    out[0] = 1;
+                } else if (tag == 0x0112) {
+                    int type = readU16(data, pos + 2, little);
+                    if (type == 3) {
+                        int val = readU16(data, pos + 8, little);
+                        if (val >= 1 && val <= 8) out[1] = val;
+                    }
+                }
             }
-            if (i + 2 < end && b0 == 'G' && b1 == 'P' && (data[i + 2] & 0xFF) == 'S') {
-                return true;
-            }
+        } catch (Throwable ignored) {
         }
-        return false;
+        return out;
+    }
+
+    private static int readU16(byte[] b, int off, boolean little) {
+        int b0 = b[off] & 0xFF;
+        int b1 = b[off + 1] & 0xFF;
+        return little ? (b0 | (b1 << 8)) : ((b0 << 8) | b1);
+    }
+
+    private static int readU32(byte[] b, int off, boolean little) {
+        int b0 = b[off] & 0xFF;
+        int b1 = b[off + 1] & 0xFF;
+        int b2 = b[off + 2] & 0xFF;
+        int b3 = b[off + 3] & 0xFF;
+        return little
+                ? (b0 | (b1 << 8) | (b2 << 16) | (b3 << 24))
+                : ((b0 << 24) | (b1 << 16) | (b2 << 8) | b3);
     }
 
     // =========================================================================
@@ -818,7 +991,13 @@ public final class TinderWaveVController {
 
     public static void openSafetyChecklistDialog(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        if (!isSafetyChecklistActive()) return;
+        if (!isSafetyChecklistActive()) {
+            Toast.makeText(activity,
+                    TinderI18n.t("Enable 'In-app date safety & meeting checklist notes' first",
+                            "Hãy bật tính năng 'Danh mục an toàn hẹn hò' trước"),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
         try {
             boolean vi = TinderI18n.isVietnamese();
             StringBuilder sb = new StringBuilder();
@@ -837,11 +1016,15 @@ public final class TinderWaveVController {
                     sb.append('\n');
                 }
             }
-            AlertDialog d = new AlertDialog.Builder(activity)
+            AlertDialog.Builder b = new AlertDialog.Builder(activity)
                     .setTitle(TinderI18n.t("Offline Date Safety Checklist", "Danh mục an toàn hẹn hò"))
                     .setMessage(sb.toString().trim())
-                    .setPositiveButton(TinderI18n.t("Close", "Đóng"), null)
-                    .create();
+                    .setPositiveButton(TinderI18n.t("Add Item", "Thêm mục"), (dlg, w) -> showAddSafetyItemDialog(activity))
+                    .setNegativeButton(TinderI18n.t("Close", "Đóng"), null);
+            if (!saved.isEmpty()) {
+                b.setNeutralButton(TinderI18n.t("Manage Items", "Quản lý mục"), (dlg, w) -> showManageSafetyItemsDialog(activity));
+            }
+            AlertDialog d = b.create();
             TinderAppLock.secureDialog(d);
             TinderAppLock.trackOwnedDialog(d);
             d.show();
@@ -849,6 +1032,70 @@ public final class TinderWaveVController {
         } catch (Throwable e) {
             TinderLogger.warn("Failed to open Date Safety Checklist dialog", e);
         }
+    }
+
+    private static void showAddSafetyItemDialog(Activity activity) {
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(activity, 20), dp(activity, 12), dp(activity, 20), dp(activity, 8));
+        EditText titleEt = new EditText(activity);
+        titleEt.setHint(TinderI18n.t("Meeting venue / safety check", "Địa điểm gặp / bước an toàn"));
+        titleEt.setSingleLine(true);
+        box.addView(titleEt);
+        EditText noteEt = new EditText(activity);
+        noteEt.setHint(TinderI18n.t("Friend check-in time, address note…", "Giờ nhắn bạn thân, ghi chú địa chỉ…"));
+        noteEt.setMinLines(2);
+        box.addView(noteEt);
+        AlertDialog d = new AlertDialog.Builder(activity)
+                .setTitle(TinderI18n.t("Add Safety Checklist Item", "Thêm mục an toàn hẹn hò"))
+                .setView(box)
+                .setPositiveButton(TinderI18n.t("Save", "Lưu"), (dlg, w) -> {
+                    if (addSafetyItem(titleEt.getText().toString(), noteEt.getText().toString())) {
+                        Toast.makeText(activity, TinderI18n.t("Saved offline safety item", "Đã lưu mục an toàn cục bộ"), Toast.LENGTH_SHORT).show();
+                        openSafetyChecklistDialog(activity);
+                    }
+                })
+                .setNegativeButton(TinderI18n.t("Cancel", "Hủy"), null)
+                .create();
+        TinderAppLock.secureDialog(d);
+        TinderAppLock.trackOwnedDialog(d);
+        d.show();
+    }
+
+    private static void showManageSafetyItemsDialog(Activity activity) {
+        List<SafetyChecklistItem> saved = getSafetyChecklist();
+        if (saved.isEmpty()) return;
+        String[] labels = new String[saved.size()];
+        for (int i = 0; i < saved.size(); i++) {
+            SafetyChecklistItem item = saved.get(i);
+            labels[i] = (item.checked ? "[x] " : "[ ] ") + item.title;
+        }
+        AlertDialog d = new AlertDialog.Builder(activity)
+                .setTitle(TinderI18n.t("Tap item to toggle or delete", "Chạm mục để đánh dấu hoặc xóa"))
+                .setItems(labels, (dlg, idx) -> {
+                    SafetyChecklistItem sel = saved.get(idx);
+                    AlertDialog sub = new AlertDialog.Builder(activity)
+                            .setTitle(sel.title)
+                            .setMessage(sel.note.isEmpty() ? TinderI18n.t("(No note)", "(Không có ghi chú)") : sel.note)
+                            .setPositiveButton(sel.checked ? TinderI18n.t("Uncheck", "Bỏ đánh dấu") : TinderI18n.t("Check Done", "Đánh dấu xong"), (sd, sw) -> {
+                                toggleSafetyItemChecked(sel.id);
+                                openSafetyChecklistDialog(activity);
+                            })
+                            .setNegativeButton(TinderI18n.t("Delete", "Xóa"), (sd, sw) -> {
+                                deleteSafetyItem(sel.id);
+                                openSafetyChecklistDialog(activity);
+                            })
+                            .setNeutralButton(TinderI18n.t("Close", "Đóng"), null)
+                            .create();
+                    TinderAppLock.secureDialog(sub);
+                    TinderAppLock.trackOwnedDialog(sub);
+                    sub.show();
+                })
+                .setNegativeButton(TinderI18n.t("Close", "Đóng"), null)
+                .create();
+        TinderAppLock.secureDialog(d);
+        TinderAppLock.trackOwnedDialog(d);
+        d.show();
     }
 
     private static boolean saveSafetyItemsLocked(SharedPreferences p, List<SafetyChecklistItem> items) {
@@ -863,7 +1110,7 @@ public final class TinderWaveVController {
                 o.put("ts", item.updatedAtMs);
                 arr.put(o);
             }
-            p.edit().putString(KEY_SAFETY_ITEMS, arr.toString()).commit();
+            p.edit().putString(KEY_SAFETY_ITEMS, arr.toString()).apply();
             return true;
         } catch (Throwable ignored) {
             return false;

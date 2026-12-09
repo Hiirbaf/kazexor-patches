@@ -65,8 +65,25 @@ public class LocketWaveVEnginesTest {
         assertEquals(1, LocketWaveVEngines.getRecentTracks().size());
         assertEquals("Chúng Ta Của Tương Lai — Sơn Tùng M-TP", LocketWaveVEngines.getRecentTracks().get(0));
 
+        // Unified live hook recordCaptionAndMusicHistory respects ON/OFF
+        LocketWaveVEngines.recordCaptionAndMusicHistory("Ignored", "Artist", "Song", false);
+        assertEquals(2, LocketWaveVEngines.getRecentCaptions().size());
+        assertEquals(1, LocketWaveVEngines.getRecentTracks().size());
+
+        LocketWaveVEngines.recordCaptionAndMusicHistory("Đêm Sài Gòn", "Wren Evans", "Từng Quen", true);
+        assertEquals("Đêm Sài Gòn", LocketWaveVEngines.getRecentCaptions().get(0));
+        assertEquals("Từng Quen — Wren Evans", LocketWaveVEngines.getRecentTracks().get(0));
+
         assertEquals(0xEB090D16, LocketWaveVEngines.computeHudScrimArgb(true, true));
+        assertEquals(0xD90B101B, LocketWaveVEngines.computeHudScrimArgb(true, false));
         assertEquals(0x66000000, LocketWaveVEngines.computeHudScrimArgb(false, true));
         assertEquals(0xFFFFFFFF, LocketWaveVEngines.computeHudTextArgb(true));
+        assertEquals(0xE6F8FAFC, LocketWaveVEngines.computeHudTextArgb(false));
+
+        assertTrue(LocketWaveVEngines.isCameraHudPillLabel("0.5x"));
+        assertTrue(LocketWaveVEngines.isCameraHudPillLabel("3s"));
+        assertTrue(LocketWaveVEngines.isCameraHudPillLabel("EV +1.0"));
+        assertTrue(LocketWaveVEngines.isCameraHudPillLabel("HDR"));
+        assertFalse(LocketWaveVEngines.isCameraHudPillLabel("Hello from Locket feed caption!"));
     }
 }

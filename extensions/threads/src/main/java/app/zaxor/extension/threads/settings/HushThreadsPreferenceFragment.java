@@ -895,6 +895,9 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
             posts.addPreference(toggle(context, Settings.THREADS_OFFLINE_POST_VAULT,
                     L10n.t("Offline private post bookmark vault (JSON)"),
                     L10n.t("Saves up to 150 private post bookmarks strictly on-device in UTF-8 JSON with zero cloud sync.")));
+            Preference bookmarkVaultRow = ThreadsX0rRows.offlineBookmarkVaultRow(context);
+            posts.addPreference(bookmarkVaultRow);
+            bookmarkVaultRow.setDependency(Settings.THREADS_OFFLINE_POST_VAULT.key);
         }
         if (build.contains(PatchFamily.THREADS_METERED_MEDIA_GUARD)) {
             posts.addPreference(toggle(context, Settings.THREADS_METERED_MEDIA_GUARD,

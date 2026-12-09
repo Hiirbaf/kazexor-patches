@@ -6,16 +6,29 @@
 package app.zaxor.extension.netflix;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.os.PersistableBundle;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.util.TypedValue;
+import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,12 +53,29 @@ public final class NetflixWaveVController {
     public static final int DEFAULT_BINGE_LIMIT_MIN = 45;
     public static final long BINGE_COOLDOWN_MS = 15L * 60L * 1000L;
     public static final int MAX_WATCH_NOTES = 100;
+    public static final String KEY_WATCH_NOTES_JSON = "nf_wavev_watch_notes_json";
+    private static final String WATCH_NOTES_PREF_FILE = "zaxor_nf_watch_notes_vault";
 
     private static final WeakHashMap<TextView, SavedSubtitleStyle> OWNED_SUBTITLE_VIEWS = new WeakHashMap<>();
 
+    private static volatile SharedPreferences testWatchNotesPrefs;
+    private static volatile String memoryWatchNotesJson = "";
+    private static long nextNoteIdSeq = 1L;
     private static volatile long playerStartElapsedMs;
     private static volatile long accumulatedPlayerMs;
     private static volatile long lastBreakNoticeElapsedMs;
+
+    private static final class Api29 {
+        static int getCurrentThermalStatus(PowerManager pm) {
+            return pm.getCurrentThermalStatus();
+        }
+    }
+
+    private static final class Api30 {
+        static Display getDisplay(Activity activity) {
+            return activity.getDisplay();
+        }
+    }
 
     private NetflixWaveVController() {
     }
@@ -231,10 +261,24 @@ public final class NetflixWaveVController {
         if (ctx == null || Build.VERSION.SDK_INT < 29) return 0;
         try {
             PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
-            return pm != null ? pm.getCurrentThermalStatus() : 0;
+            return pm != null ? Api29.getCurrentThermalStatus(pm) : 0;
         } catch (Throwable ignored) {
             return 0;
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    public static Display getDisplayCompat(Activity activity) {
+        if (activity == null) return null;
+        if (Build.VERSION.SDK_INT >= 30) {
+            try {
+                Display d = Api30.getDisplay(activity);
+                if (d != null) return d;
+            } catch (Throwable ignored) {
+            }
+        }
+        WindowManager wm = activity.getWindowManager();
+        return wm != null ? wm.getDefaultDisplay() : null;
     }
 
     // ---- 5. Offline Episode Timecode & Watch-Notes Vault ----
@@ -360,6 +404,308 @@ public final class NetflixWaveVController {
         return out;
     }
 
+    public static long parseTimecodeMs(String raw) {
+        if (raw == null) return 0L;
+        String s = raw.trim();
+        if (s.isEmpty()) return 0L;
+        try {
+            String[] parts = s.split(":");
+            if (parts.length == 1) {
+                long sec = Long.parseLong(parts[0].trim());
+                return Math.max(0L, sec) * 1000L;
+            }
+            if (parts.length == 2) {
+                long min = Long.parseLong(parts[0].trim());
+                long sec = Long.parseLong(parts[1].trim());
+                return Math.max(0L, min * 60L + sec) * 1000L;
+            }
+            if (parts.length == 3) {
+                long hr = Long.parseLong(parts[0].trim());
+                long min = Long.parseLong(parts[1].trim());
+                long sec = Long.parseLong(parts[2].trim());
+                return Math.max(0L, hr * 3600L + min * 60L + sec) * 1000L;
+            }
+        } catch (Throwable ignored) {
+        }
+        return 0L;
+    }
+
+    static void initWatchNotesPrefsForTesting(SharedPreferences sp) {
+        testWatchNotesPrefs = sp;
+    }
+
+    public static synchronized List<WatchTimecodeNote> loadWatchNotes() {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.NF_LOCAL_WATCH_NOTES_VAULT)) {
+            return Collections.emptyList();
+        }
+        return parseWatchNotesJson(readWatchNotesRaw());
+    }
+
+    public static synchronized List<WatchTimecodeNote> saveWatchNote(
+            String showTitle,
+            String episodeLabel,
+            long timecodeMs,
+            String noteText
+    ) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.NF_LOCAL_WATCH_NOTES_VAULT)) {
+            return Collections.emptyList();
+        }
+        List<WatchTimecodeNote> current = loadWatchNotes();
+        long now = System.currentTimeMillis();
+        long id = Math.max(now, nextNoteIdSeq);
+        nextNoteIdSeq = id + 1L;
+        List<WatchTimecodeNote> updated = addWatchNote(current, showTitle, episodeLabel, timecodeMs, noteText, id);
+        if (updated.size() != current.size()
+                || (!updated.isEmpty() && (current.isEmpty() || updated.get(0).id != current.get(0).id))) {
+            writeWatchNotesRaw(exportWatchNotesJson(updated));
+        }
+        return updated;
+    }
+
+    public static synchronized boolean removeWatchNote(long id) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.NF_LOCAL_WATCH_NOTES_VAULT)) {
+            return false;
+        }
+        List<WatchTimecodeNote> items = new ArrayList<>(loadWatchNotes());
+        boolean removed = false;
+        for (int i = items.size() - 1; i >= 0; i--) {
+            if (items.get(i).id == id) {
+                items.remove(i);
+                removed = true;
+            }
+        }
+        if (removed) {
+            writeWatchNotesRaw(exportWatchNotesJson(items));
+        }
+        return removed;
+    }
+
+    public static synchronized int importWatchNotesJson(String json) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.NF_LOCAL_WATCH_NOTES_VAULT)
+                || json == null || json.trim().isEmpty()) {
+            return -1;
+        }
+        try {
+            JSONObject root = new JSONObject(json);
+            if (!"zaxor-nf-watch-notes-v1".equals(root.optString("schema", ""))) return -1;
+            List<WatchTimecodeNote> parsed = parseWatchNotesJson(json);
+            writeWatchNotesRaw(exportWatchNotesJson(parsed));
+            return parsed.size();
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
+    public static synchronized void clearWatchNotes() {
+        memoryWatchNotesJson = "";
+        try {
+            SharedPreferences sp = resolveWatchNotesPrefs();
+            if (sp != null) {
+                sp.edit().remove(KEY_WATCH_NOTES_JSON).commit();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static AlertDialog openWatchNotesVaultDialog(Activity activity) {
+        return openWatchNotesVaultDialog(activity, null);
+    }
+
+    public static AlertDialog openWatchNotesVaultDialog(final Activity activity, final Runnable onUpdated) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
+        if (!NetflixSettings.isActive(NetflixPatchFeature.NF_LOCAL_WATCH_NOTES_VAULT)) {
+            Toast.makeText(activity,
+                    NetflixI18n.t(
+                            "Hãy bật tính năng 'Sổ ghi chú timecode tập phim ngoại tuyến' trước.",
+                            "Enable 'Offline episode timecode watch-notes vault' first."),
+                    Toast.LENGTH_SHORT).show();
+            return null;
+        }
+
+        ScrollView scroll = new ScrollView(activity);
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(activity, 14);
+        root.setPadding(pad, pad, pad, pad);
+        scroll.addView(root);
+
+        EditText showEt = new EditText(activity);
+        showEt.setHint(NetflixI18n.t("Tên phim / series (bắt buộc)", "Show or movie title (required)"));
+        showEt.setSingleLine(true);
+        root.addView(showEt);
+
+        EditText epEt = new EditText(activity);
+        epEt.setHint(NetflixI18n.t("Tập (vd: S1E4, tùy chọn)", "Episode label (e.g. S1E4, optional)"));
+        epEt.setSingleLine(true);
+        root.addView(epEt);
+
+        EditText tcEt = new EditText(activity);
+        tcEt.setHint(NetflixI18n.t("Timecode (vd: 05:12 hoặc 1:02:05)", "Timecode (e.g. 05:12 or 1:02:05)"));
+        tcEt.setSingleLine(true);
+        root.addView(tcEt);
+
+        EditText noteEt = new EditText(activity);
+        noteEt.setHint(NetflixI18n.t("Ghi chú cảnh / chi tiết cốt truyện…", "Scene or episode watch note…"));
+        noteEt.setMinLines(2);
+        noteEt.setMaxLines(5);
+        root.addView(noteEt);
+
+        LinearLayout listBox = new LinearLayout(activity);
+        listBox.setOrientation(LinearLayout.VERTICAL);
+
+        Runnable[] renderRef = new Runnable[1];
+        renderRef[0] = () -> {
+            listBox.removeAllViews();
+            List<WatchTimecodeNote> notes = loadWatchNotes();
+            if (notes.isEmpty()) {
+                TextView empty = new TextView(activity);
+                empty.setText(NetflixI18n.t("Chưa có ghi chú timecode nào.", "No offline watch-timecode notes yet."));
+                empty.setPadding(0, dp(activity, 8), 0, dp(activity, 8));
+                listBox.addView(empty);
+                return;
+            }
+            for (WatchTimecodeNote n : notes) {
+                LinearLayout card = new LinearLayout(activity);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setPadding(dp(activity, 8), dp(activity, 8), dp(activity, 8), dp(activity, 8));
+                card.setBackgroundColor(0x228888AA);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.topMargin = dp(activity, 6);
+                card.setLayoutParams(lp);
+
+                TextView headTv = new TextView(activity);
+                String header = n.showTitle
+                        + (!n.episodeLabel.isEmpty() ? " · " + n.episodeLabel : "")
+                        + " [" + formatTimecode(n.timecodeMs) + "]";
+                headTv.setText(header);
+                headTv.setTypeface(Typeface.DEFAULT_BOLD);
+                headTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                card.addView(headTv);
+
+                TextView bodyTv = new TextView(activity);
+                bodyTv.setText(n.noteText);
+                bodyTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                card.addView(bodyTv);
+
+                LinearLayout btnRow = new LinearLayout(activity);
+                btnRow.setOrientation(LinearLayout.HORIZONTAL);
+                Button copyBtn = new Button(activity);
+                copyBtn.setText(NetflixI18n.t("Sao chép", "Copy"));
+                copyBtn.setOnClickListener(v -> {
+                    copySensitive(activity, "Netflix X0R Watch Note", header + "\n" + n.noteText);
+                    Toast.makeText(activity,
+                            NetflixI18n.t("Đã sao chép ghi chú.", "Copied watch note."),
+                            Toast.LENGTH_SHORT).show();
+                });
+                Button delBtn = new Button(activity);
+                delBtn.setText(NetflixI18n.t("Xóa", "Delete"));
+                delBtn.setOnClickListener(v -> {
+                    removeWatchNote(n.id);
+                    renderRef[0].run();
+                    if (onUpdated != null) onUpdated.run();
+                });
+                btnRow.addView(copyBtn);
+                btnRow.addView(delBtn);
+                card.addView(btnRow);
+                listBox.addView(card);
+            }
+        };
+
+        Button saveBtn = new Button(activity);
+        saveBtn.setText(NetflixI18n.t("Lưu ghi chú timecode", "Save Timecode Note"));
+        saveBtn.setOnClickListener(v -> {
+            String title = showEt.getText().toString();
+            String body = noteEt.getText().toString();
+            if (sanitizeNote(title, 80).isEmpty() || sanitizeNote(body, 320).isEmpty()) {
+                Toast.makeText(activity,
+                        NetflixI18n.t("Nhập tên phim và nội dung ghi chú.", "Enter both show title and note text."),
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+            long tcMs = parseTimecodeMs(tcEt.getText().toString());
+            saveWatchNote(title, epEt.getText().toString(), tcMs, body);
+            showEt.setText("");
+            epEt.setText("");
+            tcEt.setText("");
+            noteEt.setText("");
+            renderRef[0].run();
+            if (onUpdated != null) onUpdated.run();
+        });
+        root.addView(saveBtn);
+        root.addView(listBox);
+        renderRef[0].run();
+
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(NetflixI18n.t("Sổ ghi chú Timecode (Ngoại tuyến)", "Offline Timecode Watch-Notes Vault"))
+                .setView(scroll)
+                .setPositiveButton(NetflixI18n.t("Đóng", "Close"), null)
+                .setNeutralButton(NetflixI18n.t("Xuất JSON", "Export JSON"), (d, w) -> {
+                    String json = exportWatchNotesJson(loadWatchNotes());
+                    if (json.isEmpty()) return;
+                    copySensitive(activity, "Netflix X0R Watch Notes JSON", json);
+                    Toast.makeText(activity,
+                            NetflixI18n.t("Đã sao chép JSON ghi chú.", "Copied watch notes JSON."),
+                            Toast.LENGTH_SHORT).show();
+                })
+                .create();
+        NetflixAppLock.secureAndTrackDialog(dialog);
+        dialog.show();
+        return dialog;
+    }
+
+    private static SharedPreferences resolveWatchNotesPrefs() {
+        SharedPreferences tp = testWatchNotesPrefs;
+        if (tp != null) return tp;
+        Context ctx = NetflixSettings.getAppContext();
+        if (ctx != null) {
+            return ctx.getSharedPreferences(WATCH_NOTES_PREF_FILE, Context.MODE_PRIVATE);
+        }
+        return null;
+    }
+
+    private static String readWatchNotesRaw() {
+        try {
+            SharedPreferences sp = resolveWatchNotesPrefs();
+            if (sp != null) {
+                return sp.getString(KEY_WATCH_NOTES_JSON, "");
+            }
+        } catch (Throwable ignored) {
+        }
+        return memoryWatchNotesJson;
+    }
+
+    private static void writeWatchNotesRaw(String json) {
+        memoryWatchNotesJson = json != null ? json : "";
+        try {
+            SharedPreferences sp = resolveWatchNotesPrefs();
+            if (sp != null) {
+                sp.edit().putString(KEY_WATCH_NOTES_JSON, memoryWatchNotesJson).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void copySensitive(Context context, String label, String text) {
+        try {
+            ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm == null) return;
+            ClipData clip = ClipData.newPlainText(label, text);
+            if (Build.VERSION.SDK_INT >= 24) {
+                PersistableBundle extras = new PersistableBundle();
+                extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                clip.getDescription().setExtras(extras);
+            }
+            cm.setPrimaryClip(clip);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static int dp(Context ctx, int value) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, value, ctx.getResources().getDisplayMetrics()));
+    }
+
     public static void onPlayerDestroyed() {
         if (!NetflixSettings.isActive(NetflixPatchFeature.NF_HIGH_CONTRAST_SUBTITLE_BOX)) {
             restoreOwnedSubtitleViews();
@@ -370,6 +716,9 @@ public final class NetflixWaveVController {
         playerStartElapsedMs = 0L;
         accumulatedPlayerMs = 0L;
         lastBreakNoticeElapsedMs = 0L;
+        nextNoteIdSeq = 1L;
+        clearWatchNotes();
+        testWatchNotesPrefs = null;
         synchronized (OWNED_SUBTITLE_VIEWS) {
             OWNED_SUBTITLE_VIEWS.clear();
         }

@@ -138,4 +138,63 @@ public final class YouTubeTvExtensionLogicTest {
         assertFalse(YouTubeTvWaveVHelpers.shouldTrimOnStartup(100_000_000L, 256_000_000L));
         assertEquals(0L, YouTubeTvWaveVHelpers.enforceStartupCacheCapBytes(dir, 100L));
     }
+
+    @Test
+    public void reversibleDomCleanupFastSeekAndBackgroundTrimWork() throws Exception {
+        for (YouTubeTvCore.Feature f : YouTubeTvCore.Feature.values()) {
+            YouTubeTvCore.markApplied(f.featureId);
+        }
+
+        // Fast seek key handler & native onRemoteKey expose fastSeekSeconds in JS
+        YouTubeTvWaveVHelpers.onRemoteKey(KeyEvent.KEYCODE_DPAD_RIGHT);
+        YouTubeTvWaveVHelpers.onRemoteKey(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertEquals(20, YouTubeTvWaveVHelpers.getLastFastSeekSeconds());
+        String jsOn = YouTubeTvCore.buildInjectedScript();
+        assertTrue(jsOn.contains("fastSeek:true"));
+        assertTrue(jsOn.contains("fastSeekSeconds:20"));
+        assertTrue(jsOn.contains("v.currentTime="));
+        assertTrue(jsOn.contains("zaxor-hc-cap"));
+        assertTrue(jsOn.contains("document.body.style.transform='translate("));
+        // Wave V snippet must precede one-time __zaxorTvInstalled guard so re-injection updates DOM
+        assertTrue(jsOn.indexOf("window.__zaxorTvV=") < jsOn.indexOf("if(window.__zaxorTvInstalled)return;"));
+
+        // Toggling features OFF emits explicit reversible DOM cleanup
+        YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.HIGH_CONTRAST_TV_CAPTIONS, false);
+        YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.OLED_BURNIN_PIXEL_SHIFT, false);
+        YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.NIGHT_AUDIO_DYNAMIC_COMPRESS, false);
+        YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.DPAD_FAST_SEEK_MULTIPLIER, false);
+        String jsOff = YouTubeTvWaveVHelpers.buildWaveVJsSnippet();
+        assertTrue(jsOff.contains("getElementById('zaxor-hc-cap');if(st)st.remove()"));
+        assertTrue(jsOff.contains("document.body.style.transform=''"));
+        assertTrue(jsOff.contains("document.body.style.transformOrigin=''"));
+        assertTrue(jsOff.contains("removeEventListener('keydown',window.__zaxorFastSeekKeyHandler"));
+        assertTrue(jsOff.contains("clearInterval(window.__zaxorOledTimer)"));
+        assertTrue(jsOff.contains("clearInterval(window.__zaxorNightAudioTimer)"));
+        assertEquals(10, YouTubeTvWaveVHelpers.getLastFastSeekSeconds());
+
+        // Sleep timer arm -> remaining -> tick expiry -> cancel & HUD cleanup
+        YouTubeTvWaveVHelpers.armSleepTimerMinutes(10, 500_000L);
+        assertTrue(YouTubeTvWaveVHelpers.isSleepTimerArmed());
+        assertEquals(600L, YouTubeTvWaveVHelpers.getSleepRemainingSeconds(500_000L));
+        assertFalse(YouTubeTvWaveVHelpers.onSleepTimerTick(800_000L));
+        assertTrue(YouTubeTvWaveVHelpers.onSleepTimerTick(1_100_000L));
+        assertFalse(YouTubeTvWaveVHelpers.isSleepTimerArmed());
+        assertTrue(YouTubeTvWaveVHelpers.buildWaveVJsSnippet().contains("getElementById('zaxor-sleep-hud');if(sh)sh.remove()"));
+
+        // Background cache trim runs asynchronously and frees stale files
+        File bgDir = tmp.newFolder("tv_bg_cache");
+        File stale = new File(bgDir, "stale.bin");
+        File fresh = new File(bgDir, "fresh.bin");
+        try (FileOutputStream fos = new FileOutputStream(stale)) { fos.write(new byte[4096]); }
+        assertTrue(stale.setLastModified(1_000_000L));
+        try (FileOutputStream fos = new FileOutputStream(fresh)) { fos.write(new byte[4096]); }
+        assertTrue(fresh.setLastModified(2_000_000L));
+        assertTrue(YouTubeTvWaveVHelpers.scheduleBackgroundCacheTrim(bgDir, 5000L));
+        long deadline = System.currentTimeMillis() + 3_000L;
+        while ((stale.exists() || YouTubeTvWaveVHelpers.isCacheTrimRunning()) && System.currentTimeMillis() < deadline) {
+            Thread.sleep(15L);
+        }
+        assertFalse(stale.exists());
+        assertTrue(fresh.exists());
+    }
 }

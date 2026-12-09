@@ -141,6 +141,7 @@ public final class MessengerVoiceAndStoryHelpers {
         if (uri == null) return;
         final String scheme = uri.getScheme();
         if (!"file".equalsIgnoreCase(scheme) && !"content".equalsIgnoreCase(scheme)) return;
+        MessengerWaveVHelpers.markVoiceNotePlaybackActive();
         MessengerMediaAndMenusHelpers.onVoiceUriResolved(uri);
         if (!MessengerSettings.isActive(MessengerPatchFeature.SAVE_VOICE_MESSAGES)) {
             return;
@@ -737,7 +738,7 @@ public final class MessengerVoiceAndStoryHelpers {
                 if (dm != null && dm.widthPixels > 0 && dm.heightPixels > 0) {
                     int minVisiblePx = Math.max(24, Math.round(48f * dm.density));
                     int[] clamped = MessengerWaveVHelpers.clampChatHeadCoordinates(
-                            lp.x, lp.y, lp.width, lp.height, dm.widthPixels, dm.heightPixels, minVisiblePx);
+                            lp.x, lp.y, lp.width, lp.height, dm.widthPixels, dm.heightPixels, minVisiblePx, lp.gravity);
                     lp.x = clamped[0];
                     lp.y = clamped[1];
                 }
@@ -799,8 +800,16 @@ public final class MessengerVoiceAndStoryHelpers {
         } catch (Throwable ignored) {}
     }
 
+    static boolean hasSavedChatHeadStateForTest(Object viewToken) {
+        if (viewToken == null) return false;
+        synchronized (SAVED_CHAT_HEAD_STATES) {
+            return SAVED_CHAT_HEAD_STATES.containsKey(viewToken);
+        }
+    }
+
     public static void safeUpdateChatHeadLayout(ViewManager vm, View view, ViewGroup.LayoutParams rawLp) {
         if (vm == null || view == null) return;
+        attachDetachCleanupListener(view);
         if (rawLp instanceof WindowManager.LayoutParams) {
             sanitizeChatHeadLayoutParams(view, (WindowManager.LayoutParams) rawLp);
         }

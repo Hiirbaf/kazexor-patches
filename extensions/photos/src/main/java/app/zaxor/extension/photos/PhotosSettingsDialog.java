@@ -287,6 +287,10 @@ public final class PhotosSettingsDialog extends Dialog {
         String[][] items = {
                 {"exif", PhotosI18n.t("EXIF Privacy Lab", "Xóa EXIF & GPS"),
                         PhotosI18n.t("Lossless JPEG scrub", "Xóa GPS giữ chất lượng")},
+                {"exif_preview", PhotosI18n.t("EXIF Privacy Preview", "Kiểm tra EXIF/GPS"),
+                        PhotosI18n.t("Audit latest JPEG GPS/XMP", "Soi GPS/EXIF/XMP/IPTC")},
+                {"duplicates", PhotosI18n.t("Duplicate Photo Scanner", "Quét ảnh trùng lặp"),
+                        PhotosI18n.t("Async SHA-256 inspector", "Soi trùng SHA-256 nền")},
                 {"profiles", PhotosI18n.t("Quick Profiles", "Hồ sơ nhanh"),
                         PhotosI18n.t("Zen · OLED · Night", "1 chạm + Hoàn tác")},
                 {"viewer", PhotosI18n.t("Viewer & Dimmer", "Trình xem & Dịu mắt"),
@@ -587,6 +591,10 @@ public final class PhotosSettingsDialog extends Dialog {
             if (host instanceof PhotosSettingsActivity) {
                 ((PhotosSettingsActivity) host).launchSafPickExifJpeg();
             }
+        } else if ("exif_preview".equals(id)) {
+            PhotosWaveVController.openLatestExifPrivacyPreviewDialog(host);
+        } else if ("duplicates".equals(id)) {
+            PhotosWaveVController.openDuplicateScannerDialog(host);
         } else if ("profiles".equals(id)) {
             showQuickProfilesDialog();
         } else if ("viewer".equals(id)) {

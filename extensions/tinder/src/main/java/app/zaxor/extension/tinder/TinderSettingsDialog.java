@@ -309,6 +309,7 @@ public final class TinderSettingsDialog extends Dialog {
                 + TinderSwipeStats.getTodaySuperLikes();
         int swipeLimit = TinderVaultStore.getEffectiveDailySwipeLimit();
         int notesCount = TinderVaultStore.getNotes().size();
+        int safetyCount = TinderWaveVController.getSafetyChecklist().size();
         int openersCount = TinderVaultStore.getBuiltInOpeners(isViUi()).size()
                 + TinderVaultStore.getCustomOpeners().size();
         String orientSummary = orientationModeLabel(TinderSettings.getOrientationMode());
@@ -318,6 +319,8 @@ public final class TinderSettingsDialog extends Dialog {
                         TinderI18n.t("Likes & blocks", "Lượt quẹt & chặn")},
                 {"notes", TinderI18n.t("Match Notes", "Sổ ghi chú"),
                         TinderI18n.t(notesCount + " saved offline", notesCount + " ghi chú cục bộ")},
+                {"safety", TinderI18n.t("Date Safety", "An toàn hẹn hò"),
+                        TinderI18n.t(safetyCount + " checklist items", safetyCount + " mục kiểm tra")},
                 {"openers", TinderI18n.t("Icebreakers", "Câu mở đầu"),
                         TinderI18n.t(openersCount + " openers", openersCount + " mẫu sẵn")},
                 {"guard", TinderI18n.t("Swipe Guard", "Giới hạn quẹt"),
@@ -643,6 +646,7 @@ public final class TinderSettingsDialog extends Dialog {
         switch (id) {
             case "stats": openSwipeStatsModal(); break;
             case "notes": openMatchNotesVaultModal(); break;
+            case "safety": TinderWaveVController.openSafetyChecklistDialog(host); break;
             case "openers": openIcebreakersModal(); break;
             case "guard": openSwipeGuardModal(); break;
             case "profiles": openQuickProfilesModal(); break;

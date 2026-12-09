@@ -360,4 +360,52 @@ public class FacebookWaveVHooksTest {
         setFeature(FacebookPatchFeature.FB_FEED_SCROLL_POSITION_BOOKMARK, false);
         assertNull(FacebookWaveVHooks.buildBookmarkRestoreSummary(resumedAt));
     }
+
+    @Test
+    public void testFeedBookmarkRejectsInjectionTraversalWhitespaceAndOverlongIds() {
+        long savedAt = 1_750_000_000_000L;
+        long resumedAt = savedAt + 12L * 60L * 1000L;
+        setFeature(FacebookPatchFeature.FB_FEED_SCROLL_POSITION_BOOKMARK, true);
+
+        // Traversal, query/fragment injection, whitespace, empty, and overlong (>96) payloads MUST be rejected
+        StringBuilder overlong = new StringBuilder();
+        for (int i = 0; i < 97; i++) overlong.append('a');
+        String[] maliciousIds = new String[]{
+                null,
+                "",
+                "   ",
+                ".",
+                "..",
+                "../",
+                "../settings/security",
+                "story..123",
+                "123?foo=bar",
+                "?foo=bar",
+                "123#fragment",
+                "123&redirect=evil",
+                "story 123",
+                " story_123",
+                "story_123\n",
+                "story/123",
+                overlong.toString()
+        };
+        for (String bad : maliciousIds) {
+            assertFalse("Expected rejection for storyId=" + bad,
+                    FacebookWaveVHooks.isValidBookmarkStoryId(bad));
+            assertFalse("saveFeedBookmark must reject storyId=" + bad,
+                    FacebookWaveVHooks.saveFeedBookmark(bad, "Excerpt", savedAt));
+            assertNull("buildBookmarkDeepLinkUrl must reject storyId=" + bad,
+                    FacebookWaveVHooks.buildBookmarkDeepLinkUrl(bad));
+        }
+
+        // Valid IDs including allowed _ . : - characters pass validation and URL-encode safely
+        assertTrue(FacebookWaveVHooks.isValidBookmarkStoryId("pfbid02_abc-1.2:3"));
+        assertTrue(FacebookWaveVHooks.saveFeedBookmark("pfbid02_abc-1.2:3", "Safe post", savedAt));
+        assertEquals("https://www.facebook.com/pfbid02_abc-1.2%3A3",
+                FacebookWaveVHooks.buildBookmarkDeepLinkUrl("pfbid02_abc-1.2:3"));
+
+        // Tampered preference value fails closed in buildBookmarkRestoreSummary
+        FacebookSettings.setStringSetting(FacebookSettings.KEY_FEED_BOOKMARK_STORY_ID, "../evil?x=1", 96);
+        assertNull(FacebookWaveVHooks.buildBookmarkRestoreSummary(resumedAt));
+    }
 }

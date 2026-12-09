@@ -2,9 +2,21 @@ package app.zaxor.extension.zalo.chat;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewManager;
+import android.view.WindowManager;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.junit.Test;
 
 public class ChatHeadActionTest {
@@ -147,5 +159,123 @@ public class ChatHeadActionTest {
         assertEquals(2400, pfwh[2]);
         assertEquals(0, pfwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE);
         assertEquals(1.0f, palpha[0], 0.001f);
+    }
+
+    private static final class FakeOverlayView extends View {
+        final Map<Integer, Object> tags = new HashMap<>();
+        final List<OnAttachStateChangeListener> attachListeners = new ArrayList<>();
+        int vis = View.VISIBLE;
+        ViewGroup.LayoutParams lp;
+
+        FakeOverlayView() {
+            super(null);
+        }
+
+        @Override public Object getTag(int key) { return tags.get(key); }
+        @Override public void setTag(int key, Object tag) {
+            if (tag == null) tags.remove(key); else tags.put(key, tag);
+        }
+        @Override public void addOnAttachStateChangeListener(OnAttachStateChangeListener l) {
+            attachListeners.add(l);
+        }
+        @Override public int getVisibility() { return vis; }
+        @Override public ViewGroup.LayoutParams getLayoutParams() { return lp; }
+        @Override public void setLayoutParams(ViewGroup.LayoutParams params) { this.lp = params; }
+    }
+
+    @Test
+    public void visiblePlainViewTouchProxySavesAndRestoresOriginalDimensionsViaTagAndDetach() {
+        FakeOverlayView proxyView = new FakeOverlayView();
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
+        lp.width = 720;
+        lp.height = 1280;
+        proxyView.setLayoutParams(lp);
+
+        int[] fwh = { ChatHeadAction.FLAG_NOT_TOUCHABLE, 720, 1280 };
+        float[] alpha = { 1.0f };
+
+        // 1) Visible plain-View passthrough touch proxy zeros width/height AFTER saving in TAG_SAVED_PROXY_SIZE
+        ChatHeadAction.applyOverlaySanitization(proxyView, 35, 0.8f, true, true, fwh, alpha);
+        assertEquals(0, fwh[1]);
+        assertEquals(0, fwh[2]);
+        assertEquals(0.0f, alpha[0], 0.001f);
+        Object savedTag = proxyView.getTag(ChatHeadAction.TAG_SAVED_PROXY_SIZE);
+        assertNotNull("Original proxy size must be persisted in TAG_SAVED_PROXY_SIZE", savedTag);
+        assertEquals(720, ((int[]) savedTag)[0]);
+        assertEquals(1280, ((int[]) savedTag)[1]);
+
+        // 2) Repeated pass while still visible+not-touchable preserves saved size and keeps 0x0
+        ChatHeadAction.applyOverlaySanitization(proxyView, 35, 0.8f, true, true, fwh, alpha);
+        assertEquals(0, fwh[1]);
+        assertEquals(0, fwh[2]);
+
+        // 3) Becoming touchable again while visible restores original 720x1280 and clears tag
+        fwh[0] = 0;
+        ChatHeadAction.applyOverlaySanitization(proxyView, 35, 0.8f, true, true, fwh, alpha);
+        assertEquals(720, fwh[1]);
+        assertEquals(1280, fwh[2]);
+        assertEquals(1.0f, alpha[0], 0.001f);
+        assertNull(proxyView.getTag(ChatHeadAction.TAG_SAVED_PROXY_SIZE));
+
+        // 4) Detach/restore while zeroed restores original lp width/height from TAG_SAVED_PROXY_SIZE
+        int[] fwh2 = { ChatHeadAction.FLAG_NOT_TOUCHABLE, 720, 1280 };
+        ChatHeadAction.applyOverlaySanitization(proxyView, 35, 0.8f, true, true, fwh2, alpha);
+        lp.width = fwh2[1];
+        lp.height = fwh2[2];
+        assertEquals(0, lp.width);
+        assertEquals(0, lp.height);
+        ChatHeadAction.clearSavedOverlayState(proxyView);
+        assertEquals(720, lp.width);
+        assertEquals(1280, lp.height);
+        assertNull(proxyView.getTag(ChatHeadAction.TAG_SAVED_PROXY_SIZE));
+    }
+
+    @Test
+    public void safeUpdateOverlayLayoutAttachesDetachCleanupAndGravityClampingRespectsAnchors() {
+        // Gravity-aware bounds clamping
+        int[] leftTop = WaveVZaloSuite.clampOverlayCoordinates(
+                -100, -40, 160, 160, 1080, 2400, 120, Gravity.TOP | Gravity.LEFT);
+        assertEquals(0, leftTop[0]);
+        assertEquals(0, leftTop[1]);
+
+        int[] center = WaveVZaloSuite.clampOverlayCoordinates(
+                -900, 1800, 160, 160, 1080, 2400, 120, Gravity.CENTER);
+        assertEquals(-540, center[0]);
+        assertEquals(1200, center[1]);
+
+        int[] centerInBounds = WaveVZaloSuite.clampOverlayCoordinates(
+                -220, -310, 160, 160, 1080, 2400, 120, Gravity.CENTER);
+        assertEquals(-220, centerInBounds[0]);
+        assertEquals(-310, centerInBounds[1]);
+
+        int[] rightEnd = WaveVZaloSuite.clampOverlayCoordinates(
+                -140, -80, 160, 160, 1080, 2400, 120, Gravity.END | Gravity.BOTTOM);
+        assertEquals(-140, rightEnd[0]);
+        assertEquals(-80, rightEnd[1]);
+
+        // safeUpdateOverlayLayout registers detach cleanup listener once and clears saved state on detach
+        FakeOverlayView view = new FakeOverlayView();
+        view.vis = View.GONE;
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
+        lp.type = ChatHeadAction.TYPE_APPLICATION_OVERLAY;
+        lp.width = 640;
+        lp.height = 800;
+        view.setLayoutParams(lp);
+
+        ViewManager fakeVm = new ViewManager() {
+            @Override public void addView(View v, ViewGroup.LayoutParams p) { }
+            @Override public void updateViewLayout(View v, ViewGroup.LayoutParams p) { }
+            @Override public void removeView(View v) { }
+        };
+
+        ChatHeadAction.safeUpdateOverlayLayout(fakeVm, view, lp);
+        assertEquals(1, view.attachListeners.size());
+        assertTrue(ChatHeadAction.hasSavedOverlayStateForTest(view));
+
+        ChatHeadAction.safeUpdateOverlayLayout(fakeVm, view, lp);
+        assertEquals("Detach listener must be registered at most once", 1, view.attachListeners.size());
+
+        view.attachListeners.get(0).onViewDetachedFromWindow(view);
+        assertFalse(ChatHeadAction.hasSavedOverlayStateForTest(view));
     }
 }

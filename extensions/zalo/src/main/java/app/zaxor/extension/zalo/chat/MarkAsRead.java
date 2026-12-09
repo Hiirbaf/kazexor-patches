@@ -14,6 +14,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.List;
 
 import app.zaxor.extension.zalo.buglog.ZaxorLog;
@@ -48,6 +49,8 @@ public final class MarkAsRead {
         if (stack == null) {
             stack = new ArrayDeque<>(4);
             PENDING_CHAT_VIEW.set(stack);
+        } else {
+            pruneClearedRefs(stack);
         }
         while (stack.size() >= MAX_PENDING_ATTACH_DEPTH) {
             stack.removeFirst();
@@ -58,17 +61,33 @@ public final class MarkAsRead {
     /** Zero-arg exit hook paired with {@link #rememberAttachTarget(Object)} for branch-safe RETURN_VOID. */
     public static void attachPending() {
         Deque<WeakReference<Object>> stack = PENDING_CHAT_VIEW.get();
-        if (stack == null || stack.isEmpty()) {
+        if (stack == null) {
+            PENDING_CHAT_VIEW.remove();
+            return;
+        }
+        pruneClearedRefs(stack);
+        if (stack.isEmpty()) {
             PENDING_CHAT_VIEW.remove();
             return;
         }
         WeakReference<Object> ref = stack.pollLast();
+        pruneClearedRefs(stack);
         if (stack.isEmpty()) {
             PENDING_CHAT_VIEW.remove();
         }
         Object chatView = ref == null ? null : ref.get();
         if (chatView != null) {
             attach(chatView);
+        }
+    }
+
+    private static void pruneClearedRefs(Deque<WeakReference<Object>> stack) {
+        Iterator<WeakReference<Object>> it = stack.iterator();
+        while (it.hasNext()) {
+            WeakReference<Object> ref = it.next();
+            if (ref == null || ref.get() == null) {
+                it.remove();
+            }
         }
     }
 

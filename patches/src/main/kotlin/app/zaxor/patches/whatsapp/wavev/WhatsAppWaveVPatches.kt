@@ -6,6 +6,7 @@ package app.zaxor.patches.whatsapp.wavev
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
@@ -22,7 +23,26 @@ import app.zaxor.patches.whatsapp.shared.findWaClassesByString
 import app.zaxor.patches.whatsapp.shared.markWhatsAppFeatureApplied
 import app.zaxor.patches.whatsapp.shared.waContainsStringContaining
 import app.zaxor.patches.whatsapp.shared.waLocalRegisterCount
+import app.zaxor.patches.whatsapp.shared.waMethodRef
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+
+private fun formatWaStaticCall(ins: Instruction, targetDescriptor: String): String = when (ins) {
+    is FiveRegisterInstruction -> {
+        val regs = listOf(ins.registerC, ins.registerD, ins.registerE, ins.registerF, ins.registerG)
+            .take(ins.registerCount)
+            .joinToString(", ") { "v$it" }
+        "invoke-static { $regs }, $targetDescriptor"
+    }
+    is RegisterRangeInstruction -> {
+        val end = ins.startRegister + ins.registerCount - 1
+        "invoke-static/range { v${ins.startRegister} .. v$end }, $targetDescriptor"
+    }
+    else -> throw IllegalStateException("Unexpected invoke format: ${ins.opcode}")
+}
 
 private fun isWhatsAppAppClass(desc: String): Boolean =
     !desc.startsWith(EXTENSION_PREFIX) &&
@@ -236,9 +256,10 @@ val whatsappCleanSharedUrlsPatch = patch(
                 if (m.returnType == "V" && m.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/Intent;") && m.implementation != null) {
                     val nl = m.name.lowercase()
                     if (nl.contains("share") || nl.contains("intent")) {
+                        val intentReg = if (AccessFlags.STATIC.isSet(m.accessFlags)) "p0" else "p1"
                         m.addInstruction(
                             0,
-                            "invoke-static/range { p1 .. p1 }, $WAVE_V_HELPERS_CLASS->sanitizeShareIntent(Landroid/content/Intent;)V",
+                            "invoke-static/range { $intentReg .. $intentReg }, $WAVE_V_HELPERS_CLASS->sanitizeShareIntent(Landroid/content/Intent;)V",
                         )
                     }
                 }
@@ -286,7 +307,11 @@ val whatsappKeepScreenOnCallsPatch = patch(
             if (!hasResume) return@classDefForEach
             val mut = mutableClassDefBy(cls.type)
             mut.methods.firstOrNull {
-                it.name == "onResume" && it.parameterTypes.isEmpty() && it.returnType == "V" && it.implementation != null
+                !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.name == "onResume" &&
+                    it.parameterTypes.isEmpty() &&
+                    it.returnType == "V" &&
+                    it.implementation != null
             }?.addInstruction(
                 0,
                 "invoke-static/range { p0 .. p0 }, $WAVE_V_HELPERS_CLASS->applyKeepScreenOnCalls(Landroid/app/Activity;)V",
@@ -309,16 +334,27 @@ val whatsappHeadphoneUnplugAutopausePatch = patch(
     execute {
         markWhatsAppFeatureApplied(WhatsAppFeatureId.HEADPHONE_UNPLUG_AUTOPAUSE)
         val seen = mutableSetOf<String>()
-        for (def in findWaClassesByString("messageaudioplayer/start")) {
-            if (AccessFlags.INTERFACE.isSet(def.accessFlags) || !isWhatsAppAppClass(def.type) || !seen.add(def.type)) continue
-            val mut = mutableClassDefBy(def.type)
-            for (m in mut.methods) {
-                if (AccessFlags.ABSTRACT.isSet(m.accessFlags) || AccessFlags.NATIVE.isSet(m.accessFlags)) continue
-                if (m.returnType == "V" && m.waContainsStringContaining("messageaudioplayer/start")) {
-                    m.addInstruction(
-                        0,
-                        "invoke-static {}, $WAVE_V_HELPERS_CLASS->onVoiceNotePlaybackStarted()V",
-                    )
+        val audioAnchors = listOf("messageaudioplayer/start", "messageaudioplayer/resume", "messageaudioplayer/play")
+        for (anchor in audioAnchors) {
+            for (def in findWaClassesByString(anchor)) {
+                if (AccessFlags.INTERFACE.isSet(def.accessFlags) || !isWhatsAppAppClass(def.type) || !seen.add(def.type)) continue
+                val mut = mutableClassDefBy(def.type)
+                for (m in mut.methods) {
+                    if (AccessFlags.ABSTRACT.isSet(m.accessFlags) || AccessFlags.NATIVE.isSet(m.accessFlags)) continue
+                    val impl = m.implementation ?: continue
+                    val matchesLifecycle = m.waContainsStringContaining("messageaudioplayer/start") ||
+                        m.waContainsStringContaining("messageaudioplayer/resume") ||
+                        impl.instructions.any { insn ->
+                            val r = insn.waMethodRef()
+                            (r?.definingClass == "Landroid/media/AudioManager;" && r.name == "requestAudioFocus") ||
+                                (r?.definingClass == "Landroid/media/MediaPlayer;" && r.name == "start")
+                        }
+                    if (matchesLifecycle) {
+                        m.addInstruction(
+                            0,
+                            "invoke-static {}, $WAVE_V_HELPERS_CLASS->onVoiceNotePlaybackStarted()V",
+                        )
+                    }
                 }
             }
         }
@@ -338,29 +374,44 @@ val whatsappStripUploadExifPatch = patch(
 
     execute {
         markWhatsAppFeatureApplied(WhatsAppFeatureId.STRIP_UPLOAD_EXIF)
-        val anchors = listOf("GPSLatitude", "mediaupload/exif")
-        val seen = mutableSetOf<String>()
-        for (anchor in anchors) {
-            for (def in findWaClassesByString(anchor)) {
-                if (AccessFlags.INTERFACE.isSet(def.accessFlags) || !isWhatsAppAppClass(def.type) || !seen.add(def.type)) continue
-                val mut = mutableClassDefBy(def.type)
-                for (m in mut.methods) {
-                    if (AccessFlags.ABSTRACT.isSet(m.accessFlags) || AccessFlags.NATIVE.isSet(m.accessFlags)) continue
-                    val nl = m.name.lowercase()
-                    if (m.returnType == "V" && (nl.contains("copyexif") || nl.contains("writeexif")) && m.waLocalRegisterCount() >= 1) {
-                        val orig = m.getInstruction(0)
-                        m.addInstructionsWithLabels(
-                            0,
-                            """
-                                invoke-static {}, $WAVE_V_HELPERS_CLASS->isStripUploadExifActive()Z
-                                move-result v0
-                                if-eqz v0, :wa_exif_keep
-                                return-void
-                            """.trimIndent(),
-                            ExternalLabel("wa_exif_keep", orig),
+        val targetMethod = "$WAVE_V_HELPERS_CLASS->compressBitmapStrippingExif(Landroid/graphics/Bitmap;Landroid/graphics/Bitmap\$CompressFormat;ILjava/io/OutputStream;)Z"
+        val matches = mutableListOf<Triple<String, com.android.tools.smali.dexlib2.iface.Method, List<Pair<Int, String>>>>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                val insns = m.implementation?.instructions?.toList() ?: continue
+                val hits = mutableListOf<Pair<Int, String>>()
+                for (idx in insns.indices) {
+                    val insn = insns[idx]
+                    if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
+                    val ref = insn.waMethodRef() ?: continue
+                    if (ref.definingClass == "Landroid/graphics/Bitmap;" &&
+                        ref.name == "compress" &&
+                        ref.returnType == "Z" &&
+                        ref.parameterTypes.map(CharSequence::toString) == listOf(
+                            "Landroid/graphics/Bitmap\$CompressFormat;",
+                            "I",
+                            "Ljava/io/OutputStream;",
                         )
+                    ) {
+                        hits += idx to formatWaStaticCall(insn, targetMethod)
                     }
                 }
+                if (hits.isNotEmpty()) {
+                    matches += Triple(cls.type, m, hits)
+                }
+            }
+        }
+        for ((classType, method, hits) in matches) {
+            val mutCls = mutableClassDefBy(classType)
+            val mutMethod = mutCls.methods.firstOrNull { mm ->
+                mm.name == method.name &&
+                    mm.returnType == method.returnType &&
+                    mm.parameterTypes.map(CharSequence::toString) == method.parameterTypes.map(CharSequence::toString) &&
+                    mm.implementation != null
+            } ?: continue
+            for ((idx, smali) in hits.asReversed()) {
+                mutMethod.replaceInstruction(idx, smali)
             }
         }
     }
@@ -404,7 +455,11 @@ val whatsappDoubleBackExitGuardPatch = patch(
             if (!hasBack) return@classDefForEach
             val mut = mutableClassDefBy(cls.type)
             mut.methods.firstOrNull {
-                it.name == "onBackPressed" && it.parameterTypes.isEmpty() && it.returnType == "V" && it.waLocalRegisterCount() >= 1
+                !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.name == "onBackPressed" &&
+                    it.parameterTypes.isEmpty() &&
+                    it.returnType == "V" &&
+                    it.waLocalRegisterCount() >= 1
             }?.let { m ->
                 val orig = m.getInstruction(0)
                 m.addInstructionsWithLabels(

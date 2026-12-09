@@ -465,6 +465,9 @@ public class PhotosExtensionLogicTest {
         assertTrue(dupOn.featureActive);
         assertEquals(1, dupOn.groups.size());
         assertEquals(204800L, dupOn.totalReclaimableBytes);
+        String dupReport = PhotosWaveVController.formatDuplicateScanReport(dupOn, false);
+        assertTrue(dupReport.contains("IMG_1.jpg"));
+        assertTrue(dupReport.contains("200.0 KB"));
 
         PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_DUPLICATE_HASH_SCANNER, false);
         PhotosWaveVController.DuplicateScanResult dupOff = PhotosWaveVController.scanDuplicateCandidates(items);
@@ -492,6 +495,12 @@ public class PhotosExtensionLogicTest {
         assertTrue(auditOn.hasGps);
         assertTrue(auditOn.hasExif);
         assertTrue(auditOn.badgeLabelEn.contains("GPS"));
+        PhotosExifScrubber.ScrubResult scrubPreview = PhotosExifScrubber.inspectAndScrub(jpeg.toByteArray());
+        String exifReport = PhotosWaveVController.formatExifAuditReport("IMG_TEST.jpg", scrubPreview.report, false);
+        assertTrue(exifReport.contains("IMG_TEST.jpg"));
+        assertTrue(exifReport.contains("GPS Tag: PRESENT"));
+        assertTrue(exifReport.contains("EXIF (APP1): PRESENT"));
+        assertTrue(exifReport.contains("IPTC (APP13): Clean"));
 
         PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_EXIF_PRIVACY_PREVIEW, false);
         PhotosWaveVController.PrivacyAuditSummary auditOff = PhotosWaveVController.auditJpegPrivacy(jpeg.toByteArray());
@@ -538,6 +547,8 @@ public class PhotosExtensionLogicTest {
 
             PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_THUMBNAIL_MEM_GUARD, true);
             assertTrue(PhotosWaveVController.shouldTrimAtLevel(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW));
+            assertFalse(PhotosWaveVController.onMemoryTrimAsync(null, android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW));
+            assertFalse(PhotosWaveVController.isTrimInFlight());
             long reclaimed = PhotosWaveVController.trimExpiredThumbnails(tmpCache.toFile(), System.currentTimeMillis(), 3600_000L);
             assertEquals(1024L, reclaimed);
             assertFalse(oldThumb.exists());

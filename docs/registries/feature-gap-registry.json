@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "wave": "Wave T — Instagram 300-Patch Mega-Expansion & Discord Issue #26 Hardening",
-  "generated_at": "2026-12-08T20:50:20Z",
+  "wave": "Wave V",
+  "generated_at": "2026-12-09T02:41:30Z",
   "repositories_probed": 332,
   "active_external_providers": 147,
   "portfolio_apps_count": 22,
@@ -37741,5 +37741,16 @@
       "live_patch_count": 11
     }
   },
-  "total_live_patches": 1832
+  "total_live_patches": 1987,
+  "total_apps": 22,
+  "status_breakdown": {
+    "ALREADY_IMPLEMENTED": 957,
+    "DUPLICATE": 121,
+    "EXCLUDED": 102,
+    "INCOMPATIBLE": 48,
+    "INTEGRATED": 26,
+    "LICENSE_RESTRICTED": 36,
+    "VERIFIED": 581
+  },
+  "wave_v_reclaimed_count": 132
 }

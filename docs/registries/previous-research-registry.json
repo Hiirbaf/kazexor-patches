@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
   "wave": "Wave V",
-  "generated_at": "2026-12-08T21:02:37Z",
+  "generated_at": "2026-12-09T02:41:30Z",
   "baseline_commit": "4f12c47b",
-  "current_commit": "b2730a8e",
+  "current_commit": "924218fc",
   "total_candidates_accounted": 1871,
   "wave_v_reclaimed_from_stale_incompatible": 132,
   "status_breakdown": {
     "ALREADY_IMPLEMENTED": 957,
     "DUPLICATE": 121,
     "EXCLUDED": 102,
-    "INCOMPATIBLE": 56,
+    "INCOMPATIBLE": 48,
     "INTEGRATED": 26,
     "LICENSE_RESTRICTED": 36,
-    "VERIFIED": 573
+    "VERIFIED": 581
   },
   "records": [
     {
@@ -14417,9 +14417,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Ambient light backdrop"
+        "Ambient elevation glow behind Feed media"
       ],
-      "rationale": "Reclaimed in Wave V via thermal-aware Ambient light backdrop in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via thermal-aware Ambient elevation glow behind Feed media in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0009",
@@ -14568,9 +14568,11 @@
       "provider": "ahmedyarub/morphe-patches",
       "commit_sha": "779ea8c1245a",
       "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "kazexor_patch_names": [],
-      "rationale": "Incompatible: automated Reels UI popup clicker"
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Quick Not-Interested topic filter on Reels"
+      ],
+      "rationale": "Implemented in Wave T via local Reels author/topic suppression (InstagramWaveTAppearanceAndMediaPatches.kt)."
     },
     {
       "id": "CAP-ANDROID-0020",
@@ -14683,9 +14685,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Blur letterbox bars around Reels"
+        "Style letterboxing bars around Reels"
       ],
-      "rationale": "Reclaimed in Wave V via GPU-safe Blur letterbox bars around Reels in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via GPU-safe Style letterboxing bars around Reels in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0028",
@@ -14789,9 +14791,11 @@
       "provider": "crimera/piko",
       "commit_sha": "969c49f4e2b5",
       "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "kazexor_patch_names": [],
-      "rationale": "Incompatible: cosmetic Instagram Rings experiment tied to volatile server assets"
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Custom Like animation presets"
+      ],
+      "rationale": "Implemented in Wave T with Classic/Minimal/Accent/Instant presets (InstagramWaveTAppearanceAndMediaPatches.kt)."
     },
     {
       "id": "CAP-ANDROID-0036",
@@ -14801,9 +14805,11 @@
       "provider": "SatanMerde/D-moniakPatches",
       "commit_sha": "cbb9fb6a4727",
       "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "kazexor_patch_names": [],
-      "rationale": "Incompatible: cosmetic Instagram Rings experiment tied to volatile server assets"
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Custom Like animation presets"
+      ],
+      "rationale": "Implemented in Wave T with Classic/Minimal/Accent/Instant presets (InstagramWaveTAppearanceAndMediaPatches.kt)."
     },
     {
       "id": "CAP-ANDROID-0037",
@@ -14813,9 +14819,11 @@
       "provider": "SysAdminDoc/HushGram",
       "commit_sha": "39ec39ccfdfe",
       "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "kazexor_patch_names": [],
-      "rationale": "Incompatible: cosmetic Instagram Rings experiment tied to volatile server assets"
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Custom Like animation presets"
+      ],
+      "rationale": "Implemented in Wave T with Classic/Minimal/Accent/Instant presets (InstagramWaveTAppearanceAndMediaPatches.kt)."
     },
     {
       "id": "CAP-ANDROID-0038",
@@ -16018,9 +16026,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Explore without personalization"
+        "Unpersonalized Explore feed mode"
       ],
-      "rationale": "Reclaimed in Wave V via zero-Redex Explore without personalization in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via zero-Redex Unpersonalized Explore feed mode in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0124",
@@ -16598,9 +16606,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Hide hidden DM requests button"
+        "Hide hidden message requests row"
       ],
-      "rationale": "Reclaimed in Wave V via zero-Redex Hide hidden DM requests button in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via zero-Redex Hide hidden message requests row in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0165",
@@ -16864,9 +16872,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Hide pinned author comments on Reels"
+        "Hide Reel pinned author comments"
       ],
-      "rationale": "Reclaimed in Wave V via zero-Redex Hide pinned author comments on Reels in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via zero-Redex Hide Reel pinned author comments in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0184",
@@ -16906,9 +16914,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Hide Reels bottom comment bar"
+        "Hide Reels comment input bar"
       ],
-      "rationale": "Reclaimed in Wave V via zero-Redex Hide Reels bottom comment bar in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via zero-Redex Hide Reels comment input bar in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0187",
@@ -16948,9 +16956,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Hide Save buttons on posts and Reels"
+        "Hide Reels and Feed save buttons"
       ],
-      "rationale": "Reclaimed in Wave V via zero-Redex Hide Save buttons on posts and Reels in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via zero-Redex Hide Reels and Feed save buttons in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0190",
@@ -17030,9 +17038,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Hide Save buttons on posts and Reels"
+        "Hide Reels and Feed save buttons"
       ],
-      "rationale": "Reclaimed in Wave V via zero-Redex Hide Save buttons on posts and Reels in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via zero-Redex Hide Reels and Feed save buttons in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0196",
@@ -17751,9 +17759,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Keep Story buttons below the Story"
+        "Keep Story action buttons below canvas"
       ],
-      "rationale": "Reclaimed in Wave V via Keep Story buttons below the Story in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via Keep Story action buttons below canvas in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0248",
@@ -18560,9 +18568,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Reels quick Interested and Not Interested pills"
+        "Quick Not-Interested topic filter on Reels"
       ],
-      "rationale": "Reclaimed in Wave V via Reels quick Interested and Not Interested pills in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via Quick Not-Interested topic filter on Reels in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0307",
@@ -18723,9 +18731,11 @@
       "provider": "ahmedyarub/morphe-patches",
       "commit_sha": "779ea8c1245a",
       "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "kazexor_patch_names": [],
-      "rationale": "Incompatible: deeply coupled Instagram overflow bottom-sheet item re-sorter"
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Three-dot overflow menu declutter and reorder"
+      ],
+      "rationale": "Implemented in Wave T overflow menu filtering & priority ordering (InstagramWaveTAppearanceAndMediaPatches.kt)."
     },
     {
       "id": "CAP-ANDROID-0319",
@@ -18902,9 +18912,11 @@
       "provider": "crimera/piko",
       "commit_sha": "969c49f4e2b5",
       "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "kazexor_patch_names": [],
-      "rationale": "Incompatible: Piko-specific SQLite Direct message retention hook"
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Save deleted and unsent DM messages"
+      ],
+      "rationale": "Implemented in Wave T local 200-entry FIFO unsent DM archive with 1-tap wipe (InstagramWaveTDmAndSystemPatches.kt)."
     },
     {
       "id": "CAP-ANDROID-0332",
@@ -18914,9 +18926,11 @@
       "provider": "SatanMerde/D-moniakPatches",
       "commit_sha": "cbb9fb6a4727",
       "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "kazexor_patch_names": [],
-      "rationale": "Incompatible: Piko-specific SQLite Direct message retention hook"
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Save deleted and unsent DM messages"
+      ],
+      "rationale": "Implemented in Wave T local 200-entry FIFO unsent DM archive with 1-tap wipe (InstagramWaveTDmAndSystemPatches.kt)."
     },
     {
       "id": "CAP-ANDROID-0333",
@@ -18928,9 +18942,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Customize three-dot overflow menu items"
+        "Save button in Post three-dot menu"
       ],
-      "rationale": "Reclaimed in Wave V via Customize three-dot overflow menu items in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via Save button in Post three-dot menu in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0334",
@@ -19256,9 +19270,11 @@
       "provider": "SysAdminDoc/HushGram",
       "commit_sha": "39ec39ccfdfe",
       "license": "GPL-3.0",
-      "status": "INCOMPATIBLE",
-      "kazexor_patch_names": [],
-      "rationale": "Incompatible: modifies Direct presence formatter"
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Shorter Active-Now and exact Last-Active badge"
+      ],
+      "rationale": "Implemented in Wave T compact exact Last-Active formatter (InstagramWaveTAppearanceAndMediaPatches.kt)."
     },
     {
       "id": "CAP-ANDROID-0358",
@@ -19686,9 +19702,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Swipe through photos and posts in chat"
+        "Swipe through chat photos and shared posts"
       ],
-      "rationale": "Reclaimed in Wave V via Swipe through photos and posts in chat in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via Swipe through chat photos and shared posts in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0389",
@@ -19814,9 +19830,9 @@
       "license": "GPL-3.0",
       "status": "VERIFIED",
       "kazexor_patch_names": [
-        "Customize three-dot overflow menu items"
+        "Three-dot overflow menu declutter and reorder"
       ],
-      "rationale": "Reclaimed in Wave V via Customize three-dot overflow menu items in Instagram X0R."
+      "rationale": "Reclaimed in Wave T+V via Three-dot overflow menu declutter and reorder in Instagram X0R."
     },
     {
       "id": "CAP-ANDROID-0398",

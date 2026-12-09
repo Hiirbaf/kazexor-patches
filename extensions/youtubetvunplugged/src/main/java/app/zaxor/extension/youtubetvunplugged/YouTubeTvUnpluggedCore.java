@@ -5,6 +5,7 @@
 package app.zaxor.extension.youtubetvunplugged;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
@@ -13,6 +14,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.Toast;
 
 import org.json.JSONObject;
 
@@ -22,6 +24,7 @@ import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -112,6 +115,7 @@ public final class YouTubeTvUnpluggedCore {
     private static volatile Object webContents;
     private static volatile Field nativePtrField;
     private static volatile Method evalJsMethod;
+    private static volatile WeakReference<Activity> activeActivity = new WeakReference<>(null);
 
     private YouTubeTvUnpluggedCore() {}
 
@@ -130,7 +134,10 @@ public final class YouTubeTvUnpluggedCore {
         }
     }
     static void initForTests(SharedPreferences p) { prefs = p; }
-    static void clearForTests() { APPLIED.clear(); HITS.clear(); prefs = null; webContents = null; }
+    static void clearForTests() {
+        APPLIED.clear(); HITS.clear(); prefs = null; webContents = null;
+        activeActivity = new WeakReference<>(null);
+    }
 
     public static void onApplicationCreate(Application app) {
         if (app == null || !INIT.compareAndSet(false, true)) return;
@@ -139,11 +146,18 @@ public final class YouTubeTvUnpluggedCore {
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(Activity a, Bundle b) { init(a); handleDeepLink(a, a.getIntent()); }
             @Override public void onActivityStarted(Activity a) {}
-            @Override public void onActivityResumed(Activity a) {}
+            @Override public void onActivityResumed(Activity a) {
+                if (a != null && !(a instanceof YouTubeTvUnpluggedSettingsActivity)) {
+                    activeActivity = new WeakReference<>(a);
+                    YouTubeTvUnpluggedWaveVHelpers.onActivityResumed(a);
+                }
+            }
             @Override public void onActivityPaused(Activity a) {}
             @Override public void onActivityStopped(Activity a) {}
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
-            @Override public void onActivityDestroyed(Activity a) {}
+            @Override public void onActivityDestroyed(Activity a) {
+                if (activeActivity.get() == a) activeActivity = new WeakReference<>(null);
+            }
         });
     }
 
@@ -176,7 +190,12 @@ public final class YouTubeTvUnpluggedCore {
     public static String t(String en, String vi) { String l = getLanguage(); AuroraI18n.syncActiveLanguageMode(l); return AuroraI18n.selectEnViOrTr(l, en, vi); }
 
     public static boolean isMasterPaused() { SharedPreferences p = prefs; return p != null && p.getBoolean(KEY_PAUSE, false); }
-    public static void setMasterPaused(boolean v) { SharedPreferences p = prefs; if (p != null) p.edit().putBoolean(KEY_PAUSE, v).commit(); }
+    public static void setMasterPaused(boolean v) {
+        SharedPreferences p = prefs;
+        if (p != null) p.edit().putBoolean(KEY_PAUSE, v).commit();
+        if (v) YouTubeTvUnpluggedWaveVHelpers.stopSleepTimerTicker();
+        syncCobaltDomState();
+    }
 
     public static boolean isToggledOn(Feature f) {
         if (f == null) return false;
@@ -184,7 +203,14 @@ public final class YouTubeTvUnpluggedCore {
         return p == null ? f.defaultEnabled : (p.contains(f.prefKey) ? p.getBoolean(f.prefKey, f.defaultEnabled) : f.defaultEnabled);
     }
     public static boolean isActive(Feature f) { return f != null && isApplied(f) && !isMasterPaused() && isToggledOn(f); }
-    public static void setEnabled(Feature f, boolean on) { SharedPreferences p = prefs; if (f != null && p != null) p.edit().putBoolean(f.prefKey, on).commit(); }
+    public static void setEnabled(Feature f, boolean on) {
+        SharedPreferences p = prefs;
+        if (f != null && p != null) p.edit().putBoolean(f.prefKey, on).commit();
+        if (f == Feature.SLEEP_TIMER_ATV_SHUTDOWN && !on) {
+            YouTubeTvUnpluggedWaveVHelpers.stopSleepTimerTicker();
+        }
+        syncCobaltDomState();
+    }
 
     public static int getActiveCount() {
         int c = 0;
@@ -207,8 +233,57 @@ public final class YouTubeTvUnpluggedCore {
         injectIfActive();
     }
 
+    public static Activity getActiveActivity() {
+        Activity a = activeActivity.get();
+        return (a != null && !a.isFinishing() && !a.isDestroyed()) ? a : null;
+    }
+
     public static void onTitle(String title) {
-        if (title != null && title.startsWith("zaxor:")) hit("cobalt_title");
+        if (title == null || !title.startsWith("zaxor:")) return;
+        hit("cobalt_title");
+        String cmd = title.substring(6).trim();
+        if ("@hub".equals(cmd)) {
+            Activity a = getActiveActivity();
+            if (a != null) openSettingsHub(a);
+        } else if (cmd.startsWith("@sleep ")) {
+            try {
+                int mins = Integer.parseInt(cmd.substring(7).trim());
+                YouTubeTvUnpluggedWaveVHelpers.armSleepTimerMinutes(mins, System.currentTimeMillis());
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    public static void showSleepTimerDialog(final Activity host, final Runnable onChanged) {
+        if (host == null || host.isFinishing() || host.isDestroyed()) return;
+        final int[] presets = new int[]{0, 15, 30, 45, 60, 90, 120};
+        String[] labels = new String[]{
+                t("Off (Cancel Timer)", "Tắt (Hủy hẹn giờ)"),
+                t("15 minutes", "15 phút"),
+                t("30 minutes", "30 phút"),
+                t("45 minutes", "45 phút"),
+                t("60 minutes", "60 phút"),
+                t("90 minutes", "90 phút"),
+                t("120 minutes", "120 phút")
+        };
+        long remSec = YouTubeTvUnpluggedWaveVHelpers.getSleepRemainingSeconds(System.currentTimeMillis());
+        String title = remSec > 0L
+                ? t("ATV Sleep Timer (" + ((remSec + 59) / 60) + "m left)", "Hẹn giờ ngủ TV (còn " + ((remSec + 59) / 60) + " phút)")
+                : t("Android TV Sleep Timer", "Hẹn giờ ngủ Android TV");
+        new AlertDialog.Builder(host)
+                .setTitle(title)
+                .setItems(labels, (d, which) -> {
+                    int mins = presets[which];
+                    if (mins <= 0) {
+                        YouTubeTvUnpluggedWaveVHelpers.cancelSleepTimer();
+                        Toast.makeText(host, t("Sleep timer cancelled", "Đã hủy hẹn giờ ngủ TV"), Toast.LENGTH_SHORT).show();
+                    } else {
+                        YouTubeTvUnpluggedWaveVHelpers.armSleepTimerMinutes(mins, System.currentTimeMillis());
+                        Toast.makeText(host, t("Sleep timer set for " + mins + " min", "Đã hẹn giờ ngủ sau " + mins + " phút"), Toast.LENGTH_SHORT).show();
+                    }
+                    if (onChanged != null) onChanged.run();
+                })
+                .setNegativeButton(t("Close", "Đóng"), null)
+                .show();
     }
 
     public static boolean shouldInterceptVolumeKey(int keyCode) {
@@ -247,6 +322,7 @@ public final class YouTubeTvUnpluggedCore {
         boolean track = isActive(Feature.BLOCK_ANALYTICS);
         return "(function(){"
                 + "window.__zaxorTvu={ads:" + ads + ",track:" + track + "};"
+                + YouTubeTvUnpluggedWaveVHelpers.buildWaveVJsSnippet()
                 + "if(window.__zaxorTvuDone)return;window.__zaxorTvuDone=true;"
                 + "var op=JSON.parse;JSON.parse=function(t,r){var o=op.call(this,t,r);"
                 + "try{if(o&&typeof o==='object'&&window.__zaxorTvu.ads){"
@@ -255,16 +331,52 @@ public final class YouTubeTvUnpluggedCore {
                 + "if(window.navigator&&window.navigator.sendBeacon){var ob=window.navigator.sendBeacon.bind(window.navigator);"
                 + "window.navigator.sendBeacon=function(u,d){if(window.__zaxorTvu.track&&typeof u==='string'&&"
                 + "(u.indexOf('pagead')>=0||u.indexOf('doubleclick')>=0||u.indexOf('/api/stats/qoe')>=0))return true;return ob(u,d);};}"
-                + YouTubeTvUnpluggedWaveVHelpers.buildWaveVJsSnippet()
                 + "})();";
     }
 
+    public static boolean syncCobaltDomState() {
+        if (webContents == null) return false;
+        return evaluateJs(buildInjectedScript());
+    }
+
+    public static void applySleepFadeToCobalt(float fadeFactor, long remainingSec, boolean expired) {
+        if (webContents == null) return;
+        String fadeStr = String.format(Locale.US, "%.3f", Math.max(0.0f, Math.min(1.0f, fadeFactor)));
+        String js = "(function(){try{window.__zaxorTvuV=window.__zaxorTvuV||{};"
+                + "window.__zaxorTvuV.sleepActive=" + (!expired) + ";"
+                + "window.__zaxorTvuV.sleepFade=" + fadeStr + ";"
+                + "window.__zaxorTvuV.sleepRemainingSec=" + Math.max(0L, remainingSec) + ";"
+                + "var v=document.querySelector('video');"
+                + "if(v){if(typeof v.__zaxorTvuOrigVol!=='number')v.__zaxorTvuOrigVol=v.volume;"
+                + (expired
+                ? "v.volume=0;v.pause();"
+                : "if(" + fadeStr + "<1){v.volume=Math.max(0,Math.min(1,v.__zaxorTvuOrigVol*" + fadeStr + "));}")
+                + "}"
+                + "var sh=document.getElementById('zaxor-tvu-sleep-hud');"
+                + (expired
+                ? "if(sh)sh.remove();"
+                : "if(" + remainingSec + ">0&&" + remainingSec + "<=60){"
+                + "if(!sh&&document.body){sh=document.createElement('div');sh.id='zaxor-tvu-sleep-hud';"
+                + "sh.style.cssText='position:fixed;top:24px;right:28px;padding:8px 14px;border-radius:12px;background:rgba(0,0,0,0.82);color:#FFF;font:700 16px sans-serif;z-index:2147483645;pointer-events:none;';document.body.appendChild(sh);}"
+                + "if(sh)sh.textContent='Sleep " + remainingSec + "s';}else if(sh){sh.remove();}")
+                + "}catch(e){}})();";
+        evaluateJs(js);
+    }
+
     private static void injectIfActive() {
-        if (isMasterPaused() || (!isActive(Feature.SKIP_ADS) && !isActive(Feature.BLOCK_ANALYTICS)
-                && !YouTubeTvUnpluggedWaveVHelpers.hasActiveCobaltFeatures())) return;
+        if (isMasterPaused()) {
+            evaluateJs("(function(){" + YouTubeTvUnpluggedWaveVHelpers.buildWaveVJsSnippet() + "})();");
+            return;
+        }
+        if (evaluateJs(buildInjectedScript())) {
+            hit("cobalt_js_inject");
+        }
+    }
+
+    private static boolean evaluateJs(String js) {
         try {
             Object contents = webContents;
-            if (contents == null) return;
+            if (contents == null) return false;
             if (nativePtrField == null) {
                 for (Class<?> c = contents.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
                     for (Field f : c.getDeclaredFields()) {
@@ -275,9 +387,9 @@ public final class YouTubeTvUnpluggedCore {
                     if (nativePtrField != null) break;
                 }
             }
-            if (nativePtrField == null) return;
+            if (nativePtrField == null) return false;
             long ptr = nativePtrField.getLong(contents);
-            if (ptr == 0L) return;
+            if (ptr == 0L) return false;
             if (evalJsMethod == null) {
                 String[] jnis = new String[]{"org.chromium.base.natives.GEN_JNI", "org.jni_zero.GEN_JNI"};
                 for (String n : jnis) {
@@ -296,10 +408,13 @@ public final class YouTubeTvUnpluggedCore {
                 }
             }
             if (evalJsMethod != null) {
-                evalJsMethod.invoke(null, ptr, buildInjectedScript(), null);
-                hit("cobalt_js_inject");
+                evalJsMethod.invoke(null, ptr, js, null);
+                return true;
             }
-        } catch (Throwable ignored) {}
+            return false;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     public static String exportJson() {

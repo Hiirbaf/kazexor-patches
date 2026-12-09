@@ -37,6 +37,7 @@ import java.util.WeakHashMap
 private class CapCutWaveVHookState {
     var trimMemoryHooked = false
     var playbackParamsHooked = false
+    var abLoopMediaHooked = false
     var editorKeyHooked = false
 }
 
@@ -119,6 +120,53 @@ private fun ensureCapCutPlaybackParamsHooked() {
         }
     }
     state.playbackParamsHooked = true
+}
+
+private fun ensureCapCutAbLoopMediaHooked() {
+    val state = currentWaveVState()
+    if (state.abLoopMediaHooked) return
+    val targets = mutableListOf<String>()
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Lapp/zaxor/aurora/")) return@classDefForEach
+        val hit = cls.methods.any { m ->
+            m.isPatchableBytecode() && m.implementation?.instructions?.any { insn ->
+                if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@any false
+                val r = insn.capcutMethodRef() ?: return@any false
+                r.definingClass == "Landroid/media/MediaPlayer;" && (
+                    (r.name == "seekTo" && r.parameterTypes.map(CharSequence::toString) == listOf("I") && r.returnType == "V") ||
+                    (r.name == "getCurrentPosition" && r.parameterTypes.isEmpty() && r.returnType == "I")
+                )
+            } == true
+        }
+        if (hit) targets += cls.type
+    }
+    for (clsType in targets) {
+        val mut = mutableClassDefBy(clsType)
+        for (m in mut.methods) {
+            if (!m.isPatchableBytecode()) continue
+            val insns = m.implementation?.instructions?.toList() ?: continue
+            for (i in insns.indices.reversed()) {
+                val insn = insns[i]
+                if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
+                val r = insn.capcutMethodRef() ?: continue
+                if (r.definingClass != "Landroid/media/MediaPlayer;") continue
+                val args = capcutInvokeArgs(insn) ?: continue
+                val inv = if (insn is RegisterRangeInstruction) "invoke-static/range" else "invoke-static"
+                if (r.name == "seekTo" && r.parameterTypes.map(CharSequence::toString) == listOf("I") && r.returnType == "V") {
+                    m.replaceInstruction(
+                        i,
+                        "$inv $args, $WAVE_V_ENGINE_CLASS->onMediaPlayerSeekTo(Landroid/media/MediaPlayer;I)V",
+                    )
+                } else if (r.name == "getCurrentPosition" && r.parameterTypes.isEmpty() && r.returnType == "I") {
+                    m.replaceInstruction(
+                        i,
+                        "$inv $args, $WAVE_V_ENGINE_CLASS->onMediaPlayerGetCurrentPosition(Landroid/media/MediaPlayer;)I",
+                    )
+                }
+            }
+        }
+    }
+    state.abLoopMediaHooked = true
 }
 
 private fun ensureCapCutEditorKeyHooked() {
@@ -217,7 +265,10 @@ val capcutPreviewAbLoopRegionPatch = patch(
     category(CATEGORY_EDITOR)
     dependsOn(capcutSettingsMenuPatch)
     extendWith(EXTENSION_FILE)
-    execute { markCapCutFeatureApplied(CapCutFeatureId.PREVIEW_AB_LOOP_REGION) }
+    execute {
+        markCapCutFeatureApplied(CapCutFeatureId.PREVIEW_AB_LOOP_REGION)
+        ensureCapCutAbLoopMediaHooked()
+    }
 }
 
 @Suppress("unused")

@@ -6,6 +6,8 @@ package app.zaxor.patches.threads.misc.system
 
 import app.morphe.patcher.patch.bytecodePatch
 import app.zaxor.patches.threads.compat.AppCompatibilities
+import app.zaxor.patches.threads.media.threadsBitmapCompressPatch
+import app.zaxor.patches.threads.media.threadsExifInterfacePatch
 import app.zaxor.patches.threads.misc.extension.enableStatus
 import app.zaxor.patches.threads.misc.extension.requireStatusMethod
 import app.zaxor.patches.threads.misc.extension.threadsExtensionPatch
@@ -88,6 +90,8 @@ val threadsPreUploadExifStripPatch = bytecodePatch(
     category("Privacy")
     dependsOn(settingsPatch)
     dependsOn(threadsExtensionPatch)
+    dependsOn(threadsBitmapCompressPatch)
+    dependsOn(threadsExifInterfacePatch)
     compatibleWith(*AppCompatibilities.threads())
 
     execute {

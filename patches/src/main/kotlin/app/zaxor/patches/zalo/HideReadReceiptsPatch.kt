@@ -105,7 +105,7 @@ val hideReadReceiptsPatch = patch(
         check(drawerRefresh.implementation!!.registerCount >= 1)
         drawerRefresh.addInstructions(
             0,
-            "invoke-static {p0}, $MARK_AS_READ->rememberAttachTarget(Ljava/lang/Object;)V",
+            "invoke-static/range {p0 .. p0}, $MARK_AS_READ->rememberAttachTarget(Ljava/lang/Object;)V",
         )
         val hookedDrawer = app.zaxor.patches.shared.insertSafeReturnVoidHook(
             drawerRefresh,

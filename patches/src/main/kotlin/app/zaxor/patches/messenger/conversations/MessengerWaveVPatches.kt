@@ -25,6 +25,7 @@ import app.zaxor.patches.messenger.shared.MessengerConstants.CATEGORY_TRACKING
 import app.zaxor.patches.messenger.shared.MessengerConstants.COMPATIBILITY_MESSENGER
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_FILE
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_PREFIX
+import app.zaxor.patches.messenger.shared.MessengerConstants.FB_USER_SESSION
 import app.zaxor.patches.messenger.shared.MessengerConstants.MAIN_ACTIVITY_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.MEDIA_TRANSCODER
 import app.zaxor.patches.messenger.shared.MessengerConstants.WAVE_V_CLASS
@@ -121,8 +122,112 @@ val voiceSpeedMemoryPatch = bytecodePatch(
     execute {
         markMessengerFeatureApplied(MessengerFeatureId.VOICE_SPEED_MEMORY)
 
-        // Structurally locate ExoPlayer/HeroPlayer PlaybackParameters(float speed, float pitch) constructor
-        // (zero obfuscated class names: matches known android/exoplayer PlaybackParameters types).
+        // 1) Arm voice-note playback context strictly from Messenger voice/audio-clip entrypoints
+        //    and disarm on voice stop/release or non-voice video/Reels/Stories playback starts
+        //    so normal videos are NEVER accidentally accelerated.
+        val voiceArmTargets = mutableListOf<Pair<String, String>>()
+        val voiceDisarmTargets = mutableListOf<Pair<String, String>>()
+        val videoDisarmCtorTargets = mutableListOf<Pair<String, String>>()
+        val videoDisarmTargets = mutableListOf<Pair<String, String>>()
+        val seenHookKeys = mutableSetOf<String>()
+
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            val typeLower = cls.type.lowercase()
+
+            // a) Structural 'Download audio' voice-note URI resolver (mirrors SaveVoiceMessagesPatch)
+            for (m in cls.methods) {
+                if (m.implementation == null) continue
+                if (AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.returnType == "Landroid/net/Uri;" &&
+                    m.parameterTypes.size == 3 &&
+                    m.parameterTypes[0].toString() == FB_USER_SESSION &&
+                    m.parameterTypes[1].toString() == cls.type &&
+                    "Download audio" in m.stringConstants()
+                ) {
+                    val key = "${cls.type}->${m.hookId()}"
+                    if (seenHookKeys.add(key)) {
+                        voiceArmTargets.add(cls.type to m.hookId())
+                    }
+                }
+            }
+
+            // b) Messaging voice-note / audio-clip player classes (zero hardcoded obfuscated names)
+            val isVoiceClipClass = (cls.type.startsWith("Lcom/facebook/messaging/") ||
+                cls.type.startsWith("Lcom/facebook/xapp/messaging/")) &&
+                (typeLower.contains("/audio/") ||
+                    typeLower.contains("audioclip") ||
+                    typeLower.contains("voiceclip") ||
+                    typeLower.contains("voicenote") ||
+                    typeLower.contains("audiomessage"))
+            if (isVoiceClipClass) {
+                for (m in cls.methods) {
+                    if (m.implementation == null || m.name == "<init>" || m.name == "<clinit>") continue
+                    if (AccessFlags.ABSTRACT.isSet(m.accessFlags) || AccessFlags.NATIVE.isSet(m.accessFlags)) continue
+                    val mName = m.name
+                    val key = "${cls.type}->${m.hookId()}"
+                    if (voiceArmTargets.size < 10 &&
+                        (mName == "play" || mName == "start" || mName == "playAudio" ||
+                            mName == "onPlay" || mName == "setPlaybackSpeed" || mName == "setSpeed")
+                    ) {
+                        if (seenHookKeys.add(key)) voiceArmTargets.add(cls.type to m.hookId())
+                    } else if (voiceDisarmTargets.size < 10 &&
+                        (mName == "stop" || mName == "release" || mName == "reset" ||
+                            mName == "onCompletion" || mName == "onPlaybackComplete")
+                    ) {
+                        if (seenHookKeys.add(key)) voiceDisarmTargets.add(cls.type to m.hookId())
+                    }
+                }
+            }
+
+            // c) Non-voice video / Reels / Stories player entrypoints explicitly clear voice context
+            if (cls.type == "Lcom/facebook/video/engine/api/VideoPlayerParams;") {
+                for (m in cls.methods) {
+                    if (m.name == "<init>" && m.implementation != null && videoDisarmCtorTargets.size < 4) {
+                        val key = "${cls.type}->${m.hookId()}"
+                        if (seenHookKeys.add(key)) videoDisarmCtorTargets.add(cls.type to m.hookId())
+                    }
+                }
+            } else if (videoDisarmTargets.size < 8 &&
+                (cls.type.startsWith("Lcom/facebook/video/heroplayer/") ||
+                    cls.type.contains("VideoPlaybackController") ||
+                    cls.type.contains("ReelsVideoPlayer") ||
+                    cls.type.contains("StoryVideoPlayer"))
+            ) {
+                for (m in cls.methods) {
+                    if (m.implementation == null || m.name == "<init>" || m.name == "<clinit>") continue
+                    if (AccessFlags.ABSTRACT.isSet(m.accessFlags) || AccessFlags.NATIVE.isSet(m.accessFlags)) continue
+                    if (videoDisarmTargets.size < 8 && (m.name == "play" || m.name == "prepare")) {
+                        val key = "${cls.type}->${m.hookId()}"
+                        if (seenHookKeys.add(key)) videoDisarmTargets.add(cls.type to m.hookId())
+                    }
+                }
+            }
+        }
+
+        for ((clsType, methodId) in voiceArmTargets) {
+            val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+            m.addInstruction(0, "invoke-static {}, $WAVE_V_CLASS->markVoiceNotePlaybackActive()V")
+        }
+        for ((clsType, methodId) in voiceDisarmTargets + videoDisarmTargets) {
+            val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+            m.addInstruction(0, "invoke-static {}, $WAVE_V_CLASS->clearVoiceNotePlaybackActive()V")
+        }
+        for ((clsType, methodId) in videoDisarmCtorTargets) {
+            val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+            val code = m.implementation!!.instructions.toList()
+            val superIdx = code.indexOfFirst {
+                it.opcode == Opcode.INVOKE_DIRECT &&
+                    ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "<init>"
+            }
+            if (superIdx >= 0) {
+                m.addInstruction(superIdx + 1, "invoke-static {}, $WAVE_V_CLASS->clearVoiceNotePlaybackActive()V")
+            }
+        }
+
+        // 2) Structurally locate ExoPlayer/HeroPlayer PlaybackParameters(float speed, float pitch) constructor
+        //    (zero obfuscated class names: matches known android/exoplayer PlaybackParameters types).
+        //    resolvePlaybackSpeed strictly checks active voice-note playback context before altering speed.
         val targets = mutableListOf<Pair<String, String>>()
         classDefForEach { cls ->
             if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach

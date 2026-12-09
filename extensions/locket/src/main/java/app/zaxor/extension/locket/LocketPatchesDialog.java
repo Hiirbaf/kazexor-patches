@@ -1162,6 +1162,30 @@ final class LocketPatchesDialog extends Dialog {
                                     && LocketPatchesSettings.isActive(LocketPatchFeature.STORY_CARD_STUDIO)
                     );
                 }
+                if (feature == LocketPatchFeature.OFFLINE_CAPTION_MUSIC_HISTORY) {
+                    TextView histSub = ui.addActionRow(
+                            card,
+                            "ic_text",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Lịch sử Chú thích & Nhạc ngoại tuyến", "Open Offline Caption & Music History"),
+                            LocketI18n.tr(
+                                    "Xem, sao chép 1 chạm hoặc xóa các chú thích và bài hát Now Playing đã lưu cục bộ",
+                                    "Browse, 1-tap copy, or clear recently used captions and Now Playing tracks stored offline"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> LocketWaveVEngines.openCaptionMusicHistoryDialog(hostActivity)
+                    );
+                    View histRow = (View) histSub.getParent().getParent();
+                    registerSearchEntry(
+                            histRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " history caption music track offline lich su chu thich nhac",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.OFFLINE_CAPTION_MUSIC_HISTORY)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.OFFLINE_CAPTION_MUSIC_HISTORY)
+                    );
+                }
                 if (feature == LocketPatchFeature.CAPTION_TEMPLATES_STUDIO) {
                     TextView tplSub = ui.addActionRow(
                             card,

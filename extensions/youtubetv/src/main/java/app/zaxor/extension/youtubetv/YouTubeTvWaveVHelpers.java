@@ -3,10 +3,15 @@
 
 package app.zaxor.extension.youtubetv;
 
+import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.media.AudioManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.KeyEvent;
+import android.widget.Toast;
 
 import java.io.File;
 import java.nio.file.DirectoryStream;
@@ -18,6 +23,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @SuppressWarnings("unused")
 public final class YouTubeTvWaveVHelpers {
@@ -27,12 +34,19 @@ public final class YouTubeTvWaveVHelpers {
     private static final int DEFAULT_CACHE_CAP_MB = 48;
     private static final long FAST_SEEK_CHAIN_MS = 700L;
     private static final long SLEEP_FADEOUT_MS = 60_000L;
+    private static final long SLEEP_TICK_MS = 1_000L;
+
+    private static final AtomicBoolean CACHE_TRIM_RUNNING = new AtomicBoolean(false);
+    private static final AtomicBoolean SLEEP_TICKER_ACTIVE = new AtomicBoolean(false);
 
     private static volatile SharedPreferences prefs;
     private static volatile int lastSeekKey = 0;
     private static volatile long lastSeekTimeMs = 0L;
     private static volatile int seekStreak = 0;
+    private static volatile int lastFastSeekSeconds = 10;
     private static volatile long sleepDeadlineMs = 0L;
+    private static volatile Handler sleepHandler;
+    private static volatile Runnable sleepTickRunnable;
 
     private YouTubeTvWaveVHelpers() {
     }
@@ -53,11 +67,14 @@ public final class YouTubeTvWaveVHelpers {
     }
 
     static void clearForTests() {
+        stopSleepTimerTicker();
         prefs = null;
         lastSeekKey = 0;
         lastSeekTimeMs = 0L;
         seekStreak = 0;
+        lastFastSeekSeconds = 10;
         sleepDeadlineMs = 0L;
+        CACHE_TRIM_RUNNING.set(false);
     }
 
     public static void onApplicationCreate(Application app) {
@@ -67,18 +84,58 @@ public final class YouTubeTvWaveVHelpers {
             try {
                 File cache = app.getCacheDir();
                 if (cache != null) {
-                    enforceStartupCacheCapBytes(cache, getCacheCapMb() * 1024L * 1024L);
+                    scheduleBackgroundCacheTrim(cache, getCacheCapMb() * 1024L * 1024L);
                 }
             } catch (Throwable ignored) {
             }
         }
     }
 
+    public static void onActivityResumed(Activity a) {
+        if (a == null || a instanceof YouTubeTvSettingsActivity) return;
+        init(a);
+        if (isSleepTimerArmed()) {
+            onSleepTimerTick(System.currentTimeMillis());
+            if (isSleepTimerArmed()) {
+                startSleepTimerTicker();
+            }
+        }
+    }
+
+    public static boolean scheduleBackgroundCacheTrim(final File cacheDir, final long capBytes) {
+        if (cacheDir == null || capBytes < 0L || !YouTubeTvCore.isActive(YouTubeTvCore.Feature.STARTUP_MEMORY_TRIM_GUARD)) {
+            return false;
+        }
+        if (!CACHE_TRIM_RUNNING.compareAndSet(false, true)) {
+            return false;
+        }
+        Thread worker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    enforceStartupCacheCapBytes(cacheDir, capBytes);
+                } catch (Throwable ignored) {
+                } finally {
+                    CACHE_TRIM_RUNNING.set(false);
+                }
+            }
+        }, "zaxor-yttv-cache-trim");
+        worker.setDaemon(true);
+        worker.setPriority(Thread.MIN_PRIORITY);
+        worker.start();
+        return true;
+    }
+
+    public static boolean isCacheTrimRunning() {
+        return CACHE_TRIM_RUNNING.get();
+    }
+
     public static boolean hasActiveCobaltFeatures() {
         return YouTubeTvCore.isActive(YouTubeTvCore.Feature.OLED_BURNIN_PIXEL_SHIFT)
                 || YouTubeTvCore.isActive(YouTubeTvCore.Feature.NIGHT_AUDIO_DYNAMIC_COMPRESS)
                 || YouTubeTvCore.isActive(YouTubeTvCore.Feature.DPAD_FAST_SEEK_MULTIPLIER)
-                || YouTubeTvCore.isActive(YouTubeTvCore.Feature.HIGH_CONTRAST_TV_CAPTIONS);
+                || YouTubeTvCore.isActive(YouTubeTvCore.Feature.HIGH_CONTRAST_TV_CAPTIONS)
+                || isSleepTimerArmed();
     }
 
     // 1. OLED_BURNIN_PIXEL_SHIFT
@@ -111,12 +168,25 @@ public final class YouTubeTvWaveVHelpers {
     // 3. DPAD_FAST_SEEK_MULTIPLIER
     public static void onRemoteKey(int keyCode) {
         if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-            computeFastSeekSeconds(keyCode, System.currentTimeMillis());
+            int seconds = computeFastSeekSeconds(keyCode, System.currentTimeMillis());
+            lastFastSeekSeconds = seconds;
+            if (YouTubeTvCore.isActive(YouTubeTvCore.Feature.DPAD_FAST_SEEK_MULTIPLIER)) {
+                int direction = keyCode == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1;
+                YouTubeTvCore.dispatchFastSeekToCobalt(seconds, direction);
+            }
         }
+    }
+
+    public static int getLastFastSeekSeconds() {
+        if (!YouTubeTvCore.isActive(YouTubeTvCore.Feature.DPAD_FAST_SEEK_MULTIPLIER)) {
+            return 10;
+        }
+        return lastFastSeekSeconds;
     }
 
     public static int computeFastSeekSeconds(int keyCode, long nowMs) {
         if (!YouTubeTvCore.isActive(YouTubeTvCore.Feature.DPAD_FAST_SEEK_MULTIPLIER)) {
+            lastFastSeekSeconds = 10;
             return 10;
         }
         if (keyCode != KeyEvent.KEYCODE_DPAD_LEFT && keyCode != KeyEvent.KEYCODE_DPAD_RIGHT) {
@@ -130,12 +200,15 @@ public final class YouTubeTvWaveVHelpers {
         lastSeekKey = keyCode;
         lastSeekTimeMs = nowMs;
         YouTubeTvCore.hit(YouTubeTvCore.Feature.DPAD_FAST_SEEK_MULTIPLIER.featureId);
+        int result;
         switch (seekStreak) {
-            case 1: return 10;
-            case 2: return 20;
-            case 3: return 30;
-            default: return 60;
+            case 1: result = 10; break;
+            case 2: result = 20; break;
+            case 3: result = 30; break;
+            default: result = 60; break;
         }
+        lastFastSeekSeconds = result;
+        return result;
     }
 
     // 4. HIGH_CONTRAST_TV_CAPTIONS
@@ -150,11 +223,32 @@ public final class YouTubeTvWaveVHelpers {
     // 5. SLEEP_TIMER_TV_FADEOUT
     public static void armSleepTimerMinutes(int minutes, long nowMs) {
         if (minutes <= 0) {
-            sleepDeadlineMs = 0L;
+            cancelSleepTimer();
             return;
         }
         int clamped = Math.max(5, Math.min(240, minutes));
         sleepDeadlineMs = nowMs + clamped * 60_000L;
+        if (YouTubeTvCore.isActive(YouTubeTvCore.Feature.SLEEP_TIMER_TV_FADEOUT)) {
+            startSleepTimerTicker();
+            YouTubeTvCore.syncCobaltDomState();
+        }
+    }
+
+    public static void cancelSleepTimer() {
+        sleepDeadlineMs = 0L;
+        stopSleepTimerTicker();
+        YouTubeTvCore.syncCobaltDomState();
+    }
+
+    public static boolean isSleepTimerArmed() {
+        return YouTubeTvCore.isActive(YouTubeTvCore.Feature.SLEEP_TIMER_TV_FADEOUT) && sleepDeadlineMs > 0L;
+    }
+
+    public static long getSleepRemainingSeconds(long nowMs) {
+        if (!isSleepTimerArmed()) {
+            return 0L;
+        }
+        return Math.max(0L, (sleepDeadlineMs - nowMs) / 1000L);
     }
 
     public static float computeSleepFadeMultiplier(long nowMs) {
@@ -180,6 +274,82 @@ public final class YouTubeTvWaveVHelpers {
         boolean expired = nowMs >= sleepDeadlineMs;
         if (expired) YouTubeTvCore.hit(YouTubeTvCore.Feature.SLEEP_TIMER_TV_FADEOUT.featureId);
         return expired;
+    }
+
+    public static boolean onSleepTimerTick(long nowMs) {
+        if (!YouTubeTvCore.isActive(YouTubeTvCore.Feature.SLEEP_TIMER_TV_FADEOUT) || sleepDeadlineMs <= 0L) {
+            stopSleepTimerTicker();
+            return false;
+        }
+        float fade = computeSleepFadeMultiplier(nowMs);
+        long remSec = getSleepRemainingSeconds(nowMs);
+        boolean expired = isSleepTimerExpired(nowMs);
+        YouTubeTvCore.applySleepFadeToCobalt(fade, remSec, expired);
+        if (expired) {
+            sleepDeadlineMs = 0L;
+            stopSleepTimerTicker();
+            Activity act = YouTubeTvCore.getActiveActivity();
+            if (act != null) {
+                dispatchGentleMediaPause(act);
+                try {
+                    Toast.makeText(act,
+                            YouTubeTvCore.t("TV sleep timer finished — playback paused", "Đã hết hẹn giờ ngủ TV — đã tạm dừng phát"),
+                            Toast.LENGTH_LONG).show();
+                } catch (Throwable ignored) {
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static void dispatchGentleMediaPause(Context ctx) {
+        if (ctx == null) return;
+        try {
+            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE));
+                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE));
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void startSleepTimerTicker() {
+        try {
+            Looper main = Looper.getMainLooper();
+            if (main == null) return;
+            if (!SLEEP_TICKER_ACTIVE.compareAndSet(false, true)) return;
+            final Handler h = new Handler(main);
+            sleepHandler = h;
+            Runnable tick = new Runnable() {
+                @Override
+                public void run() {
+                    if (!SLEEP_TICKER_ACTIVE.get()) return;
+                    boolean finished = onSleepTimerTick(System.currentTimeMillis());
+                    if (!finished && SLEEP_TICKER_ACTIVE.get() && isSleepTimerArmed()) {
+                        h.postDelayed(this, SLEEP_TICK_MS);
+                    } else {
+                        SLEEP_TICKER_ACTIVE.set(false);
+                    }
+                }
+            };
+            sleepTickRunnable = tick;
+            h.postDelayed(tick, SLEEP_TICK_MS);
+        } catch (Throwable ignored) {
+            SLEEP_TICKER_ACTIVE.set(false);
+        }
+    }
+
+    public static void stopSleepTimerTicker() {
+        SLEEP_TICKER_ACTIVE.set(false);
+        try {
+            Handler h = sleepHandler;
+            Runnable r = sleepTickRunnable;
+            if (h != null && r != null) h.removeCallbacks(r);
+        } catch (Throwable ignored) {
+        }
+        sleepTickRunnable = null;
     }
 
     // 6. STARTUP_MEMORY_TRIM_GUARD
@@ -263,28 +433,82 @@ public final class YouTubeTvWaveVHelpers {
         boolean nightAudio = YouTubeTvCore.isActive(YouTubeTvCore.Feature.NIGHT_AUDIO_DYNAMIC_COMPRESS);
         boolean fastSeek = YouTubeTvCore.isActive(YouTubeTvCore.Feature.DPAD_FAST_SEEK_MULTIPLIER);
         boolean hcCaptions = YouTubeTvCore.isActive(YouTubeTvCore.Feature.HIGH_CONTRAST_TV_CAPTIONS);
+        boolean sleepActive = isSleepTimerArmed();
+        long now = System.currentTimeMillis();
+        float sleepFade = sleepActive ? computeSleepFadeMultiplier(now) : 1.0f;
+        long sleepRemSec = sleepActive ? getSleepRemainingSeconds(now) : 0L;
+        int seekSec = getLastFastSeekSeconds();
         StringBuilder sb = new StringBuilder();
         sb.append("window.__zaxorTvV={oled:").append(oledShift)
                 .append(",nightAudio:").append(nightAudio)
                 .append(",fastSeek:").append(fastSeek)
-                .append(",hcCaptions:").append(hcCaptions).append("};");
+                .append(",fastSeekSeconds:").append(seekSec)
+                .append(",hcCaptions:").append(hcCaptions)
+                .append(",sleepActive:").append(sleepActive)
+                .append(",sleepFade:").append(String.format(Locale.US, "%.3f", sleepFade))
+                .append(",sleepRemainingSec:").append(sleepRemSec).append("};");
         if (hcCaptions) {
             sb.append("try{var st=document.getElementById('zaxor-hc-cap')||document.createElement('style');")
                     .append("st.id='zaxor-hc-cap';st.textContent='")
                     .append(getHighContrastCaptionCss())
                     .append("';if(!st.parentNode&&document.head)document.head.appendChild(st);}catch(e){}");
+        } else {
+            sb.append("try{var st=document.getElementById('zaxor-hc-cap');if(st)st.remove();}catch(e){}");
         }
         if (oledShift) {
             sb.append("if(!window.__zaxorOledTimer){var s=0;window.__zaxorOledTimer=setInterval(function(){")
-                    .append("try{if(!window.__zaxorTvV.oled)return;s=(s+1)%4;var x=(s===1||s===2)?2:0;var y=(s===2||s===3)?2:0;")
-                    .append("if(document.body)document.body.style.transform='translate('+x+'px,'+y+'px)';}catch(e){}},60000);}");
+                    .append("try{if(!window.__zaxorTvV||!window.__zaxorTvV.oled){if(document.body){document.body.style.transform='';document.body.style.transformOrigin='';}return;}")
+                    .append("s=(s+1)%4;var x=(s===1||s===2)?2:0;var y=(s===2||s===3)?2:0;")
+                    .append("if(document.body){document.body.style.transformOrigin='center center';document.body.style.transform='translate('+x+'px,'+y+'px)';}}catch(e){}},60000);}");
+        } else {
+            sb.append("try{if(window.__zaxorOledTimer){clearInterval(window.__zaxorOledTimer);window.__zaxorOledTimer=null;}")
+                    .append("if(document.body){document.body.style.transform='';document.body.style.transformOrigin='';}")
+                    .append("var os=document.getElementById('zaxor-overscan-css');if(os)os.remove();")
+                    .append("var clk=document.getElementById('zaxor-clock-hud');if(clk)clk.remove();}catch(e){}");
         }
         if (nightAudio) {
-            sb.append("if(!window.__zaxorNightAudio){window.__zaxorNightAudio=true;setInterval(function(){try{")
-                    .append("var v=document.querySelector('video');if(v&&window.__zaxorTvV.nightAudio&&!v.__zxComp&&window.AudioContext){")
+            sb.append("if(!window.__zaxorNightAudioTimer){window.__zaxorNightAudioTimer=setInterval(function(){try{")
+                    .append("var v=document.querySelector('video');if(!v)return;")
+                    .append("if(v.__zxCompNode){if(window.__zaxorTvV&&window.__zaxorTvV.nightAudio){v.__zxCompNode.threshold.value=-24;v.__zxCompNode.ratio.value=8;}return;}")
+                    .append("if(window.__zaxorTvV&&window.__zaxorTvV.nightAudio&&window.AudioContext){")
                     .append("var ac=new window.AudioContext();var src=ac.createMediaElementSource(v);var c=ac.createDynamicsCompressor();")
-                    .append("c.threshold.value=-24;c.ratio.value=8;src.connect(c);c.connect(ac.destination);v.__zxComp=true;")
+                    .append("c.threshold.value=-24;c.ratio.value=8;src.connect(c);c.connect(ac.destination);v.__zxComp=true;v.__zxCompNode=c;")
                     .append("}}catch(e){}},3000);}");
+        } else {
+            sb.append("try{if(window.__zaxorNightAudioTimer){clearInterval(window.__zaxorNightAudioTimer);window.__zaxorNightAudioTimer=null;}")
+                    .append("var v=document.querySelector('video');if(v&&v.__zxCompNode){v.__zxCompNode.threshold.value=0;v.__zxCompNode.ratio.value=1;}}catch(e){}");
+        }
+        if (fastSeek) {
+            sb.append("if(!window.__zaxorFastSeekKeyHandler){window.__zaxorFastSeekLastKey=0;window.__zaxorFastSeekLastTs=0;window.__zaxorFastSeekStreak=0;")
+                    .append("window.__zaxorFastSeekKeyHandler=function(e){try{")
+                    .append("if(!window.__zaxorTvV||!window.__zaxorTvV.fastSeek)return;")
+                    .append("var k=e.keyCode||0;var isLeft=(e.key==='ArrowLeft'||k===37);var isRight=(e.key==='ArrowRight'||k===39);")
+                    .append("if(!isLeft&&!isRight)return;")
+                    .append("var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;")
+                    .append("var v=document.querySelector('video');if(!v||isNaN(v.currentTime))return;")
+                    .append("var now=Date.now();if(window.__zaxorNativeSeekTs&&(now-window.__zaxorNativeSeekTs)<140)return;")
+                    .append("var dir=isRight?1:-1;var cfgStep=window.__zaxorTvV.fastSeekSeconds||10;")
+                    .append("if(window.__zaxorFastSeekLastKey===dir&&(now-window.__zaxorFastSeekLastTs)<=700){window.__zaxorFastSeekStreak=Math.min(4,(window.__zaxorFastSeekStreak||1)+1);}else{window.__zaxorFastSeekStreak=1;}")
+                    .append("window.__zaxorFastSeekLastKey=dir;window.__zaxorFastSeekLastTs=now;")
+                    .append("var sStep=window.__zaxorFastSeekStreak===1?10:(window.__zaxorFastSeekStreak===2?20:(window.__zaxorFastSeekStreak===3?30:60));")
+                    .append("var eff=Math.max(cfgStep,sStep);window.__zaxorTvV.fastSeekSeconds=eff;")
+                    .append("var dur=(v.duration&&isFinite(v.duration))?v.duration:1e9;")
+                    .append("v.currentTime=Math.max(0,Math.min(dur,v.currentTime+dir*eff));")
+                    .append("e.preventDefault();e.stopPropagation();")
+                    .append("}catch(err){}};window.addEventListener('keydown',window.__zaxorFastSeekKeyHandler,true);}");
+        } else {
+            sb.append("try{if(window.__zaxorFastSeekKeyHandler){window.removeEventListener('keydown',window.__zaxorFastSeekKeyHandler,true);window.__zaxorFastSeekKeyHandler=null;}}catch(e){}");
+        }
+        if (sleepActive) {
+            sb.append("try{var v=document.querySelector('video');if(v){if(typeof v.__zaxorSleepOrigVol!=='number')v.__zaxorSleepOrigVol=v.volume;")
+                    .append("var mult=window.__zaxorTvV.sleepFade;if(mult<=0){v.volume=0;v.pause();}else if(mult<1){v.volume=Math.max(0,Math.min(1,v.__zaxorSleepOrigVol*mult));}}")
+                    .append("var sh=document.getElementById('zaxor-sleep-hud');if(window.__zaxorTvV.sleepRemainingSec>0&&window.__zaxorTvV.sleepRemainingSec<=60){")
+                    .append("if(!sh&&document.body){sh=document.createElement('div');sh.id='zaxor-sleep-hud';")
+                    .append("sh.style.cssText='position:fixed;top:24px;right:28px;padding:8px 14px;border-radius:12px;background:rgba(0,0,0,0.82);color:#FFF;font:700 16px sans-serif;z-index:2147483645;pointer-events:none;';document.body.appendChild(sh);}")
+                    .append("if(sh)sh.textContent='Sleep '+window.__zaxorTvV.sleepRemainingSec+'s';}else if(sh){sh.remove();}}catch(e){}");
+        } else {
+            sb.append("try{var sh=document.getElementById('zaxor-sleep-hud');if(sh)sh.remove();")
+                    .append("var v=document.querySelector('video');if(v&&typeof v.__zaxorSleepOrigVol==='number'){v.volume=v.__zaxorSleepOrigVol;delete v.__zaxorSleepOrigVol;}}catch(e){}");
         }
         return sb.toString();
     }

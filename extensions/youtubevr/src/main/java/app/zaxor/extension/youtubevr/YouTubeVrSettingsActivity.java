@@ -15,6 +15,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -126,6 +127,8 @@ public final class YouTubeVrSettingsActivity extends Activity {
                     YouTubeVrCore.isVi(), this::rebuildUi, this::dismiss);
             body.addView(hero);
 
+            HorizontalScrollView quickScroll = new HorizontalScrollView(host);
+            quickScroll.setHorizontalScrollBarEnabled(false);
             LinearLayout quick = new LinearLayout(host);
             quick.setOrientation(LinearLayout.HORIZONTAL);
             quick.setPadding(0, dp(8), 0, dp(8));
@@ -135,11 +138,18 @@ public final class YouTubeVrSettingsActivity extends Activity {
                                 YouTubeVrCore.setLanguage(ch);
                                 rebuildUi();
                             })));
+            if (YouTubeVrCore.isApplied(YouTubeVrCore.Feature.LOCAL_VR_BOOKMARK_NOTES)) {
+                int bmCount = YouTubeVrWaveVHelpers.getBookmarks().size();
+                quick.addView(AuroraComponents.makeChip(host, pal,
+                        YouTubeVrCore.t("VR Bookmarks (" + bmCount + ")", "Đánh dấu (" + bmCount + ")"),
+                        false, pal.accent, v -> YouTubeVrCore.showBookmarkNotesDialog(host)));
+            }
             quick.addView(AuroraComponents.makeChip(host, pal,
                     YouTubeVrCore.t("Hook Hits", "Thống kê"), false, pal.accentTertiary, v ->
                             new AlertDialog.Builder(host).setTitle("YouTube VR X0R").setMessage(YouTubeVrCore.formatHits())
                                     .setPositiveButton("OK", null).show()));
-            body.addView(quick);
+            quickScroll.addView(quick);
+            body.addView(quickScroll);
 
             for (YouTubeVrCore.Feature f : YouTubeVrCore.Feature.values()) {
                 if (!YouTubeVrCore.isApplied(f)) continue;

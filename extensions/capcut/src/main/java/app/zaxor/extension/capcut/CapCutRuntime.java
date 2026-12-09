@@ -101,7 +101,9 @@ public final class CapCutRuntime {
             }
 
             @Override
-            public void onActivityPaused(Activity activity) { }
+            public void onActivityPaused(Activity activity) {
+                CapCutWaveVEngine.onActivityPaused(activity);
+            }
 
             @Override
             public void onActivityStopped(Activity activity) {

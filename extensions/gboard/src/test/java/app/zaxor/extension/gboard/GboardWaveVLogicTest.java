@@ -110,6 +110,42 @@ public class GboardWaveVLogicTest {
     }
 
     @Test
+    public void sensitiveClipboardAutoExpireResetsOnNonSensitiveCopyAndVerifiesHashBeforeClear() {
+        String otp = "Your OTP code is 849201";
+        long t0 = 100_000L;
+        assertTrue(GboardWaveVHelpers.onClipboardTextObserved(otp, t0));
+        int otpHash = otp.hashCode();
+        assertEquals(otpHash, GboardWaveVHelpers.getLastSensitiveClipHashForTests());
+        assertEquals(t0, GboardWaveVHelpers.getLastSensitiveClipTimeMsForTests());
+
+        // Matching current primary clip text allows clear
+        assertTrue(GboardWaveVHelpers.shouldClearPrimaryClipNow(otpHash, t0, otp));
+
+        // Hash mismatch (user copied a new non-sensitive clip without listener seeing it) MUST NOT clear!
+        assertFalse(GboardWaveVHelpers.shouldClearPrimaryClipNow(otpHash, t0, "Shopping list: milk, eggs"));
+        assertFalse(GboardWaveVHelpers.shouldClearPrimaryClipNow(otpHash, t0, null));
+
+        // Observing a non-sensitive copy resets hash & timestamp to 0, cancelling any prior pending timer
+        assertFalse(GboardWaveVHelpers.onClipboardTextObserved("Shopping list: milk, eggs", t0 + 5_000L));
+        assertEquals(0, GboardWaveVHelpers.getLastSensitiveClipHashForTests());
+        assertEquals(0L, GboardWaveVHelpers.getLastSensitiveClipTimeMsForTests());
+        assertFalse(GboardWaveVHelpers.shouldClearPrimaryClipNow(otpHash, t0, otp));
+
+        // scheduleSensitiveClipboardAutoExpire(null, ...) also resets state on non-sensitive text
+        GboardWaveVHelpers.scheduleSensitiveClipboardAutoExpire(null, otp);
+        assertEquals(otpHash, GboardWaveVHelpers.getLastSensitiveClipHashForTests());
+        assertTrue(GboardWaveVHelpers.getLastSensitiveClipTimeMsForTests() > 0L);
+        GboardWaveVHelpers.scheduleSensitiveClipboardAutoExpire(null, "Plain non-sensitive greeting");
+        assertEquals(0, GboardWaveVHelpers.getLastSensitiveClipHashForTests());
+        assertEquals(0L, GboardWaveVHelpers.getLastSensitiveClipTimeMsForTests());
+
+        // Feature OFF never authorizes clear even with matching hash
+        GboardWaveVHelpers.onClipboardTextObserved(otp, t0);
+        GboardSettings.setFeatureEnabled(GboardPatchFeature.SENSITIVE_CLIPBOARD_AUTO_EXPIRE, false);
+        assertFalse(GboardWaveVHelpers.shouldClearPrimaryClipNow(otpHash, t0, otp));
+    }
+
+    @Test
     public void hideStickerEmojiPromosAndVoiceFeedbackTelemetryOnAndOff() {
         assertEquals(Boolean.FALSE, GboardFlagEngine.interceptFlag("enable_emoji_kitchen_promo_badge", Boolean.TRUE));
         assertTrue(GboardWaveVHelpers.isStickerEmojiPromoBadge("emoji_kitchen_promo_pill"));

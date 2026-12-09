@@ -30,8 +30,10 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import app.zaxor.aurora.AuroraAboutDialog;
@@ -249,6 +251,7 @@ public final class GboardSettingsDialog extends Dialog {
         grid.setOrientation(LinearLayout.VERTICAL);
 
         int snippets = GboardSnippetVault.getSnippets().size();
+        int shortcutsCount = GboardWaveVHelpers.getPersonalShortcuts().size();
         boolean imeReady = GboardWindowController.isThisImeEnabled(host);
 
         String[][] items = {
@@ -258,6 +261,8 @@ public final class GboardSettingsDialog extends Dialog {
                         GboardSettings.getClipboardRetentionHours() + "h · " + GboardSettings.getClipboardUnpinnedLimit() + " items · " + GboardSettings.getClipboardGridColumns() + " cols"},
                 {"snippets", GboardI18n.t("Snippet Vault", "Kho mẫu câu"),
                         snippets + " " + GboardI18n.t("saved offline", "lưu cục bộ")},
+                {"shortcuts", GboardI18n.t("Text Shortcuts", "Phím tắt văn bản"),
+                        shortcutsCount + " " + GboardI18n.t("JSON backup", "sao lưu JSON")},
                 {"ime", GboardI18n.t("IME & Restart", "Bàn phím & Khởi động lại"),
                         imeReady ? GboardI18n.t("Enabled · Tap actions", "Đã bật · Tùy chọn nhanh")
                                 : GboardI18n.t("Tap to enable IME", "Chạm để bật bàn phím")},
@@ -502,6 +507,7 @@ public final class GboardSettingsDialog extends Dialog {
             case "toolbar": openToolbarStudioModal(); break;
             case "clipboard": openClipboardStudioModal(); break;
             case "snippets": openSnippetVaultModal(); break;
+            case "shortcuts": openPersonalShortcutsModal(); break;
             case "ime": openImeActionsModal(); break;
             case "profiles": openQuickProfilesModal(); break;
             case "display": openDisplayDimmerModal(); break;
@@ -845,6 +851,7 @@ public final class GboardSettingsDialog extends Dialog {
                 GboardI18n.t("Export JSON to File (SAF)", "Xuất JSON ra tệp (SAF)"),
                 GboardI18n.t("Import JSON from File (SAF)", "Nhập JSON từ tệp (SAF)"),
                 GboardI18n.t("Copy JSON to Clipboard", "Sao chép JSON vào Clipboard"),
+                GboardI18n.t("Personal Shortcuts JSON Backup / Restore", "Sao lưu / Khôi phục JSON phím tắt"),
                 GboardI18n.t("Reset All Toggles to Defaults", "Đặt lại toàn bộ về mặc định")
         };
         new AlertDialog.Builder(host)
@@ -858,9 +865,129 @@ public final class GboardSettingsDialog extends Dialog {
                         GboardRuntime.copySensitiveToClipboard(host, "Gboard X0R Backup", GboardSettings.exportJson());
                         Toast.makeText(host, GboardI18n.t("Backup JSON copied", "Đã sao chép JSON sao lưu"), Toast.LENGTH_SHORT).show();
                     } else if (idx == 3) {
+                        openPersonalShortcutsModal();
+                    } else if (idx == 4) {
                         GboardSettings.resetDefaults();
                         rebuildUi();
                         GboardRuntime.refreshActiveWindow();
+                    }
+                })
+                .setNegativeButton(GboardI18n.t("Close", "Đóng"), null)
+                .show();
+    }
+
+    private void openPersonalShortcutsModal() {
+        if (!GboardWaveVHelpers.isLocalShortcutBackupActive()) {
+            Toast.makeText(host,
+                    GboardI18n.t("Enable 'Local personal text-shortcut JSON backup/restore' first",
+                            "Hãy bật tính năng 'Sao lưu phím tắt văn bản JSON cục bộ' trước"),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Map<String, String> map = GboardWaveVHelpers.getPersonalShortcuts();
+        List<Map.Entry<String, String>> entries = new ArrayList<>(map.entrySet());
+        AlertDialog.Builder b = new AlertDialog.Builder(host)
+                .setTitle(GboardI18n.t(
+                        "Personal Text Shortcuts (" + entries.size() + ")",
+                        "Phím tắt văn bản cá nhân (" + entries.size() + ")"));
+        if (entries.isEmpty()) {
+            b.setMessage(GboardI18n.t(
+                    "No personal text shortcuts stored yet. Add shortcuts or restore from JSON (100% offline).",
+                    "Chưa có phím tắt nào. Thêm phím tắt mới hoặc khôi phục từ JSON (100% ngoại tuyến)."));
+        } else {
+            String[] labels = new String[entries.size()];
+            for (int i = 0; i < entries.size(); i++) {
+                labels[i] = entries.get(i).getKey() + "  →  " + entries.get(i).getValue();
+            }
+            b.setItems(labels, (d, idx) -> {
+                Map.Entry<String, String> sel = entries.get(idx);
+                new AlertDialog.Builder(host)
+                        .setTitle(sel.getKey())
+                        .setMessage(sel.getValue())
+                        .setPositiveButton(GboardI18n.t("Copy Phrase", "Chép cụm từ"), (sd, sw) -> {
+                            GboardRuntime.copySensitiveToClipboard(host, sel.getKey(), sel.getValue());
+                            Toast.makeText(host, GboardI18n.t("Copied phrase", "Đã sao chép cụm từ"), Toast.LENGTH_SHORT).show();
+                        })
+                        .setNegativeButton(GboardI18n.t("Delete", "Xóa"), (sd, sw) -> {
+                            if (GboardWaveVHelpers.removePersonalShortcut(sel.getKey())) {
+                                Toast.makeText(host, GboardI18n.t("Shortcut deleted", "Đã xóa phím tắt"), Toast.LENGTH_SHORT).show();
+                                rebuildUi();
+                            }
+                        })
+                        .setNeutralButton(GboardI18n.t("Close", "Đóng"), null)
+                        .show();
+            });
+        }
+        b.setPositiveButton(GboardI18n.t("Add Shortcut", "Thêm mới"), (d, w) -> showAddPersonalShortcutDialog());
+        b.setNeutralButton(GboardI18n.t("Export / Import JSON", "Xuất / Nhập JSON"), (d, w) -> showShortcutsJsonIoDialog());
+        b.setNegativeButton(GboardI18n.t("Close", "Đóng"), null);
+        b.show();
+    }
+
+    private void showAddPersonalShortcutDialog() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(12), dp(20), dp(8));
+
+        EditText keyEt = new EditText(host);
+        keyEt.setHint(GboardI18n.t("Shortcut (e.g. addr, sig)", "Phím tắt (vd: addr, sig)"));
+        keyEt.setSingleLine(true);
+        keyEt.setFilters(new InputFilter[]{new InputFilter.LengthFilter(32)});
+        box.addView(keyEt);
+
+        EditText phraseEt = new EditText(host);
+        phraseEt.setHint(GboardI18n.t("Expanded phrase…", "Cụm từ mở rộng…"));
+        phraseEt.setMinLines(2);
+        phraseEt.setFilters(new InputFilter[]{new InputFilter.LengthFilter(600)});
+        box.addView(phraseEt);
+
+        new AlertDialog.Builder(host)
+                .setTitle(GboardI18n.t("New Personal Shortcut", "Thêm phím tắt cá nhân"))
+                .setView(box)
+                .setNegativeButton(GboardI18n.t("Cancel", "Hủy"), null)
+                .setPositiveButton(GboardI18n.t("Save", "Lưu"), (d, w) -> {
+                    if (GboardWaveVHelpers.addPersonalShortcut(
+                            keyEt.getText().toString(), phraseEt.getText().toString())) {
+                        Toast.makeText(host, GboardI18n.t("Shortcut saved", "Đã lưu phím tắt"), Toast.LENGTH_SHORT).show();
+                        rebuildUi();
+                    } else {
+                        Toast.makeText(host, GboardI18n.t("Invalid shortcut or phrase", "Phím tắt hoặc cụm từ không hợp lệ"), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .show();
+    }
+
+    private void showShortcutsJsonIoDialog() {
+        String[] opts = {
+                GboardI18n.t("Export & Copy Shortcuts JSON", "Xuất & Sao chép JSON phím tắt"),
+                GboardI18n.t("Paste & Restore Shortcuts JSON", "Dán & Khôi phục JSON phím tắt")
+        };
+        new AlertDialog.Builder(host)
+                .setTitle(GboardI18n.t("Shortcuts JSON Backup / Restore", "Sao lưu / Khôi phục JSON phím tắt"))
+                .setItems(opts, (d, which) -> {
+                    if (which == 0) {
+                        String json = GboardWaveVHelpers.exportShortcutsJson();
+                        GboardRuntime.copySensitiveToClipboard(host, "Gboard X0R Shortcuts JSON", json);
+                        Toast.makeText(host, GboardI18n.t("Copied shortcuts JSON", "Đã sao chép JSON phím tắt"), Toast.LENGTH_SHORT).show();
+                    } else {
+                        EditText jsonEt = new EditText(host);
+                        jsonEt.setHint("{\"schema\":\"zaxor-gboard-shortcuts-v1\",\"shortcuts\":{...}}");
+                        jsonEt.setMinLines(4);
+                        jsonEt.setFilters(new InputFilter[]{new InputFilter.LengthFilter(65536)});
+                        new AlertDialog.Builder(host)
+                                .setTitle(GboardI18n.t("Restore Shortcuts JSON", "Khôi phục JSON phím tắt"))
+                                .setView(jsonEt)
+                                .setNegativeButton(GboardI18n.t("Cancel", "Hủy"), null)
+                                .setPositiveButton(GboardI18n.t("Import", "Khôi phục"), (sd, sw) -> {
+                                    String raw = jsonEt.getText() != null ? jsonEt.getText().toString() : "";
+                                    boolean ok = GboardWaveVHelpers.importShortcutsJson(raw);
+                                    Toast.makeText(host,
+                                            ok ? GboardI18n.t("Shortcuts restored", "Đã khôi phục phím tắt")
+                                                    : GboardI18n.t("Invalid shortcuts JSON", "JSON phím tắt không hợp lệ"),
+                                            Toast.LENGTH_SHORT).show();
+                                    if (ok) rebuildUi();
+                                })
+                                .show();
                     }
                 })
                 .setNegativeButton(GboardI18n.t("Close", "Đóng"), null)

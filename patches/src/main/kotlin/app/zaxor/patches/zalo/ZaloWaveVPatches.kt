@@ -33,7 +33,7 @@ private fun installWaveVLifecycleHook(patchId: String) {
         }
         attach.addInstructions(
             insertIndex,
-            "invoke-static {p0}, $targetRef",
+            "invoke-static/range {p0 .. p0}, $targetRef",
         )
     }
     registerTouched(patchId, attach)

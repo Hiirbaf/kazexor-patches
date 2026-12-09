@@ -4,6 +4,9 @@
 package app.zaxor.extension.capcut;
 
 import android.app.Activity;
+import android.app.Dialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentCallbacks2;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -11,9 +14,14 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
+import android.media.AudioPlaybackConfiguration;
+import android.media.MediaPlayer;
 import android.media.PlaybackParams;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.text.InputFilter;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -23,6 +31,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -32,6 +41,7 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.RandomAccessFile;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
@@ -58,7 +68,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import app.zaxor.aurora.AuroraComponents;
+import app.zaxor.aurora.AuroraConfig;
 import app.zaxor.aurora.AuroraMotion;
+import app.zaxor.aurora.AuroraTokens;
 
 @SuppressWarnings("unused")
 public final class CapCutWaveVEngine {
@@ -109,20 +122,33 @@ public final class CapCutWaveVEngine {
     private static final int MAX_ROLLING_CHECKPOINTS = 5;
     private static final long CHECKPOINT_COOLDOWN_MS = 120_000L;
 
-    private static final WeakHashMap<Activity, Window.Callback> WRAPPED_CALLBACKS = new WeakHashMap<>();
-    private static final WeakHashMap<View, int[]> SAVED_TIMELINE_PADDING = new WeakHashMap<>();
+    private static final Map<Activity, WeakReference<Window.Callback>> WRAPPED_CALLBACKS =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<View, int[]> SAVED_TIMELINE_PADDING =
+            Collections.synchronizedMap(new WeakHashMap<>());
     private static final ExecutorService IO_EXEC = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "CapCutWaveVIO");
         t.setDaemon(true);
         return t;
     });
+    private static final long HEADROOM_POLL_INTERVAL_MS = 750L;
 
-    // Touch scrub tracking
+    // Touch scrub & preview playback tracking
     private static volatile boolean scrubAnchorActive;
     private static volatile float scrubAnchorX;
+    private static volatile long scrubAnchorPosMs;
+    private static volatile long lastPreviewPositionMs;
     private static volatile long lastHandledKeyTime = -1L;
     private static volatile int lastHandledKeyCode = -1;
     private static volatile int lastHandledKeyAction = -1;
+
+    // Live audio headroom polling state
+    private static volatile Handler headroomHandler;
+    private static volatile Runnable headroomPollRunnable;
+    private static volatile WeakReference<Activity> headroomActivityRef = new WeakReference<>(null);
+    private static volatile AudioHeadroomReading lastHeadroomReading =
+            new AudioHeadroomReading(Float.NEGATIVE_INFINITY, HeadroomLevel.DISABLED, 0);
+    private static volatile int lastActivePlaybackCount;
 
     // OOM shield & checkpoint state
     private static volatile boolean exportActive;
@@ -130,6 +156,7 @@ public final class CapCutWaveVEngine {
     private static volatile int lastTrimLevel;
     private static volatile long lastCheckpointMs;
     private static final AtomicBoolean CHECKPOINT_IN_FLIGHT = new AtomicBoolean(false);
+    private static final AtomicBoolean DISK_TRIM_IN_FLIGHT = new AtomicBoolean(false);
     private static final AtomicInteger OOM_SHIELD_TRIGGERS = new AtomicInteger(0);
     private static final List<Object> TRANSIENT_UI_CACHE = Collections.synchronizedList(new ArrayList<>());
 
@@ -174,6 +201,7 @@ public final class CapCutWaveVEngine {
             if (y >= viewportHeight * 0.55f) {
                 scrubAnchorActive = true;
                 scrubAnchorX = ev.getX();
+                scrubAnchorPosMs = lastPreviewPositionMs;
             } else {
                 scrubAnchorActive = false;
             }
@@ -186,6 +214,12 @@ public final class CapCutWaveVEngine {
         if (action == MotionEvent.ACTION_MOVE && scrubAnchorActive) {
             float mult = CapCutSettings.getScrubMultiplierPct() / 100f;
             float scaledX = scrubAnchorX + (ev.getX() - scrubAnchorX) * mult;
+            if (isAbLoopConfigured()) {
+                long deltaMs = Math.round((scaledX - scrubAnchorX) * 15f);
+                long candidateMs = Math.max(0L, scrubAnchorPosMs + deltaMs);
+                long evaluated = evaluateAbLoopPosition(candidateMs);
+                lastPreviewPositionMs = evaluated;
+            }
             try {
                 MotionEvent copy = MotionEvent.obtain(ev);
                 if (copy != null) {
@@ -249,10 +283,13 @@ public final class CapCutWaveVEngine {
             }
         }
         if (matchesTimeline && (v.getPaddingTop() > 0 || v.getPaddingBottom() > 0)) {
-            int[] orig = SAVED_TIMELINE_PADDING.get(v);
-            if (orig == null) {
-                orig = new int[] { v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), v.getPaddingBottom() };
-                SAVED_TIMELINE_PADDING.put(v, orig);
+            int[] orig;
+            synchronized (SAVED_TIMELINE_PADDING) {
+                orig = SAVED_TIMELINE_PADDING.get(v);
+                if (orig == null) {
+                    orig = new int[] { v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), v.getPaddingBottom() };
+                    SAVED_TIMELINE_PADDING.put(v, orig);
+                }
             }
             int newTop = computeCompactPadding(orig[1]);
             int newBot = computeCompactPadding(orig[3]);
@@ -269,8 +306,13 @@ public final class CapCutWaveVEngine {
     }
 
     private static void restoreSavedTimelinePadding() {
-        if (SAVED_TIMELINE_PADDING.isEmpty()) return;
-        for (Map.Entry<View, int[]> e : new ArrayList<>(SAVED_TIMELINE_PADDING.entrySet())) {
+        List<Map.Entry<View, int[]>> snapshot;
+        synchronized (SAVED_TIMELINE_PADDING) {
+            if (SAVED_TIMELINE_PADDING.isEmpty()) return;
+            snapshot = new ArrayList<>(SAVED_TIMELINE_PADDING.entrySet());
+            SAVED_TIMELINE_PADDING.clear();
+        }
+        for (Map.Entry<View, int[]> e : snapshot) {
             View v = e.getKey();
             int[] p = e.getValue();
             if (v != null && p != null && p.length == 4) {
@@ -279,7 +321,6 @@ public final class CapCutWaveVEngine {
                 } catch (Throwable ignored) { }
             }
         }
-        SAVED_TIMELINE_PADDING.clear();
     }
 
     // =========================================================================
@@ -369,6 +410,7 @@ public final class CapCutWaveVEngine {
         lp.setMarginEnd(AuroraMotion.dp(activity, 10));
         lp.topMargin = AuroraMotion.dp(activity, 42);
         decor.addView(pill, lp);
+        trackTransientCacheEntry(TAG_SPEED_PILL + "@" + System.identityHashCode(pill));
         CapCutLogger.recordHit(CapCutPatchFeature.PREVIEW_SPEED_PRESETS.id);
     }
 
@@ -424,8 +466,40 @@ public final class CapCutWaveVEngine {
         return in >= 0L && out > in;
     }
 
+    public static long getLastPreviewPositionMs() {
+        return lastPreviewPositionMs;
+    }
+
+    public static void updatePreviewPositionMs(long posMs) {
+        if (posMs >= 0L) {
+            lastPreviewPositionMs = posMs;
+        }
+    }
+
+    /** Marks A (In) at the current live preview playhead position. */
+    public static boolean markAbLoopAFromPlayhead() {
+        return setAbLoopInMs(Math.max(0L, lastPreviewPositionMs));
+    }
+
+    /** Marks B (Out) at the current live preview playhead position (auto-ensuring Out > In). */
+    public static boolean markAbLoopBFromPlayhead() {
+        if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.PREVIEW_AB_LOOP_REGION)) {
+            return false;
+        }
+        long in = getAbLoopInMs();
+        if (in < 0L) {
+            in = 0L;
+            if (!setAbLoopInMs(in)) return false;
+        }
+        long candidateOut = lastPreviewPositionMs > in ? lastPreviewPositionMs : (in + 5000L);
+        return setAbLoopOutMs(candidateOut);
+    }
+
     /** Wraps playback position back to In when position exits [In, Out) while PREVIEW_AB_LOOP_REGION is active. */
     public static long evaluateAbLoopPosition(long currentPosMs) {
+        if (currentPosMs >= 0L) {
+            lastPreviewPositionMs = currentPosMs;
+        }
         if (!isAbLoopConfigured()) {
             return currentPosMs;
         }
@@ -433,9 +507,36 @@ public final class CapCutWaveVEngine {
         long out = getAbLoopOutMs();
         if (currentPosMs >= out || currentPosMs < in) {
             CapCutLogger.recordHit(CapCutPatchFeature.PREVIEW_AB_LOOP_REGION.id);
+            lastPreviewPositionMs = in;
             return in;
         }
         return currentPosMs;
+    }
+
+    public static int clampPreviewSeekMs(int requestedMs) {
+        long clamped = evaluateAbLoopPosition(Math.max(0L, requestedMs));
+        return (int) Math.max(0L, Math.min(Integer.MAX_VALUE, clamped));
+    }
+
+    /** Bytecode bridge hooked on MediaPlayer.seekTo(I)V for live A/B loop clamping. */
+    public static void onMediaPlayerSeekTo(MediaPlayer mp, int msec) {
+        if (mp == null) return;
+        int target = clampPreviewSeekMs(msec);
+        mp.seekTo(target);
+    }
+
+    /** Bytecode bridge hooked on MediaPlayer.getCurrentPosition()I for live A/B loop wrapping. */
+    public static int onMediaPlayerGetCurrentPosition(MediaPlayer mp) {
+        if (mp == null) return 0;
+        int pos = mp.getCurrentPosition();
+        long evaluated = evaluateAbLoopPosition(pos);
+        if (isAbLoopConfigured() && evaluated != pos) {
+            try {
+                mp.seekTo((int) Math.max(0L, Math.min(Integer.MAX_VALUE, evaluated)));
+            } catch (Throwable ignored) { }
+            return (int) Math.max(0L, Math.min(Integer.MAX_VALUE, evaluated));
+        }
+        return pos;
     }
 
     public static String formatTimecodeMs(long ms) {
@@ -447,6 +548,18 @@ public final class CapCutWaveVEngine {
         return String.format(Locale.US, "%02d:%02d.%02d", mins, secs, centis);
     }
 
+    public static String formatAbLoopSummary() {
+        long in = getAbLoopInMs();
+        long out = getAbLoopOutMs();
+        if (isAbLoopConfigured()) {
+            return "A " + formatTimecodeMs(in) + " → B " + formatTimecodeMs(out);
+        }
+        if (in >= 0L) {
+            return "A " + formatTimecodeMs(in) + " → B --:--";
+        }
+        return "A-B Off";
+    }
+
     private static void applyAbLoopPill(Activity activity, boolean show) {
         ViewGroup decor = getDecor(activity);
         if (decor == null) return;
@@ -455,45 +568,97 @@ public final class CapCutWaveVEngine {
             if (existing != null) decor.removeView(existing);
             return;
         }
-        String text = isAbLoopConfigured()
-                ? ("A-B " + formatTimecodeMs(getAbLoopInMs()) + "-" + formatTimecodeMs(getAbLoopOutMs()))
-                : "A-B";
-        if (existing instanceof TextView) {
-            ((TextView) existing).setText(text);
-            styleEditorPill((TextView) existing, activity, ROLE_SAFE_ZONE, 0xFFFFD166);
+        if (existing instanceof LinearLayout) {
+            updateAbLoopBarLabels((LinearLayout) existing, activity);
             return;
         }
-        TextView pill = new TextView(activity);
-        pill.setTag(TAG_AB_PILL);
-        pill.setText(text);
-        pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
-        pill.setTypeface(Typeface.DEFAULT_BOLD);
-        pill.setGravity(Gravity.CENTER);
-        pill.setPadding(AuroraMotion.dp(activity, 8), AuroraMotion.dp(activity, 4),
-                AuroraMotion.dp(activity, 8), AuroraMotion.dp(activity, 4));
-        pill.setContentDescription(CapCutI18n.t("Toggle preview A-B loop range", "Bật/tắt vùng lặp xem trước A-B"));
-        styleEditorPill(pill, activity, ROLE_SAFE_ZONE, 0xFFFFD166);
-        pill.setOnClickListener(v -> {
-            if (isAbLoopConfigured()) {
-                clearAbLoop();
-                pill.setText("A-B");
-            } else {
-                long in = getAbLoopInMs();
-                if (in < 0L) {
-                    setAbLoopInMs(0L);
-                    setAbLoopOutMs(5000L);
-                } else {
-                    setAbLoopOutMs(in + 5000L);
-                }
-                pill.setText("A-B " + formatTimecodeMs(getAbLoopInMs()) + "-" + formatTimecodeMs(getAbLoopOutMs()));
-            }
+        if (existing != null) {
+            decor.removeView(existing);
+        }
+        LinearLayout bar = new LinearLayout(activity);
+        bar.setTag(TAG_AB_PILL);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(AuroraMotion.dp(activity, 4), AuroraMotion.dp(activity, 2),
+                AuroraMotion.dp(activity, 4), AuroraMotion.dp(activity, 2));
+        GradientDrawable barBg = new GradientDrawable();
+        barBg.setColor(0xCC0D141C);
+        barBg.setCornerRadius(AuroraMotion.dp(activity, 12));
+        barBg.setStroke(Math.round(getTimelineStrokeWidthPx(AuroraMotion.dp(activity, 1.2f))),
+                resolveMarkerColor(ROLE_SAFE_ZONE, 0xFFFFD166));
+        bar.setBackground(barBg);
+
+        TextView markA = makeAbBarButton(activity, "A", CapCutI18n.t("Mark A loop start", "Đặt mốc A"));
+        TextView markB = makeAbBarButton(activity, "B", CapCutI18n.t("Mark B loop end", "Đặt mốc B"));
+        TextView status = makeAbBarButton(activity, formatAbLoopSummary(), CapCutI18n.t("A-B loop status", "Trạng thái lặp A-B"));
+        status.setTag("status");
+        TextView clearBtn = makeAbBarButton(activity, "✕", CapCutI18n.t("Clear A-B loop", "Xóa vùng lặp A-B"));
+
+        markA.setOnClickListener(v -> {
+            markAbLoopAFromPlayhead();
+            updateAbLoopBarLabels(bar, activity);
+            Toast.makeText(activity,
+                    CapCutI18n.t("Marked A: " + formatTimecodeMs(getAbLoopInMs()),
+                            "Đã đặt mốc A: " + formatTimecodeMs(getAbLoopInMs())),
+                    Toast.LENGTH_SHORT).show();
         });
+        markB.setOnClickListener(v -> {
+            if (markAbLoopBFromPlayhead()) {
+                evaluateAbLoopPosition(getLastPreviewPositionMs());
+            }
+            updateAbLoopBarLabels(bar, activity);
+            Toast.makeText(activity,
+                    CapCutI18n.t("Marked B: " + formatTimecodeMs(getAbLoopOutMs()),
+                            "Đã đặt mốc B: " + formatTimecodeMs(getAbLoopOutMs())),
+                    Toast.LENGTH_SHORT).show();
+        });
+        clearBtn.setOnClickListener(v -> {
+            clearAbLoop();
+            updateAbLoopBarLabels(bar, activity);
+            Toast.makeText(activity,
+                    CapCutI18n.t("Cleared A-B loop", "Đã xóa vùng lặp A-B"),
+                    Toast.LENGTH_SHORT).show();
+        });
+
+        bar.addView(markA);
+        bar.addView(markB);
+        bar.addView(status);
+        bar.addView(clearBtn);
+
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
         lp.setMarginEnd(AuroraMotion.dp(activity, 64));
         lp.topMargin = AuroraMotion.dp(activity, 42);
-        decor.addView(pill, lp);
+        decor.addView(bar, lp);
+        trackTransientCacheEntry(TAG_AB_PILL + "@" + System.identityHashCode(bar));
         CapCutLogger.recordHit(CapCutPatchFeature.PREVIEW_AB_LOOP_REGION.id);
+    }
+
+    private static TextView makeAbBarButton(Activity activity, String text, String desc) {
+        TextView tv = new TextView(activity);
+        tv.setText(text);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setTextColor(resolveHighContrastForeground(0xCC0D141C, 0xFFFFFFFF));
+        tv.setGravity(Gravity.CENTER);
+        tv.setPadding(AuroraMotion.dp(activity, 6), AuroraMotion.dp(activity, 3),
+                AuroraMotion.dp(activity, 6), AuroraMotion.dp(activity, 3));
+        tv.setContentDescription(desc);
+        return tv;
+    }
+
+    private static void updateAbLoopBarLabels(LinearLayout bar, Activity activity) {
+        View st = bar.findViewWithTag("status");
+        if (st instanceof TextView) {
+            ((TextView) st).setText(formatAbLoopSummary());
+            ((TextView) st).setTextColor(resolveHighContrastForeground(0xCC0D141C, 0xFFFFFFFF));
+        }
+        GradientDrawable barBg = new GradientDrawable();
+        barBg.setColor(0xCC0D141C);
+        barBg.setCornerRadius(AuroraMotion.dp(activity, 12));
+        barBg.setStroke(Math.round(getTimelineStrokeWidthPx(AuroraMotion.dp(activity, 1.2f))),
+                resolveMarkerColor(ROLE_SAFE_ZONE, 0xFFFFD166));
+        bar.setBackground(barBg);
     }
 
     // =========================================================================
@@ -604,6 +769,7 @@ public final class CapCutWaveVEngine {
         overlay.setTag(TAG_HC_TIMELINE);
         decor.addView(overlay, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        trackTransientCacheEntry(TAG_HC_TIMELINE + "@" + System.identityHashCode(overlay));
         CapCutLogger.recordHit(CapCutPatchFeature.HIGH_CONTRAST_TIMELINE_A11Y.id);
     }
 
@@ -878,6 +1044,236 @@ public final class CapCutWaveVEngine {
         }
     }
 
+    public static List<String> listAllTaggedDraftNames() {
+        if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.PROJECT_FOLDER_TAGS)) {
+            return Collections.emptyList();
+        }
+        JSONObject root = loadTagsRoot();
+        List<String> names = new ArrayList<>();
+        Iterator<String> it = root.keys();
+        while (it.hasNext()) {
+            String k = sanitizeTagToken(it.next());
+            if (!k.isEmpty()) names.add(k);
+        }
+        Collections.sort(names);
+        return names;
+    }
+
+    public static Set<String> listAllFoldersAndTags() {
+        if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.PROJECT_FOLDER_TAGS)) {
+            return Collections.emptySet();
+        }
+        JSONObject root = loadTagsRoot();
+        Set<String> tokens = new LinkedHashSet<>();
+        Iterator<String> it = root.keys();
+        while (it.hasNext()) {
+            JSONObject obj = root.optJSONObject(it.next());
+            if (obj == null) continue;
+            String f = sanitizeTagToken(obj.optString("folder", ""));
+            if (!f.isEmpty()) tokens.add(f);
+            tokens.addAll(getProjectTagsFromObject(obj));
+        }
+        return tokens;
+    }
+
+    /**
+     * Interactive local Project Folder & Tag Organizer dialog backed by SharedPreferences.
+     * Lets creators add folders/tags, filter local drafts by folder/tag, remove individual tags, and export JSON.
+     */
+    public static void openProjectTagOrganizerDialog(Activity host) {
+        openProjectTagOrganizerDialog(host, "");
+    }
+
+    public static void openProjectTagOrganizerDialog(Activity host, String initialFilter) {
+        if (host == null || host.isFinishing() || host.isDestroyed()) return;
+        if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.PROJECT_FOLDER_TAGS)) {
+            Toast.makeText(host, CapCutI18n.t(
+                    "Enable 'Local project folder & tag organizer' first.",
+                    "Hãy bật 'Quản lý thư mục & nhãn dự án cục bộ' trước."),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final Context appCtx = host.getApplicationContext() != null ? host.getApplicationContext() : host;
+        final String filter = sanitizeTagToken(initialFilter);
+        IO_EXEC.execute(() -> {
+            List<CapCutDraftManager.DraftSummary> scanned = CapCutDraftManager.scanLocalDrafts(appCtx);
+            host.runOnUiThread(() -> showProjectTagOrganizerUi(host, scanned, filter));
+        });
+    }
+
+    private static void showProjectTagOrganizerUi(
+            Activity host, List<CapCutDraftManager.DraftSummary> scannedDrafts, String activeFilter) {
+        if (host == null || host.isFinishing() || host.isDestroyed()) return;
+        AuroraConfig cfg = AuroraConfig.load(host);
+        AuroraTokens.AuroraPalette pal = AuroraTokens.resolve(host, cfg, CapCutSettingsDialog.capcutBrandSpec(host));
+
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+
+        TextView title = new TextView(host);
+        title.setText(CapCutI18n.t("Project Folder & Tag Organizer", "Quản lý Thư mục & Nhãn dự án"));
+        title.setTextColor(pal.textPrimary);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setPadding(0, 0, 0, AuroraMotion.dp(host, 8));
+        box.addView(title);
+
+        Dialog[] ref = new Dialog[1];
+
+        EditText filterIn = new EditText(host);
+        filterIn.setHint(CapCutI18n.t("Filter by folder or tag...", "Lọc theo thư mục hoặc nhãn..."));
+        filterIn.setText(activeFilter);
+        filterIn.setHintTextColor(pal.textMuted);
+        filterIn.setTextColor(pal.textPrimary);
+        filterIn.setSingleLine(true);
+        filterIn.setFilters(new InputFilter[] { new InputFilter.LengthFilter(48) });
+        box.addView(filterIn);
+
+        TextView applyFilterBtn = AuroraComponents.makeButton(host, pal,
+                activeFilter.isEmpty()
+                        ? CapCutI18n.t("Apply Tag Filter", "Áp dụng bộ lọc")
+                        : CapCutI18n.t("Filter: " + activeFilter + " (Tap to update / Clear if blank)",
+                                "Đang lọc: " + activeFilter + " (Chạm để cập nhật)"),
+                1, v -> {
+                    String q = filterIn.getText() == null ? "" : filterIn.getText().toString();
+                    if (ref[0] != null) ref[0].dismiss();
+                    showProjectTagOrganizerUi(host, scannedDrafts, sanitizeTagToken(q));
+                });
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        flp.bottomMargin = AuroraMotion.dp(host, 8);
+        box.addView(applyFilterBtn, flp);
+
+        EditText draftIn = new EditText(host);
+        draftIn.setHint(CapCutI18n.t("Draft name (e.g. Vlog_01)", "Tên dự án (vd: Vlog_01)"));
+        if (scannedDrafts != null && !scannedDrafts.isEmpty()) {
+            draftIn.setText(scannedDrafts.get(0).name);
+        }
+        draftIn.setHintTextColor(pal.textMuted);
+        draftIn.setTextColor(pal.textPrimary);
+        draftIn.setSingleLine(true);
+        draftIn.setFilters(new InputFilter[] { new InputFilter.LengthFilter(64) });
+        box.addView(draftIn);
+
+        EditText folderIn = new EditText(host);
+        folderIn.setHint(CapCutI18n.t("Folder (e.g. Travel / Clients)", "Thư mục (vd: Du lịch / Khách hàng)"));
+        folderIn.setHintTextColor(pal.textMuted);
+        folderIn.setTextColor(pal.textPrimary);
+        folderIn.setSingleLine(true);
+        folderIn.setFilters(new InputFilter[] { new InputFilter.LengthFilter(48) });
+        box.addView(folderIn);
+
+        EditText tagIn = new EditText(host);
+        tagIn.setHint(CapCutI18n.t("Tag (e.g. 4K, LUT, Pending)", "Nhãn (vd: 4K, LUT, Chờ duyệt)"));
+        tagIn.setHintTextColor(pal.textMuted);
+        tagIn.setTextColor(pal.textPrimary);
+        tagIn.setSingleLine(true);
+        tagIn.setFilters(new InputFilter[] { new InputFilter.LengthFilter(48) });
+        box.addView(tagIn);
+
+        TextView addBtn = AuroraComponents.makeButton(host, pal,
+                CapCutI18n.t("+ Assign Folder & Tag", "+ Gán Thư mục & Nhãn"), 0, v -> {
+                    String dName = draftIn.getText() == null ? "" : draftIn.getText().toString();
+                    String fName = folderIn.getText() == null ? "" : folderIn.getText().toString();
+                    String tName = tagIn.getText() == null ? "" : tagIn.getText().toString();
+                    boolean ok = assignProjectFolderAndTag(dName, fName, tName);
+                    Toast.makeText(host, ok
+                            ? CapCutI18n.t("Saved folder/tag locally.", "Đã lưu thư mục & nhãn cục bộ.")
+                            : CapCutI18n.t("Enter draft name + folder or tag.", "Hãy nhập tên dự án và thư mục/nhãn."),
+                            Toast.LENGTH_SHORT).show();
+                    if (ok) {
+                        if (ref[0] != null) ref[0].dismiss();
+                        showProjectTagOrganizerUi(host, scannedDrafts, activeFilter);
+                    }
+                });
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        alp.bottomMargin = AuroraMotion.dp(host, 10);
+        box.addView(addBtn, alp);
+
+        // Build unified list of drafts (scanned + tagged-only entries) and apply filterDraftsByTag
+        List<CapCutDraftManager.DraftSummary> combined = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        if (scannedDrafts != null) {
+            for (CapCutDraftManager.DraftSummary d : scannedDrafts) {
+                if (d != null && seen.add(d.name)) combined.add(d);
+            }
+        }
+        for (String taggedName : listAllTaggedDraftNames()) {
+            if (seen.add(taggedName)) {
+                combined.add(new CapCutDraftManager.DraftSummary(taggedName, 0L, 0, true));
+            }
+        }
+        List<CapCutDraftManager.DraftSummary> filtered = activeFilter.isEmpty()
+                ? combined
+                : filterDraftsByTag(combined, activeFilter);
+
+        if (filtered.isEmpty()) {
+            TextView empty = new TextView(host);
+            empty.setText(CapCutI18n.t("No matching projects for this folder/tag.", "Không có dự án khớp thư mục/nhãn này."));
+            empty.setTextColor(pal.textSecondary);
+            empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            empty.setPadding(0, AuroraMotion.dp(host, 4), 0, AuroraMotion.dp(host, 8));
+            box.addView(empty);
+        } else {
+            int shown = 0;
+            for (CapCutDraftManager.DraftSummary d : filtered) {
+                if (shown >= 15) break;
+                String folder = getProjectFolder(d.name);
+                List<String> tags = getProjectTags(d.name);
+                if (folder.isEmpty() && tags.isEmpty() && !activeFilter.isEmpty()) continue;
+                shown++;
+                TextView row = new TextView(host);
+                StringBuilder line = new StringBuilder("• ").append(d.name);
+                if (!folder.isEmpty()) line.append("  [").append(folder).append("]");
+                if (!tags.isEmpty()) line.append("  #").append(String.join(" #", tags));
+                row.setText(line.toString());
+                row.setTextColor(!folder.isEmpty() || !tags.isEmpty() ? pal.accent : pal.textPrimary);
+                row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                row.setPadding(AuroraMotion.dp(host, 4), AuroraMotion.dp(host, 6),
+                        AuroraMotion.dp(host, 4), AuroraMotion.dp(host, 4));
+                row.setOnClickListener(v -> draftIn.setText(d.name));
+                box.addView(row);
+
+                if (!tags.isEmpty()) {
+                    LinearLayout tagRow = new LinearLayout(host);
+                    tagRow.setOrientation(LinearLayout.HORIZONTAL);
+                    for (final String tagVal : tags) {
+                        TextView chip = AuroraComponents.makeChip(host, pal, tagVal + " ✕", false, pal.danger, v -> {
+                            if (removeProjectTag(d.name, tagVal)) {
+                                if (ref[0] != null) ref[0].dismiss();
+                                showProjectTagOrganizerUi(host, scannedDrafts, activeFilter);
+                            }
+                        });
+                        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                        clp.setMarginEnd(AuroraMotion.dp(host, 6));
+                        tagRow.addView(chip, clp);
+                    }
+                    box.addView(tagRow);
+                }
+            }
+        }
+
+        TextView expBtn = AuroraComponents.makeButton(host, pal,
+                CapCutI18n.t("Copy Tags JSON Backup", "Sao chép JSON nhãn dự án"), 1, v -> {
+                    ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        ClipData clip = ClipData.newPlainText("CapCut X0R Project Tags", exportProjectTagsJson());
+                        CapCutPrivacyBridge.setSensitivePrimaryClip(cm, clip);
+                        Toast.makeText(host, CapCutI18n.t("Project tags JSON copied", "Đã sao chép JSON nhãn dự án"),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        elp.topMargin = AuroraMotion.dp(host, 10);
+        box.addView(expBtn, elp);
+
+        ref[0] = AuroraComponents.createGlassModal(host, pal, cfg, box);
+        ref[0].show();
+    }
+
     // =========================================================================
     // 9. DUPLICATE_CLIP_DETECTOR (Symlink-safe size + partial SHA-256)
     // =========================================================================
@@ -1056,18 +1452,48 @@ public final class CapCutWaveVEngine {
         }
     }
 
+    public static boolean isDiskTrimInFlight() {
+        return DISK_TRIM_IN_FLIGHT.get();
+    }
+
     public static void maybeEnforceThumbnailBudgetOnBg(Context ctx) {
         if (ctx == null || !CapCutSettings.isFeatureActive(CapCutPatchFeature.THUMBNAIL_CACHE_BUDGET)) return;
+        maybeTrimTransientDiskCacheAsync(ctx, ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW);
+    }
+
+    /**
+     * Async background disk trim strictly guarded by AtomicBoolean on a dedicated daemon Thread
+     * (NEVER runs disk I/O on the main UI thread!). Protects Projects/ drafts unconditionally.
+     */
+    public static boolean maybeTrimTransientDiskCacheAsync(Context ctx, int level) {
+        if (ctx == null) return false;
+        boolean thumbActive = CapCutSettings.isFeatureActive(CapCutPatchFeature.THUMBNAIL_CACHE_BUDGET);
+        boolean shieldActive = CapCutSettings.isFeatureActive(CapCutPatchFeature.LOW_MEM_RENDER_OOM_SHIELD);
+        if (!thumbActive && !shieldActive) return false;
+        if (!DISK_TRIM_IN_FLIGHT.compareAndSet(false, true)) return false;
+
         final Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
         final long budgetBytes = CapCutSettings.getThumbBudgetMb() * 1024L * 1024L;
-        IO_EXEC.execute(() -> {
+        final boolean criticalDiskTrim = level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL;
+        Thread worker = new Thread(() -> {
             try {
-                File intCache = app.getCacheDir();
-                if (intCache != null) enforceThumbnailCacheBudget(new File(intCache, "thumbs"), budgetBytes);
-                File extCache = app.getExternalCacheDir();
-                if (extCache != null) enforceThumbnailCacheBudget(extCache, budgetBytes);
-            } catch (Throwable ignored) { }
-        });
+                if (thumbActive) {
+                    File intCache = app.getCacheDir();
+                    if (intCache != null) enforceThumbnailCacheBudget(new File(intCache, "thumbs"), budgetBytes);
+                    File extCache = app.getExternalCacheDir();
+                    if (extCache != null) enforceThumbnailCacheBudget(extCache, budgetBytes);
+                }
+                if (shieldActive && criticalDiskTrim) {
+                    CapCutDraftManager.clearSafeCaches(app);
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                DISK_TRIM_IN_FLIGHT.set(false);
+            }
+        }, "CapCutWaveV-DiskTrim");
+        worker.setDaemon(true);
+        worker.start();
+        return true;
     }
 
     public static void setExportActive(boolean active) {
@@ -1106,9 +1532,11 @@ public final class CapCutWaveVEngine {
         lastTrimLevel = level;
 
         boolean acted = false;
-        if (ctx != null && level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
-                && CapCutSettings.isFeatureActive(CapCutPatchFeature.THUMBNAIL_CACHE_BUDGET)) {
-            maybeEnforceThumbnailBudgetOnBg(ctx);
+        boolean lowOrCritical = level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW;
+        if (ctx != null && lowOrCritical
+                && (CapCutSettings.isFeatureActive(CapCutPatchFeature.THUMBNAIL_CACHE_BUDGET)
+                || CapCutSettings.isFeatureActive(CapCutPatchFeature.LOW_MEM_RENDER_OOM_SHIELD))) {
+            maybeTrimTransientDiskCacheAsync(ctx, level);
             acted = true;
         }
         if (CapCutSettings.isFeatureActive(CapCutPatchFeature.LOW_MEM_RENDER_OOM_SHIELD)) {
@@ -1218,48 +1646,156 @@ public final class CapCutWaveVEngine {
         return new AudioHeadroomReading(dbFs, level, color);
     }
 
+    /** Pure-JVM-testable live headroom estimator from AudioManager volume + active playback streams + loudness boost. */
+    public static AudioHeadroomReading sampleLiveAudioHeadroom(
+            int streamVolume, int streamMaxVolume, int activePlaybackCount, int loudnessBoostMb) {
+        if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.AUDIO_PEAK_HEADROOM_METER)) {
+            return new AudioHeadroomReading(Float.NEGATIVE_INFINITY, HeadroomLevel.DISABLED, 0);
+        }
+        float volRatio = streamMaxVolume > 0
+                ? Math.max(0.0f, Math.min(1.0f, streamVolume / (float) streamMaxVolume))
+                : 0.0f;
+        float boostFactor = CapCutSettings.isFeatureActive(CapCutPatchFeature.PREVIEW_LOUDNESS_MONITOR)
+                ? (1.0f + Math.max(0, loudnessBoostMb) / 1500f)
+                : 1.0f;
+        float basePeak = activePlaybackCount <= 0
+                ? 0.08f
+                : Math.min(1.25f, (0.68f + Math.min(3, activePlaybackCount - 1) * 0.12f) * boostFactor);
+        return evaluateAudioHeadroom(basePeak, volRatio);
+    }
+
+    /** Polls real AudioManager stream volume + API 26 active playback configurations. */
+    public static AudioHeadroomReading pollAudioManagerHeadroom(Context ctx) {
+        if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.AUDIO_PEAK_HEADROOM_METER)) {
+            lastActivePlaybackCount = 0;
+            lastHeadroomReading = new AudioHeadroomReading(Float.NEGATIVE_INFINITY, HeadroomLevel.DISABLED, 0);
+            return lastHeadroomReading;
+        }
+        int vol = 0;
+        int max = 15;
+        int activeStreams = 0;
+        if (ctx != null) {
+            try {
+                AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+                if (am != null) {
+                    max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+                    vol = Math.max(0, am.getStreamVolume(AudioManager.STREAM_MUSIC));
+                    List<AudioPlaybackConfiguration> configs = am.getActivePlaybackConfigurations();
+                    if (configs != null && !configs.isEmpty()) {
+                        activeStreams = configs.size();
+                    } else if (am.isMusicActive()) {
+                        activeStreams = 1;
+                    }
+                }
+            } catch (Throwable ignored) { }
+        }
+        lastActivePlaybackCount = activeStreams;
+        lastHeadroomReading = sampleLiveAudioHeadroom(vol, max, activeStreams, CapCutSettings.getLoudnessMb());
+        return lastHeadroomReading;
+    }
+
+    public static AudioHeadroomReading getLastHeadroomReading() {
+        return lastHeadroomReading;
+    }
+
+    public static int getLastActivePlaybackCount() {
+        return lastActivePlaybackCount;
+    }
+
+    public static String formatHeadroomBadge(AudioHeadroomReading reading, int activeStreams) {
+        if (reading == null || reading.level == HeadroomLevel.DISABLED) {
+            return "PK OFF";
+        }
+        if (activeStreams <= 0) {
+            return String.format(Locale.US, "IDLE %.1f dBFS", reading.dbFs);
+        }
+        String prefix = reading.level == HeadroomLevel.CLIPPING_RISK ? "CLIP!" : "PK";
+        return String.format(Locale.US, "%s %.1f dBFS (%d)", prefix, reading.dbFs, activeStreams);
+    }
+
     private static void applyAudioHeadroomPill(Activity activity, boolean show) {
         ViewGroup decor = getDecor(activity);
         if (decor == null) return;
         View existing = decor.findViewWithTag(TAG_AUDIO_HEADROOM);
         if (!show) {
+            stopAudioHeadroomPolling();
             if (existing != null) decor.removeView(existing);
             return;
         }
-        float volRatio = 0.5f;
-        try {
-            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
-            if (am != null) {
-                int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-                volRatio = am.getStreamVolume(AudioManager.STREAM_MUSIC) / (float) max;
-            }
-        } catch (Throwable ignored) { }
-        float boostFactor = CapCutSettings.isFeatureActive(CapCutPatchFeature.PREVIEW_LOUDNESS_MONITOR)
-                ? (1.0f + CapCutSettings.getLoudnessMb() / 1500f)
-                : 1.0f;
-        AudioHeadroomReading reading = evaluateAudioHeadroom(Math.min(1.2f, 0.85f * boostFactor), volRatio);
-        String badgeText = String.format(Locale.US, "%s %.1f dBFS",
-                reading.level == HeadroomLevel.CLIPPING_RISK ? "CLIP!" : "PK", reading.dbFs);
+        AudioHeadroomReading reading = pollAudioManagerHeadroom(activity);
+        String badgeText = formatHeadroomBadge(reading, lastActivePlaybackCount);
+        TextView pill;
         if (existing instanceof TextView) {
-            ((TextView) existing).setText(badgeText);
-            styleEditorPill((TextView) existing, activity, ROLE_WAVEFORM, reading.indicatorColor);
-            return;
+            pill = (TextView) existing;
+            pill.setText(badgeText);
+            styleEditorPill(pill, activity, ROLE_WAVEFORM, reading.indicatorColor);
+        } else {
+            pill = new TextView(activity);
+            pill.setTag(TAG_AUDIO_HEADROOM);
+            pill.setText(badgeText);
+            pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+            pill.setTypeface(Typeface.DEFAULT_BOLD);
+            pill.setClickable(false);
+            pill.setFocusable(false);
+            pill.setPadding(AuroraMotion.dp(activity, 8), AuroraMotion.dp(activity, 3),
+                    AuroraMotion.dp(activity, 8), AuroraMotion.dp(activity, 3));
+            styleEditorPill(pill, activity, ROLE_WAVEFORM, reading.indicatorColor);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
+            lp.setMarginStart(AuroraMotion.dp(activity, 10));
+            lp.topMargin = AuroraMotion.dp(activity, 74);
+            decor.addView(pill, lp);
+            trackTransientCacheEntry(TAG_AUDIO_HEADROOM + "@" + System.identityHashCode(pill));
         }
-        TextView pill = new TextView(activity);
-        pill.setTag(TAG_AUDIO_HEADROOM);
-        pill.setText(badgeText);
-        pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
-        pill.setTypeface(Typeface.DEFAULT_BOLD);
-        pill.setClickable(false);
-        pill.setFocusable(false);
-        pill.setPadding(AuroraMotion.dp(activity, 8), AuroraMotion.dp(activity, 3),
-                AuroraMotion.dp(activity, 8), AuroraMotion.dp(activity, 3));
-        styleEditorPill(pill, activity, ROLE_WAVEFORM, reading.indicatorColor);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-        lp.setMarginStart(AuroraMotion.dp(activity, 10));
-        lp.topMargin = AuroraMotion.dp(activity, 74);
-        decor.addView(pill, lp);
+        startAudioHeadroomPolling(activity);
+    }
+
+    private static void startAudioHeadroomPolling(Activity activity) {
+        headroomActivityRef = new WeakReference<>(activity);
+        try {
+            if (headroomHandler == null) {
+                headroomHandler = new Handler(Looper.getMainLooper());
+            }
+            if (headroomPollRunnable != null) {
+                headroomHandler.removeCallbacks(headroomPollRunnable);
+            }
+            headroomPollRunnable = new Runnable() {
+                @Override
+                public void run() {
+                    Activity act = headroomActivityRef.get();
+                    if (act == null || act.isFinishing() || act.isDestroyed()
+                            || !CapCutSettings.isFeatureActive(CapCutPatchFeature.AUDIO_PEAK_HEADROOM_METER)) {
+                        stopAudioHeadroomPolling();
+                        return;
+                    }
+                    ViewGroup decor = getDecor(act);
+                    View v = decor != null ? decor.findViewWithTag(TAG_AUDIO_HEADROOM) : null;
+                    if (!(v instanceof TextView)) {
+                        stopAudioHeadroomPolling();
+                        return;
+                    }
+                    AudioHeadroomReading r = pollAudioManagerHeadroom(act);
+                    ((TextView) v).setText(formatHeadroomBadge(r, lastActivePlaybackCount));
+                    styleEditorPill((TextView) v, act, ROLE_WAVEFORM, r.indicatorColor);
+                    Handler h = headroomHandler;
+                    if (h != null && headroomPollRunnable == this) {
+                        h.postDelayed(this, HEADROOM_POLL_INTERVAL_MS);
+                    }
+                }
+            };
+            headroomHandler.postDelayed(headroomPollRunnable, HEADROOM_POLL_INTERVAL_MS);
+        } catch (Throwable ignored) { }
+    }
+
+    public static void stopAudioHeadroomPolling() {
+        Handler h = headroomHandler;
+        Runnable r = headroomPollRunnable;
+        headroomPollRunnable = null;
+        if (h != null && r != null) {
+            try {
+                h.removeCallbacks(r);
+            } catch (Throwable ignored) { }
+        }
     }
 
     // =========================================================================
@@ -1382,8 +1918,18 @@ public final class CapCutWaveVEngine {
         applyAudioHeadroomPill(activity, editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.AUDIO_PEAK_HEADROOM_METER));
     }
 
+    public static void onActivityPaused(Activity activity) {
+        if (activity != null && headroomActivityRef.get() == activity) {
+            stopAudioHeadroomPolling();
+        }
+    }
+
     public static void onActivityDestroyed(Activity activity) {
         if (activity == null) return;
+        if (headroomActivityRef.get() == activity) {
+            stopAudioHeadroomPolling();
+            headroomActivityRef = new WeakReference<>(null);
+        }
         unwrapWindowCallback(activity);
         if (CapCutWindowController.isEditorActivity(activity)) {
             restoreSavedTimelinePadding();
@@ -1399,37 +1945,57 @@ public final class CapCutWaveVEngine {
             unwrapWindowCallback(activity);
             return;
         }
-        if (WRAPPED_CALLBACKS.containsKey(activity)) return;
+        synchronized (WRAPPED_CALLBACKS) {
+            if (WRAPPED_CALLBACKS.containsKey(activity)) return;
+        }
         final Window.Callback orig = w.getCallback();
         if (orig == null) return;
+        final WeakReference<Activity> actRef = new WeakReference<>(activity);
+        final WeakReference<Window> winRef = new WeakReference<>(w);
+        final WeakReference<Window.Callback> origRef = new WeakReference<>(orig);
         try {
             Window.Callback proxy = (Window.Callback) Proxy.newProxyInstance(
                     Window.Callback.class.getClassLoader(),
                     new Class<?>[] { Window.Callback.class },
                     (p, method, args) -> {
+                        Window.Callback target = origRef.get();
+                        if (target == null) {
+                            return defaultReturnValue(method.getReturnType());
+                        }
                         String name = method.getName();
+                        Activity act = actRef.get();
                         if ("dispatchKeyEvent".equals(name) && args != null && args.length == 1 && args[0] instanceof KeyEvent) {
-                            if (onEditorKeyEvent(activity, (KeyEvent) args[0])) {
+                            if (act != null && onEditorKeyEvent(act, (KeyEvent) args[0])) {
                                 return Boolean.TRUE;
                             }
                         } else if ("dispatchTouchEvent".equals(name) && args != null && args.length == 1 && args[0] instanceof MotionEvent) {
                             MotionEvent rawEv = (MotionEvent) args[0];
-                            View decor = w.getDecorView();
+                            Window win = winRef.get();
+                            View decor = win != null ? win.getDecorView() : null;
                             int vh = decor != null ? decor.getHeight() : 0;
                             MotionEvent eff = transformTimelineTouchEvent(rawEv, vh);
                             try {
-                                return invokeCallback(method, orig, new Object[] { eff });
+                                return invokeCallback(method, target, new Object[] { eff });
                             } finally {
                                 if (eff != rawEv && eff != null) {
                                     eff.recycle();
                                 }
                             }
                         }
-                        return invokeCallback(method, orig, args);
+                        return invokeCallback(method, target, args);
                     });
-            WRAPPED_CALLBACKS.put(activity, orig);
+            WRAPPED_CALLBACKS.put(activity, new WeakReference<>(orig));
             w.setCallback(proxy);
         } catch (Throwable ignored) { }
+    }
+
+    private static Object defaultReturnValue(Class<?> retType) {
+        if (retType == boolean.class) return Boolean.FALSE;
+        if (retType == int.class) return 0;
+        if (retType == long.class) return 0L;
+        if (retType == float.class) return 0f;
+        if (retType == double.class) return 0d;
+        return null;
     }
 
     private static Object invokeCallback(java.lang.reflect.Method method, Window.Callback target, Object[] args) throws Throwable {
@@ -1441,7 +2007,8 @@ public final class CapCutWaveVEngine {
     }
 
     private static void unwrapWindowCallback(Activity activity) {
-        Window.Callback orig = WRAPPED_CALLBACKS.remove(activity);
+        WeakReference<Window.Callback> ref = WRAPPED_CALLBACKS.remove(activity);
+        Window.Callback orig = ref != null ? ref.get() : null;
         if (orig != null) {
             try {
                 Window w = activity.getWindow();
@@ -1503,11 +2070,16 @@ public final class CapCutWaveVEngine {
     }
 
     public static void clearForTests() {
+        stopAudioHeadroomPolling();
+        headroomActivityRef = new WeakReference<>(null);
+        lastHeadroomReading = new AudioHeadroomReading(Float.NEGATIVE_INFINITY, HeadroomLevel.DISABLED, 0);
+        lastActivePlaybackCount = 0;
         WRAPPED_CALLBACKS.clear();
         SAVED_TIMELINE_PADDING.clear();
         TRANSIENT_UI_CACHE.clear();
         scrubAnchorActive = false;
         scrubAnchorX = 0f;
+        lastPreviewPositionMs = 0L;
         lastHandledKeyTime = -1L;
         lastHandledKeyCode = -1;
         lastHandledKeyAction = -1;
@@ -1516,6 +2088,7 @@ public final class CapCutWaveVEngine {
         lastTrimLevel = 0;
         lastCheckpointMs = 0L;
         CHECKPOINT_IN_FLIGHT.set(false);
+        DISK_TRIM_IN_FLIGHT.set(false);
         OOM_SHIELD_TRIGGERS.set(0);
     }
 }

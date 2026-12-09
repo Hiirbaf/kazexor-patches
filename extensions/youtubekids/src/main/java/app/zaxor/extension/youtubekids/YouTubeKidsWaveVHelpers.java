@@ -6,16 +6,28 @@ package app.zaxor.extension.youtubekids;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
+import android.util.TypedValue;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.WeakHashMap;
 
 @SuppressWarnings("unused")
 public final class YouTubeKidsWaveVHelpers {
@@ -32,6 +44,22 @@ public final class YouTubeKidsWaveVHelpers {
     private static final int DEFAULT_BREAK_INTERVAL_MIN = 25;
     private static final int DEFAULT_SAFE_VOL_PCT = 65;
     private static final long BACK_LOCK_WINDOW_MS = 2000L;
+    private static final int TAG_CAPTION_ORIG_STYLE = (0x5A << 24) | 0x0401;
+
+    private static final class SavedCaptionStyle {
+        final ColorStateList textColors;
+        final Drawable background;
+        final float textSizePx;
+
+        SavedCaptionStyle(ColorStateList textColors, Drawable background, float textSizePx) {
+            this.textColors = textColors;
+            this.background = background;
+            this.textSizePx = textSizePx;
+        }
+    }
+
+    private static final Map<TextView, SavedCaptionStyle> STYLED_CAPTIONS =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     private static volatile SharedPreferences prefs;
     private static volatile long sessionStartMs = 0L;
@@ -61,6 +89,7 @@ public final class YouTubeKidsWaveVHelpers {
         sessionStartMs = 0L;
         lastResumeMs = 0L;
         lastBackPressMs = 0L;
+        STYLED_CAPTIONS.clear();
     }
 
     public static void onActivityResumed(Activity a) {
@@ -69,6 +98,7 @@ public final class YouTubeKidsWaveVHelpers {
         if (sessionStartMs == 0L) sessionStartMs = now;
         lastResumeMs = now;
         enforceSafeVolumeCeiling(a);
+        applyHighContrastCaptionsToDecor(a);
         if (isBreakReminderDue(now)) {
             acknowledgeBreak(now);
             try {
@@ -229,6 +259,137 @@ public final class YouTubeKidsWaveVHelpers {
         return Math.max(stockScale, 1.15f);
     }
 
+    public static boolean isCaptionViewCandidate(String className, String idName) {
+        String c = className != null ? className.toLowerCase(Locale.ROOT) : "";
+        String i = idName != null ? idName.toLowerCase(Locale.ROOT) : "";
+        return c.contains("caption") || c.contains("subtitle")
+                || i.contains("caption") || i.contains("subtitle");
+    }
+
+    public static float computeScaledCaptionSizePx(float originalSizePx) {
+        if (originalSizePx <= 0f) return originalSizePx;
+        return originalSizePx * resolveCaptionFontScale(1.0f);
+    }
+
+    public static void applyHighContrastCaptionsToDecor(final Activity a) {
+        if (a == null || a.isFinishing() || a.isDestroyed() || a instanceof YouTubeKidsSettingsActivity) return;
+        try {
+            Window w = a.getWindow();
+            if (w == null) return;
+            final View decor = w.getDecorView();
+            if (!(decor instanceof ViewGroup)) return;
+            final boolean active = YouTubeKidsCore.isActive(YouTubeKidsCore.Feature.HIGH_CONTRAST_CAPTIONS);
+            applyOrRestoreCaptionsOnRoot(a, (ViewGroup) decor, active);
+            if (active) {
+                decor.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (a.isFinishing() || a.isDestroyed()) return;
+                        boolean stillActive = YouTubeKidsCore.isActive(YouTubeKidsCore.Feature.HIGH_CONTRAST_CAPTIONS);
+                        applyOrRestoreCaptionsOnRoot(a, (ViewGroup) decor, stillActive);
+                    }
+                });
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void applyOrRestoreCaptionsOnRoot(Activity a, ViewGroup decor, boolean active) {
+        if (!active) {
+            restoreCaptionViews(decor, 0);
+            restoreTrackedCaptionViews();
+            return;
+        }
+        float density = 1.0f;
+        try {
+            density = a.getResources().getDisplayMetrics().density;
+        } catch (Throwable ignored) {
+        }
+        styleCaptionViews(a, decor, density, 0);
+    }
+
+    private static void styleCaptionViews(Context ctx, ViewGroup root, float density, int depth) {
+        if (root == null || depth > 16) return;
+        int count = root.getChildCount();
+        for (int i = 0; i < count; i++) {
+            View child = root.getChildAt(i);
+            if (child instanceof TextView) {
+                TextView tv = (TextView) child;
+                String idName = "";
+                try {
+                    if (tv.getId() != View.NO_ID) {
+                        idName = ctx.getResources().getResourceEntryName(tv.getId());
+                    }
+                } catch (Throwable ignored) {
+                }
+                if (isCaptionViewCandidate(tv.getClass().getName(), idName)) {
+                    Object existingTag = tv.getTag(TAG_CAPTION_ORIG_STYLE);
+                    SavedCaptionStyle snap;
+                    if (existingTag instanceof SavedCaptionStyle) {
+                        snap = (SavedCaptionStyle) existingTag;
+                    } else {
+                        snap = new SavedCaptionStyle(tv.getTextColors(), tv.getBackground(), tv.getTextSize());
+                        tv.setTag(TAG_CAPTION_ORIG_STYLE, snap);
+                    }
+                    STYLED_CAPTIONS.put(tv, snap);
+                    tv.setTextColor(resolveCaptionForegroundColor(0xFFFFFFFF));
+                    GradientDrawable bg = new GradientDrawable();
+                    bg.setColor(resolveCaptionBackgroundColor(0x00000000));
+                    bg.setCornerRadius(6f * density);
+                    tv.setBackground(bg);
+                    if (snap.textSizePx > 0f) {
+                        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, computeScaledCaptionSizePx(snap.textSizePx));
+                    }
+                }
+            } else if (child instanceof ViewGroup) {
+                styleCaptionViews(ctx, (ViewGroup) child, density, depth + 1);
+            }
+        }
+    }
+
+    private static void restoreCaptionViews(ViewGroup root, int depth) {
+        if (root == null || depth > 16) return;
+        int count = root.getChildCount();
+        for (int i = 0; i < count; i++) {
+            View child = root.getChildAt(i);
+            if (child instanceof TextView) {
+                TextView tv = (TextView) child;
+                Object tag = tv.getTag(TAG_CAPTION_ORIG_STYLE);
+                if (tag instanceof SavedCaptionStyle) {
+                    restoreSingleCaptionView(tv, (SavedCaptionStyle) tag);
+                    STYLED_CAPTIONS.remove(tv);
+                }
+            } else if (child instanceof ViewGroup) {
+                restoreCaptionViews((ViewGroup) child, depth + 1);
+            }
+        }
+    }
+
+    private static void restoreTrackedCaptionViews() {
+        synchronized (STYLED_CAPTIONS) {
+            Iterator<Map.Entry<TextView, SavedCaptionStyle>> it = STYLED_CAPTIONS.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<TextView, SavedCaptionStyle> e = it.next();
+                TextView tv = e.getKey();
+                SavedCaptionStyle snap = e.getValue();
+                if (tv != null && snap != null) {
+                    restoreSingleCaptionView(tv, snap);
+                }
+                it.remove();
+            }
+        }
+    }
+
+    private static void restoreSingleCaptionView(TextView tv, SavedCaptionStyle snap) {
+        try {
+            if (snap.textColors != null) tv.setTextColor(snap.textColors);
+            tv.setBackground(snap.background);
+            if (snap.textSizePx > 0f) tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, snap.textSizePx);
+            tv.setTag(TAG_CAPTION_ORIG_STYLE, null);
+        } catch (Throwable ignored) {
+        }
+    }
+
     // 5. ACCIDENTAL_BACK_LOCK
     public static boolean shouldInterceptBackPress(long nowMs) {
         if (!YouTubeKidsCore.isActive(YouTubeKidsCore.Feature.ACCIDENTAL_BACK_LOCK)) {
@@ -282,6 +443,49 @@ public final class YouTubeKidsWaveVHelpers {
         } catch (Throwable e) {
             return 0;
         }
+    }
+
+    public static String getTodayDateKey() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
+    public static String formatWatchSummaryReport(String todayKey) {
+        String key = (todayKey != null && !todayKey.trim().isEmpty()) ? todayKey.trim() : getTodayDateKey();
+        int todayMin = getDailyWatchMinutes(key);
+        StringBuilder sb = new StringBuilder();
+        sb.append(YouTubeKidsCore.t("Today (" + key + "): " + todayMin + " min",
+                "Hôm nay (" + key + "): " + todayMin + " phút"));
+        SharedPreferences p = prefs;
+        if (p != null) {
+            try {
+                JSONObject obj = new JSONObject(p.getString(KEY_WATCH_LOG_JSON, "{}"));
+                Map<String, Integer> sorted = new TreeMap<>(Collections.reverseOrder());
+                Iterator<String> it = obj.keys();
+                int totalSec = 0;
+                while (it.hasNext()) {
+                    String k = it.next();
+                    int sec = obj.optInt(k, 0);
+                    if (sec > 0) {
+                        sorted.put(k, sec);
+                        totalSec += sec;
+                    }
+                }
+                if (!sorted.isEmpty()) {
+                    sb.append("\n\n").append(YouTubeKidsCore.t(
+                            "Total logged: " + (totalSec / 60) + " min (" + sorted.size() + " day(s))",
+                            "Tổng đã ghi: " + (totalSec / 60) + " phút (" + sorted.size() + " ngày)"));
+                    int shown = 0;
+                    for (Map.Entry<String, Integer> e : sorted.entrySet()) {
+                        if (shown >= 7) break;
+                        sb.append("\n• ").append(e.getKey()).append(": ").append(e.getValue() / 60)
+                                .append(YouTubeKidsCore.t(" min", " phút"));
+                        shown++;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return sb.toString();
     }
 
     public static String exportWatchSummaryJson() {

@@ -10,6 +10,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.BitmapFactory;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
@@ -25,6 +26,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -45,6 +47,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 import app.zaxor.extension.spotify.SpotifyI18n;
@@ -67,12 +71,19 @@ public final class SpotifyWaveVHelpers {
     public static final double WCAG_AA_CONTRAST_RATIO = 4.5;
 
     private static final String TAG_HC_NPV_SCRIM = "zaxor_spotify_wavev_hc_scrim";
+    // App-scoped View tag keys (prefix 0x5A satisfies View.setTag key >>> 24 >= 2, zero 0x7f... IDs)
+    public static final int TAG_HC_NPV_APPLIED = 0x5A535001;
+    public static final int TAG_HC_NPV_ORIG_BG = 0x5A535002;
+    public static final int HC_NPV_SCRIM_BG_COLOR = 0xB30A0D0C;
+    private static final int MAX_NPV_SCAN_NODES = 160;
     private static final int MAX_PINNED_SHORTCUTS = 8;
     private static final int MAX_HISTORY_ENTRIES = 100;
     private static final int MAX_QUEUE_ITEMS = 200;
     private static final int TYPE_BLE_SPEAKER_CONST = 27; // API 31 constant value (API 26 compile/runtime safe)
 
     private static final Object LOCK = new Object();
+    private static final Set<View> OWNED_NPV_SCRIM_VIEWS =
+            Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     // Reflection caches for subtype-preserving list copies & R8-safe text scanning
     private static final ConcurrentHashMap<Class<?>, Method> MUTABLE_COPY_CACHE = new ConcurrentHashMap<>();
@@ -613,37 +624,240 @@ public final class SpotifyWaveVHelpers {
         return (alpha << 24) | 0x0E1110;
     }
 
-    /** Attaches or cleanly removes a touch-passthrough WCAG AA bottom contrast scrim behind Now Playing controls. */
+    /**
+     * Identifies whether an Activity class name, View class name, or resource entry name belongs to
+     * Spotify's full-screen Now Playing surface (explicitly excluding Home/Search/Library/Settings
+     * and the compact mini-player bottom bar).
+     */
+    public static boolean isNowPlayingClassOrResName(String rawName) {
+        if (rawName == null || rawName.trim().isEmpty()) return false;
+        String lower = rawName.toLowerCase(Locale.ROOT);
+        if (lower.contains("miniplayer")
+                || lower.contains("mini_player")
+                || lower.contains("now_playing_bar")
+                || lower.contains("nowplayingbar")
+                || lower.contains("bottom_nav")
+                || lower.contains("bottombar")
+                || lower.contains("tab_bar")
+                || lower.contains("settings")) {
+            return false;
+        }
+        return lower.contains("nowplaying")
+                || lower.contains("now_playing")
+                || lower.contains("peekscrollview")
+                || lower.contains("npv_")
+                || lower.contains("npvcontainer")
+                || lower.contains("npvfragment")
+                || lower.contains("playeractivity")
+                || lower.contains("fullplayer")
+                || lower.contains("full_player")
+                || lower.contains("listeningactivity")
+                || lower.contains("player_controls")
+                || lower.contains("playback_controls")
+                || lower.contains("track_info_container");
+    }
+
+    /**
+     * Applies a reversible dark translucent background strictly BEHIND Now Playing text and controls
+     * (never adding an overlay scrim on top of decor across all screens), saving the original
+     * {@link Drawable} in a View tag and restoring it cleanly when toggled OFF.
+     */
     public static void applyHighContrastNowPlayingScrim(Activity activity) {
-        if (activity == null || activity.isFinishing() || activity instanceof SpotifySettingsActivity) return;
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()
+                || activity instanceof SpotifySettingsActivity) {
+            return;
+        }
         Window w = activity.getWindow();
         if (w == null) return;
         View decor = w.getDecorView();
-        if (!(decor instanceof FrameLayout)) return;
-        FrameLayout fl = (FrameLayout) decor;
-        View existing = fl.findViewWithTag(TAG_HC_NPV_SCRIM);
+        if (decor == null) return;
+
+        // Clean up any legacy top-of-decor scrim view if present.
+        if (decor instanceof ViewGroup) {
+            View legacy = decor.findViewWithTag(TAG_HC_NPV_SCRIM);
+            if (legacy != null && legacy.getParent() instanceof ViewGroup) {
+                ((ViewGroup) legacy.getParent()).removeView(legacy);
+            }
+        }
+
         boolean active = SpotifySettings.isActive("high_contrast_now_playing");
         if (!active) {
-            if (existing != null) fl.removeView(existing);
+            restoreHighContrastNowPlayingScrim(activity);
             return;
         }
-        if (existing != null) return;
         try {
-            DisplayMetrics dm = activity.getResources().getDisplayMetrics();
-            int scrimH = dm != null && dm.heightPixels > 0 ? Math.round(dm.heightPixels * 0.36f) : 420;
-            View scrim = new View(activity);
-            scrim.setTag(TAG_HC_NPV_SCRIM);
-            scrim.setClickable(false);
-            scrim.setFocusable(false);
-            scrim.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            GradientDrawable grad = new GradientDrawable(
-                    GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[] { 0x00000000, 0x8C000000, 0xCC000000 });
-            scrim.setBackground(grad);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, scrimH, Gravity.BOTTOM);
-            fl.addView(scrim, lp);
+            boolean activityIsNowPlaying = isNowPlayingClassOrResName(activity.getClass().getName());
+            applyScrimInsideNowPlayingHierarchy(decor, activityIsNowPlaying);
         } catch (Throwable ignored) { }
+    }
+
+    public static int applyScrimInsideNowPlayingHierarchy(View root, boolean rootAlreadyNowPlaying) {
+        if (root == null) return 0;
+        int[] budget = new int[]{MAX_NPV_SCAN_NODES};
+        if (rootAlreadyNowPlaying) {
+            return applyScrimToNowPlayingTargets(root, 0, budget);
+        }
+        List<View> npvContainers = new ArrayList<>();
+        findNowPlayingContainers(root, 0, budget, npvContainers);
+        if (npvContainers.isEmpty()) {
+            return 0;
+        }
+        int applied = 0;
+        int[] targetBudget = new int[]{MAX_NPV_SCAN_NODES};
+        for (View container : npvContainers) {
+            int subHits = applyScrimToNowPlayingTargets(container, 0, targetBudget);
+            if (subHits == 0 && targetBudget[0] > 0) {
+                applyReversibleScrimBackground(container);
+                applied++;
+            } else {
+                applied += subHits;
+            }
+        }
+        return applied;
+    }
+
+    private static void findNowPlayingContainers(View view, int depth, int[] budget, List<View> out) {
+        if (view == null || depth > 14 || budget[0]-- <= 0 || view.getVisibility() != View.VISIBLE) return;
+        String clsName = view.getClass().getName();
+        String resName = safeResEntryName(view);
+        if (SpotifyNowPlayingScrollLock.targetClassName().equals(clsName)
+                || isNowPlayingClassOrResName(clsName)
+                || isNowPlayingClassOrResName(resName)) {
+            out.add(view);
+            return;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) view;
+            for (int i = 0; i < vg.getChildCount() && budget[0] > 0; i++) {
+                findNowPlayingContainers(vg.getChildAt(i), depth + 1, budget, out);
+            }
+        }
+    }
+
+    private static int applyScrimToNowPlayingTargets(View view, int depth, int[] budget) {
+        if (view == null || depth > 14 || budget[0]-- <= 0 || view.getVisibility() != View.VISIBLE) return 0;
+        int hits = 0;
+        String resName = safeResEntryName(view);
+        String clsName = view.getClass().getName();
+        if (isNowPlayingControlsOrTextContainer(view, resName, clsName)) {
+            applyReversibleScrimBackground(view);
+            return 1;
+        }
+        if (view instanceof TextView && !(view instanceof Button)) {
+            CharSequence txt = ((TextView) view).getText();
+            if (txt != null && txt.toString().trim().length() >= 2) {
+                applyReversibleScrimBackground(view);
+                hits++;
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) view;
+            for (int i = 0; i < vg.getChildCount() && budget[0] > 0; i++) {
+                hits += applyScrimToNowPlayingTargets(vg.getChildAt(i), depth + 1, budget);
+            }
+        }
+        return hits;
+    }
+
+    private static boolean isNowPlayingControlsOrTextContainer(View view, String resName, String clsName) {
+        if (!(view instanceof ViewGroup)) return false;
+        String r = resName != null ? resName.toLowerCase(Locale.ROOT) : "";
+        String c = clsName != null ? clsName.toLowerCase(Locale.ROOT) : "";
+        return r.contains("player_controls")
+                || r.contains("playback_controls")
+                || r.contains("track_info")
+                || r.contains("npv_footer")
+                || r.contains("npv_controls")
+                || r.contains("now_playing_controls")
+                || c.contains("playercontrols")
+                || c.contains("trackinfoview");
+    }
+
+    public static void applyReversibleScrimBackground(View target) {
+        if (target == null) return;
+        if (!Boolean.TRUE.equals(target.getTag(TAG_HC_NPV_APPLIED))) {
+            Drawable originalBg = target.getBackground();
+            target.setTag(TAG_HC_NPV_ORIG_BG, originalBg);
+            target.setTag(TAG_HC_NPV_APPLIED, Boolean.TRUE);
+            OWNED_NPV_SCRIM_VIEWS.add(target);
+        }
+        target.setBackgroundColor(HC_NPV_SCRIM_BG_COLOR);
+    }
+
+    public static void restoreReversibleScrimBackground(View target) {
+        if (target == null) return;
+        if (!Boolean.TRUE.equals(target.getTag(TAG_HC_NPV_APPLIED))) return;
+        Object origObj = target.getTag(TAG_HC_NPV_ORIG_BG);
+        Drawable originalBg = origObj instanceof Drawable ? (Drawable) origObj : null;
+        try {
+            target.setBackground(originalBg);
+        } catch (Throwable ignored) { }
+        target.setTag(TAG_HC_NPV_ORIG_BG, null);
+        target.setTag(TAG_HC_NPV_APPLIED, null);
+        OWNED_NPV_SCRIM_VIEWS.remove(target);
+    }
+
+    public static void restoreHighContrastNowPlayingScrim(Activity activity) {
+        if (activity == null) return;
+        List<View> snapshot;
+        synchronized (OWNED_NPV_SCRIM_VIEWS) {
+            snapshot = new ArrayList<>(OWNED_NPV_SCRIM_VIEWS);
+        }
+        for (View v : snapshot) {
+            if (v == null) continue;
+            if (v.getContext() == activity || isDescendantOfActivity(v, activity)) {
+                restoreReversibleScrimBackground(v);
+            }
+        }
+        Window w = activity.getWindow();
+        if (w != null && w.getDecorView() != null) {
+            restoreTaggedViewsRecursive(w.getDecorView(), 0, new int[]{MAX_NPV_SCAN_NODES});
+        }
+    }
+
+    private static void restoreTaggedViewsRecursive(View view, int depth, int[] budget) {
+        if (view == null || depth > 14 || budget[0]-- <= 0) return;
+        if (Boolean.TRUE.equals(view.getTag(TAG_HC_NPV_APPLIED))) {
+            restoreReversibleScrimBackground(view);
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) view;
+            for (int i = 0; i < vg.getChildCount() && budget[0] > 0; i++) {
+                restoreTaggedViewsRecursive(vg.getChildAt(i), depth + 1, budget);
+            }
+        }
+    }
+
+    public static void onActivityDestroyed(Activity activity) {
+        if (activity == null) return;
+        synchronized (OWNED_NPV_SCRIM_VIEWS) {
+            java.util.Iterator<View> it = OWNED_NPV_SCRIM_VIEWS.iterator();
+            while (it.hasNext()) {
+                View v = it.next();
+                if (v == null || v.getContext() == activity || isDescendantOfActivity(v, activity)) {
+                    it.remove();
+                }
+            }
+        }
+    }
+
+    private static boolean isDescendantOfActivity(View view, Activity activity) {
+        try {
+            Window w = activity.getWindow();
+            return w != null && view.getRootView() == w.getDecorView();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static String safeResEntryName(View view) {
+        int id = view.getId();
+        if (id == View.NO_ID || id <= 0) return "";
+        try {
+            return view.getResources().getResourceEntryName(id);
+        } catch (Throwable ignored) {
+            return "";
+        }
     }
 
     // =========================================================================
@@ -873,6 +1087,7 @@ public final class SpotifyWaveVHelpers {
             btWatcherRegistered = false;
             btGuardUntilMs = 0L;
             wasPausedBeforeBtConnect = true;
+            OWNED_NPV_SCRIM_VIEWS.clear();
         }
     }
 }

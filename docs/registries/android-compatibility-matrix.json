@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-09T01:30:37+07:00",
+  "generated_at": "2026-12-09T03:33:44Z",
   "supported_android_range": "Android 7.0 (API 24) - Android 18 Beta 1 (API 38)",
   "animalsniffer_target_api": 26,
   "animalsniffer_violations": 0,
   "non_root_only": true,
-  "forbidden_permissions_added": [],
+  "forbidden_permissions_added": 0,
   "page_size_16kb_compliant": true,
   "live_verified_devices": [
     {
@@ -102,26 +102,9 @@
       "status": "STATICALLY_SDK_JUNIT_VERIFIED"
     }
   ],
-  "latest_verified_wave": "Wave S",
-  "wave": "Unified Wave P+Q+R+S",
-  "dual_device_apps_tested": {
-    "49d8c506": {
-      "android": "15",
-      "api": "35",
-      "abi": "arm64-v8a",
-      "su_probe": "/system/bin/su",
-      "passed": 15,
-      "total": 15
-    },
-    "127.0.0.1:16544": {
-      "android": "12",
-      "api": "32",
-      "abi": "x86_64",
-      "su_probe": "NO_SU",
-      "passed": 15,
-      "total": 15
-    }
-  },
+  "latest_verified_wave": "Wave V (1,987 patches across 22 apps)",
+  "wave": "Wave V Ultimate Portfolio Integration (Post-Audit Final)",
+  "dual_device_apps_tested": 20,
   "strict_art_dex2oat_gate": "scripts/art_verify_gate.py",
   "zalo_min_sdk_fixed": 32,
   "tinder_min_sdk": 32,

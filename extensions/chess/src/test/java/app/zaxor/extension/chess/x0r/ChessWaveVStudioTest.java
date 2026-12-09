@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import app.zaxor.extension.chess.gamereview.GameReview;
+
 import static org.junit.Assert.*;
 
 public final class ChessWaveVStudioTest {
@@ -31,6 +33,12 @@ public final class ChessWaveVStudioTest {
                 ChessWaveVStudio.resolvePaletteColor("arrow_primary", stock, true));
         assertEquals(stock,
                 ChessWaveVStudio.resolvePaletteColor("dark_square", stock, false));
+        assertEquals(ChessWaveVStudio.OKABE_LIGHT_SQUARE,
+                ChessWaveVStudio.resolveColorblindColor("light_square", stock, true));
+        assertEquals(ChessWaveVStudio.OKABE_CHECK_HIGHLIGHT,
+                ChessWaveVStudio.resolveColorblindColor("check_highlight", stock, true));
+        assertEquals(stock,
+                ChessWaveVStudio.resolveColorblindColor("arrow_primary", stock, false));
     }
 
     @Test
@@ -63,11 +71,25 @@ public final class ChessWaveVStudioTest {
     @Test
     public void localPgnNotesVault_enforcesPostGameFairPlayAndOnOff() {
         MemPrefs sp = new MemPrefs();
-        // STRICT FAIR-PLAY: must reject live game and rated puzzle screens even when ON!
+        // STRICT FAIR-PLAY: must reject null, empty, blank, live game, and rated puzzle screens even when ON!
+        assertTrue(GameReview.isLiveMatch((String) null));
+        assertTrue(GameReview.isLiveMatch(""));
+        assertTrue(GameReview.isLiveMatch("   "));
+        assertFalse(ChessWaveVStudio.savePgnStudyNote(
+                sp, null, "C50", "NullScreen", "1. e4 e5", "Nope", true));
+        assertFalse(ChessWaveVStudio.savePgnStudyNote(
+                sp, "", "C50", "EmptyScreen", "1. e4 e5", "Nope", true));
+        assertFalse(ChessWaveVStudio.savePgnStudyNote(
+                sp, "   ", "C50", "BlankScreen", "1. e4 e5", "Nope", true));
         assertFalse(ChessWaveVStudio.savePgnStudyNote(
                 sp, "com.chess.features.gameplayv6.LiveGameV6Activity", "C50", "Live", "1. e4 e5", "Nope", true));
         assertFalse(ChessWaveVStudio.savePgnStudyNote(
                 sp, "com.chess.features.puzzles.rated.RatedPuzzlesGameActivity", "C50", "Puzzle", "1. e4 e5", "Nope", true));
+        assertFalse(ChessWaveVStudio.isAllowedVaultUiScreen(null));
+        assertFalse(ChessWaveVStudio.isAllowedVaultUiScreen(""));
+        assertFalse(ChessWaveVStudio.isAllowedVaultUiScreen("com.chess.features.gameplayv6.LiveGameV6Activity"));
+        assertTrue(ChessWaveVStudio.isAllowedVaultUiScreen("app.zaxor.extension.chess.settings.ChessX0RSettingsActivity"));
+        assertTrue(ChessWaveVStudio.isAllowedVaultUiScreen("com.chess.gamereview.v2.GameReviewActivity"));
 
         // OFF state blocks saving and returns empty export
         assertFalse(ChessWaveVStudio.savePgnStudyNote(
@@ -85,6 +107,9 @@ public final class ChessWaveVStudioTest {
         assertTrue(pgnPack.contains("[ECO \"B90\"]"));
         assertTrue(pgnPack.contains("Key endgame plan"));
         assertTrue(ChessWaveVStudio.listPgnStudyNotes(sp, false).isEmpty());
+        assertFalse(ChessWaveVStudio.deletePgnStudyNote(sp, notes.get(0).id, false));
+        assertTrue(ChessWaveVStudio.deletePgnStudyNote(sp, notes.get(0).id, true));
+        assertTrue(ChessWaveVStudio.listPgnStudyNotes(sp, true).isEmpty());
     }
 
     @Test

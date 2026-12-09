@@ -191,6 +191,7 @@ public final class SpotifyRuntime {
                 @Override public void onActivityDestroyed(Activity a) {
                     unregisterPredictiveDoubleBack(a);
                     SpotifyAppLock.onActivityDestroyed(a);
+                    SpotifyWaveVHelpers.onActivityDestroyed(a);
                     if (currentActivity.get() == a) {
                         currentActivity = new WeakReference<>(null);
                     }

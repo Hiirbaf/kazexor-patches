@@ -127,4 +127,41 @@ public final class YouTubeVrExtensionLogicTest {
         assertFalse(YouTubeVrWaveVHelpers.addBookmark("vr8k_demo", 200, "Ignored"));
         assertEquals("{}", YouTubeVrWaveVHelpers.exportBookmarksJson());
     }
+
+    @Test
+    public void waveVEndToEndWiringVignetteThermalSubtitlesAndBookmarksWork() {
+        for (YouTubeVrCore.Feature f : YouTubeVrCore.Feature.values()) {
+            YouTubeVrCore.markApplied(f.featureId);
+        }
+
+        // 1. Comfort vignette overlay alpha curve & reversibility
+        assertTrue(YouTubeVrWaveVHelpers.computeComfortVignetteAlpha(0.0f) >= 0.08f);
+        assertTrue(YouTubeVrWaveVHelpers.computeComfortVignetteAlpha(160.0f) > YouTubeVrWaveVHelpers.computeComfortVignetteAlpha(0.0f));
+        YouTubeVrWaveVHelpers.applyComfortVignetteOverlay(null, 90.0f);
+        YouTubeVrCore.setEnabled(YouTubeVrCore.Feature.COMFORT_VIGNETTE_MOTION_GUARD, false);
+        assertEquals(0.0f, YouTubeVrWaveVHelpers.computeComfortVignetteAlpha(160.0f), 0.001f);
+
+        // 2. API 29 thermal helper & effective VR quality height pacing
+        assertEquals(0, YouTubeVrWaveVHelpers.readHeadsetThermalStatus(null));
+        YouTubeVrCore.setPreferredQualityHeight(4320);
+        YouTubeVrWaveVHelpers.setLastThermalStatusForTests(3);
+        assertEquals(1440, YouTubeVrCore.getEffectivePreferredQualityHeight());
+        YouTubeVrCore.setEnabled(YouTubeVrCore.Feature.THERMAL_FRAME_PACING_GUARD, false);
+        assertEquals(4320, YouTubeVrCore.getEffectivePreferredQualityHeight());
+        YouTubeVrWaveVHelpers.applyThermalFramePacing(null);
+
+        // 3. Reversible high-contrast VR subtitles candidate & scaling
+        assertTrue(YouTubeVrWaveVHelpers.isVrSubtitleViewCandidate("com.google.vr.SubtitleTextView", ""));
+        assertTrue(YouTubeVrWaveVHelpers.isVrSubtitleViewCandidate("android.widget.TextView", "vr_caption_overlay"));
+        assertFalse(YouTubeVrWaveVHelpers.isVrSubtitleViewCandidate("android.widget.TextView", "menu_header"));
+        assertEquals(23.0f, YouTubeVrWaveVHelpers.computeScaledVrSubtitleSizePx(20.0f), 0.01f);
+        YouTubeVrCore.setEnabled(YouTubeVrCore.Feature.HIGH_CONTRAST_VR_SUBTITLES, false);
+        assertEquals(20.0f, YouTubeVrWaveVHelpers.computeScaledVrSubtitleSizePx(20.0f), 0.01f);
+        YouTubeVrWaveVHelpers.applyHighContrastVrSubtitles(null);
+
+        // 4. Local VR bookmark notes schema validation & persistence
+        assertFalse(YouTubeVrWaveVHelpers.importBookmarksJson("{\"schema\":\"bad\"}"));
+        assertTrue(YouTubeVrWaveVHelpers.addBookmark("quest_360", 75, "Dolomites sunrise"));
+        assertEquals("Dolomites sunrise", YouTubeVrWaveVHelpers.getBookmarks().get("quest_360@75s"));
+    }
 }

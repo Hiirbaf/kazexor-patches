@@ -555,8 +555,11 @@ public class ThreadsX0rUnitTest {
         // IPTC (APP13), COM comment, DQT, SOS scan, EOI, and appended Motion Photo MP4 trailer.
         java.io.ByteArrayOutputStream jpeg = new java.io.ByteArrayOutputStream();
         jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xD8}); // SOI
-        // APP0 JFIF (must keep)
-        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xE0, 0x00, 0x07, 'J', 'F', 'I', 'F', 0});
+        // APP0 JFIF (14-byte standard JFIF 1.01 header: must keep)
+        jpeg.write(new byte[]{
+                (byte) 0xFF, (byte) 0xE0, 0x00, 0x10,
+                'J', 'F', 'I', 'F', 0, 1, 1, 0, 0, 1, 0, 1, 0, 0
+        });
         // APP1 EXIF/GPS (must strip)
         byte[] exifPayload = "Exif\0\0GPS_LAT_37.422".getBytes(StandardCharsets.US_ASCII);
         jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xE1, 0x00, (byte) (exifPayload.length + 2)});

@@ -126,4 +126,55 @@ public final class YouTubeUnpluggedExtensionLogicTest {
         assertFalse(YouTubeUnpluggedWaveVHelpers.addChannelNote("NBC", "News"));
         assertEquals("{}", YouTubeUnpluggedWaveVHelpers.exportNotesJson());
     }
+
+    @Test
+    public void waveVEndToEndWiringHelpersAndReversibleStateWork() {
+        for (YouTubeUnpluggedCore.Feature f : YouTubeUnpluggedCore.Feature.values()) {
+            YouTubeUnpluggedCore.markApplied(f.featureId);
+        }
+
+        // 1. Metered cellular guard badge & null-safe live helper
+        assertTrue(YouTubeUnpluggedWaveVHelpers.formatMeteredGuardBadgeText(2500).contains("2500k"));
+        assertEquals(6000, YouTubeUnpluggedWaveVHelpers.getLiveEffectiveBitrateCapKbps(null, 6000));
+        YouTubeUnpluggedWaveVHelpers.applyMeteredCellularBitrateGuard(null);
+
+        // 2. Reversible live caption candidate matching & scaling
+        assertTrue(YouTubeUnpluggedWaveVHelpers.isLiveCaptionViewCandidate("com.google.android.exoplayer2.ui.CaptionView", ""));
+        assertTrue(YouTubeUnpluggedWaveVHelpers.isLiveCaptionViewCandidate("android.widget.TextView", "live_subtitle_text"));
+        assertFalse(YouTubeUnpluggedWaveVHelpers.isLiveCaptionViewCandidate("android.widget.TextView", "channel_name"));
+        assertEquals(23.0f, YouTubeUnpluggedWaveVHelpers.computeScaledLiveCaptionSizePx(20.0f), 0.01f);
+        YouTubeUnpluggedCore.setEnabled(YouTubeUnpluggedCore.Feature.HIGH_CONTRAST_LIVE_CAPTIONS, false);
+        assertEquals(20.0f, YouTubeUnpluggedWaveVHelpers.computeScaledLiveCaptionSizePx(20.0f), 0.01f);
+        YouTubeUnpluggedWaveVHelpers.applyHighContrastLiveCaptions(null);
+
+        // 3. Sleep timer tick expiry & cancellation
+        YouTubeUnpluggedWaveVHelpers.armSleepTimerMinutes(20, 100_000L);
+        assertTrue(YouTubeUnpluggedWaveVHelpers.isSleepTimerArmed());
+        assertFalse(YouTubeUnpluggedWaveVHelpers.onSleepTimerTick(500_000L));
+        assertTrue(YouTubeUnpluggedWaveVHelpers.onSleepTimerTick(100_000L + 20 * 60_000L));
+        assertFalse(YouTubeUnpluggedWaveVHelpers.isSleepTimerArmed());
+        YouTubeUnpluggedWaveVHelpers.armSleepTimerMinutes(30, 100_000L);
+        YouTubeUnpluggedWaveVHelpers.cancelSleepTimer();
+        assertFalse(YouTubeUnpluggedWaveVHelpers.isSleepTimerArmed());
+
+        // 4. Fine volume step stream index accumulation
+        YouTubeUnpluggedWaveVHelpers.setVolumeStepPercent(3);
+        int step1 = YouTubeUnpluggedWaveVHelpers.computeFineVolumeStreamIndex(50, 100, true);
+        int step2 = YouTubeUnpluggedWaveVHelpers.computeFineVolumeStreamIndex(step1, 100, true);
+        assertEquals(53, step1);
+        assertEquals(56, step2);
+        assertFalse(YouTubeUnpluggedWaveVHelpers.handleVolumeKeyEvent(null, null));
+
+        // 5. API 29 thermal helper & refresh cap reversibility
+        assertEquals(0, YouTubeUnpluggedWaveVHelpers.readDeviceThermalStatus(null));
+        assertEquals(60.0f, YouTubeUnpluggedWaveVHelpers.computeThermalRefreshCapHz(720), 0.01f);
+        assertEquals(0.0f, YouTubeUnpluggedWaveVHelpers.computeThermalRefreshCapHz(1080), 0.01f);
+        YouTubeUnpluggedCore.setEnabled(YouTubeUnpluggedCore.Feature.THERMAL_STREAM_GOVERNOR, false);
+        assertEquals(0.0f, YouTubeUnpluggedWaveVHelpers.computeThermalRefreshCapHz(480), 0.01f);
+
+        // 6. Channel favorites notes validation & schema guard
+        assertFalse(YouTubeUnpluggedWaveVHelpers.importNotesJson("{\"schema\":\"invalid\"}"));
+        assertTrue(YouTubeUnpluggedWaveVHelpers.addChannelNote("CBS", "60 Minutes Sunday"));
+        assertEquals("60 Minutes Sunday", YouTubeUnpluggedWaveVHelpers.getChannelNotes().get("CBS"));
+    }
 }

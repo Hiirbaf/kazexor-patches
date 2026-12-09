@@ -8,6 +8,7 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -23,6 +24,10 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
@@ -46,7 +51,8 @@ import java.util.regex.Pattern;
 @SuppressWarnings("unused")
 public final class MessengerWaveVHelpers {
     private static final long DOUBLE_BACK_WINDOW_MS = 2_000L;
-    private static final int MAX_EXIF_SCRUB_BYTES = 25 * 1024 * 1024;
+    private static final long VOICE_PLAYBACK_ARM_WINDOW_MS = 30_000L;
+    private static final int MAX_EXIF_SCRUB_BYTES = 32 * 1024 * 1024;
     private static final int MAX_SWEEP_NODES = 180;
     private static final Pattern TIMESTAMP_PATTERN = Pattern.compile(
             "^(?:\\d{1,2}:\\d{2}(?:\\s?[AaPp][Mm])?|(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun|T2|T3|T4|T5|T6|T7|CN)\\s+\\d{1,2}:\\d{2})$"
@@ -54,6 +60,8 @@ public final class MessengerWaveVHelpers {
 
     private static volatile long lastMainBackPressMs;
     private static volatile float lastAppliedVoiceSpeed = 1.0f;
+    private static volatile boolean voiceNotePlaybackArmed;
+    private static volatile long voiceNotePlaybackArmedUntilMs;
 
     private static final class SavedQuoteStyle {
         final int maxLines;
@@ -87,14 +95,26 @@ public final class MessengerWaveVHelpers {
     public static void resetCaches() {
         lastMainBackPressMs = 0L;
         lastAppliedVoiceSpeed = MessengerSettings.getVoiceSpeedX100() / 100.0f;
+        voiceNotePlaybackArmed = false;
+        voiceNotePlaybackArmedUntilMs = 0L;
     }
 
     static void clearTestState() {
         lastMainBackPressMs = 0L;
         lastAppliedVoiceSpeed = 1.0f;
+        voiceNotePlaybackArmed = false;
+        voiceNotePlaybackArmedUntilMs = 0L;
         SAVED_QUOTE_STYLES.clear();
         SAVED_TIMESTAMP_STYLES.clear();
         SAVED_THERMAL_REFRESH.clear();
+    }
+
+    private static long nowElapsedMs() {
+        try {
+            long elapsed = SystemClock.elapsedRealtime();
+            if (elapsed > 0L) return elapsed;
+        } catch (Throwable ignored) {}
+        return System.currentTimeMillis();
     }
 
     // ── 1. Mini Chat Rotation & Detach Bounds Guard ─────────────────────────
@@ -104,8 +124,9 @@ public final class MessengerWaveVHelpers {
     }
 
     /**
-     * Clamps floating Chat Head window coordinates into current display bounds so portrait/landscape
-     * rotation or foldable hinge resizes never strand the bubble off-screen.
+     * Clamps floating Chat Head window coordinates into current display bounds using default
+     * TOP|LEFT anchoring. Prefer {@link #clampChatHeadCoordinates(int, int, int, int, int, int, int, int)}
+     * when {@code WindowManager.LayoutParams.gravity} is available.
      */
     public static int[] clampChatHeadCoordinates(
             int x,
@@ -116,6 +137,24 @@ public final class MessengerWaveVHelpers {
             int displayH,
             int minVisiblePx
     ) {
+        return clampChatHeadCoordinates(
+                x, y, width, height, displayW, displayH, minVisiblePx, Gravity.TOP | Gravity.LEFT);
+    }
+
+    /**
+     * Gravity-aware display-bounds clamping so portrait/landscape rotation or foldable hinge resizes
+     * never strand floating Chat Heads off-screen without corrupting CENTER or RIGHT/END offsets.
+     */
+    public static int[] clampChatHeadCoordinates(
+            int x,
+            int y,
+            int width,
+            int height,
+            int displayW,
+            int displayH,
+            int minVisiblePx,
+            int gravity
+    ) {
         if (displayW <= 0 || displayH <= 0) {
             return new int[]{x, y};
         }
@@ -123,165 +162,327 @@ public final class MessengerWaveVHelpers {
             return new int[]{x, y};
         }
         int visibleMin = Math.max(24, Math.min(minVisiblePx, Math.min(displayW, displayH) / 2));
-        int effW = width > 0 ? width : visibleMin;
         int effH = height > 0 ? height : visibleMin;
-        int minX = -(effW / 2);
-        int maxX = Math.max(minX, displayW - visibleMin);
-        int minY = 0;
-        int maxY = Math.max(0, displayH - Math.min(effH, visibleMin));
-        int clampedX = Math.max(minX, Math.min(x, maxX));
-        int clampedY = Math.max(minY, Math.min(y, maxY));
+
+        int hGrav = gravity & Gravity.HORIZONTAL_GRAVITY_MASK;
+        int clampedX = x;
+        if (hGrav == 0 || hGrav == Gravity.LEFT) {
+            int maxX = Math.max(0, displayW - visibleMin);
+            clampedX = Math.max(0, Math.min(x, maxX));
+        } else if (hGrav == Gravity.CENTER_HORIZONTAL) {
+            int halfW = Math.max(0, displayW / 2);
+            clampedX = Math.max(-halfW, Math.min(x, halfW));
+        }
+        // Gravity.RIGHT / Gravity.END / FILL_HORIZONTAL: leave horizontal offset untouched.
+
+        int vGrav = gravity & Gravity.VERTICAL_GRAVITY_MASK;
+        int clampedY = y;
+        if (vGrav == 0 || vGrav == Gravity.TOP) {
+            int maxY = Math.max(0, displayH - Math.min(effH, visibleMin));
+            clampedY = Math.max(0, Math.min(y, maxY));
+        } else if (vGrav == Gravity.CENTER_VERTICAL) {
+            int halfH = Math.max(0, displayH / 2);
+            clampedY = Math.max(-halfH, Math.min(y, halfH));
+        }
+        // Gravity.BOTTOM / FILL_VERTICAL: leave vertical offset untouched.
+
         return new int[]{clampedX, clampedY};
     }
 
-    // ── 2. Pre-Send Photo GPS & EXIF Metadata Scrubber (Lossless) ───────────
+    // ── 2. Pre-Send Photo GPS & EXIF Metadata Scrubber (Strict ITU-T T.81 Allowlist) ──
 
     public static byte[] scrubJpegBytesIfEnabled(byte[] jpegBytes) {
-        if (jpegBytes == null || jpegBytes.length < 16) return jpegBytes;
+        if (jpegBytes == null || jpegBytes.length < 4 || jpegBytes.length > MAX_EXIF_SCRUB_BYTES) {
+            return jpegBytes;
+        }
         if (!MessengerSettings.isActive(MessengerPatchFeature.PRE_SEND_EXIF_SCRUBBER)) {
             return jpegBytes;
         }
-        return scrubJpegBytesLossless(jpegBytes);
+        if ((jpegBytes[0] & 0xFF) != 0xFF || (jpegBytes[1] & 0xFF) != 0xD8) {
+            return jpegBytes; // Non-JPEG image bytes
+        }
+        byte[] cleaned = scrubJpegBytesLossless(jpegBytes);
+        return cleaned != null ? cleaned : jpegBytes;
     }
 
     public static void scrubJpegFileIfEnabled(File file) {
-        if (file == null || !file.isFile() || !file.canRead() || !file.canWrite()) return;
+        if (file == null) return;
         if (!MessengerSettings.isActive(MessengerPatchFeature.PRE_SEND_EXIF_SCRUBBER)) return;
+        scrubJpegFileLossless(file);
+    }
+
+    static boolean scrubJpegFileLossless(File file) {
+        if (file == null) return false;
+        Path path = file.toPath();
+        if (Files.isSymbolicLink(path)) {
+            MessengerLogger.w("scrubJpegFileLossless rejected symlink");
+            return false;
+        }
+        if (!file.isFile() || !file.canRead() || !file.canWrite()) return false;
         long len = file.length();
-        if (len < 16L || len > MAX_EXIF_SCRUB_BYTES) return;
+        if (len < 4L || len > MAX_EXIF_SCRUB_BYTES) return false;
+        File tmp = null;
         try {
             byte[] raw = readFileBytes(file, MAX_EXIF_SCRUB_BYTES);
-            if (raw == null) return;
+            if (raw == null || raw.length < 4) return false;
+            if ((raw[0] & 0xFF) != 0xFF || (raw[1] & 0xFF) != 0xD8) return false;
             byte[] cleaned = scrubJpegBytesLossless(raw);
-            if (cleaned != null && cleaned != raw) {
-                try (FileOutputStream fos = new FileOutputStream(file)) {
-                    fos.write(cleaned);
-                    fos.flush();
+            if (cleaned == null || cleaned == raw || Arrays.equals(cleaned, raw)) return false;
+            if (Files.isSymbolicLink(path)) return false;
+            File parent = file.getParentFile();
+            tmp = File.createTempFile(".zaxor_exif_", ".tmp", parent);
+            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                fos.write(cleaned);
+                fos.flush();
+                try {
+                    fos.getFD().sync();
+                } catch (Throwable ignored) {}
+            }
+            try {
+                Files.move(tmp.toPath(), path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                tmp = null;
+                return true;
+            } catch (Throwable atomicUnsupported) {
+                try {
+                    Files.move(tmp.toPath(), path, StandardCopyOption.REPLACE_EXISTING);
+                    tmp = null;
+                    return true;
+                } catch (Throwable moveErr) {
+                    if (tmp.renameTo(file)) {
+                        tmp = null;
+                        return true;
+                    }
+                    throw moveErr;
                 }
             }
         } catch (Throwable t) {
             MessengerLogger.w("scrubJpegFileIfEnabled skipped: " + t.getClass().getSimpleName());
+            return false;
+        } finally {
+            if (tmp != null && tmp.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+            }
         }
     }
 
     /**
-     * Pure-Java lossless JPEG segment scrubber:
-     * removes GPS/Camera/Serial/DateTime/Thumbnail Exif APP1, XMP APP1, IPTC APP13, and COM comments
-     * while preserving JPEG image entropy, ICC color profiles (APP2), JFIF (APP0), and EXIF Orientation.
+     * Strict ITU-T T.81 JPEG allowlist metadata scrubber (aligned with PhotosExifScrubber):
+     * preserves SOI, JFIF APP0 (stripping embedded thumbnails and zeroing Xthumb/Ythumb),
+     * ICC_PROFILE (APP2), Adobe (APP14), coding tables/frame headers (SOF*, DHT, DQT, DRI, DNL, DHP, EXP),
+     * progressive multi-scan SOS..EOI data, and sanitized 1-tag Orientation (0x0112, 2..8).
+     * Strips APP1 EXIF/XMP, APP13 IPTC, COM, unknown APPn, and post-EOI trailers.
+     * Returns {@code null} on structurally invalid JPEGs (never fails open on malformed EXIF).
      */
     static byte[] scrubJpegBytesLossless(byte[] data) {
-        if (data == null || data.length < 4) return data;
+        if (data == null || data.length < 4 || data.length > MAX_EXIF_SCRUB_BYTES) return null;
         if ((data[0] & 0xFF) != 0xFF || (data[1] & 0xFF) != 0xD8) {
-            return data; // Not a JPEG
+            return null;
         }
-        try {
-            ByteArrayOutputStream out = new ByteArrayOutputStream(data.length);
-            out.write(0xFF);
-            out.write(0xD8);
+        ByteArrayOutputStream out = new ByteArrayOutputStream(data.length);
+        out.write(0xFF);
+        out.write(0xD8); // SOI
 
-            int pos = 2;
-            boolean modified = false;
+        boolean sawSos = false;
+        boolean sawEoi = false;
+        boolean orientationEmitted = false;
+        int stripped = 0;
+
+        int pos = 2;
+        int len = data.length;
+        while (pos < len) {
+            if ((data[pos] & 0xFF) != 0xFF) {
+                return null;
+            }
+            while (pos < len && (data[pos] & 0xFF) == 0xFF) {
+                pos++;
+            }
+            if (pos >= len) {
+                return null;
+            }
+            int marker = data[pos++] & 0xFF;
+
+            // 0x00 is byte-stuffing only valid inside entropy-coded scans, never as a marker
+            if (marker == 0x00) {
+                return null;
+            }
+
+            // EOI
+            if (marker == 0xD9) {
+                out.write(0xFF);
+                out.write(0xD9);
+                sawEoi = true;
+                if (pos < len) {
+                    stripped++;
+                }
+                break;
+            }
+
+            // Standalone markers (RST0..RST7, TEM, SOI)
+            if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD8)) {
+                out.write(0xFF);
+                out.write(marker);
+                continue;
+            }
+
+            if (pos + 2 > len) {
+                return null;
+            }
+            int segLen = ((data[pos] & 0xFF) << 8) | (data[pos + 1] & 0xFF);
+            if (segLen < 2 || pos + segLen > len) {
+                return null;
+            }
+
+            // SOS: copy header + entropy scan up to next real marker so progressive multi-scan JPEGs
+            // preserve subsequent DHT/DRI/SOS scans while still stripping post-SOS APPn/COM/trailers.
+            if (marker == 0xDA) {
+                sawSos = true;
+                out.write(0xFF);
+                out.write(marker);
+                out.write(data, pos, segLen);
+                int scanStart = pos + segLen;
+                int nextMarkerPos = findNextMarkerAfterScan(data, scanStart);
+                if (nextMarkerPos < 0) {
+                    return null;
+                }
+                out.write(data, scanStart, nextMarkerPos - scanStart);
+                pos = nextMarkerPos;
+                continue;
+            }
+
+            int payloadStart = pos + 2;
+            int payloadLen = segLen - 2;
+            boolean keep = shouldKeepJpegSegment(marker, data, payloadStart, payloadLen);
+
             int preservedOrientation = 1;
-            boolean orientationEmitted = false;
+            if (marker == 0xE1 && !orientationEmitted
+                    && startsWithAscii(data, payloadStart, payloadLen, "Exif\u0000\u0000")) {
+                preservedOrientation = extractExifOrientation(data, payloadStart + 6, payloadLen - 6);
+            }
 
-            while (pos + 1 < data.length) {
-                // Skip fill 0xFF bytes
-                while (pos < data.length && (data[pos] & 0xFF) == 0xFF) {
-                    pos++;
+            if (marker == 0xE1 && preservedOrientation >= 2 && preservedOrientation <= 8 && !orientationEmitted) {
+                writeMinimalOrientationApp1(out, preservedOrientation);
+                orientationEmitted = true;
+                stripped++;
+            } else if (marker == 0xE0 && keep
+                    && (payloadLen > 14 || data[payloadStart + 12] != 0 || data[payloadStart + 13] != 0)) {
+                // JFIF with embedded thumbnail: strip thumbnail bytes and zero Xthumb/Ythumb cleanly.
+                out.write(0xFF);
+                out.write(0xE0);
+                out.write(0x00);
+                out.write(16); // length = 2 + 14
+                out.write(data, payloadStart, 12);
+                out.write(0x00); // Xthumbnail = 0
+                out.write(0x00); // Ythumbnail = 0
+                stripped++;
+            } else if (keep) {
+                out.write(0xFF);
+                out.write(marker);
+                out.write(data, pos, segLen);
+            } else {
+                stripped++;
+            }
+            pos += segLen;
+        }
+
+        if (!sawSos || !sawEoi) {
+            return null;
+        }
+        return stripped > 0 ? out.toByteArray() : data;
+    }
+
+    private static boolean shouldKeepJpegSegment(int marker, byte[] data, int payloadStart, int payloadLen) {
+        // Essential JPEG coding tables and frame headers: SOF*, DHT, DQT, DRI, DNL, DHP, EXP
+        if (marker == 0xC4 || marker == 0xDB || marker == 0xDD
+                || marker == 0xDC || marker == 0xDE || marker == 0xDF) {
+            return true;
+        }
+        if (marker >= 0xC0 && marker <= 0xCF && marker != 0xC8) {
+            return true;
+        }
+        // APP0: strict JFIF\0 header only (reject JFXX / vendor APP0)
+        if (marker == 0xE0) {
+            return payloadLen >= 14 && startsWithAscii(data, payloadStart, payloadLen, "JFIF\u0000");
+        }
+        // APP2: ICC_PROFILE only
+        if (marker == 0xE2) {
+            return startsWithAscii(data, payloadStart, payloadLen, "ICC_PROFILE\u0000");
+        }
+        // APP14: Adobe color transform only
+        if (marker == 0xEE) {
+            return startsWithAscii(data, payloadStart, payloadLen, "Adobe");
+        }
+        return false;
+    }
+
+    private static int findNextMarkerAfterScan(byte[] data, int start) {
+        int i = start;
+        int len = data.length;
+        while (i < len - 1) {
+            if ((data[i] & 0xFF) == 0xFF) {
+                int j = i + 1;
+                while (j < len && (data[j] & 0xFF) == 0xFF) {
+                    j++;
                 }
-                if (pos >= data.length) break;
-                int marker = data[pos++] & 0xFF;
-
-                // Start of Scan (0xDA) or End of Image (0xD9): copy remainder verbatim
-                if (marker == 0xDA || marker == 0xD9) {
-                    if (preservedOrientation != 1 && !orientationEmitted) {
-                        writeMinimalOrientationApp1(out, preservedOrientation);
-                        orientationEmitted = true;
-                    }
-                    out.write(0xFF);
-                    out.write(marker);
-                    if (pos < data.length) {
-                        out.write(data, pos, data.length - pos);
-                    }
-                    return modified ? out.toByteArray() : data;
-                }
-
-                // Standalone restart/TEM markers have no length payload
-                if ((marker >= 0xD0 && marker <= 0xD7) || marker == 0x01) {
-                    out.write(0xFF);
-                    out.write(marker);
+                if (j >= len) return -1;
+                int next = data[j] & 0xFF;
+                if (next == 0x00 || (next >= 0xD0 && next <= 0xD7)) {
+                    i = j + 1; // byte stuffing or restart marker inside entropy scan
                     continue;
                 }
-
-                if (pos + 2 > data.length) {
-                    return data; // Malformed JPEG — fail-safe untouched
-                }
-                int segLen = ((data[pos] & 0xFF) << 8) | (data[pos + 1] & 0xFF);
-                if (segLen < 2 || pos + segLen > data.length) {
-                    return data; // Malformed segment length — fail-safe untouched
-                }
-
-                int payloadStart = pos + 2;
-                int payloadLen = segLen - 2;
-
-                if (marker == 0xE1) { // APP1: Exif or XMP
-                    if (isExifPayload(data, payloadStart, payloadLen)) {
-                        int orient = extractExifOrientation(data, payloadStart + 6, payloadLen - 6);
-                        if (orient >= 2 && orient <= 8) {
-                            preservedOrientation = orient;
-                        }
-                    }
-                    modified = true;
-                } else if (marker == 0xED || marker == 0xFE) { // APP13 (IPTC) or COM (comment)
-                    modified = true;
-                } else {
-                    out.write(0xFF);
-                    out.write(marker);
-                    out.write(data, pos, segLen);
-                }
-                pos += segLen;
+                return i; // real marker (EOI, DHT, DRI, SOS, APPn, etc.)
             }
-            return modified ? out.toByteArray() : data;
-        } catch (Throwable ignored) {
-            return data;
+            i++;
         }
+        return -1;
     }
 
-    private static boolean isExifPayload(byte[] data, int off, int len) {
-        return len >= 14
-                && data[off] == 'E' && data[off + 1] == 'x'
-                && data[off + 2] == 'i' && data[off + 3] == 'f'
-                && data[off + 4] == 0 && data[off + 5] == 0;
+    private static boolean startsWithAscii(byte[] data, int offset, int len, String prefix) {
+        byte[] p = prefix.getBytes(StandardCharsets.ISO_8859_1);
+        if (len < p.length || offset < 0 || offset > data.length - p.length) return false;
+        for (int i = 0; i < p.length; i++) {
+            if (data[offset + i] != p[i]) return false;
+        }
+        return true;
     }
 
+    /**
+     * Reads EXIF IFD0 Orientation (tag 0x0112, value 2..8) with unsigned-long overflow-safe bounds checks
+     * and TIFF magic 0x002A verification inside an isolated try/catch so malformed EXIF never causes
+     * the outer JPEG scrubber to abort or fail open.
+     */
     private static int extractExifOrientation(byte[] data, int tiffStart, int tiffLen) {
-        if (tiffLen < 8 || tiffStart + tiffLen > data.length) return 1;
-        boolean littleEndian;
-        if (data[tiffStart] == 'I' && data[tiffStart + 1] == 'I') {
-            littleEndian = true;
-        } else if (data[tiffStart] == 'M' && data[tiffStart + 1] == 'M') {
-            littleEndian = false;
-        } else {
+        try {
+            if (tiffStart < 0 || tiffLen < 14 || tiffStart > data.length - tiffLen) return 1;
+            boolean littleEndian;
+            if (data[tiffStart] == 'I' && data[tiffStart + 1] == 'I') {
+                littleEndian = true;
+            } else if (data[tiffStart] == 'M' && data[tiffStart + 1] == 'M') {
+                littleEndian = false;
+            } else {
+                return 1;
+            }
+            if (readU16(data, tiffStart + 2, littleEndian) != 0x002A) return 1;
+            long ifdOffset = readU32(data, tiffStart + 4, littleEndian) & 0xFFFFFFFFL;
+            if (ifdOffset < 8L || ifdOffset > (long) tiffLen - 2L) return 1;
+            int pos = tiffStart + (int) ifdOffset;
+            int tiffEnd = tiffStart + tiffLen;
+            int entryCount = readU16(data, pos, littleEndian);
+            pos += 2;
+            for (int i = 0; i < entryCount && pos <= tiffEnd - 12; i++, pos += 12) {
+                int tag = readU16(data, pos, littleEndian);
+                if (tag == 0x0112) { // Orientation tag
+                    int type = readU16(data, pos + 2, littleEndian);
+                    if (type == 3) { // TIFF SHORT
+                        int val = readU16(data, pos + 8, littleEndian);
+                        if (val >= 2 && val <= 8) return val;
+                    }
+                }
+            }
+            return 1;
+        } catch (Throwable ignored) {
             return 1;
         }
-        int magic = readU16(data, tiffStart + 2, littleEndian);
-        if (magic != 0x002A) return 1;
-        int ifdOffset = readU32(data, tiffStart + 4, littleEndian);
-        if (ifdOffset < 8 || ifdOffset + 2 > tiffLen) return 1;
-        int entryCount = readU16(data, tiffStart + ifdOffset, littleEndian);
-        int cursor = tiffStart + ifdOffset + 2;
-        for (int i = 0; i < entryCount && i < 128; i++) {
-            if (cursor + 12 > tiffStart + tiffLen) break;
-            int tag = readU16(data, cursor, littleEndian);
-            if (tag == 0x0112) { // Orientation tag
-                int type = readU16(data, cursor + 2, littleEndian);
-                if (type == 3) { // SHORT
-                    return readU16(data, cursor + 8, littleEndian);
-                }
-            }
-            cursor += 12;
-        }
-        return 1;
     }
 
     private static void writeMinimalOrientationApp1(ByteArrayOutputStream out, int orientation) {
@@ -340,6 +541,32 @@ public final class MessengerWaveVHelpers {
 
     // ── 3. Voice Message Playback Speed Memory ──────────────────────────────
 
+    /** Arms bounded voice-note playback context so PlaybackParameters only applies to voice messages. */
+    public static void markVoiceNotePlaybackActive() {
+        markVoiceNotePlaybackActiveAt(nowElapsedMs());
+    }
+
+    static void markVoiceNotePlaybackActiveAt(long nowMs) {
+        voiceNotePlaybackArmed = true;
+        voiceNotePlaybackArmedUntilMs = Math.max(0L, nowMs) + VOICE_PLAYBACK_ARM_WINDOW_MS;
+    }
+
+    /** Clears voice-note playback context on stop/release or non-voice video/Reels/Stories start. */
+    public static void clearVoiceNotePlaybackActive() {
+        voiceNotePlaybackArmed = false;
+        voiceNotePlaybackArmedUntilMs = 0L;
+    }
+
+    public static boolean isVoiceNotePlaybackContextActive() {
+        return isVoiceNotePlaybackContextActiveAt(nowElapsedMs());
+    }
+
+    static boolean isVoiceNotePlaybackContextActiveAt(long nowMs) {
+        return voiceNotePlaybackArmed
+                && voiceNotePlaybackArmedUntilMs > 0L
+                && nowMs <= voiceNotePlaybackArmedUntilMs;
+    }
+
     public static float clampVoiceSpeed(float speed) {
         if (Float.isNaN(speed) || Float.isInfinite(speed) || speed <= 0.0f) return 1.0f;
         return Math.max(0.5f, Math.min(2.5f, speed));
@@ -347,10 +574,18 @@ public final class MessengerWaveVHelpers {
 
     /**
      * Remembers non-default user speed selections (e.g. 1.25x, 1.5x, 2.0x) and reapplies the saved
-     * speed when a newly started voice note initializes at stock 1.0x.
+     * speed strictly while an active voice-note playback context is armed; normal videos, Reels,
+     * and Stories are never altered.
      */
     public static float resolvePlaybackSpeed(float requestedSpeed) {
+        return resolvePlaybackSpeedAt(requestedSpeed, nowElapsedMs());
+    }
+
+    static float resolvePlaybackSpeedAt(float requestedSpeed, long nowMs) {
         if (!MessengerSettings.isActive(MessengerPatchFeature.VOICE_SPEED_MEMORY)) {
+            return requestedSpeed;
+        }
+        if (!isVoiceNotePlaybackContextActiveAt(nowMs)) {
             return requestedSpeed;
         }
         float clean = clampVoiceSpeed(requestedSpeed);

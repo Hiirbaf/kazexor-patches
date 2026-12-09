@@ -12,6 +12,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.Locale;
 
 import app.zaxor.extension.zalo.buglog.Hits;
@@ -928,6 +929,8 @@ public final class ZaxorExtras {
         if (stack == null) {
             stack = new ArrayDeque<>(4);
             PENDING_TOP_BAR.set(stack);
+        } else {
+            pruneClearedTopBarRefs(stack);
         }
         while (stack.size() >= MAX_PENDING_TOP_BAR_DEPTH) {
             stack.removeFirst();
@@ -938,17 +941,33 @@ public final class ZaxorExtras {
     /** Zero-arg exit hook paired with {@link #rememberMinimalTopBarTarget(Object)}. */
     public static void applyMinimalTopBarPending() {
         Deque<WeakReference<Object>> stack = PENDING_TOP_BAR.get();
-        if (stack == null || stack.isEmpty()) {
+        if (stack == null) {
+            PENDING_TOP_BAR.remove();
+            return;
+        }
+        pruneClearedTopBarRefs(stack);
+        if (stack.isEmpty()) {
             PENDING_TOP_BAR.remove();
             return;
         }
         WeakReference<Object> ref = stack.pollLast();
+        pruneClearedTopBarRefs(stack);
         if (stack.isEmpty()) {
             PENDING_TOP_BAR.remove();
         }
         Object mainTabView = ref == null ? null : ref.get();
         if (mainTabView != null) {
             applyMinimalTopBar(mainTabView);
+        }
+    }
+
+    private static void pruneClearedTopBarRefs(Deque<WeakReference<Object>> stack) {
+        Iterator<WeakReference<Object>> it = stack.iterator();
+        while (it.hasNext()) {
+            WeakReference<Object> ref = it.next();
+            if (ref == null || ref.get() == null) {
+                it.remove();
+            }
         }
     }
 

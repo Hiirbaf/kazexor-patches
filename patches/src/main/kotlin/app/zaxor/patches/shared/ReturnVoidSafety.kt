@@ -34,11 +34,10 @@ internal fun parameterRegistersFor(method: Method, vararg paramIndices: Int): Se
 
     val regs = linkedSetOf<Int>()
     for (idx in paramIndices) {
-        if (idx in paramTypes.indices) {
-            regs += offsets[idx]
-            if (paramTypes[idx] == "J" || paramTypes[idx] == "D") {
-                regs += offsets[idx] + 1
-            }
+        if (idx !in paramTypes.indices) return emptySet()
+        regs += offsets[idx]
+        if (paramTypes[idx] == "J" || paramTypes[idx] == "D") {
+            regs += offsets[idx] + 1
         }
     }
     return regs
