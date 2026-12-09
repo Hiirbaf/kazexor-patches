@@ -10,6 +10,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.zaxor.patches.shared.isParamIntact
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
@@ -529,6 +530,7 @@ internal fun ensureFacebookVideoPlayerParamsHooked() {
     val mutParams = mutableClassDefBy(paramsClass.type)
     var hooked = 0
     for (ctor in mutParams.methods.filter { it.name == "<init>" && it.implementation != null }) {
+        if (!ctor.isParamIntact(0)) continue
         val code = ctor.instructions.toList()
         val rets = code.withIndex().filter { (_, i) -> i.opcode == Opcode.RETURN_VOID }
         for ((idx, _) in rets.asReversed()) {

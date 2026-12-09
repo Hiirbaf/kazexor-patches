@@ -10,6 +10,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
+import app.zaxor.patches.shared.isParamIntact
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.tiktoklite.settings.tikTokLiteSettingsMenuPatch
@@ -319,6 +320,7 @@ val tikTokLitePauseFirstVideoPatch = patch(
 
         var hooked = 0
         for (m in matches) {
+            if (!m.isParamIntact(0)) continue
             val rets = m.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_VOID }
             if (rets.isEmpty()) continue
             for ((idx, _) in rets.asReversed()) {

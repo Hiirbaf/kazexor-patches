@@ -10,6 +10,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.zaxor.patches.shared.isParamIntact
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
@@ -147,7 +148,10 @@ val braveCleanNewTabPagePatch = patch(
         val (prefMethod, _, insns) = inspected.minByOrNull { it.second }
             ?: throw PatchException("Brave: Could not locate PrefService.getBoolean(String)Z JNI wrapper.")
 
-        // PrefService.getBoolean is a 3-insn thin JNI wrapper; p1 is never clobbered.
+        // Guard p1 against D8 register clobbering before invoking filterNtpPref at return sites.
+        if (!prefMethod.isParamIntact(1)) {
+            throw PatchException("Brave: PrefService.getBoolean(String)Z clobbers p1; cannot hook return site safely.")
+        }
         val returns = insns.withIndex().filter { it.value.opcode == Opcode.RETURN }.mapNotNull { iv ->
             val reg = (iv.value as? OneRegisterInstruction)?.registerA ?: return@mapNotNull null
             iv.index to reg

@@ -8,6 +8,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
+import app.zaxor.patches.shared.isParamIntact
 import app.zaxor.patches.pinterest.settings.pinterestSettingsMenuPatch
 import app.zaxor.patches.pinterest.shared.PinterestConstants.CATEGORY_ADS
 import app.zaxor.patches.pinterest.shared.PinterestConstants.CATEGORY_FEED
@@ -128,6 +129,7 @@ val pinterestHideAdViewsPatch = patch(
                 accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
             ).methodOrNull ?: continue
             val insns = m.implementation?.instructions?.toList() ?: continue
+            if (!m.isParamIntact(0)) continue
             val retIdx = insns.indexOfLast { it.opcode == Opcode.RETURN_VOID }
             if (retIdx < 0) continue
             m.addInstructions(
