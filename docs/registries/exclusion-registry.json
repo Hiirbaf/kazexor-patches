@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "wave": "Wave V",
-  "generated_at": "2026-12-09T03:38:43Z",
+  "generated_at": "2026-12-09T03:46:59Z",
   "baseline_incompatible_count": 188,
   "current_incompatible_count": 449,
   "status_breakdown": {
-    "EXCLUDED": 161,
+    "EXCLUDED": 171,
     "INCOMPATIBLE": 449,
-    "LICENSE_RESTRICTED": 246
+    "LICENSE_RESTRICTED": 248
   },
-  "total_excluded_or_restricted": 856,
+  "total_excluded_or_restricted": 868,
   "owner_removed_apps": [
     {
       "name": "ChatGPT",
@@ -19,6 +19,76 @@
     }
   ],
   "records": [
+    {
+      "id": "CAP-LRMOBILE-0002",
+      "package": "com.adobe.lrmobile",
+      "app_name": "Lightroom Mobile",
+      "external_patch_name": "Unlock Lightroom Premium / Creative Cloud entitlement",
+      "provider": "mich111discord/MightyMichs-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics policy: paid Creative Cloud / Premium unlock bypasses are prohibited."
+    },
+    {
+      "id": "CAP-MOTION-0002",
+      "package": "com.alightcreative.motion",
+      "app_name": "Alight Motion",
+      "external_patch_name": "License check off / Premium ON / Full quality export / Pro unlock",
+      "provider": "anxyis/anxy-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics policy: paid Pro/Subscription/License/Watermark/PairIP bypasses are prohibited."
+    },
+    {
+      "id": "CAP-INTERNATIONAL-0002",
+      "package": "com.bigwinepot.nwdn.international",
+      "app_name": "Remini",
+      "external_patch_name": "Unlock Premium (isFreeUser)",
+      "provider": "mich111discord/MightyMichs-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics policy: forcing isFreeUser to bypass Remini paid subscription is prohibited."
+    },
+    {
+      "id": "CAP-BROWSER-0009",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Brave Origin",
+      "provider": "dh6k/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics policy: Brave Origin is a paid-tier subscription/entitlement gate."
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0009",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Brave Origin",
+      "provider": "dh6k/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics policy: Brave Origin is a paid-tier subscription/entitlement gate."
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0009",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Brave Origin",
+      "provider": "dh6k/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics policy: Brave Origin is a paid-tier subscription/entitlement gate."
+    },
+    {
+      "id": "CAP-INSTASHOT-0002",
+      "package": "com.camerasideas.instashot",
+      "app_name": "InShot",
+      "external_patch_name": "Unlock InShot Pro / Remove Watermark",
+      "provider": "mich111discord/MightyMichs-Patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics policy: paid Pro & watermark removal bypasses are prohibited."
+    },
     {
       "id": "CAP-CHESS-0002",
       "package": "com.chess",
@@ -2070,6 +2140,16 @@
       "rationale": "Strictly excluded under KazeXor ethics/compliance policy (no paid-tier/Premium/Pro/VIP/game-economy cheats, DRM/Widevine, anti-tamper/CertCheck/Play-Integrity/SSL-pinning bypasses, watermark removal, or View-Once/anti-delete/anti-screenshot bypasses)."
     },
     {
+      "id": "CAP-KINEMASTERFREE-0002",
+      "package": "com.nexstreaming.app.kinemasterfree",
+      "app_name": "KineMaster",
+      "external_patch_name": "Unlock KineMaster Premium / Watermark removal",
+      "provider": "rushiforai/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded under KazeXor ethics policy: paid KineMaster Premium & watermark removal bypasses are prohibited."
+    },
+    {
       "id": "CAP-STUDIO-0001",
       "package": "com.picsart.studio",
       "app_name": "PicsArt",
@@ -2108,6 +2188,36 @@
       "license": "GPL-3.0",
       "status": "EXCLUDED",
       "rationale": "Strictly excluded under KazeXor ethics/compliance policy (no paid-tier/Premium/Pro/VIP/game-economy cheats, DRM/Widevine, anti-tamper/CertCheck/Play-Integrity/SSL-pinning bypasses, watermark removal, or View-Once/anti-delete/anti-screenshot bypasses)."
+    },
+    {
+      "id": "CAP-PINTEREST-0003",
+      "package": "com.pinterest",
+      "app_name": "Pinterest",
+      "external_patch_name": "SpoofGoogleAuthPatch (LSPosed signature spoof)",
+      "provider": "browzomje/browzomje-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded: requires LSPosed/signature-spoof anti-tamper bypass prohibited by non-root & security policy."
+    },
+    {
+      "id": "CAP-FRONTPAGE-0007",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Alastor-Kaneki Reddit patches",
+      "provider": "Alastor-Kaneki/Morphe-Patches",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Strictly excluded: repository carries NOASSERTION license; zero source copied."
+    },
+    {
+      "id": "CAP-ANDROID-0003",
+      "package": "com.snapchat.android",
+      "app_name": "Snapchat",
+      "external_patch_name": "Spoof Snapchat signature (Argos bypass)",
+      "provider": "josselinonduty/morphe-patches",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "rationale": "Strictly excluded: spoofing public signing certificate to defeat Snapchat Argos anti-tamper is prohibited."
     },
     {
       "id": "CAP-ANDROID-0002",
@@ -5938,6 +6048,16 @@
       "license": "GPL-3.0",
       "status": "INCOMPATIBLE",
       "rationale": "Incompatible: requires Xposed/LSPatch/NPatch hooking framework (violates 100% pure non-root Morphe architecture)"
+    },
+    {
+      "id": "CAP-APP-0003",
+      "package": "deezer.android.app",
+      "app_name": "Deezer",
+      "external_patch_name": "AudioPatchLab Deezer patches & HiFi/Offline/Premium unlocks",
+      "provider": "AudioPatchLab/deezer-morphe-patches",
+      "license": "NONE",
+      "status": "LICENSE_RESTRICTED",
+      "rationale": "Strictly excluded: repository has NO license (NONE) and paid HiFi/Offline/Premium entitlement bypasses are prohibited."
     },
     {
       "id": "CAP-ANDROID-0002",

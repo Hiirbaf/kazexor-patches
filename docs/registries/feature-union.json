@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T03:38:43Z",
+  "generated_at": "2026-12-09T03:46:59Z",
   "applications": {
     "com.instagram.android": {
       "app_name": "Instagram",
@@ -79180,16 +79180,16 @@
     }
   },
   "wave": "Wave V",
-  "total_live_patches": 2146,
-  "total_apps": 36,
+  "total_live_patches": 2308,
+  "total_apps": 50,
   "status_breakdown": {
     "ALREADY_IMPLEMENTED": 958,
     "DUPLICATE": 121,
-    "EXCLUDED": 161,
+    "EXCLUDED": 171,
     "INCOMPATIBLE": 449,
-    "INTEGRATED": 259,
-    "LICENSE_RESTRICTED": 246,
-    "VERIFIED": 619
+    "INTEGRATED": 263,
+    "LICENSE_RESTRICTED": 248,
+    "VERIFIED": 659
   },
   "wave_v_reclaimed_count": 132
 }

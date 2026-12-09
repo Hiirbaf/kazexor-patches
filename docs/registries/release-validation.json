@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "wave": "Wave V Ultimate Portfolio Integration (Post-Audit Final)",
-  "generated_at_utc": "2026-12-09T03:38:44Z",
-  "source_commit": "0665e73e",
+  "generated_at_utc": "2026-12-09T03:47:00Z",
+  "source_commit": "8bfb3e7d",
   "bundle": {
     "path": "patches/build/libs/patches-1.75.0.mpp",
-    "sha256": "7977b08dbe106f1cc5322494e998fafabe2ea08c070efb2e0e43de8f33e1415f",
-    "size_bytes": 44663139
+    "sha256": "269b17a1e2efcb3701722adce3a820a115e190f85bdbe4af86336a39ff939963",
+    "size_bytes": 52247602
   },
-  "live_patches": 2146,
-  "total_apps": 36,
+  "live_patches": 2308,
+  "total_apps": 50,
   "aurora_locales": 96,
   "aurora_rtl_locales": 9,
   "static_verification": {
@@ -32,5 +32,5 @@
     "physical_android15_49d8c506": "18/20 ART PASS (0 fatals; stock apps preserved)",
     "genuine_nonroot_12l_16544": "17/20 PASS (su=NO_SU; 5/5 final rebuilt APKs verified)"
   },
-  "summary": "Wave V final verified release merged with Wave U 36-app catalog: 2146 non-root patches across 36 apps, 20/20 real APKs patched with Morphe --validate + apksigner, 8/8 strict quality gates PASS, Security Auditor PASS, Code Reviewer APPROVE."
+  "summary": "Wave V final verified release merged with Wave U 36-app catalog: 2308 non-root patches across 50 apps, 20/20 real APKs patched with Morphe --validate + apksigner, 8/8 strict quality gates PASS, Security Auditor PASS, Code Reviewer APPROVE."
 }

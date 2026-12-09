@@ -8,6 +8,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import app.zaxor.patches.maps.ui.SHAPES
 import app.zaxor.patches.maps.ui.activityContextHookPatch
 import app.zaxor.patches.maps.ui.markPatched
@@ -52,12 +53,41 @@ internal val hideExploreFeedPatch = bytecodePatch(
                 ?: throw PatchException("explore sheet merge point's state read is not a field")
             val stateReg = (stateRead as OneRegisterInstruction).registerA
             if (scratch == stateReg) throw PatchException("explore sheet merge point reuses the state register")
+
+            // Issue #28 fix: resolve the actual HIDDEN enum constant from the sheet-state enum's
+            // <clinit> (e.g. Lpjb;->a:Lpjb; in Maps 26.49) rather than reusing stateField
+            // (Lagwx;->a:Lpjb; holds Lpjb;.c = EXPANDED, which forced the Explore sheet open!).
+            val enumType = stateField.type
+            val hiddenField: FieldReference = run {
+                val clinit = classDefByOrNull(enumType)?.methods?.firstOrNull { it.name == "<clinit>" }
+                val insns = clinit?.implementation?.instructions?.toList().orEmpty()
+                var resolved: FieldReference? = null
+                for (i in insns.indices) {
+                    val insn = insns[i]
+                    if (insn.opcode == Opcode.CONST_STRING &&
+                        ((insn as? ReferenceInstruction)?.reference as? StringReference)?.string == "HIDDEN"
+                    ) {
+                        for (j in i + 1 until minOf(i + 10, insns.size)) {
+                            if (insns[j].opcode == Opcode.SPUT_OBJECT) {
+                                val ref = (insns[j] as? ReferenceInstruction)?.reference as? FieldReference
+                                if (ref != null && ref.definingClass == enumType && ref.type == enumType) {
+                                    resolved = ref
+                                    break
+                                }
+                            }
+                        }
+                        if (resolved != null) break
+                    }
+                }
+                resolved ?: stateField
+            }
+
             addInstructionsAtLabel(mergePoint, "sget-boolean v$scratch, $SHAPES->HIDE_EXPLORE:Z")
             addInstructionsWithLabels(
                 mergePoint + 1,
                 """
                     if-eqz v$scratch, :keep_state
-                    sget-object v$stateReg, ${stateField.definingClass}->${stateField.name}:${stateField.type}
+                    sget-object v$stateReg, ${hiddenField.definingClass}->${hiddenField.name}:${hiddenField.type}
                 """,
                 ExternalLabel("keep_state", implementation!!.instructions[mergePoint + 1]),
             )

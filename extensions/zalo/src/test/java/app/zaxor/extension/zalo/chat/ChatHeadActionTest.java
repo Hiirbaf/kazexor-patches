@@ -278,4 +278,34 @@ public class ChatHeadActionTest {
         view.attachListeners.get(0).onViewDetachedFromWindow(view);
         assertFalse(ChatHeadAction.hasSavedOverlayStateForTest(view));
     }
+
+    @Test
+    public void hideThenMutatedFlagThenShowNeverLeavesChatHeadFrozenUntouchable() {
+        // Issue #30 regression: when Zalo opens Camera from Chat Head and collapses/restores
+        // the floating avatar, Zalo may flip an unrelated WindowManager flag bit (e.g.
+        // FLAG_WATCH_OUTSIDE_TOUCH = 0x40000) while hidden. Previously origFlags != appliedHiddenFlags
+        // caused our injected FLAG_NOT_TOUCHABLE to remain stranded forever until force-stop.
+        Object avatarToken = new Object();
+        final int flagLayoutNoLimits = 0x00000200;
+        final int flagWatchOutsideTouch = 0x00040000;
+        int[] fwh = { ChatHeadAction.FLAG_NOT_FOCUSABLE | flagLayoutNoLimits, 160, 160 };
+        float[] alpha = { 1.0f };
+
+        // 1) Hide chat head avatar when Camera launches -> ChatHeadAction injects FLAG_NOT_TOUCHABLE
+        ChatHeadAction.applyOverlaySanitization(avatarToken, 36, 0.8f, false, false, fwh, alpha);
+        assertTrue((fwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE) != 0);
+        assertEquals(0.0f, alpha[0], 0.001f);
+
+        // 2) Zalo flips an unrelated flag bit on its persistent LayoutParams before re-showing
+        fwh[0] |= flagWatchOutsideTouch;
+
+        // 3) Exit Camera -> chat head becomes visible again: FLAG_NOT_TOUCHABLE must be cleared,
+        // Zalo's own flagWatchOutsideTouch and FLAG_NOT_FOCUSABLE preserved, alpha restored to 1.0f
+        ChatHeadAction.applyOverlaySanitization(avatarToken, 36, 0.8f, true, false, fwh, alpha);
+        assertEquals("Chat head must be touchable again after camera exit", 0, fwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE);
+        assertTrue((fwh[0] & ChatHeadAction.FLAG_NOT_FOCUSABLE) != 0);
+        assertTrue((fwh[0] & flagLayoutNoLimits) != 0);
+        assertTrue((fwh[0] & flagWatchOutsideTouch) != 0);
+        assertEquals(1.0f, alpha[0], 0.001f);
+    }
 }

@@ -1,21 +1,533 @@
 {
   "schema_version": 1,
   "wave": "Wave V",
-  "generated_at": "2026-12-09T03:38:43Z",
+  "generated_at": "2026-12-09T03:46:59Z",
   "baseline_commit": "4f12c47b",
-  "current_commit": "0665e73e",
-  "total_candidates_accounted": 2813,
+  "current_commit": "8bfb3e7d",
+  "total_candidates_accounted": 2869,
   "wave_v_reclaimed_from_stale_incompatible": 132,
   "status_breakdown": {
     "ALREADY_IMPLEMENTED": 958,
     "DUPLICATE": 121,
-    "EXCLUDED": 161,
+    "EXCLUDED": 171,
     "INCOMPATIBLE": 449,
-    "INTEGRATED": 259,
-    "LICENSE_RESTRICTED": 246,
-    "VERIFIED": 619
+    "INTEGRATED": 263,
+    "LICENSE_RESTRICTED": 248,
+    "VERIFIED": 659
   },
   "records": [
+    {
+      "id": "CAP-LRMOBILE-0001",
+      "package": "com.adobe.lrmobile",
+      "app_name": "Lightroom Mobile",
+      "external_patch_name": "Adobe Experience analytics opt-out, privacy & RAW display comfort",
+      "provider": "K4Z3X0R/kazexor-patches",
+      "commit_sha": "wave-v-clean-room",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable Adobe Experience analytics",
+        "Disable analytics & telemetry",
+        "Disable ads & mediation SDKs",
+        "OLED dimmer, Keep awake & 120Hz+"
+      ],
+      "rationale": "Clean-room 10-patch non-entitlement suite; 10/10 --validate on Lightroom 6.2.1 (SHA 13d2db379a26c472); MuMuPlayer NO_SU PASS (art_hard_errors=0, fatal_count=0); modern 12.0.02 APK honestly APK_SOURCE_GATED."
+    },
+    {
+      "id": "CAP-LRMOBILE-0002",
+      "package": "com.adobe.lrmobile",
+      "app_name": "Lightroom Mobile",
+      "external_patch_name": "Unlock Lightroom Premium / Creative Cloud entitlement",
+      "provider": "mich111discord/MightyMichs-Patches",
+      "commit_sha": "6224c138b7",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded under KazeXor ethics policy: paid Creative Cloud / Premium unlock bypasses are prohibited."
+    },
+    {
+      "id": "CAP-MOTION-0001",
+      "package": "com.alightcreative.motion",
+      "app_name": "Alight Motion",
+      "external_patch_name": "Cleaner home screen & non-entitlement privacy/comfort",
+      "provider": "K4Z3X0R/kazexor-patches",
+      "commit_sha": "wave-v-clean-room",
+      "license": "GPL-3.0",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Clean workspace & promo clutter",
+        "Disable ads & mediation SDKs",
+        "Disable analytics & telemetry",
+        "OLED dimmer, Keep awake & 120Hz+"
+      ],
+      "rationale": "Clean-room 9-patch non-entitlement suite (9/9 --validate, SHA a7dabd11c2d759f8, ART hard_errors=0; zero com.pairip.* edits; stock libpairipcore.so runtime integrity boundary transparently documented without bypass)."
+    },
+    {
+      "id": "CAP-MOTION-0002",
+      "package": "com.alightcreative.motion",
+      "app_name": "Alight Motion",
+      "external_patch_name": "License check off / Premium ON / Full quality export / Pro unlock",
+      "provider": "anxyis/anxy-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded under KazeXor ethics policy: paid Pro/Subscription/License/Watermark/PairIP bypasses are prohibited."
+    },
+    {
+      "id": "CAP-INTERNATIONAL-0001",
+      "package": "com.bigwinepot.nwdn.international",
+      "app_name": "Remini",
+      "external_patch_name": "Ad/AppLovin privacy, Adjust/AppsFlyer opt-out & EXIF media-location strip",
+      "provider": "K4Z3X0R/kazexor-patches",
+      "commit_sha": "wave-v-clean-room",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable ads & mediation SDKs",
+        "Disable analytics & telemetry",
+        "Remove media location permission",
+        "Disable screenshot detection"
+      ],
+      "rationale": "Clean-room 9-patch non-entitlement suite; 9/9 --validate on Remini 3.7.1481 (SHA 2900dd4b983dae16); MuMuPlayer NO_SU launch + Hub PASS (fatal_count=0) & ARM64 ART 0 errors (GMS Phenotype clone boundary honestly documented)."
+    },
+    {
+      "id": "CAP-INTERNATIONAL-0002",
+      "package": "com.bigwinepot.nwdn.international",
+      "app_name": "Remini",
+      "external_patch_name": "Unlock Premium (isFreeUser)",
+      "provider": "mich111discord/MightyMichs-Patches",
+      "commit_sha": "6224c138b7",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded under KazeXor ethics policy: forcing isFreeUser to bypass Remini paid subscription is prohibited."
+    },
+    {
+      "id": "CAP-BROWSER-0001",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Disable sponsored NTP & Rewards ads",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable sponsored NTP & Rewards ads",
+        "Clean New Tab Page"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0)."
+    },
+    {
+      "id": "CAP-BROWSER-0002",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Turn off Brave News",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Turn off Brave News"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0)."
+    },
+    {
+      "id": "CAP-BROWSER-0003",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Block telemetry & crash uploads",
+      "provider": "kveld9/kveld-morphe-patches",
+      "commit_sha": "568c5cadc0",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Block telemetry & crash uploads",
+        "Brave privacy permissions",
+        "Strip tracking parameters"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0)."
+    },
+    {
+      "id": "CAP-BROWSER-0004",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Startup performance optimization",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Startup performance optimization"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0)."
+    },
+    {
+      "id": "CAP-BROWSER-0005",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Brave AMOLED theme",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "AMOLED black theme"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0)."
+    },
+    {
+      "id": "CAP-BROWSER-0006",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Brave NTP four-column tiles",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Brave NTP four-column tiles"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0)."
+    },
+    {
+      "id": "CAP-BROWSER-0007",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Keep all tabs loaded & toolbar/menu hygiene",
+      "provider": "beepboopmachine/brave-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Keep all tabs loaded",
+        "Close tab in group order",
+        "Strip menu & settings bloat",
+        "Auto-hide toolbar with accessibility"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0)."
+    },
+    {
+      "id": "CAP-BROWSER-0008",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Allow incognito screenshots & popups/onboarding",
+      "provider": "zimza1abim/kanye-morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Allow incognito screenshots",
+        "Block popups & rating dialogs",
+        "Skip welcome & onboarding screens"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0)."
+    },
+    {
+      "id": "CAP-BROWSER-0009",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Brave Origin",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded under KazeXor ethics policy: Brave Origin is a paid-tier subscription/entitlement gate."
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0001",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Disable sponsored NTP & Rewards ads",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable sponsored NTP & Rewards ads",
+        "Clean New Tab Page"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0002",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Turn off Brave News",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Turn off Brave News"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0003",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Block telemetry & crash uploads",
+      "provider": "kveld9/kveld-morphe-patches",
+      "commit_sha": "568c5cadc0",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Block telemetry & crash uploads",
+        "Brave privacy permissions",
+        "Strip tracking parameters"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0004",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Startup performance optimization",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Startup performance optimization"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0005",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Brave AMOLED theme",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "AMOLED black theme"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0006",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Brave NTP four-column tiles",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Brave NTP four-column tiles"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0007",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Keep all tabs loaded & toolbar/menu hygiene",
+      "provider": "beepboopmachine/brave-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Keep all tabs loaded",
+        "Close tab in group order",
+        "Strip menu & settings bloat",
+        "Auto-hide toolbar with accessibility"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0008",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Allow incognito screenshots & popups/onboarding",
+      "provider": "zimza1abim/kanye-morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Allow incognito screenshots",
+        "Block popups & rating dialogs",
+        "Skip welcome & onboarding screens"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0009",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Brave Origin",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded under KazeXor ethics policy: Brave Origin is a paid-tier subscription/entitlement gate."
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0001",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Disable sponsored NTP & Rewards ads",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable sponsored NTP & Rewards ads",
+        "Clean New Tab Page"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0002",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Turn off Brave News",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Turn off Brave News"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0003",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Block telemetry & crash uploads",
+      "provider": "kveld9/kveld-morphe-patches",
+      "commit_sha": "568c5cadc0",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Block telemetry & crash uploads",
+        "Brave privacy permissions",
+        "Strip tracking parameters"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0004",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Startup performance optimization",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Startup performance optimization"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0005",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Brave AMOLED theme",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "AMOLED black theme"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0006",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Brave NTP four-column tiles",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Brave NTP four-column tiles"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0007",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Keep all tabs loaded & toolbar/menu hygiene",
+      "provider": "beepboopmachine/brave-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Keep all tabs loaded",
+        "Close tab in group order",
+        "Strip menu & settings bloat",
+        "Auto-hide toolbar with accessibility"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0008",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Allow incognito screenshots & popups/onboarding",
+      "provider": "zimza1abim/kanye-morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Allow incognito screenshots",
+        "Block popups & rating dialogs",
+        "Skip welcome & onboarding screens"
+      ],
+      "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true)."
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0009",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Brave Origin",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded under KazeXor ethics policy: Brave Origin is a paid-tier subscription/entitlement gate."
+    },
+    {
+      "id": "CAP-INSTASHOT-0001",
+      "package": "com.camerasideas.instashot",
+      "app_name": "InShot",
+      "external_patch_name": "Ad/Mediation privacy, telemetry opt-out & export keep-awake",
+      "provider": "K4Z3X0R/kazexor-patches",
+      "commit_sha": "wave-v-clean-room",
+      "license": "GPL-3.0",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable ads & mediation SDKs",
+        "Disable analytics & telemetry",
+        "Clean workspace & promo clutter",
+        "OLED dimmer, Keep awake & 120Hz+"
+      ],
+      "rationale": "Clean-room 9-patch non-entitlement suite; 9/9 --validate & ART 0 errors on local APK (SHA 085162f5d538ed1a); Chinese YingYongBao StubApp packer boundary transparently documented without unpacking; global Play Store 2.243.1555 APK_SOURCE_GATED."
+    },
+    {
+      "id": "CAP-INSTASHOT-0002",
+      "package": "com.camerasideas.instashot",
+      "app_name": "InShot",
+      "external_patch_name": "Unlock InShot Pro / Remove Watermark",
+      "provider": "mich111discord/MightyMichs-Patches",
+      "commit_sha": "6224c138b7",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded under KazeXor ethics policy: paid Pro & watermark removal bypasses are prohibited."
+    },
     {
       "id": "CAP-CHESS-0001",
       "package": "com.chess",
@@ -23749,6 +24261,35 @@
       "rationale": "Strictly excluded under KazeXor ethics/compliance policy (no paid-tier/Premium/Pro/VIP/game-economy cheats, DRM/Widevine, anti-tamper/CertCheck/Play-Integrity/SSL-pinning bypasses, watermark removal, or View-Once/anti-delete/anti-screenshot bypasses)."
     },
     {
+      "id": "CAP-KINEMASTERFREE-0001",
+      "package": "com.nexstreaming.app.kinemasterfree",
+      "app_name": "KineMaster",
+      "external_patch_name": "Ad/AppLovin privacy, Firebase opt-out & 120Hz timeline comfort",
+      "provider": "K4Z3X0R/kazexor-patches",
+      "commit_sha": "wave-v-clean-room",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable ads & mediation SDKs",
+        "Disable analytics & telemetry",
+        "Clean workspace & promo clutter",
+        "OLED dimmer, Keep awake & 120Hz+"
+      ],
+      "rationale": "Clean-room 9-patch non-entitlement suite; 9/9 --validate & dual-device PASS on KineMaster 8.2.20.37538.GP (SHA 7665dd14fe5bfae8, art_hard_errors=0, fatal_count=0 on both devices)."
+    },
+    {
+      "id": "CAP-KINEMASTERFREE-0002",
+      "package": "com.nexstreaming.app.kinemasterfree",
+      "app_name": "KineMaster",
+      "external_patch_name": "Unlock KineMaster Premium / Watermark removal",
+      "provider": "rushiforai/morphe-patches",
+      "commit_sha": "13b8a3d714ab",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded under KazeXor ethics policy: paid KineMaster Premium & watermark removal bypasses are prohibited."
+    },
+    {
       "id": "CAP-STUDIO-0001",
       "package": "com.picsart.studio",
       "app_name": "PicsArt",
@@ -23809,6 +24350,214 @@
       "status": "EXCLUDED",
       "kazexor_patch_names": [],
       "rationale": "Strictly excluded under KazeXor ethics/compliance policy (no paid-tier/Premium/Pro/VIP/game-economy cheats, DRM/Widevine, anti-tamper/CertCheck/Play-Integrity/SSL-pinning bypasses, watermark removal, or View-Once/anti-delete/anti-screenshot bypasses)."
+    },
+    {
+      "id": "CAP-PINTEREST-0001",
+      "package": "com.pinterest",
+      "app_name": "Pinterest",
+      "external_patch_name": "Hide promoted pins, ad views & shopping pins",
+      "provider": "SysAdminDoc/HushPinterest",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide promoted pins",
+        "Hide ad views",
+        "Hide shopping & product pins"
+      ],
+      "rationale": "Integrated zero-R8 Gson @SerializedName neutralizer + ad view collapse; unit-tested & compiled; stock APK honestly APK_SOURCE_GATED (Cloudflare/403)."
+    },
+    {
+      "id": "CAP-PINTEREST-0002",
+      "package": "com.pinterest",
+      "app_name": "Pinterest",
+      "external_patch_name": "Disable GMA/Privacy Sandbox, AppsFlyer, Bugsnag, Firebase & Google Engage",
+      "provider": "SouBryan/pinterest-morphed",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable Google Ads & Privacy Sandbox",
+        "Disable AppsFlyer tracking",
+        "Disable Bugsnag crash tracking",
+        "Disable Firebase & Google Analytics",
+        "Disable Google Engage integration",
+        "Sanitize copied links",
+        "Sanitize sharing links"
+      ],
+      "rationale": "Integrated manifest MobileAdsInitProvider disable + tracker opt-outs + link sanitizers; unit-tested & quality-gated."
+    },
+    {
+      "id": "CAP-PINTEREST-0003",
+      "package": "com.pinterest",
+      "app_name": "Pinterest",
+      "external_patch_name": "SpoofGoogleAuthPatch (LSPosed signature spoof)",
+      "provider": "browzomje/browzomje-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded: requires LSPosed/signature-spoof anti-tamper bypass prohibited by non-root & security policy."
+    },
+    {
+      "id": "CAP-FRONTPAGE-0001",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Remove ads & telemetry (OkHttp + GraphQL)",
+      "provider": "jkennethcarino/adobo",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Remove ads and telemetry"
+      ],
+      "rationale": "Integrated zero-R8 OkHttp interceptor & GraphQL filter; 31/31 --validate & dual-device PASS on Reddit 2026.49.0 (SHA 1a4f9bcf4514829d)."
+    },
+    {
+      "id": "CAP-FRONTPAGE-0002",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Keyword, subreddit & AutoModerator filters",
+      "provider": "bryceaspringfield/morphe-reddit-keyword-filter",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Keyword & subreddit content filter",
+        "Collapse or hide AutoModerator & bot comments"
+      ],
+      "rationale": "Integrated live-toggleable keyword/subreddit/author & AutoMod filters; dual-device PASS."
+    },
+    {
+      "id": "CAP-FRONTPAGE-0003",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Feed, UI, swipe, badges, flairs & Ask declutter",
+      "provider": "bin0culars/bin0culars-patches",
+      "commit_sha": "13b78bb9a5",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide Reddit Answers & Ask button",
+        "Hide awards",
+        "Hide community highlights",
+        "Hide crosspost",
+        "Hide related posts",
+        "Hide upvote scores",
+        "Hide user community badges",
+        "Hide user flairs",
+        "Hide post view counts",
+        "Hide share count",
+        "Hide videos for you carousel",
+        "Hide community menu badge",
+        "Disable home feed auto-refresh",
+        "Disable home feed swipe",
+        "Disable post detail swipe",
+        "Disable bottom navigation bar auto-hide",
+        "Disable home screen redirect",
+        "Make system navigation bar transparent"
+      ],
+      "rationale": "Integrated 0-local-register return-site hooks across 2026.49.0; 31/31 --validate & dual-device PASS."
+    },
+    {
+      "id": "CAP-FRONTPAGE-0004",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Sanitize share links, Direct links, Screenshot & Guest mode",
+      "provider": "Santodan/santodan-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Sanitize share links",
+        "Open external links directly",
+        "Disable screenshot banner & detection",
+        "Enable guest mode"
+      ],
+      "rationale": "Integrated live-toggleable link sanitizer, direct browser routing, screenshot banner block & guest mode."
+    },
+    {
+      "id": "CAP-FRONTPAGE-0005",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Block NSFW content",
+      "provider": "warleysr/reddit-nsfw-blocker",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Block NSFW content"
+      ],
+      "rationale": "Integrated live-toggleable opt-in NSFW blocker; verified on Reddit 2026.49.0."
+    },
+    {
+      "id": "CAP-FRONTPAGE-0006",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Disable QUIC (Force TCP)",
+      "provider": "TahmidSummy/proxy-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable QUIC (Force TCP)"
+      ],
+      "rationale": "Integrated live-toggleable QUIC disable for proxy/firewall compatibility."
+    },
+    {
+      "id": "CAP-FRONTPAGE-0007",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Alastor-Kaneki Reddit patches",
+      "provider": "Alastor-Kaneki/Morphe-Patches",
+      "commit_sha": "wave-v-audit",
+      "license": "NOASSERTION",
+      "status": "LICENSE_RESTRICTED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded: repository carries NOASSERTION license; zero source copied."
+    },
+    {
+      "id": "CAP-ANDROID-0001",
+      "package": "com.snapchat.android",
+      "app_name": "Snapchat",
+      "external_patch_name": "Disable ads & Blizzard analytics",
+      "provider": "josselinonduty/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable ads & Blizzard analytics"
+      ],
+      "rationale": "Integrated 10/10 zero-R8 patches; dual-device PASS on Snapchat 14.35.1.0 (SHA e7c9f16b2bc76dca, art_hard_errors=0, fatal_count=0)."
+    },
+    {
+      "id": "CAP-ANDROID-0002",
+      "package": "com.snapchat.android",
+      "app_name": "Snapchat",
+      "external_patch_name": "Disable location, Hide My AI / Team Snapchat & Honest Disclaimer",
+      "provider": "josselinonduty/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable location & Loda services",
+        "Hide My AI & Team Snapchat rows",
+        "Disable screenshot & recording flags",
+        "Show honest compatibility disclaimer"
+      ],
+      "rationale": "Integrated location/Loda disable, chat filter, screenshot permission strip & honest disclaimer; dual-device PASS."
+    },
+    {
+      "id": "CAP-ANDROID-0003",
+      "package": "com.snapchat.android",
+      "app_name": "Snapchat",
+      "external_patch_name": "Spoof Snapchat signature (Argos bypass)",
+      "provider": "josselinonduty/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "EXCLUDED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded: spoofing public signing certificate to defeat Snapchat Argos anti-tamper is prohibited."
     },
     {
       "id": "CAP-ANDROID-0001",
@@ -27944,6 +28693,24 @@
       "rationale": "Upstream repository 'tgw314/piko-ja-units' lacks a verified GPL-3.0-compatible SPDX license (NOASSERTION) or was not ported under KazeXor's clean-room license gate; clean-room equivalents live in KazeXor X0R."
     },
     {
+      "id": "CAP-CAM-0001",
+      "package": "com.vsco.cam",
+      "app_name": "VSCO",
+      "external_patch_name": "Download original-quality posts, profile photos & feed cleanup",
+      "provider": "Rov3r/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Download original-quality posts",
+        "Download profile photos",
+        "Hide upsell banners & suggestions",
+        "Disable Google Ads & tracking",
+        "Remove location permissions"
+      ],
+      "rationale": "Integrated structural zero-R8 hooks across VSCO 489.1 & 501.2+; fixed MobileAdsInitProvider crash; 10/10 --validate & dual-device PASS (SHA f6ab96d33d2d6378)."
+    },
+    {
       "id": "CAP-WHATSAPP-0001",
       "package": "com.whatsapp",
       "app_name": "WhatsApp",
@@ -31148,6 +31915,41 @@
       "rationale": "Upstream repository 'inxomnyaa/tiktok-tweaks' lacks a verified GPL-3.0-compatible SPDX license (NOASSERTION) or was not ported under KazeXor's clean-room license gate; clean-room equivalents live in KazeXor X0R."
     },
     {
+      "id": "CAP-GO-0001",
+      "package": "com.zhiliaoapp.musically.go",
+      "app_name": "TikTok Lite",
+      "external_patch_name": "Hide feed ads & AD_ID privacy",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide feed ads",
+        "Strip ad ID & tracking permissions",
+        "Clean share links",
+        "Disable screenshot detection"
+      ],
+      "rationale": "Integrated 14/14 zero-R8 patches; dual-device PASS on TikTok Lite 48.1.2 (SHA 96f92d392ea893b9, 41/41 DEX OK)."
+    },
+    {
+      "id": "CAP-GO-0002",
+      "package": "com.zhiliaoapp.musically.go",
+      "app_name": "TikTok Lite",
+      "external_patch_name": "Playback controls (Seekbar, No-Loop, Pause launch, Exact counts, Clean download)",
+      "provider": "KyVexo/tiktok-lite-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Show video seekbar",
+        "Stop video looping",
+        "Pause first video on launch",
+        "Show exact counts",
+        "Prefer clean playback download"
+      ],
+      "rationale": "Integrated zero-R8 playback ergonomics & verified on TikTok Lite 48.1.2 dual-device."
+    },
+    {
       "id": "CAP-ZALO-0001",
       "package": "com.zing.zalo",
       "app_name": "Zalo",
@@ -32628,6 +33430,48 @@
         "Hide Timeline ZVideo tab"
       ],
       "rationale": "Equivalent Zalo Video recommendation hiding already implemented"
+    },
+    {
+      "id": "CAP-APP-0001",
+      "package": "deezer.android.app",
+      "app_name": "Deezer",
+      "external_patch_name": "Disable tracking, Google Ads & screenshot detection",
+      "provider": "johninnld/nl-morphe-patches",
+      "commit_sha": "d1942d5fbe",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable tracking & analytics",
+        "Disable Google Ads & Privacy Sandbox",
+        "Disable screenshot detection"
+      ],
+      "rationale": "Integrated 9/9 strictly non-entitlement patches; dual-device PASS on Deezer 1.0.1.1 (SHA 3cb96289b7691fbc)."
+    },
+    {
+      "id": "CAP-APP-0002",
+      "package": "deezer.android.app",
+      "app_name": "Deezer",
+      "external_patch_name": "Unison playlist bridge",
+      "provider": "LuckyTheCookie/unison-morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "GPL-3.0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Unison playlist bridge (opt-in)"
+      ],
+      "rationale": "Integrated opt-in Unison bridge; dual-device PASS."
+    },
+    {
+      "id": "CAP-APP-0003",
+      "package": "deezer.android.app",
+      "app_name": "Deezer",
+      "external_patch_name": "AudioPatchLab Deezer patches & HiFi/Offline/Premium unlocks",
+      "provider": "AudioPatchLab/deezer-morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "license": "NONE",
+      "status": "LICENSE_RESTRICTED",
+      "kazexor_patch_names": [],
+      "rationale": "Strictly excluded: repository has NO license (NONE) and paid HiFi/Offline/Premium entitlement bypasses are prohibited."
     },
     {
       "id": "CAP-ANDROID-0001",

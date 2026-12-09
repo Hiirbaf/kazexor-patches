@@ -52,6 +52,8 @@ public final class ChatHeadAction {
         final int height;
         final int appliedHiddenFlags;
         final boolean fromHidden;
+        final int addedFlags;
+        final int clearedFlags;
 
         SavedOverlayState(int flags, int width, int height, int appliedHiddenFlags, boolean fromHidden) {
             this.flags = flags;
@@ -59,6 +61,8 @@ public final class ChatHeadAction {
             this.height = height;
             this.appliedHiddenFlags = appliedHiddenFlags;
             this.fromHidden = fromHidden;
+            this.addedFlags = appliedHiddenFlags & ~flags;
+            this.clearedFlags = flags & ~appliedHiddenFlags;
         }
     }
 
@@ -172,6 +176,15 @@ public final class ChatHeadAction {
             if (saved != null) {
                 if (saved.fromHidden && origFlags == saved.appliedHiddenFlags) {
                     origFlags = saved.flags;
+                } else {
+                    // Issue #30 fix: if Zalo mutated unrelated LayoutParams.flags bits while
+                    // the chat head was hidden (e.g., during camera redirect/collapse/restore),
+                    // still strip the exact NOT_TOUCHABLE / NOT_FOCUSABLE bits we injected so
+                    // the chat head avatar never stays permanently frozen/untouchable.
+                    origFlags &= ~saved.addedFlags;
+                    if ((origFlags & FLAG_NOT_FOCUSABLE) == 0) {
+                        origFlags |= saved.clearedFlags;
+                    }
                 }
                 if (origWidth == 0 && origHeight == 0 && (saved.width != 0 || saved.height != 0)) {
                     origWidth = saved.width;

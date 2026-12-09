@@ -10,6 +10,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
+import app.zaxor.patches.shared.isParamIntact
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -1004,7 +1005,7 @@ internal fun ensureHybridPreviewViewTracked() {
         val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
         ref != null && ref.definingClass == LOCKET_CAMERA_PRO_CLASS && ref.name == "onPreviewViewCreated"
     }
-    if (alreadyTracked) {
+    if (alreadyTracked || !initMethod.isParamIntact(0)) {
         return
     }
     app.zaxor.patches.shared.insertSafeReturnVoidHook(

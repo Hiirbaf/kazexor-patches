@@ -8,7 +8,7 @@ import java.lang.reflect.Method;
 
 /**
  * Adaptive non-destructive Thermal, Battery-Saver, and Frame-Jank Visual Budget Governor
- * shared across all 22 patched applications in the Aurora X0R v4.0 design system.
+ * shared across all 15 patched applications in the Aurora X0R v3.5+ design system.
  *
  * <p>Automatically steps down expensive GPU effects (AGSL shaders, RenderEffect blur, ambient
  * glow) while the device is thermally constrained, in Battery Saver mode, or experiencing

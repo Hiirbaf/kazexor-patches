@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T03:38:44Z",
+  "generated_at": "2026-12-09T03:47:00Z",
   "supported_android_range": "Android 7.0 (API 24) - Android 18 Beta 1 (API 38)",
   "animalsniffer_target_api": 26,
   "animalsniffer_violations": 0,
@@ -102,7 +102,7 @@
       "status": "STATICALLY_SDK_JUNIT_VERIFIED"
     }
   ],
-  "latest_verified_wave": "Wave U+V (2146 patches across 36 apps)",
+  "latest_verified_wave": "Wave U+V (2308 patches across 50 apps)",
   "wave": "Wave V Ultimate Portfolio Integration (Post-Audit Final)",
   "dual_device_apps_tested": 20,
   "strict_art_dex2oat_gate": "scripts/art_verify_gate.py",

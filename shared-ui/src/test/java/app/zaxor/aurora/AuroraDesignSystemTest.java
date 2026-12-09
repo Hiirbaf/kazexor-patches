@@ -880,6 +880,7 @@ public class AuroraDesignSystemTest {
         assertEquals("THERMAL_GUARD", AuroraPerformanceGovernor.tierLabel(hot.tier));
         assertEquals("SEVERE", AuroraPerformanceGovernor.thermalLabel(hot.thermalStatus));
 
+        // Compact CRC32-verified cross-app X0R1 theme share code round-trip + tamper rejection.
         AuroraConfig custom = new AuroraConfig();
         custom.perfMode = AuroraConfig.PERF_CUSTOM;
         custom.themePreset = AuroraConfig.THEME_CYBER_NEON;

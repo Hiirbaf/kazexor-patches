@@ -34,4 +34,34 @@ public class SearchAdsTest {
         List<?> unfiltered = SearchAds.filter(all, false);
         assertEquals(4, unfiltered.size());
     }
+
+    public static final class FakePlacemark2649 {
+        private final boolean ad;
+        public final String label;
+
+        FakePlacemark2649(boolean ad, String label) {
+            this.ad = ad;
+            this.label = label;
+        }
+
+        public boolean cx() {
+            return ad;
+        }
+    }
+
+    @Test
+    public void filtersMaps2649PlacemarksUsingResolvedHasAdMethod() {
+        FakePlacemark2649 organic1 = new FakePlacemark2649(false, "Organic Cafe");
+        FakePlacemark2649 sponsored = new FakePlacemark2649(true, "Sponsored Hotel");
+        FakePlacemark2649 organic2 = new FakePlacemark2649(false, "Organic Bakery");
+
+        List<FakePlacemark2649> all = Arrays.asList(organic1, sponsored, organic2);
+        List<?> filtered = SearchAds.filterWithAdMethod(all, true, "cx");
+        assertEquals(2, filtered.size());
+        assertSame(organic1, filtered.get(0));
+        assertSame(organic2, filtered.get(1));
+
+        List<?> unfiltered = SearchAds.filterWithAdMethod(all, false, "cx");
+        assertEquals(3, unfiltered.size());
+    }
 }

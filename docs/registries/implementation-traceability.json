@@ -1,12 +1,384 @@
 {
   "schema_version": 1,
   "wave": "Wave V",
-  "generated_at": "2026-12-09T03:38:43Z",
-  "source_commit": "0665e73e",
-  "total_live_registered_patches": 2146,
-  "total_traced_external_capabilities": 1836,
+  "generated_at": "2026-12-09T03:46:59Z",
+  "source_commit": "8bfb3e7d",
+  "total_live_registered_patches": 2308,
+  "total_traced_external_capabilities": 1880,
   "wave_v_newly_reclaimed_capabilities": 132,
   "traced_capabilities": [
+    {
+      "id": "CAP-LRMOBILE-0001",
+      "package": "com.adobe.lrmobile",
+      "app_name": "Lightroom Mobile",
+      "external_patch_name": "Adobe Experience analytics opt-out, privacy & RAW display comfort",
+      "provider": "K4Z3X0R/kazexor-patches",
+      "commit_sha": "wave-v-clean-room",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable Adobe Experience analytics",
+        "Disable analytics & telemetry",
+        "Disable ads & mediation SDKs",
+        "OLED dimmer, Keep awake & 120Hz+"
+      ]
+    },
+    {
+      "id": "CAP-MOTION-0001",
+      "package": "com.alightcreative.motion",
+      "app_name": "Alight Motion",
+      "external_patch_name": "Cleaner home screen & non-entitlement privacy/comfort",
+      "provider": "K4Z3X0R/kazexor-patches",
+      "commit_sha": "wave-v-clean-room",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Clean workspace & promo clutter",
+        "Disable ads & mediation SDKs",
+        "Disable analytics & telemetry",
+        "OLED dimmer, Keep awake & 120Hz+"
+      ]
+    },
+    {
+      "id": "CAP-INTERNATIONAL-0001",
+      "package": "com.bigwinepot.nwdn.international",
+      "app_name": "Remini",
+      "external_patch_name": "Ad/AppLovin privacy, Adjust/AppsFlyer opt-out & EXIF media-location strip",
+      "provider": "K4Z3X0R/kazexor-patches",
+      "commit_sha": "wave-v-clean-room",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable ads & mediation SDKs",
+        "Disable analytics & telemetry",
+        "Remove media location permission",
+        "Disable screenshot detection"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER-0001",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Disable sponsored NTP & Rewards ads",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable sponsored NTP & Rewards ads",
+        "Clean New Tab Page"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER-0002",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Turn off Brave News",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Turn off Brave News"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER-0003",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Block telemetry & crash uploads",
+      "provider": "kveld9/kveld-morphe-patches",
+      "commit_sha": "568c5cadc0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Block telemetry & crash uploads",
+        "Brave privacy permissions",
+        "Strip tracking parameters"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER-0004",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Startup performance optimization",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Startup performance optimization"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER-0005",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Brave AMOLED theme",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "AMOLED black theme"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER-0006",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Brave NTP four-column tiles",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Brave NTP four-column tiles"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER-0007",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Keep all tabs loaded & toolbar/menu hygiene",
+      "provider": "beepboopmachine/brave-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Keep all tabs loaded",
+        "Close tab in group order",
+        "Strip menu & settings bloat",
+        "Auto-hide toolbar with accessibility"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER-0008",
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "external_patch_name": "Allow incognito screenshots & popups/onboarding",
+      "provider": "zimza1abim/kanye-morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Allow incognito screenshots",
+        "Block popups & rating dialogs",
+        "Skip welcome & onboarding screens"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0001",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Disable sponsored NTP & Rewards ads",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable sponsored NTP & Rewards ads",
+        "Clean New Tab Page"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0002",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Turn off Brave News",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Turn off Brave News"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0003",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Block telemetry & crash uploads",
+      "provider": "kveld9/kveld-morphe-patches",
+      "commit_sha": "568c5cadc0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Block telemetry & crash uploads",
+        "Brave privacy permissions",
+        "Strip tracking parameters"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0004",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Startup performance optimization",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Startup performance optimization"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0005",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Brave AMOLED theme",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "AMOLED black theme"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0006",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Brave NTP four-column tiles",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Brave NTP four-column tiles"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0007",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Keep all tabs loaded & toolbar/menu hygiene",
+      "provider": "beepboopmachine/brave-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Keep all tabs loaded",
+        "Close tab in group order",
+        "Strip menu & settings bloat",
+        "Auto-hide toolbar with accessibility"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_BETA-0008",
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "external_patch_name": "Allow incognito screenshots & popups/onboarding",
+      "provider": "zimza1abim/kanye-morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Allow incognito screenshots",
+        "Block popups & rating dialogs",
+        "Skip welcome & onboarding screens"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0001",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Disable sponsored NTP & Rewards ads",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable sponsored NTP & Rewards ads",
+        "Clean New Tab Page"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0002",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Turn off Brave News",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Turn off Brave News"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0003",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Block telemetry & crash uploads",
+      "provider": "kveld9/kveld-morphe-patches",
+      "commit_sha": "568c5cadc0",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Block telemetry & crash uploads",
+        "Brave privacy permissions",
+        "Strip tracking parameters"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0004",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Startup performance optimization",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Startup performance optimization"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0005",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Brave AMOLED theme",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "AMOLED black theme"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0006",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Brave NTP four-column tiles",
+      "provider": "dh6k/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Brave NTP four-column tiles"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0007",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Keep all tabs loaded & toolbar/menu hygiene",
+      "provider": "beepboopmachine/brave-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Keep all tabs loaded",
+        "Close tab in group order",
+        "Strip menu & settings bloat",
+        "Auto-hide toolbar with accessibility"
+      ]
+    },
+    {
+      "id": "CAP-BROWSER_NIGHTLY-0008",
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "external_patch_name": "Allow incognito screenshots & popups/onboarding",
+      "provider": "zimza1abim/kanye-morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Allow incognito screenshots",
+        "Block popups & rating dialogs",
+        "Skip welcome & onboarding screens"
+      ]
+    },
+    {
+      "id": "CAP-INSTASHOT-0001",
+      "package": "com.camerasideas.instashot",
+      "app_name": "InShot",
+      "external_patch_name": "Ad/Mediation privacy, telemetry opt-out & export keep-awake",
+      "provider": "K4Z3X0R/kazexor-patches",
+      "commit_sha": "wave-v-clean-room",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable ads & mediation SDKs",
+        "Disable analytics & telemetry",
+        "Clean workspace & promo clutter",
+        "OLED dimmer, Keep awake & 120Hz+"
+      ]
+    },
     {
       "id": "CAP-CHESS-0001",
       "package": "com.chess",
@@ -17060,6 +17432,21 @@
       ]
     },
     {
+      "id": "CAP-KINEMASTERFREE-0001",
+      "package": "com.nexstreaming.app.kinemasterfree",
+      "app_name": "KineMaster",
+      "external_patch_name": "Ad/AppLovin privacy, Firebase opt-out & 120Hz timeline comfort",
+      "provider": "K4Z3X0R/kazexor-patches",
+      "commit_sha": "wave-v-clean-room",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable ads & mediation SDKs",
+        "Disable analytics & telemetry",
+        "Clean workspace & promo clutter",
+        "OLED dimmer, Keep awake & 120Hz+"
+      ]
+    },
+    {
       "id": "CAP-STUDIO-0003",
       "package": "com.picsart.studio",
       "app_name": "PicsArt",
@@ -17069,6 +17456,158 @@
       "status": "INTEGRATED",
       "kazexor_patch_names": [
         "Remove ads"
+      ]
+    },
+    {
+      "id": "CAP-PINTEREST-0001",
+      "package": "com.pinterest",
+      "app_name": "Pinterest",
+      "external_patch_name": "Hide promoted pins, ad views & shopping pins",
+      "provider": "SysAdminDoc/HushPinterest",
+      "commit_sha": "wave-v-audit",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide promoted pins",
+        "Hide ad views",
+        "Hide shopping & product pins"
+      ]
+    },
+    {
+      "id": "CAP-PINTEREST-0002",
+      "package": "com.pinterest",
+      "app_name": "Pinterest",
+      "external_patch_name": "Disable GMA/Privacy Sandbox, AppsFlyer, Bugsnag, Firebase & Google Engage",
+      "provider": "SouBryan/pinterest-morphed",
+      "commit_sha": "wave-v-audit",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable Google Ads & Privacy Sandbox",
+        "Disable AppsFlyer tracking",
+        "Disable Bugsnag crash tracking",
+        "Disable Firebase & Google Analytics",
+        "Disable Google Engage integration",
+        "Sanitize copied links",
+        "Sanitize sharing links"
+      ]
+    },
+    {
+      "id": "CAP-FRONTPAGE-0001",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Remove ads & telemetry (OkHttp + GraphQL)",
+      "provider": "jkennethcarino/adobo",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Remove ads and telemetry"
+      ]
+    },
+    {
+      "id": "CAP-FRONTPAGE-0002",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Keyword, subreddit & AutoModerator filters",
+      "provider": "bryceaspringfield/morphe-reddit-keyword-filter",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Keyword & subreddit content filter",
+        "Collapse or hide AutoModerator & bot comments"
+      ]
+    },
+    {
+      "id": "CAP-FRONTPAGE-0003",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Feed, UI, swipe, badges, flairs & Ask declutter",
+      "provider": "bin0culars/bin0culars-patches",
+      "commit_sha": "13b78bb9a5",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide Reddit Answers & Ask button",
+        "Hide awards",
+        "Hide community highlights",
+        "Hide crosspost",
+        "Hide related posts",
+        "Hide upvote scores",
+        "Hide user community badges",
+        "Hide user flairs",
+        "Hide post view counts",
+        "Hide share count",
+        "Hide videos for you carousel",
+        "Hide community menu badge",
+        "Disable home feed auto-refresh",
+        "Disable home feed swipe",
+        "Disable post detail swipe",
+        "Disable bottom navigation bar auto-hide",
+        "Disable home screen redirect",
+        "Make system navigation bar transparent"
+      ]
+    },
+    {
+      "id": "CAP-FRONTPAGE-0004",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Sanitize share links, Direct links, Screenshot & Guest mode",
+      "provider": "Santodan/santodan-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Sanitize share links",
+        "Open external links directly",
+        "Disable screenshot banner & detection",
+        "Enable guest mode"
+      ]
+    },
+    {
+      "id": "CAP-FRONTPAGE-0005",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Block NSFW content",
+      "provider": "warleysr/reddit-nsfw-blocker",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Block NSFW content"
+      ]
+    },
+    {
+      "id": "CAP-FRONTPAGE-0006",
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "external_patch_name": "Disable QUIC (Force TCP)",
+      "provider": "TahmidSummy/proxy-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable QUIC (Force TCP)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0001",
+      "package": "com.snapchat.android",
+      "app_name": "Snapchat",
+      "external_patch_name": "Disable ads & Blizzard analytics",
+      "provider": "josselinonduty/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable ads & Blizzard analytics"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0002",
+      "package": "com.snapchat.android",
+      "app_name": "Snapchat",
+      "external_patch_name": "Disable location, Hide My AI / Team Snapchat & Honest Disclaimer",
+      "provider": "josselinonduty/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable location & Loda services",
+        "Hide My AI & Team Snapchat rows",
+        "Disable screenshot & recording flags",
+        "Show honest compatibility disclaimer"
       ]
     },
     {
@@ -18621,6 +19160,22 @@
       ]
     },
     {
+      "id": "CAP-CAM-0001",
+      "package": "com.vsco.cam",
+      "app_name": "VSCO",
+      "external_patch_name": "Download original-quality posts, profile photos & feed cleanup",
+      "provider": "Rov3r/morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Download original-quality posts",
+        "Download profile photos",
+        "Hide upsell banners & suggestions",
+        "Disable Google Ads & tracking",
+        "Remove location permissions"
+      ]
+    },
+    {
       "id": "CAP-WHATSAPP-0002",
       "package": "com.whatsapp",
       "app_name": "WhatsApp",
@@ -19400,6 +19955,37 @@
       "status": "INTEGRATED",
       "kazexor_patch_names": [
         "Play original audio (Disable auto-dubbing)"
+      ]
+    },
+    {
+      "id": "CAP-GO-0001",
+      "package": "com.zhiliaoapp.musically.go",
+      "app_name": "TikTok Lite",
+      "external_patch_name": "Hide feed ads & AD_ID privacy",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide feed ads",
+        "Strip ad ID & tracking permissions",
+        "Clean share links",
+        "Disable screenshot detection"
+      ]
+    },
+    {
+      "id": "CAP-GO-0002",
+      "package": "com.zhiliaoapp.musically.go",
+      "app_name": "TikTok Lite",
+      "external_patch_name": "Playback controls (Seekbar, No-Loop, Pause launch, Exact counts, Clean download)",
+      "provider": "KyVexo/tiktok-lite-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Show video seekbar",
+        "Stop video looping",
+        "Pause first video on launch",
+        "Show exact counts",
+        "Prefer clean playback download"
       ]
     },
     {
@@ -20642,6 +21228,32 @@
       "kazexor_patch_names": [
         "Hide video section in Timeline",
         "Hide Timeline ZVideo tab"
+      ]
+    },
+    {
+      "id": "CAP-APP-0001",
+      "package": "deezer.android.app",
+      "app_name": "Deezer",
+      "external_patch_name": "Disable tracking, Google Ads & screenshot detection",
+      "provider": "johninnld/nl-morphe-patches",
+      "commit_sha": "d1942d5fbe",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable tracking & analytics",
+        "Disable Google Ads & Privacy Sandbox",
+        "Disable screenshot detection"
+      ]
+    },
+    {
+      "id": "CAP-APP-0002",
+      "package": "deezer.android.app",
+      "app_name": "Deezer",
+      "external_patch_name": "Unison playlist bridge",
+      "provider": "LuckyTheCookie/unison-morphe-patches",
+      "commit_sha": "wave-v-audit",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Unison playlist bridge (opt-in)"
       ]
     },
     {

@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-09T03:38:44Z",
+  "generated_at": "2026-12-09T03:47:00Z",
   "wave": "Wave V Ultimate Portfolio Integration (Post-Audit Final)",
-  "total_apps": 36,
-  "total_live_patches": 2146,
+  "total_apps": 50,
+  "total_live_patches": 2308,
   "by_application": {
     "com.lemon.lvoverseas": {
       "count": 58,
