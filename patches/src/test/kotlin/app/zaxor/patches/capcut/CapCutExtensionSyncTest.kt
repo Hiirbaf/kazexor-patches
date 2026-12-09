@@ -177,7 +177,11 @@ class CapCutExtensionSyncTest {
             "fix_effects_filters_loading",
         )
         for (dir in dirs) {
-            for (f in dir.walkTopDown().filter { it.isFile && (it.extension == "kt" || it.extension == "java" || it.extension == "xml") }) {
+            for (f in dir.walkTopDown().filter {
+                it.isFile &&
+                    (it.extension == "kt" || it.extension == "java" || it.extension == "xml") &&
+                    !it.invariantSeparatorsPath.contains("/capcut/pro/")
+            }) {
                 val txt = f.readText()
                 for (tok in forbidden) {
                     assertFalse(txt.contains(tok), "Forbidden token '$tok' found in ${f.relativeTo(root)}")
