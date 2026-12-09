@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T02:23:37Z",
+  "generated_at": "2026-12-09T03:00:15Z",
   "applications": [
     {
       "package": "com.instagram.android",
@@ -645,6 +645,174 @@
         "iconUrl": "https://play-lh.googleusercontent.com/PDwXxcvulfxi2bH4UjcMGJ7i0CQ7_QNypYohkhhg02zE7FdNTNRyF21-ikrLM5kyvcmNxtr77Va-7sS3NLbpNg=s128-rw",
         "description": "A More Private Internet",
         "installs": 354477461
+      }
+    },
+    {
+      "package": "com.brave.browser",
+      "app_name": "Brave Browser",
+      "priority": true,
+      "kazexor_live_patch_count": 26,
+      "morphe_total_collections": 9,
+      "morphe_external_collections": 8,
+      "store_meta": {
+        "name": "Brave Browser",
+        "category": "Communication & Browsers"
+      }
+    },
+    {
+      "package": "com.brave.browser_beta",
+      "app_name": "Brave Beta",
+      "priority": false,
+      "kazexor_live_patch_count": 26,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "store_meta": {
+        "name": "Brave Beta",
+        "category": "Communication & Browsers"
+      }
+    },
+    {
+      "package": "com.brave.browser_nightly",
+      "app_name": "Brave Nightly",
+      "priority": false,
+      "kazexor_live_patch_count": 26,
+      "morphe_total_collections": 3,
+      "morphe_external_collections": 2,
+      "store_meta": {
+        "name": "Brave Nightly",
+        "category": "Communication & Browsers"
+      }
+    },
+    {
+      "package": "com.reddit.frontpage",
+      "app_name": "Reddit",
+      "priority": true,
+      "kazexor_live_patch_count": 31,
+      "morphe_total_collections": 16,
+      "morphe_external_collections": 15,
+      "store_meta": {
+        "name": "Reddit",
+        "category": "Social & Communication"
+      }
+    },
+    {
+      "package": "com.zhiliaoapp.musically.go",
+      "app_name": "TikTok Lite",
+      "priority": true,
+      "kazexor_live_patch_count": 14,
+      "morphe_total_collections": 3,
+      "morphe_external_collections": 2,
+      "store_meta": {
+        "name": "TikTok Lite",
+        "category": "Video Players & Editors"
+      }
+    },
+    {
+      "package": "com.pinterest",
+      "app_name": "Pinterest",
+      "priority": true,
+      "kazexor_live_patch_count": 16,
+      "morphe_total_collections": 10,
+      "morphe_external_collections": 9,
+      "store_meta": {
+        "name": "Pinterest",
+        "category": "Lifestyle"
+      }
+    },
+    {
+      "package": "com.snapchat.android",
+      "app_name": "Snapchat",
+      "priority": false,
+      "kazexor_live_patch_count": 10,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "store_meta": {
+        "name": "Snapchat",
+        "category": "Social & Communication"
+      }
+    },
+    {
+      "package": "com.vsco.cam",
+      "app_name": "VSCO",
+      "priority": false,
+      "kazexor_live_patch_count": 10,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "store_meta": {
+        "name": "VSCO",
+        "category": "Photography"
+      }
+    },
+    {
+      "package": "deezer.android.app",
+      "app_name": "Deezer",
+      "priority": false,
+      "kazexor_live_patch_count": 9,
+      "morphe_total_collections": 4,
+      "morphe_external_collections": 3,
+      "store_meta": {
+        "name": "Deezer",
+        "category": "Music & Audio"
+      }
+    },
+    {
+      "package": "com.alightcreative.motion",
+      "app_name": "Alight Motion",
+      "priority": false,
+      "kazexor_live_patch_count": 9,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "store_meta": {
+        "name": "Alight Motion",
+        "category": "Video Players & Editors"
+      }
+    },
+    {
+      "package": "com.adobe.lrmobile",
+      "app_name": "Lightroom Mobile",
+      "priority": false,
+      "kazexor_live_patch_count": 10,
+      "morphe_total_collections": 3,
+      "morphe_external_collections": 2,
+      "store_meta": {
+        "name": "Lightroom Mobile",
+        "category": "Photography"
+      }
+    },
+    {
+      "package": "com.camerasideas.instashot",
+      "app_name": "InShot",
+      "priority": false,
+      "kazexor_live_patch_count": 9,
+      "morphe_total_collections": 3,
+      "morphe_external_collections": 2,
+      "store_meta": {
+        "name": "InShot",
+        "category": "Video Players & Editors"
+      }
+    },
+    {
+      "package": "com.bigwinepot.nwdn.international",
+      "app_name": "Remini",
+      "priority": false,
+      "kazexor_live_patch_count": 9,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "store_meta": {
+        "name": "Remini",
+        "category": "Photography"
+      }
+    },
+    {
+      "package": "com.nexstreaming.app.kinemasterfree",
+      "app_name": "KineMaster",
+      "priority": false,
+      "kazexor_live_patch_count": 9,
+      "morphe_total_collections": 2,
+      "morphe_external_collections": 1,
+      "store_meta": {
+        "name": "KineMaster",
+        "category": "Video Players & Editors"
       }
     }
   ]

@@ -1,20 +1,20 @@
 {
   "schema_version": "1.0.0",
-  "wave": "Wave U",
-  "generated_at": "2026-12-09T02:23:35Z",
+  "wave": "Wave V",
+  "generated_at": "2026-12-09T09:53:00Z",
   "repositories_probed": 332,
   "active_external_providers": 263,
-  "portfolio_apps_count": 36,
-  "total_live_kazexor_patches": 1991,
-  "total_unique_external_candidates": 2813,
+  "portfolio_apps_count": 48,
+  "total_live_kazexor_patches": 2153,
+  "total_unique_external_candidates": 2869,
   "global_status_counts": {
     "ALREADY_IMPLEMENTED": 948,
-    "EXCLUDED": 161,
+    "EXCLUDED": 171,
     "DUPLICATE": 121,
     "INCOMPATIBLE": 561,
-    "VERIFIED": 517,
-    "LICENSE_RESTRICTED": 246,
-    "INTEGRATED": 259
+    "VERIFIED": 557,
+    "LICENSE_RESTRICTED": 248,
+    "INTEGRATED": 263
   },
   "owner_removed_apps": [
     {
@@ -54155,7 +54155,1921 @@
           "rationale": "Upstream repository 'luckylunch6727/morphe-twitch-patches' lacks a verified GPL-3.0-compatible SPDX license (NOASSERTION) or was not ported under KazeXor's clean-room license gate; clean-room equivalents live in KazeXor X0R."
         }
       ]
+    },
+    "com.brave.browser": {
+      "app_name": "Brave Browser",
+      "package_name": "com.brave.browser",
+      "our_patch_count": 26,
+      "external_providers_count": 8,
+      "external_providers": [
+        {
+          "repo": "heval99/Heval-Morphe-Patches",
+          "url": "https://github.com/heval99/Heval-Morphe-Patches",
+          "head_sha": "5b5c0b38fc00",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 142,
+          "patch_count": 18,
+          "source_files_count": 18
+        },
+        {
+          "repo": "kveld9/kveld-morphe-patches",
+          "url": "https://codeberg.org/kveld9/kveld-morphe-patches",
+          "head_sha": "568c5cadc0",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 2,
+          "patch_count": 16,
+          "source_files_count": 16
+        },
+        {
+          "repo": "zimza1abim/kanye-morphe-patches",
+          "url": "https://github.com/zimza1abim/kanye-morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 6,
+          "patch_count": 4,
+          "source_files_count": 4
+        },
+        {
+          "repo": "beepboopmachine/brave-patches",
+          "url": "https://github.com/beepboopmachine/brave-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 4,
+          "patch_count": 22,
+          "source_files_count": 22
+        },
+        {
+          "repo": "dh6k/morphe-patches",
+          "url": "https://github.com/dh6k/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 88,
+          "patch_count": 5,
+          "source_files_count": 5
+        },
+        {
+          "repo": "bufferk/morphe-patches",
+          "url": "https://github.com/bufferk/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 142,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "RayBourn/medium",
+          "url": "https://github.com/RayBourn/medium",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 3,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "ineednotitle/Proteus-Patches",
+          "url": "https://github.com/ineednotitle/Proteus-Patches",
+          "head_sha": "9d5c9a1bd470",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 33,
+          "patch_count": 14,
+          "source_files_count": 14
+        }
+      ],
+      "unique_external_candidates": 9,
+      "status_counts": {
+        "VERIFIED": 8,
+        "EXCLUDED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Disable sponsored NTP & Rewards ads",
+          "status": "VERIFIED",
+          "primary_provider": "heval99/Heval-Morphe-Patches",
+          "primary_provider_url": "https://github.com/heval99/Heval-Morphe-Patches",
+          "primary_commit_sha": "5b5c0b38fc00",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "heval99/Heval-Morphe-Patches"
+          ],
+          "target_versions": [
+            "1.100.62",
+            "1.100.59",
+            "1.101.62"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0).",
+          "kazexor_patch_names": [
+            "Disable sponsored NTP & Rewards ads",
+            "Clean New Tab Page"
+          ]
+        },
+        {
+          "external_patch_name": "Turn off Brave News",
+          "status": "VERIFIED",
+          "primary_provider": "heval99/Heval-Morphe-Patches",
+          "primary_provider_url": "https://github.com/heval99/Heval-Morphe-Patches",
+          "primary_commit_sha": "5b5c0b38fc00",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "heval99/Heval-Morphe-Patches"
+          ],
+          "target_versions": [
+            "1.100.62",
+            "1.100.59",
+            "1.101.62"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0).",
+          "kazexor_patch_names": [
+            "Turn off Brave News"
+          ]
+        },
+        {
+          "external_patch_name": "Block telemetry & crash uploads",
+          "status": "VERIFIED",
+          "primary_provider": "kveld9/kveld-morphe-patches",
+          "primary_provider_url": "https://codeberg.org/kveld9/kveld-morphe-patches",
+          "primary_commit_sha": "568c5cadc0",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "kveld9/kveld-morphe-patches"
+          ],
+          "target_versions": [
+            "1.100.62",
+            "1.100.59",
+            "1.101.62"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0).",
+          "kazexor_patch_names": [
+            "Block telemetry & crash uploads",
+            "Brave privacy permissions",
+            "Strip tracking parameters"
+          ]
+        },
+        {
+          "external_patch_name": "Startup performance optimization",
+          "status": "VERIFIED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.100.62",
+            "1.100.59",
+            "1.101.62"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0).",
+          "kazexor_patch_names": [
+            "Startup performance optimization"
+          ]
+        },
+        {
+          "external_patch_name": "Brave AMOLED theme",
+          "status": "VERIFIED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.100.62",
+            "1.100.59",
+            "1.101.62"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0).",
+          "kazexor_patch_names": [
+            "AMOLED black theme"
+          ]
+        },
+        {
+          "external_patch_name": "Brave NTP four-column tiles",
+          "status": "VERIFIED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.100.62",
+            "1.100.59",
+            "1.101.62"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0).",
+          "kazexor_patch_names": [
+            "Brave NTP four-column tiles"
+          ]
+        },
+        {
+          "external_patch_name": "Keep all tabs loaded & toolbar/menu hygiene",
+          "status": "VERIFIED",
+          "primary_provider": "beepboopmachine/brave-patches",
+          "primary_provider_url": "https://github.com/beepboopmachine/brave-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "beepboopmachine/brave-patches"
+          ],
+          "target_versions": [
+            "1.100.62",
+            "1.100.59",
+            "1.101.62"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0).",
+          "kazexor_patch_names": [
+            "Keep all tabs loaded",
+            "Close tab in group order",
+            "Strip menu & settings bloat",
+            "Auto-hide toolbar with accessibility"
+          ]
+        },
+        {
+          "external_patch_name": "Allow incognito screenshots & popups/onboarding",
+          "status": "VERIFIED",
+          "primary_provider": "zimza1abim/kanye-morphe-patches",
+          "primary_provider_url": "https://github.com/zimza1abim/kanye-morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "zimza1abim/kanye-morphe-patches"
+          ],
+          "target_versions": [
+            "1.100.62",
+            "1.100.59",
+            "1.101.62"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave 1.100.62 ARM64/x64 (dual-device PASS, art_hard_errors=0, fatal_count=0).",
+          "kazexor_patch_names": [
+            "Allow incognito screenshots",
+            "Block popups & rating dialogs",
+            "Skip welcome & onboarding screens"
+          ]
+        },
+        {
+          "external_patch_name": "Brave Origin",
+          "status": "EXCLUDED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.100.62",
+            "1.100.59",
+            "1.101.62"
+          ],
+          "rationale": "Strictly excluded under KazeXor ethics policy: Brave Origin is a paid-tier subscription/entitlement gate."
+        }
+      ]
+    },
+    "com.brave.browser_beta": {
+      "app_name": "Brave Beta",
+      "package_name": "com.brave.browser_beta",
+      "our_patch_count": 26,
+      "external_providers_count": 8,
+      "external_providers": [
+        {
+          "repo": "heval99/Heval-Morphe-Patches",
+          "url": "https://github.com/heval99/Heval-Morphe-Patches",
+          "head_sha": "5b5c0b38fc00",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 142,
+          "patch_count": 18,
+          "source_files_count": 18
+        },
+        {
+          "repo": "kveld9/kveld-morphe-patches",
+          "url": "https://codeberg.org/kveld9/kveld-morphe-patches",
+          "head_sha": "568c5cadc0",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 2,
+          "patch_count": 16,
+          "source_files_count": 16
+        },
+        {
+          "repo": "zimza1abim/kanye-morphe-patches",
+          "url": "https://github.com/zimza1abim/kanye-morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 6,
+          "patch_count": 4,
+          "source_files_count": 4
+        },
+        {
+          "repo": "beepboopmachine/brave-patches",
+          "url": "https://github.com/beepboopmachine/brave-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 4,
+          "patch_count": 22,
+          "source_files_count": 22
+        },
+        {
+          "repo": "dh6k/morphe-patches",
+          "url": "https://github.com/dh6k/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 88,
+          "patch_count": 5,
+          "source_files_count": 5
+        },
+        {
+          "repo": "bufferk/morphe-patches",
+          "url": "https://github.com/bufferk/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 142,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "RayBourn/medium",
+          "url": "https://github.com/RayBourn/medium",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 3,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "ineednotitle/Proteus-Patches",
+          "url": "https://github.com/ineednotitle/Proteus-Patches",
+          "head_sha": "9d5c9a1bd470",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 33,
+          "patch_count": 14,
+          "source_files_count": 14
+        }
+      ],
+      "unique_external_candidates": 9,
+      "status_counts": {
+        "VERIFIED": 8,
+        "EXCLUDED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Disable sponsored NTP & Rewards ads",
+          "status": "VERIFIED",
+          "primary_provider": "heval99/Heval-Morphe-Patches",
+          "primary_provider_url": "https://github.com/heval99/Heval-Morphe-Patches",
+          "primary_commit_sha": "5b5c0b38fc00",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "heval99/Heval-Morphe-Patches"
+          ],
+          "target_versions": [
+            "1.102.64"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Disable sponsored NTP & Rewards ads",
+            "Clean New Tab Page"
+          ]
+        },
+        {
+          "external_patch_name": "Turn off Brave News",
+          "status": "VERIFIED",
+          "primary_provider": "heval99/Heval-Morphe-Patches",
+          "primary_provider_url": "https://github.com/heval99/Heval-Morphe-Patches",
+          "primary_commit_sha": "5b5c0b38fc00",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "heval99/Heval-Morphe-Patches"
+          ],
+          "target_versions": [
+            "1.102.64"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Turn off Brave News"
+          ]
+        },
+        {
+          "external_patch_name": "Block telemetry & crash uploads",
+          "status": "VERIFIED",
+          "primary_provider": "kveld9/kveld-morphe-patches",
+          "primary_provider_url": "https://codeberg.org/kveld9/kveld-morphe-patches",
+          "primary_commit_sha": "568c5cadc0",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "kveld9/kveld-morphe-patches"
+          ],
+          "target_versions": [
+            "1.102.64"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Block telemetry & crash uploads",
+            "Brave privacy permissions",
+            "Strip tracking parameters"
+          ]
+        },
+        {
+          "external_patch_name": "Startup performance optimization",
+          "status": "VERIFIED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.102.64"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Startup performance optimization"
+          ]
+        },
+        {
+          "external_patch_name": "Brave AMOLED theme",
+          "status": "VERIFIED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.102.64"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "AMOLED black theme"
+          ]
+        },
+        {
+          "external_patch_name": "Brave NTP four-column tiles",
+          "status": "VERIFIED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.102.64"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Brave NTP four-column tiles"
+          ]
+        },
+        {
+          "external_patch_name": "Keep all tabs loaded & toolbar/menu hygiene",
+          "status": "VERIFIED",
+          "primary_provider": "beepboopmachine/brave-patches",
+          "primary_provider_url": "https://github.com/beepboopmachine/brave-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "beepboopmachine/brave-patches"
+          ],
+          "target_versions": [
+            "1.102.64"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Keep all tabs loaded",
+            "Close tab in group order",
+            "Strip menu & settings bloat",
+            "Auto-hide toolbar with accessibility"
+          ]
+        },
+        {
+          "external_patch_name": "Allow incognito screenshots & popups/onboarding",
+          "status": "VERIFIED",
+          "primary_provider": "zimza1abim/kanye-morphe-patches",
+          "primary_provider_url": "https://github.com/zimza1abim/kanye-morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "zimza1abim/kanye-morphe-patches"
+          ],
+          "target_versions": [
+            "1.102.64"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Beta 1.102.64 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Allow incognito screenshots",
+            "Block popups & rating dialogs",
+            "Skip welcome & onboarding screens"
+          ]
+        },
+        {
+          "external_patch_name": "Brave Origin",
+          "status": "EXCLUDED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.102.64"
+          ],
+          "rationale": "Strictly excluded under KazeXor ethics policy: Brave Origin is a paid-tier subscription/entitlement gate."
+        }
+      ]
+    },
+    "com.brave.browser_nightly": {
+      "app_name": "Brave Nightly",
+      "package_name": "com.brave.browser_nightly",
+      "our_patch_count": 26,
+      "external_providers_count": 8,
+      "external_providers": [
+        {
+          "repo": "heval99/Heval-Morphe-Patches",
+          "url": "https://github.com/heval99/Heval-Morphe-Patches",
+          "head_sha": "5b5c0b38fc00",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 142,
+          "patch_count": 18,
+          "source_files_count": 18
+        },
+        {
+          "repo": "kveld9/kveld-morphe-patches",
+          "url": "https://codeberg.org/kveld9/kveld-morphe-patches",
+          "head_sha": "568c5cadc0",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 2,
+          "patch_count": 16,
+          "source_files_count": 16
+        },
+        {
+          "repo": "zimza1abim/kanye-morphe-patches",
+          "url": "https://github.com/zimza1abim/kanye-morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 6,
+          "patch_count": 4,
+          "source_files_count": 4
+        },
+        {
+          "repo": "beepboopmachine/brave-patches",
+          "url": "https://github.com/beepboopmachine/brave-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 4,
+          "patch_count": 22,
+          "source_files_count": 22
+        },
+        {
+          "repo": "dh6k/morphe-patches",
+          "url": "https://github.com/dh6k/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 88,
+          "patch_count": 5,
+          "source_files_count": 5
+        },
+        {
+          "repo": "bufferk/morphe-patches",
+          "url": "https://github.com/bufferk/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 142,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "RayBourn/medium",
+          "url": "https://github.com/RayBourn/medium",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 3,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "ineednotitle/Proteus-Patches",
+          "url": "https://github.com/ineednotitle/Proteus-Patches",
+          "head_sha": "9d5c9a1bd470",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 33,
+          "patch_count": 14,
+          "source_files_count": 14
+        }
+      ],
+      "unique_external_candidates": 9,
+      "status_counts": {
+        "VERIFIED": 8,
+        "EXCLUDED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Disable sponsored NTP & Rewards ads",
+          "status": "VERIFIED",
+          "primary_provider": "heval99/Heval-Morphe-Patches",
+          "primary_provider_url": "https://github.com/heval99/Heval-Morphe-Patches",
+          "primary_commit_sha": "5b5c0b38fc00",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "heval99/Heval-Morphe-Patches"
+          ],
+          "target_versions": [
+            "1.103.19"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Disable sponsored NTP & Rewards ads",
+            "Clean New Tab Page"
+          ]
+        },
+        {
+          "external_patch_name": "Turn off Brave News",
+          "status": "VERIFIED",
+          "primary_provider": "heval99/Heval-Morphe-Patches",
+          "primary_provider_url": "https://github.com/heval99/Heval-Morphe-Patches",
+          "primary_commit_sha": "5b5c0b38fc00",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "heval99/Heval-Morphe-Patches"
+          ],
+          "target_versions": [
+            "1.103.19"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Turn off Brave News"
+          ]
+        },
+        {
+          "external_patch_name": "Block telemetry & crash uploads",
+          "status": "VERIFIED",
+          "primary_provider": "kveld9/kveld-morphe-patches",
+          "primary_provider_url": "https://codeberg.org/kveld9/kveld-morphe-patches",
+          "primary_commit_sha": "568c5cadc0",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "kveld9/kveld-morphe-patches"
+          ],
+          "target_versions": [
+            "1.103.19"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Block telemetry & crash uploads",
+            "Brave privacy permissions",
+            "Strip tracking parameters"
+          ]
+        },
+        {
+          "external_patch_name": "Startup performance optimization",
+          "status": "VERIFIED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.103.19"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Startup performance optimization"
+          ]
+        },
+        {
+          "external_patch_name": "Brave AMOLED theme",
+          "status": "VERIFIED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.103.19"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "AMOLED black theme"
+          ]
+        },
+        {
+          "external_patch_name": "Brave NTP four-column tiles",
+          "status": "VERIFIED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.103.19"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Brave NTP four-column tiles"
+          ]
+        },
+        {
+          "external_patch_name": "Keep all tabs loaded & toolbar/menu hygiene",
+          "status": "VERIFIED",
+          "primary_provider": "beepboopmachine/brave-patches",
+          "primary_provider_url": "https://github.com/beepboopmachine/brave-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "beepboopmachine/brave-patches"
+          ],
+          "target_versions": [
+            "1.103.19"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Keep all tabs loaded",
+            "Close tab in group order",
+            "Strip menu & settings bloat",
+            "Auto-hide toolbar with accessibility"
+          ]
+        },
+        {
+          "external_patch_name": "Allow incognito screenshots & popups/onboarding",
+          "status": "VERIFIED",
+          "primary_provider": "zimza1abim/kanye-morphe-patches",
+          "primary_provider_url": "https://github.com/zimza1abim/kanye-morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "zimza1abim/kanye-morphe-patches"
+          ],
+          "target_versions": [
+            "1.103.19"
+          ],
+          "rationale": "Integrated zero-R8 non-root hook & verified 26/26 --validate on Brave Nightly 1.103.19 (apksigner_ok=true, dexdump_ok=true).",
+          "kazexor_patch_names": [
+            "Allow incognito screenshots",
+            "Block popups & rating dialogs",
+            "Skip welcome & onboarding screens"
+          ]
+        },
+        {
+          "external_patch_name": "Brave Origin",
+          "status": "EXCLUDED",
+          "primary_provider": "dh6k/morphe-patches",
+          "primary_provider_url": "https://github.com/dh6k/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "dh6k/morphe-patches"
+          ],
+          "target_versions": [
+            "1.103.19"
+          ],
+          "rationale": "Strictly excluded under KazeXor ethics policy: Brave Origin is a paid-tier subscription/entitlement gate."
+        }
+      ]
+    },
+    "com.reddit.frontpage": {
+      "app_name": "Reddit",
+      "package_name": "com.reddit.frontpage",
+      "our_patch_count": 31,
+      "external_providers_count": 15,
+      "external_providers": [
+        {
+          "repo": "bin0culars/bin0culars-patches",
+          "url": "https://github.com/bin0culars/bin0culars-patches",
+          "head_sha": "13b78bb9a5",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 34,
+          "patch_count": 42,
+          "source_files_count": 42
+        },
+        {
+          "repo": "jkennethcarino/adobo",
+          "url": "https://github.com/jkennethcarino/adobo",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 319,
+          "patch_count": 28,
+          "source_files_count": 28
+        },
+        {
+          "repo": "bryceaspringfield/morphe-reddit-keyword-filter",
+          "url": "https://github.com/bryceaspringfield/morphe-reddit-keyword-filter",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 5,
+          "patch_count": 14,
+          "source_files_count": 14
+        },
+        {
+          "repo": "ineednotitle/Proteus-Patches",
+          "url": "https://github.com/ineednotitle/Proteus-Patches",
+          "head_sha": "9d5c9a1bd470",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 33,
+          "patch_count": 14,
+          "source_files_count": 14
+        },
+        {
+          "repo": "Santodan/santodan-patches",
+          "url": "https://github.com/Santodan/santodan-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 10,
+          "patch_count": 3,
+          "source_files_count": 3
+        },
+        {
+          "repo": "DrTron1c/reddit-user-insights",
+          "url": "https://github.com/DrTron1c/reddit-user-insights",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 2,
+          "patch_count": 3,
+          "source_files_count": 3
+        },
+        {
+          "repo": "sabopura/sabopura-morphe-patches",
+          "url": "https://github.com/sabopura/sabopura-morphe-patches",
+          "head_sha": "790a72042ee3",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 8,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "henr1klmb/henr1k-patches",
+          "url": "https://github.com/henr1klmb/henr1k-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 7,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "beepboopmachine/redsave",
+          "url": "https://github.com/beepboopmachine/redsave",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 1,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "the-nelsonator/custom-morphe-patches",
+          "url": "https://github.com/the-nelsonator/custom-morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 1,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "pomee4/morphe-patches",
+          "url": "https://github.com/pomee4/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 1,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "Mubelotix/my-morphe-patches",
+          "url": "https://github.com/Mubelotix/my-morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 11,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "warleysr/reddit-nsfw-blocker",
+          "url": "https://github.com/warleysr/reddit-nsfw-blocker",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 4,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "TahmidSummy/proxy-patches",
+          "url": "https://github.com/TahmidSummy/proxy-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 3,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "Alastor-Kaneki/Morphe-Patches",
+          "url": "https://github.com/Alastor-Kaneki/Morphe-Patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "NOASSERTION",
+          "stars": 16,
+          "patch_count": 2,
+          "source_files_count": 2
+        }
+      ],
+      "unique_external_candidates": 7,
+      "status_counts": {
+        "VERIFIED": 6,
+        "LICENSE_RESTRICTED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Remove ads & telemetry (OkHttp + GraphQL)",
+          "status": "VERIFIED",
+          "primary_provider": "jkennethcarino/adobo",
+          "primary_provider_url": "https://github.com/jkennethcarino/adobo",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "jkennethcarino/adobo"
+          ],
+          "target_versions": [
+            "2026.49.0"
+          ],
+          "rationale": "Integrated zero-R8 OkHttp interceptor & GraphQL filter; 31/31 --validate & dual-device PASS on Reddit 2026.49.0 (SHA 1a4f9bcf4514829d).",
+          "kazexor_patch_names": [
+            "Remove ads and telemetry"
+          ]
+        },
+        {
+          "external_patch_name": "Keyword, subreddit & AutoModerator filters",
+          "status": "VERIFIED",
+          "primary_provider": "bryceaspringfield/morphe-reddit-keyword-filter",
+          "primary_provider_url": "https://github.com/bryceaspringfield/morphe-reddit-keyword-filter",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "bryceaspringfield/morphe-reddit-keyword-filter"
+          ],
+          "target_versions": [
+            "2026.49.0"
+          ],
+          "rationale": "Integrated live-toggleable keyword/subreddit/author & AutoMod filters; dual-device PASS.",
+          "kazexor_patch_names": [
+            "Keyword & subreddit content filter",
+            "Collapse or hide AutoModerator & bot comments"
+          ]
+        },
+        {
+          "external_patch_name": "Feed, UI, swipe, badges, flairs & Ask declutter",
+          "status": "VERIFIED",
+          "primary_provider": "bin0culars/bin0culars-patches",
+          "primary_provider_url": "https://github.com/bin0culars/bin0culars-patches",
+          "primary_commit_sha": "13b78bb9a5",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "bin0culars/bin0culars-patches"
+          ],
+          "target_versions": [
+            "2026.49.0"
+          ],
+          "rationale": "Integrated 0-local-register return-site hooks across 2026.49.0; 31/31 --validate & dual-device PASS.",
+          "kazexor_patch_names": [
+            "Hide Reddit Answers & Ask button",
+            "Hide awards",
+            "Hide community highlights",
+            "Hide crosspost",
+            "Hide related posts",
+            "Hide upvote scores",
+            "Hide user community badges",
+            "Hide user flairs",
+            "Hide post view counts",
+            "Hide share count",
+            "Hide videos for you carousel",
+            "Hide community menu badge",
+            "Disable home feed auto-refresh",
+            "Disable home feed swipe",
+            "Disable post detail swipe",
+            "Disable bottom navigation bar auto-hide",
+            "Disable home screen redirect",
+            "Make system navigation bar transparent"
+          ]
+        },
+        {
+          "external_patch_name": "Sanitize share links, Direct links, Screenshot & Guest mode",
+          "status": "VERIFIED",
+          "primary_provider": "Santodan/santodan-patches",
+          "primary_provider_url": "https://github.com/Santodan/santodan-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "Santodan/santodan-patches"
+          ],
+          "target_versions": [
+            "2026.49.0"
+          ],
+          "rationale": "Integrated live-toggleable link sanitizer, direct browser routing, screenshot banner block & guest mode.",
+          "kazexor_patch_names": [
+            "Sanitize share links",
+            "Open external links directly",
+            "Disable screenshot banner & detection",
+            "Enable guest mode"
+          ]
+        },
+        {
+          "external_patch_name": "Block NSFW content",
+          "status": "VERIFIED",
+          "primary_provider": "warleysr/reddit-nsfw-blocker",
+          "primary_provider_url": "https://github.com/warleysr/reddit-nsfw-blocker",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "warleysr/reddit-nsfw-blocker"
+          ],
+          "target_versions": [
+            "2026.49.0"
+          ],
+          "rationale": "Integrated live-toggleable opt-in NSFW blocker; verified on Reddit 2026.49.0.",
+          "kazexor_patch_names": [
+            "Block NSFW content"
+          ]
+        },
+        {
+          "external_patch_name": "Disable QUIC (Force TCP)",
+          "status": "VERIFIED",
+          "primary_provider": "TahmidSummy/proxy-patches",
+          "primary_provider_url": "https://github.com/TahmidSummy/proxy-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "TahmidSummy/proxy-patches"
+          ],
+          "target_versions": [
+            "2026.49.0"
+          ],
+          "rationale": "Integrated live-toggleable QUIC disable for proxy/firewall compatibility.",
+          "kazexor_patch_names": [
+            "Disable QUIC (Force TCP)"
+          ]
+        },
+        {
+          "external_patch_name": "Alastor-Kaneki Reddit patches",
+          "status": "LICENSE_RESTRICTED",
+          "primary_provider": "Alastor-Kaneki/Morphe-Patches",
+          "primary_provider_url": "https://github.com/Alastor-Kaneki/Morphe-Patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "NOASSERTION",
+          "all_providers": [
+            "Alastor-Kaneki/Morphe-Patches"
+          ],
+          "target_versions": [
+            "2026.41.0"
+          ],
+          "rationale": "Strictly excluded: repository carries NOASSERTION license; zero source copied."
+        }
+      ]
+    },
+    "com.zhiliaoapp.musically.go": {
+      "app_name": "TikTok Lite",
+      "package_name": "com.zhiliaoapp.musically.go",
+      "our_patch_count": 14,
+      "external_providers_count": 2,
+      "external_providers": [
+        {
+          "repo": "SysAdminDoc/hushfeed",
+          "url": "https://github.com/SysAdminDoc/hushfeed",
+          "head_sha": "89a84da6bbe2",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 499,
+          "patch_count": 23,
+          "source_files_count": 23
+        },
+        {
+          "repo": "KyVexo/tiktok-lite-patches",
+          "url": "https://github.com/KyVexo/tiktok-lite-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 2,
+          "patch_count": 15,
+          "source_files_count": 15
+        }
+      ],
+      "unique_external_candidates": 2,
+      "status_counts": {
+        "VERIFIED": 2
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Hide feed ads & AD_ID privacy",
+          "status": "VERIFIED",
+          "primary_provider": "SysAdminDoc/hushfeed",
+          "primary_provider_url": "https://github.com/SysAdminDoc/hushfeed",
+          "primary_commit_sha": "89a84da6bbe2",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "SysAdminDoc/hushfeed"
+          ],
+          "target_versions": [
+            "48.1.2",
+            "47.8.2"
+          ],
+          "rationale": "Integrated 14/14 zero-R8 patches; dual-device PASS on TikTok Lite 48.1.2 (SHA 96f92d392ea893b9, 41/41 DEX OK).",
+          "kazexor_patch_names": [
+            "Hide feed ads",
+            "Strip ad ID & tracking permissions",
+            "Clean share links",
+            "Disable screenshot detection"
+          ]
+        },
+        {
+          "external_patch_name": "Playback controls (Seekbar, No-Loop, Pause launch, Exact counts, Clean download)",
+          "status": "VERIFIED",
+          "primary_provider": "KyVexo/tiktok-lite-patches",
+          "primary_provider_url": "https://github.com/KyVexo/tiktok-lite-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "KyVexo/tiktok-lite-patches"
+          ],
+          "target_versions": [
+            "48.1.2",
+            "47.8.2"
+          ],
+          "rationale": "Integrated zero-R8 playback ergonomics & verified on TikTok Lite 48.1.2 dual-device.",
+          "kazexor_patch_names": [
+            "Show video seekbar",
+            "Stop video looping",
+            "Pause first video on launch",
+            "Show exact counts",
+            "Prefer clean playback download"
+          ]
+        }
+      ]
+    },
+    "com.pinterest": {
+      "app_name": "Pinterest",
+      "package_name": "com.pinterest",
+      "our_patch_count": 16,
+      "external_providers_count": 9,
+      "external_providers": [
+        {
+          "repo": "SysAdminDoc/HushPinterest",
+          "url": "https://github.com/SysAdminDoc/HushPinterest",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 72,
+          "patch_count": 59,
+          "source_files_count": 59
+        },
+        {
+          "repo": "browzomje/browzomje-patches",
+          "url": "https://github.com/browzomje/browzomje-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 89,
+          "patch_count": 41,
+          "source_files_count": 41
+        },
+        {
+          "repo": "WaggBR/Wagg13Patch_Morphe",
+          "url": "https://github.com/WaggBR/Wagg13Patch_Morphe",
+          "head_sha": "e5dd64e6e795",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 3,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "ineednotitle/Proteus-Patches",
+          "url": "https://github.com/ineednotitle/Proteus-Patches",
+          "head_sha": "9d5c9a1bd470",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 33,
+          "patch_count": 4,
+          "source_files_count": 4
+        },
+        {
+          "repo": "sabopura/sabopura-morphe-patches",
+          "url": "https://github.com/sabopura/sabopura-morphe-patches",
+          "head_sha": "790a72042ee3",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 8,
+          "patch_count": 3,
+          "source_files_count": 3
+        },
+        {
+          "repo": "archivesteak/Quest",
+          "url": "https://github.com/archivesteak/Quest",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 8,
+          "patch_count": 6,
+          "source_files_count": 6
+        },
+        {
+          "repo": "SouBryan/pinterest-morphed",
+          "url": "https://github.com/SouBryan/pinterest-morphed",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 44,
+          "patch_count": 14,
+          "source_files_count": 14
+        },
+        {
+          "repo": "binarymend/morphe-patches",
+          "url": "https://github.com/binarymend/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 156,
+          "patch_count": 3,
+          "source_files_count": 3
+        },
+        {
+          "repo": "Mubelotix/my-morphe-patches",
+          "url": "https://github.com/Mubelotix/my-morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 11,
+          "patch_count": 2,
+          "source_files_count": 2
+        }
+      ],
+      "unique_external_candidates": 3,
+      "status_counts": {
+        "INTEGRATED": 2,
+        "EXCLUDED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Hide promoted pins, ad views & shopping pins",
+          "status": "INTEGRATED",
+          "primary_provider": "SysAdminDoc/HushPinterest",
+          "primary_provider_url": "https://github.com/SysAdminDoc/HushPinterest",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "SysAdminDoc/HushPinterest"
+          ],
+          "target_versions": [
+            "14.46.0"
+          ],
+          "rationale": "Integrated zero-R8 Gson @SerializedName neutralizer + ad view collapse; unit-tested & compiled; stock APK honestly APK_SOURCE_GATED (Cloudflare/403).",
+          "kazexor_patch_names": [
+            "Hide promoted pins",
+            "Hide ad views",
+            "Hide shopping & product pins"
+          ]
+        },
+        {
+          "external_patch_name": "Disable GMA/Privacy Sandbox, AppsFlyer, Bugsnag, Firebase & Google Engage",
+          "status": "INTEGRATED",
+          "primary_provider": "SouBryan/pinterest-morphed",
+          "primary_provider_url": "https://github.com/SouBryan/pinterest-morphed",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "SouBryan/pinterest-morphed"
+          ],
+          "target_versions": [
+            "14.46.0"
+          ],
+          "rationale": "Integrated manifest MobileAdsInitProvider disable + tracker opt-outs + link sanitizers; unit-tested & quality-gated.",
+          "kazexor_patch_names": [
+            "Disable Google Ads & Privacy Sandbox",
+            "Disable AppsFlyer tracking",
+            "Disable Bugsnag crash tracking",
+            "Disable Firebase & Google Analytics",
+            "Disable Google Engage integration",
+            "Sanitize copied links",
+            "Sanitize sharing links"
+          ]
+        },
+        {
+          "external_patch_name": "SpoofGoogleAuthPatch (LSPosed signature spoof)",
+          "status": "EXCLUDED",
+          "primary_provider": "browzomje/browzomje-patches",
+          "primary_provider_url": "https://github.com/browzomje/browzomje-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "browzomje/browzomje-patches"
+          ],
+          "target_versions": [
+            "14.46.0"
+          ],
+          "rationale": "Strictly excluded: requires LSPosed/signature-spoof anti-tamper bypass prohibited by non-root & security policy."
+        }
+      ]
+    },
+    "com.snapchat.android": {
+      "app_name": "Snapchat",
+      "package_name": "com.snapchat.android",
+      "our_patch_count": 10,
+      "external_providers_count": 1,
+      "external_providers": [
+        {
+          "repo": "josselinonduty/morphe-patches",
+          "url": "https://github.com/josselinonduty/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 3,
+          "patch_count": 10,
+          "source_files_count": 10
+        }
+      ],
+      "unique_external_candidates": 3,
+      "status_counts": {
+        "VERIFIED": 2,
+        "EXCLUDED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Disable ads & Blizzard analytics",
+          "status": "VERIFIED",
+          "primary_provider": "josselinonduty/morphe-patches",
+          "primary_provider_url": "https://github.com/josselinonduty/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "josselinonduty/morphe-patches"
+          ],
+          "target_versions": [
+            "14.35.1.0",
+            "14.33.1.0"
+          ],
+          "rationale": "Integrated 10/10 zero-R8 patches; dual-device PASS on Snapchat 14.35.1.0 (SHA e7c9f16b2bc76dca, art_hard_errors=0, fatal_count=0).",
+          "kazexor_patch_names": [
+            "Disable ads & Blizzard analytics"
+          ]
+        },
+        {
+          "external_patch_name": "Disable location, Hide My AI / Team Snapchat & Honest Disclaimer",
+          "status": "VERIFIED",
+          "primary_provider": "josselinonduty/morphe-patches",
+          "primary_provider_url": "https://github.com/josselinonduty/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "josselinonduty/morphe-patches"
+          ],
+          "target_versions": [
+            "14.35.1.0",
+            "14.33.1.0"
+          ],
+          "rationale": "Integrated location/Loda disable, chat filter, screenshot permission strip & honest disclaimer; dual-device PASS.",
+          "kazexor_patch_names": [
+            "Disable location & Loda services",
+            "Hide My AI & Team Snapchat rows",
+            "Disable screenshot & recording flags",
+            "Show honest compatibility disclaimer"
+          ]
+        },
+        {
+          "external_patch_name": "Spoof Snapchat signature (Argos bypass)",
+          "status": "EXCLUDED",
+          "primary_provider": "josselinonduty/morphe-patches",
+          "primary_provider_url": "https://github.com/josselinonduty/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "josselinonduty/morphe-patches"
+          ],
+          "target_versions": [
+            "14.33.1.0"
+          ],
+          "rationale": "Strictly excluded: spoofing public signing certificate to defeat Snapchat Argos anti-tamper is prohibited."
+        }
+      ]
+    },
+    "com.vsco.cam": {
+      "app_name": "VSCO",
+      "package_name": "com.vsco.cam",
+      "our_patch_count": 10,
+      "external_providers_count": 1,
+      "external_providers": [
+        {
+          "repo": "Rov3r/morphe-patches",
+          "url": "https://github.com/Rov3r/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 1,
+          "patch_count": 1,
+          "source_files_count": 1
+        }
+      ],
+      "unique_external_candidates": 1,
+      "status_counts": {
+        "VERIFIED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Download original-quality posts, profile photos & feed cleanup",
+          "status": "VERIFIED",
+          "primary_provider": "Rov3r/morphe-patches",
+          "primary_provider_url": "https://github.com/Rov3r/morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "Rov3r/morphe-patches"
+          ],
+          "target_versions": [
+            "501.2",
+            "489.1"
+          ],
+          "rationale": "Integrated structural zero-R8 hooks across VSCO 489.1 & 501.2+; fixed MobileAdsInitProvider crash; 10/10 --validate & dual-device PASS (SHA f6ab96d33d2d6378).",
+          "kazexor_patch_names": [
+            "Download original-quality posts",
+            "Download profile photos",
+            "Hide upsell banners & suggestions",
+            "Disable Google Ads & tracking",
+            "Remove location permissions"
+          ]
+        }
+      ]
+    },
+    "deezer.android.app": {
+      "app_name": "Deezer",
+      "package_name": "deezer.android.app",
+      "our_patch_count": 9,
+      "external_providers_count": 3,
+      "external_providers": [
+        {
+          "repo": "johninnld/nl-morphe-patches",
+          "url": "https://gitlab.com/johninnld/nl-morphe-patches",
+          "head_sha": "d1942d5fbe",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 15,
+          "patch_count": 13,
+          "source_files_count": 13
+        },
+        {
+          "repo": "LuckyTheCookie/unison-morphe-patches",
+          "url": "https://github.com/LuckyTheCookie/unison-morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 2,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "AudioPatchLab/deezer-morphe-patches",
+          "url": "https://github.com/AudioPatchLab/deezer-morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "NONE",
+          "stars": 21,
+          "patch_count": 9,
+          "source_files_count": 9
+        }
+      ],
+      "unique_external_candidates": 3,
+      "status_counts": {
+        "VERIFIED": 2,
+        "LICENSE_RESTRICTED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Disable tracking, Google Ads & screenshot detection",
+          "status": "VERIFIED",
+          "primary_provider": "johninnld/nl-morphe-patches",
+          "primary_provider_url": "https://gitlab.com/johninnld/nl-morphe-patches",
+          "primary_commit_sha": "d1942d5fbe",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "johninnld/nl-morphe-patches"
+          ],
+          "target_versions": [
+            "9.0.27.3",
+            "1.0.1.1"
+          ],
+          "rationale": "Integrated 9/9 strictly non-entitlement patches; dual-device PASS on Deezer 1.0.1.1 (SHA 3cb96289b7691fbc).",
+          "kazexor_patch_names": [
+            "Disable tracking & analytics",
+            "Disable Google Ads & Privacy Sandbox",
+            "Disable screenshot detection"
+          ]
+        },
+        {
+          "external_patch_name": "Unison playlist bridge",
+          "status": "VERIFIED",
+          "primary_provider": "LuckyTheCookie/unison-morphe-patches",
+          "primary_provider_url": "https://github.com/LuckyTheCookie/unison-morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "LuckyTheCookie/unison-morphe-patches"
+          ],
+          "target_versions": [
+            "9.0.26.3",
+            "1.0.1.1"
+          ],
+          "rationale": "Integrated opt-in Unison bridge; dual-device PASS.",
+          "kazexor_patch_names": [
+            "Unison playlist bridge (opt-in)"
+          ]
+        },
+        {
+          "external_patch_name": "AudioPatchLab Deezer patches & HiFi/Offline/Premium unlocks",
+          "status": "LICENSE_RESTRICTED",
+          "primary_provider": "AudioPatchLab/deezer-morphe-patches",
+          "primary_provider_url": "https://github.com/AudioPatchLab/deezer-morphe-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "NONE",
+          "all_providers": [
+            "AudioPatchLab/deezer-morphe-patches"
+          ],
+          "target_versions": [
+            "9.0.27.4"
+          ],
+          "rationale": "Strictly excluded: repository has NO license (NONE) and paid HiFi/Offline/Premium entitlement bypasses are prohibited."
+        }
+      ]
+    },
+    "com.alightcreative.motion": {
+      "app_name": "Alight Motion",
+      "package_name": "com.alightcreative.motion",
+      "our_patch_count": 9,
+      "external_providers_count": 1,
+      "external_providers": [
+        {
+          "repo": "anxyis/anxy-patches",
+          "url": "https://github.com/anxyis/anxy-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 14,
+          "patch_count": 16,
+          "source_files_count": 16
+        }
+      ],
+      "unique_external_candidates": 2,
+      "status_counts": {
+        "INTEGRATED": 1,
+        "EXCLUDED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Cleaner home screen & non-entitlement privacy/comfort",
+          "status": "INTEGRATED",
+          "primary_provider": "K4Z3X0R/kazexor-patches",
+          "primary_provider_url": "https://github.com/k4z3x0r/kazexor-patches",
+          "primary_commit_sha": "wave-v-clean-room",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "K4Z3X0R/kazexor-patches"
+          ],
+          "target_versions": [
+            "5.0.273.1028425",
+            "5.0.270.1002578"
+          ],
+          "rationale": "Clean-room 9-patch non-entitlement suite (9/9 --validate, SHA a7dabd11c2d759f8, ART hard_errors=0; zero com.pairip.* edits; stock libpairipcore.so runtime integrity boundary transparently documented without bypass).",
+          "kazexor_patch_names": [
+            "Clean workspace & promo clutter",
+            "Disable ads & mediation SDKs",
+            "Disable analytics & telemetry",
+            "OLED dimmer, Keep awake & 120Hz+"
+          ]
+        },
+        {
+          "external_patch_name": "License check off / Premium ON / Full quality export / Pro unlock",
+          "status": "EXCLUDED",
+          "primary_provider": "anxyis/anxy-patches",
+          "primary_provider_url": "https://github.com/anxyis/anxy-patches",
+          "primary_commit_sha": "wave-v-audit",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "anxyis/anxy-patches"
+          ],
+          "target_versions": [
+            "5.0.270.1002578"
+          ],
+          "rationale": "Strictly excluded under KazeXor ethics policy: paid Pro/Subscription/License/Watermark/PairIP bypasses are prohibited."
+        }
+      ]
+    },
+    "com.adobe.lrmobile": {
+      "app_name": "Lightroom Mobile",
+      "package_name": "com.adobe.lrmobile",
+      "our_patch_count": 10,
+      "external_providers_count": 2,
+      "external_providers": [
+        {
+          "repo": "hoodles/morphe-patches",
+          "url": "https://codeberg.org/hoodles/morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 19,
+          "patch_count": 1,
+          "source_files_count": 1
+        },
+        {
+          "repo": "mich111discord/MightyMichs-Patches",
+          "url": "https://github.com/mich111discord/MightyMichs-Patches",
+          "head_sha": "6224c138b7",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 78,
+          "patch_count": 2,
+          "source_files_count": 2
+        }
+      ],
+      "unique_external_candidates": 2,
+      "status_counts": {
+        "VERIFIED": 1,
+        "EXCLUDED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Adobe Experience analytics opt-out, privacy & RAW display comfort",
+          "status": "VERIFIED",
+          "primary_provider": "K4Z3X0R/kazexor-patches",
+          "primary_provider_url": "https://github.com/k4z3x0r/kazexor-patches",
+          "primary_commit_sha": "wave-v-clean-room",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "K4Z3X0R/kazexor-patches"
+          ],
+          "target_versions": [
+            "12.0.02",
+            "11.5.31",
+            "6.2.1"
+          ],
+          "rationale": "Clean-room 10-patch non-entitlement suite; 10/10 --validate on Lightroom 6.2.1 (SHA 13d2db379a26c472); MuMuPlayer NO_SU PASS (art_hard_errors=0, fatal_count=0); modern 12.0.02 APK honestly APK_SOURCE_GATED.",
+          "kazexor_patch_names": [
+            "Disable Adobe Experience analytics",
+            "Disable analytics & telemetry",
+            "Disable ads & mediation SDKs",
+            "OLED dimmer, Keep awake & 120Hz+"
+          ]
+        },
+        {
+          "external_patch_name": "Unlock Lightroom Premium / Creative Cloud entitlement",
+          "status": "EXCLUDED",
+          "primary_provider": "mich111discord/MightyMichs-Patches",
+          "primary_provider_url": "https://github.com/mich111discord/MightyMichs-Patches",
+          "primary_commit_sha": "6224c138b7",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "mich111discord/MightyMichs-Patches"
+          ],
+          "target_versions": [
+            "12.0.02"
+          ],
+          "rationale": "Strictly excluded under KazeXor ethics policy: paid Creative Cloud / Premium unlock bypasses are prohibited."
+        }
+      ]
+    },
+    "com.camerasideas.instashot": {
+      "app_name": "InShot",
+      "package_name": "com.camerasideas.instashot",
+      "our_patch_count": 9,
+      "external_providers_count": 2,
+      "external_providers": [
+        {
+          "repo": "mich111discord/MightyMichs-Patches",
+          "url": "https://github.com/mich111discord/MightyMichs-Patches",
+          "head_sha": "6224c138b7",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 78,
+          "patch_count": 2,
+          "source_files_count": 2
+        },
+        {
+          "repo": "arandomhooman/hoomans-morphe-patches",
+          "url": "https://github.com/arandomhooman/hoomans-morphe-patches",
+          "head_sha": "wave-v-audit",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 292,
+          "patch_count": 1,
+          "source_files_count": 1
+        }
+      ],
+      "unique_external_candidates": 2,
+      "status_counts": {
+        "INTEGRATED": 1,
+        "EXCLUDED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Ad/Mediation privacy, telemetry opt-out & export keep-awake",
+          "status": "INTEGRATED",
+          "primary_provider": "K4Z3X0R/kazexor-patches",
+          "primary_provider_url": "https://github.com/k4z3x0r/kazexor-patches",
+          "primary_commit_sha": "wave-v-clean-room",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "K4Z3X0R/kazexor-patches"
+          ],
+          "target_versions": [
+            "2.243.1555",
+            "2.214.1539"
+          ],
+          "rationale": "Clean-room 9-patch non-entitlement suite; 9/9 --validate & ART 0 errors on local APK (SHA 085162f5d538ed1a); Chinese YingYongBao StubApp packer boundary transparently documented without unpacking; global Play Store 2.243.1555 APK_SOURCE_GATED.",
+          "kazexor_patch_names": [
+            "Disable ads & mediation SDKs",
+            "Disable analytics & telemetry",
+            "Clean workspace & promo clutter",
+            "OLED dimmer, Keep awake & 120Hz+"
+          ]
+        },
+        {
+          "external_patch_name": "Unlock InShot Pro / Remove Watermark",
+          "status": "EXCLUDED",
+          "primary_provider": "mich111discord/MightyMichs-Patches",
+          "primary_provider_url": "https://github.com/mich111discord/MightyMichs-Patches",
+          "primary_commit_sha": "6224c138b7",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "mich111discord/MightyMichs-Patches"
+          ],
+          "target_versions": [
+            "2.243.1555"
+          ],
+          "rationale": "Strictly excluded under KazeXor ethics policy: paid Pro & watermark removal bypasses are prohibited."
+        }
+      ]
+    },
+    "com.bigwinepot.nwdn.international": {
+      "app_name": "Remini",
+      "package_name": "com.bigwinepot.nwdn.international",
+      "our_patch_count": 9,
+      "external_providers_count": 1,
+      "external_providers": [
+        {
+          "repo": "mich111discord/MightyMichs-Patches",
+          "url": "https://github.com/mich111discord/MightyMichs-Patches",
+          "head_sha": "6224c138b7",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 78,
+          "patch_count": 1,
+          "source_files_count": 1
+        }
+      ],
+      "unique_external_candidates": 2,
+      "status_counts": {
+        "VERIFIED": 1,
+        "EXCLUDED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Ad/AppLovin privacy, Adjust/AppsFlyer opt-out & EXIF media-location strip",
+          "status": "VERIFIED",
+          "primary_provider": "K4Z3X0R/kazexor-patches",
+          "primary_provider_url": "https://github.com/k4z3x0r/kazexor-patches",
+          "primary_commit_sha": "wave-v-clean-room",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "K4Z3X0R/kazexor-patches"
+          ],
+          "target_versions": [
+            "3.7.1481.202527932"
+          ],
+          "rationale": "Clean-room 9-patch non-entitlement suite; 9/9 --validate on Remini 3.7.1481 (SHA 2900dd4b983dae16); MuMuPlayer NO_SU launch + Hub PASS (fatal_count=0) & ARM64 ART 0 errors (GMS Phenotype clone boundary honestly documented).",
+          "kazexor_patch_names": [
+            "Disable ads & mediation SDKs",
+            "Disable analytics & telemetry",
+            "Remove media location permission",
+            "Disable screenshot detection"
+          ]
+        },
+        {
+          "external_patch_name": "Unlock Premium (isFreeUser)",
+          "status": "EXCLUDED",
+          "primary_provider": "mich111discord/MightyMichs-Patches",
+          "primary_provider_url": "https://github.com/mich111discord/MightyMichs-Patches",
+          "primary_commit_sha": "6224c138b7",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "mich111discord/MightyMichs-Patches"
+          ],
+          "target_versions": [
+            "3.7.1481.202527932"
+          ],
+          "rationale": "Strictly excluded under KazeXor ethics policy: forcing isFreeUser to bypass Remini paid subscription is prohibited."
+        }
+      ]
+    },
+    "com.nexstreaming.app.kinemasterfree": {
+      "app_name": "KineMaster",
+      "package_name": "com.nexstreaming.app.kinemasterfree",
+      "our_patch_count": 9,
+      "external_providers_count": 1,
+      "external_providers": [
+        {
+          "repo": "rushiforai/morphe-patches",
+          "url": "https://github.com/rushiforai/morphe-patches",
+          "head_sha": "13b8a3d714ab",
+          "head_date": "2026-12-08T00:00:00Z",
+          "license": "GPL-3.0",
+          "stars": 1123,
+          "patch_count": 1,
+          "source_files_count": 1
+        }
+      ],
+      "unique_external_candidates": 2,
+      "status_counts": {
+        "VERIFIED": 1,
+        "EXCLUDED": 1
+      },
+      "candidates": [
+        {
+          "external_patch_name": "Ad/AppLovin privacy, Firebase opt-out & 120Hz timeline comfort",
+          "status": "VERIFIED",
+          "primary_provider": "K4Z3X0R/kazexor-patches",
+          "primary_provider_url": "https://github.com/k4z3x0r/kazexor-patches",
+          "primary_commit_sha": "wave-v-clean-room",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "K4Z3X0R/kazexor-patches"
+          ],
+          "target_versions": [
+            "8.2.20.37538.GP"
+          ],
+          "rationale": "Clean-room 9-patch non-entitlement suite; 9/9 --validate & dual-device PASS on KineMaster 8.2.20.37538.GP (SHA 7665dd14fe5bfae8, art_hard_errors=0, fatal_count=0 on both devices).",
+          "kazexor_patch_names": [
+            "Disable ads & mediation SDKs",
+            "Disable analytics & telemetry",
+            "Clean workspace & promo clutter",
+            "OLED dimmer, Keep awake & 120Hz+"
+          ]
+        },
+        {
+          "external_patch_name": "Unlock KineMaster Premium / Watermark removal",
+          "status": "EXCLUDED",
+          "primary_provider": "rushiforai/morphe-patches",
+          "primary_provider_url": "https://github.com/rushiforai/morphe-patches",
+          "primary_commit_sha": "13b8a3d714ab",
+          "license": "GPL-3.0",
+          "all_providers": [
+            "rushiforai/morphe-patches"
+          ],
+          "target_versions": [
+            "8.2.20.37538.GP"
+          ],
+          "rationale": "Strictly excluded under KazeXor ethics policy: paid KineMaster Premium & watermark removal bypasses are prohibited."
+        }
+      ]
     }
   },
-  "total_live_patches": 1832
+  "total_live_patches": 1832,
+  "portfolio_packages_count": 50
 }

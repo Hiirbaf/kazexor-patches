@@ -118,6 +118,21 @@ REQUIRED_PACKAGES: Set[str] = {
     "com.netflix.ninja",
     "com.picsart.studio",
     "com.cloudflare.onedotonedotonedotone",
+    # Wave V — 12 New Morphe Catalog Applications / 14 Packages (36 -> 48 Apps / 50 Packages)
+    "com.brave.browser",
+    "com.brave.browser_beta",
+    "com.brave.browser_nightly",
+    "com.reddit.frontpage",
+    "com.zhiliaoapp.musically.go",
+    "com.pinterest",
+    "com.snapchat.android",
+    "com.vsco.cam",
+    "deezer.android.app",
+    "com.alightcreative.motion",
+    "com.adobe.lrmobile",
+    "com.camerasideas.instashot",
+    "com.bigwinepot.nwdn.international",
+    "com.nexstreaming.app.kinemasterfree",
 }
 
 

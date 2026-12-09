@@ -1,12 +1,43 @@
 {
   "schema_version": 2,
-  "wave": "Wave U + Wave P/Q/R/S Unified Superset",
-  "generated_at": "2026-12-08T19:59:00Z",
+  "wave": "Wave V — 48-App Morphe Expansion + Aurora Governor + Maps #28 Fix",
+  "generated_at": "2026-12-09T03:00:15Z",
   "repository": "k4z3x0r/kazexor-patches",
-  "total_issues_audited": 19,
-  "open_issues": 13,
-  "closed_issues": 6,
+  "total_issues_audited": 21,
+  "open_issues": 18,
+  "closed_issues": 3,
   "issues": [
+    {
+      "number": 28,
+      "state": "OPEN",
+      "title": "bug: (Google Maps) Ads & Clutter not working",
+      "url": "https://github.com/k4z3x0r/kazexor-patches/issues/28",
+      "status": "FIXED_AND_UNIT_VERIFIED_WAVE_V",
+      "severity": "P1",
+      "app": "Google Maps",
+      "affected_version": "26.49.00.1032234246 (vc 1068916962), v1.74.0",
+      "confirmed_root_cause": "Disassembly of Maps 26.49 DEX revealed two distinct regressions: (1) HideExploreFeedPatch.kt reused Lagwx;->a:Lpjb; which actually holds Lpjb;.c (EXPANDED=75.0f) instead of Lpjb;.a (HIDDEN=0.0f), actively forcing the Explore Sheet OPEN when HIDE_EXPLORE was enabled; (2) Lawms;.M() returns List<Looi;> (Placemarks via Lawno;.b()) rather than raw cgrr proto rows with int c, causing SearchAds.filter() to silently catch NoSuchFieldException and pass sponsored results through. Fixed by dynamically resolving 'HIDDEN' from stateField.type's <clinit> in HideExploreFeedPatch.kt and structurally resolving Placemark's hasAd()Z (Looi;.cx()Z checking Lluv;.b & 1 for Lcfld;) into SearchAds.placemarkAdMethodName() in HideAdsPatch.kt/SearchAds.java.",
+      "fixing_files": [
+        "patches/src/main/kotlin/app/zaxor/patches/maps/misc/explore/HideExploreFeedPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/maps/ads/HideAdsPatch.kt",
+        "extensions/maps/src/main/java/app/zaxor/extension/maps/ads/SearchAds.java",
+        "extensions/maps/src/test/java/app/zaxor/extension/maps/ads/SearchAdsTest.java"
+      ],
+      "verification_status": "DEX_DISASSEMBLY_CONFIRMED_AND_JUNIT_VERIFIED_AWAITING_USER_CONFIRMATION"
+    },
+    {
+      "number": 27,
+      "state": "OPEN",
+      "title": "feat: Google Backup zalo còn hoạt động không",
+      "url": "https://github.com/k4z3x0r/kazexor-patches/issues/27",
+      "status": "USER_SUPPORT_GUIDANCE_PROVIDED_WAVE_V",
+      "severity": "P3",
+      "app": "Zalo",
+      "affected_version": "26.12.01 (vc 261201901)",
+      "confirmed_root_cause": "User question regarding Google Drive backup visibility with microG on patched Zalo. Zalo X0R includes 'Google Drive / microG Backup' & hidden Google Drive backup UI restoration; requires enabling those patches during Morphe patching and signing into the Google account inside microG Services with proper account visibility.",
+      "fixing_files": [],
+      "verification_status": "GUIDANCE_READY_FOR_ISSUE_COMMENT"
+    },
     {
       "number": 26,
       "state": "OPEN",

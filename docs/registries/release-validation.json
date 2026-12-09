@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "wave": "Wave U — 36-App Morphe Expansion (atop Wave T Instagram 300)",
-  "generated_at_utc": "2026-12-08T21:28:00Z",
+  "wave": "Wave V — 48-App Morphe Expansion + Aurora Governor + Maps #28 Fix (2,153 Unique Patches)",
+  "generated_at_utc": "2026-12-09T03:00:15Z",
   "bundle": "patches-1.74.0.mpp",
-  "live_patches": 1991,
+  "live_patches": 2153,
   "static_verification": {
     "targets_passed": 17,
     "targets_total": 17,
@@ -1284,5 +1284,143 @@
         }
       }
     }
+  },
+  "wave_v_real_apk_verification": {
+    "apps_added": 12,
+    "packages_added": 14,
+    "patches_added": 162,
+    "dual_device_pass": [
+      {
+        "app": "Brave Browser",
+        "pkg": "com.brave.browser.x0r",
+        "version": "1.100.59",
+        "patches": 26,
+        "sha256_arm64": "62531d1d598162c471452531cfe3a52746e75a17bb75cd400653e97922263ec3",
+        "sha256_x64": "11f53f61bc8b9a694e62d15d95ddbbbdcadf38df5f639b5e129fa575aa23bb49",
+        "nonroot_16544_hub_pid": "27246",
+        "arm64_49d8c506_hub_pid": "31459",
+        "fatals": 0
+      },
+      {
+        "app": "Reddit",
+        "pkg": "com.reddit.frontpage.x0r",
+        "version": "2026.49.0",
+        "patches": 31,
+        "sha256": "1a4f9bcf4514829da526d2bc9fb5259d92f5e425c9013e8b172cc7e4a950502b",
+        "dex": "13/13",
+        "nonroot_16544_hub_pid": "29743",
+        "arm64_49d8c506_hub_pid": "5169",
+        "fatals": 0
+      },
+      {
+        "app": "TikTok Lite",
+        "pkg": "com.zhiliaoapp.musically.go.x0r",
+        "version": "48.1.2",
+        "patches": 14,
+        "sha256": "96f92d392ea893b900b7230851d0a08efa5c09eab739c7665b4a4fdeb4ed42f3",
+        "dex": "41/41",
+        "nonroot_16544_hub_pid": "6151",
+        "arm64_49d8c506_hub_pid": "21672",
+        "fatals": 0
+      },
+      {
+        "app": "Snapchat",
+        "pkg": "com.snapchat.android.x0r",
+        "version": "14.35.1.0",
+        "patches": 10,
+        "sha256": "e7c9f16b2bc76dcaa65312ba9b6d0096d8cfdea17fa40eb4fa66cb27353bd3a7",
+        "dex": "13/13",
+        "nonroot_16544_hub_pid": "11341",
+        "arm64_49d8c506_hub_pid": "26456",
+        "fatals": 0
+      },
+      {
+        "app": "VSCO",
+        "pkg": "com.vsco.cam.x0r",
+        "version": "501.2",
+        "patches": 10,
+        "sha256": "f6ab96d33d2d63785951e8b95ad7bb9f8b149acbdd715d6bb5f896b99114a300",
+        "dex": "10/10",
+        "nonroot_16544_hub_pid": "10385",
+        "arm64_49d8c506_hub_pid": "26380",
+        "fatals": 0
+      },
+      {
+        "app": "Deezer",
+        "pkg": "deezer.android.app.x0r",
+        "version": "1.0.1.1",
+        "patches": 9,
+        "sha256": "3cb96289b7691fbc9cb27f6d258d63c55b00792b409b2aedc8dcc68211c3ebda",
+        "dex": "5/5",
+        "nonroot_16544_hub_pid": "9436",
+        "arm64_49d8c506_hub_pid": "19555",
+        "fatals": 0
+      },
+      {
+        "app": "KineMaster",
+        "pkg": "com.nexstreaming.app.kinemasterfree.x0r",
+        "version": "8.2.20.37538.GP",
+        "patches": 9,
+        "sha256": "7665dd14fe5bfae8a390660104b458c12006191167b088ab447670f7d757ede8",
+        "dex": "8/8",
+        "nonroot_16544_hub_pid": "12245",
+        "arm64_49d8c506_hub_pid": "30591",
+        "fatals": 0
+      }
+    ],
+    "nonroot_pass_with_documented_external_boundaries": [
+      {
+        "app": "Lightroom Mobile",
+        "pkg": "com.adobe.lrmobile.x0r",
+        "version": "6.2.1",
+        "patches": 10,
+        "sha256": "13d2db379a26c472c3654de2d1164463b715fa3994416d5097c43c53927c25f4",
+        "dex": "5/5",
+        "nonroot_16544_hub_pid": "11777",
+        "nonroot_fatals": 0,
+        "arm64_boundary": "MIUI Play Protect INSTALL_FAILED_VERIFICATION_FAILURE on legacy 2021 6.2.1; modern 12.0.02 is APK_SOURCE_GATED"
+      },
+      {
+        "app": "Remini",
+        "pkg": "com.bigwinepot.nwdn.international.x0r",
+        "version": "3.7.1481.202527932",
+        "patches": 9,
+        "sha256": "2900dd4b983dae16eeb5e654bd5b35bd346f2d8602b42b93e7626154f17b686e",
+        "dex": "14/14",
+        "nonroot_16544_hub_pid": "12606",
+        "nonroot_fatals": 0,
+        "arm64_hub_pid": "3904",
+        "arm64_boundary": "Stock GMS FlagStore rejects .x0r clone cert (GoogleCertificatesRslt: not allowed); intentionally never spoofed"
+      }
+    ],
+    "static_and_dex_validated_with_documented_external_boundaries": [
+      {
+        "app": "Alight Motion",
+        "pkg": "com.alightcreative.motion.x0r",
+        "version": "5.0.273.1028425",
+        "patches": 9,
+        "sha256": "a7dabd11c2d759f89c5ffd932d7340eed155d5eb96fa14154f720e0508012c54",
+        "dex": "12/12",
+        "art_hard_errors": 0,
+        "boundary": "Stock libpairipcore.so aborts re-signed APKs at runtime; PairIP intentionally untouched"
+      },
+      {
+        "app": "InShot",
+        "pkg": "com.camerasideas.instashot.x0r",
+        "version": "1.700.2309.yingYongBao",
+        "patches": 9,
+        "sha256": "085162f5d538ed1a868e1a993112af2ba89b6c7ba0b47002242a4c9a3cb37ea0",
+        "dex": "3/3",
+        "art_hard_errors": 0,
+        "boundary": "Obtainable YingYongBao APK uses Qihoo360 StubApp packer; global Play Store 2.243.1555 is APK_SOURCE_GATED"
+      },
+      {
+        "app": "Pinterest",
+        "pkg": "com.pinterest",
+        "version": "14.46.0",
+        "patches": 16,
+        "boundary": "APK_SOURCE_GATED (Cloudflare/403); Gradle + JUnit + API 26 + portfolio/support gates PASS"
+      }
+    ]
   }
 }
