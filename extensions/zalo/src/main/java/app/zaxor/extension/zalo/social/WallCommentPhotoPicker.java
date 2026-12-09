@@ -12,7 +12,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
+import android.content.res.Configuration;
+import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -46,6 +49,7 @@ import app.zaxor.extension.zalo.buglog.Hits;
 import app.zaxor.extension.zalo.buglog.Patch;
 import app.zaxor.extension.zalo.buglog.ZaxorLog;
 import app.zaxor.extension.zalo.settings.ZaxorPrefs;
+import app.zaxor.extension.zalo.ui.ZaloUi;
 
 /**
  * Adds a Google Photos / Android System Photo Picker button next to Zalo's default
@@ -187,11 +191,21 @@ public final class WallCommentPhotoPicker {
                     ? "Chọn ảnh từ Google Photos"
                     : "Pick photo from Google Photos");
 
+            boolean darkSurface = isDarkSurface(ctx, root);
+            GradientDrawable badgeBg = new GradientDrawable();
+            badgeBg.setShape(GradientDrawable.OVAL);
+            badgeBg.setColor(resolveBackdropFillColor(darkSurface));
+            int strokePx = Math.max(1, Math.round(ctx.getResources().getDisplayMetrics().density));
+            badgeBg.setStroke(strokePx, resolveBackdropStrokeColor(darkSurface));
+            photosBtn.setBackground(badgeBg);
+
             Drawable icon = resolvePhotosIcon(ctx);
             if (icon != null) {
+                photosBtn.clearColorFilter();
                 photosBtn.setImageDrawable(icon);
             } else {
                 photosBtn.setImageResource(android.R.drawable.ic_menu_gallery);
+                photosBtn.setColorFilter(resolveFallbackTintColor(darkSurface), PorterDuff.Mode.SRC_IN);
             }
 
             ViewGroup.LayoutParams origLp = btnGallery.getLayoutParams();
@@ -249,6 +263,35 @@ public final class WallCommentPhotoPicker {
             } catch (Throwable ignored) { }
         }
         return null;
+    }
+
+    static boolean isDarkSurface(Context ctx, View anchor) {
+        if (ctx == null) return false;
+        try {
+            if (ZaloUi.isDarkMode(ctx, anchor)) return true;
+        } catch (Throwable ignored) { }
+        try {
+            Configuration cfg = ctx.getResources() != null ? ctx.getResources().getConfiguration() : null;
+            if (cfg != null && (cfg.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES) {
+                return true;
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
+    /** High-contrast tint for the fallback gallery icon on dark/AMOLED vs light comment bars (#20). */
+    static int resolveFallbackTintColor(boolean darkSurface) {
+        return darkSurface ? 0xFFF4F7FF : 0xFF1F2937;
+    }
+
+    /** Subtle circular badge fill so Google Photos / fallback icon stays unmistakable on black AMOLED (#20). */
+    static int resolveBackdropFillColor(boolean darkSurface) {
+        return darkSurface ? 0x2EFFFFFF : 0x14000000;
+    }
+
+    /** Subtle 1dp circular badge outline for dark/AMOLED vs light comment bars (#20). */
+    static int resolveBackdropStrokeColor(boolean darkSurface) {
+        return darkSurface ? 0x59FFFFFF : 0x26000000;
     }
 
     static String selectPickerAction(int sdkInt, boolean hasGooglePhotos) {

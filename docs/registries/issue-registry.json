@@ -1,12 +1,41 @@
 {
   "schema_version": 2,
   "wave": "Wave V — 48-App Morphe Expansion + Aurora Governor + Maps #28 Fix",
-  "generated_at": "2026-12-09T03:00:15Z",
+  "generated_at": "2026-12-09T03:36:02Z",
   "repository": "k4z3x0r/kazexor-patches",
-  "total_issues_audited": 21,
-  "open_issues": 18,
+  "total_issues_audited": 23,
+  "open_issues": 20,
   "closed_issues": 3,
   "issues": [
+    {
+      "number": 30,
+      "state": "OPEN",
+      "title": "bug:Zalo Khi mở máy ảnh ở chế độ bóng chat và thoát máy ảnh sẽ tự động thoát zalo và avatar bóng chat sẽ bị đóng băng không thể hoạt động lại cho đến khi buộc dừng và chạy lại ứng dụng",
+      "url": "https://github.com/k4z3x0r/kazexor-patches/issues/30",
+      "status": "FIXED_AND_UNIT_VERIFIED_WAVE_V",
+      "severity": "P0",
+      "app": "Zalo",
+      "affected_version": "26.12.01 (vc 261201901), v1.67.0",
+      "confirmed_root_cause": "Reporter was on v1.67.0 (pre-Wave S/Aurora v4.0) AND audit of ChatHeadAction.applyOverlaySanitization revealed a real edge case: when hiding the chat head overlay during camera redirect, ChatHeadAction injected FLAG_NOT_TOUCHABLE in-place on Zalo's persistent LayoutParams, but on restore only cleared it when origFlags == saved.appliedHiddenFlags. If Zalo flipped any unrelated LayoutParams flag bit while hidden, our injected FLAG_NOT_TOUCHABLE stayed stranded forever, freezing the floating chat head avatar until force-stop. Fixed by tracking addedFlags/clearedFlags bit delta in SavedOverlayState and always stripping our injected bits on show, with JUnit regression test hideThenMutatedFlagThenShowNeverLeavesChatHeadFrozenUntouchable. Legacy feedback DNS error also resolved by Aurora v4.0 Smart Support Center.",
+      "fixing_files": [
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/ChatHeadAction.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/chat/ChatHeadActionTest.java"
+      ],
+      "verification_status": "JUNIT_AND_API26_VERIFIED_AWAITING_USER_CONFIRMATION"
+    },
+    {
+      "number": 29,
+      "state": "OPEN",
+      "title": "[Bug][Spotify X0R] Không thể đăng nhập",
+      "url": "https://github.com/k4z3x0r/kazexor-patches/issues/29",
+      "status": "DIAGNOSED_EXTERNAL_AUTH_BOUNDARY_WAVE_V",
+      "severity": "P2",
+      "app": "Spotify",
+      "affected_version": "9.2.6.2785 (149179431), v1.74.0",
+      "confirmed_root_cause": "Zero Spotify X0R patches alter login/auth/ClientToken/signature handling. On re-signed non-root APKs, Spotify's Continue-with-Google OAuth SHA-1 binding and Play Integrity server checks reject Google Sign-In; users should sign in with Email + Password (or email login link) with VPN/proxy disabled, and can optionally enable Diagnose Spotify client to capture redacted login5/clienttoken HTTP status codes.",
+      "fixing_files": [],
+      "verification_status": "GUIDANCE_READY_FOR_ISSUE_COMMENT"
+    },
     {
       "number": 28,
       "state": "OPEN",

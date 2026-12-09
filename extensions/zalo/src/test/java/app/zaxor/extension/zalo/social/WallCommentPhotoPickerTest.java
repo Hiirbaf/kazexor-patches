@@ -106,6 +106,20 @@ public class WallCommentPhotoPickerTest {
 
         assertNotNull(WallCommentPhotoPicker.findMediaCallbackMethod(SubMediaReceiver.class, "onPicked"));
     }
+
+    @Test
+    public void darkSurfaceFallbackTintAndBadgeKeepHighContrastForIssue20() {
+        // Issue #20 follow-up: icon on dark/AMOLED comment bar must have high contrast
+        int darkTint = WallCommentPhotoPicker.resolveFallbackTintColor(true);
+        int lightTint = WallCommentPhotoPicker.resolveFallbackTintColor(false);
+        assertEquals(0xFFF4F7FF, darkTint);
+        assertEquals(0xFF1F2937, lightTint);
+        assertTrue("Dark surface badge fill must be translucent white",
+                (WallCommentPhotoPicker.resolveBackdropFillColor(true) & 0x00FFFFFF) == 0x00FFFFFF);
+        assertTrue("Dark surface badge stroke must be translucent white",
+                (WallCommentPhotoPicker.resolveBackdropStrokeColor(true) & 0x00FFFFFF) == 0x00FFFFFF);
+        assertEquals(0, WallCommentPhotoPicker.resolveBackdropFillColor(false) & 0x00FFFFFF);
+    }
     @Test
     public void cleanupStaleTempFilesOnlyDeletesExpiredZaxorCommentFiles() throws Exception {
         File dir = Files.createTempDirectory("zaxor_wall_cmt_test").toFile();
