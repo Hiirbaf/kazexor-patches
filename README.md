@@ -9,7 +9,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.78.0-dev.1](https://github.com/Hiirbaf/kazexor-patches/releases/tag/v1.78.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2376 patches** across **51 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.78.0-DevMio.1](https://github.com/Hiirbaf/kazexor-patches/releases/tag/v1.78.0-DevMio.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`DevMio`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2376 patches** across **51 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
