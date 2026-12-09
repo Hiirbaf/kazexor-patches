@@ -1,3 +1,9 @@
+## [1.75.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.74.0...v1.75.0) (2026-12-09)
+
+### ✨ New Features
+
+* expand KazeXor Patches to 36 apps (+14 Morphe catalog apps, Aurora X0R v4.0) ([cde09ae](https://github.com/k4z3x0r/kazexor-patches/commit/cde09ae5e3865a41174ecc604ba90f3856c8016a))
+
 ## [1.74.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.73.1...v1.74.0) (2026-12-08)
 
 ### ✨ New Features

@@ -1,6 +1,69 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.74.0** (`main`) · **1987 patches** across **22 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.75.0** (`main`) · **2162 patches** across **37 apps** · back to [README](README.md)
+
+---
+
+## 1.1.1.1 (com.cloudflare.onedotonedotonedotone)
+
+<img src="https://publicmetadata.co.uk/com.cloudflare.onedotonedotonedotone" width="48" height="48" alt="">
+
+**Supported versions:** `6.38.12` `6.38.11`
+
+| Patch | Details |
+|---|---|
+| **1.1.1.1 X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, Recents Privacy Curtain &amp; OLED Night Dimmer) with zaxor-1111://settings deep link. |
+| **AMOLED dark comfort &amp; OLED Night Dimmer** | Applies pure black navigation bars and an adjustable warm amber eye-protection screen overlay (0–65%). |
+| **Change package name (Side-by-side clone)** | Installs 1.1.1.1 X0R alongside official 1.1.1.1 by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of 1.1.1.1.<br><sub>Options: Custom app name</sub> |
+| **Disable analytics &amp; telemetry** | Two-layer zero-R8 guard stopping AnalyticsService and Firebase measurement callbacks while preserving DNS/WARP functionality and SSL pinning integrity. |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate for smooth navigation. |
+| **Keep screen awake** | Keeps the screen awake while viewing live DNS/WARP connection diagnostics. |
+| **Recents privacy curtain (FLAG_SECURE)** | Hides VPN endpoints, DNS logs, and IP diagnostic details from Android Recents thumbnails. Toggleable live in the X0R Hub. |
+
+---
+
+## CamScanner (com.intsig.camscanner)
+
+<img src="https://publicmetadata.co.uk/com.intsig.camscanner" width="48" height="48" alt="">
+
+**Supported versions:** `7.29.6.2611250000` `7.27.0.2609220000` `7.24.5.2608200000`
+
+| Patch | Details |
+|---|---|
+| **CamScanner X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, Recents Privacy Curtain &amp; OLED Night Dimmer) with floating X0R pill and zaxor-camscanner://settings deep link. |
+| **Change package name (Side-by-side clone)** | Installs CamScanner X0R alongside official CamScanner by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of CamScanner.<br><sub>Options: Custom app name</sub> |
+| **Disable ads** | Short-circuits AppInterceptor, PositionInterceptor, ItemHolderInterceptor, and SourceInterceptor cleanly without hardcoded R8 method names. Toggleable live in the X0R Hub. |
+| **Disable notification prompts** | Opt-in patch removing POST_NOTIFICATIONS permission to silence promotional reminders. |
+| **Disable telemetry &amp; LogAgent** | Guards both LogAgent.Init() and LogAgent.record() to block analytics safely without triggering uninitialized-LogAgent main-looper crashes on v7.29+, plus strips AD_ID/AdServices permissions. |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate for smooth document browsing. |
+| **Keep screen awake while scanning** | Keeps the screen awake during multi-page scanning sessions. Toggleable live in the X0R Hub. |
+| **OLED Night Dimmer** | Adds an adjustable warm amber eye-protection screen overlay (0–65%) inside the CamScanner X0R Hub. |
+| **Recents privacy curtain (FLAG_SECURE)** | Protects scanned IDs, contracts, and private documents from Android Recents preview thumbnails. Toggleable live in the X0R Hub. |
+
+---
+
+## Candy Crush Saga (com.king.candycrushsaga)
+
+<img src="https://publicmetadata.co.uk/com.king.candycrushsaga" width="48" height="48" alt="">
+
+**Supported versions:** `1.342.1.1` `1.341.2.1` `1.340.0.1`
+
+| Patch | Details |
+|---|---|
+| **Candy Crush X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles, OLED Night Dimmer &amp; hook diagnostics) plus clean King RPC response interception. |
+| **Change package name (Side-by-side clone)** | Installs Candy Crush X0R alongside official Candy Crush Saga by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of Candy Crush Saga.<br><sub>Options: Custom app name</sub> |
+| **Disable events** | Opt-in toggle turning off limited-time events such as races, quests, and leagues. Toggleable live in the X0R Hub. |
+| **Disable notifications** | Stops game reminders and removes the POST_NOTIFICATIONS permission prompt. Toggleable live in the X0R Hub. |
+| **Disable tracking** | Stops AppsFlyer, Braze, Firebase Analytics, and Google measurement from collecting data and removes advertising ID / install referrer permissions. |
+| **Hide ads** | Stops ad networks from starting and cleanly declines interstitial and rewarded ad loads without hanging the game engine. Toggleable live in the X0R Hub. |
+| **OLED Night Dimmer** | Adds an adjustable warm amber eye-protection screen dimmer (0–65%) inside the Candy Crush X0R Hub. |
+| **Parked app for Android Auto** | Lists Candy Crush Saga on Android Auto while parked (Android 15+ with Unknown Sources enabled in Android Auto developer settings). |
+| **Remove ad offers** | Removes offers to watch an ad for extra moves, lives, or boosters via clean King RPC config filtering. Toggleable live in the X0R Hub. |
+| **Remove offer pop-ups** | Removes pop-ups selling bundles, passes, piggy banks, and limited-time offers. Toggleable live in the X0R Hub. |
+| **Remove rating prompts** | Removes prompts asking to rate Candy Crush Saga after completing a level. Toggleable live in the X0R Hub. |
 
 ---
 
@@ -398,6 +461,28 @@
 
 ---
 
+## Duolingo (com.duolingo)
+
+<img src="https://publicmetadata.co.uk/com.duolingo" width="48" height="48" alt="">
+
+**Supported versions:** `6.107.4` `6.106.7` `6.106.6`
+
+| Patch | Details |
+|---|---|
+| **AMOLED dark theme** | Replaces Duolingo's dark slate surfaces (#131F22) with pure OLED black (#000000) and pure black navigation bars. |
+| **Change package name (Side-by-side clone)** | Installs Duolingo X0R alongside official Duolingo by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of Duolingo.<br><sub>Options: Custom app name</sub> |
+| **Disable dynamic app icon** | Removes disabled streak-nag activity aliases from AndroidManifest so the app icon never auto-switches. |
+| **Disable reminder notifications** | Opt-in patch removing POST_NOTIFICATIONS permission to silence daily streak reminder prompts. |
+| **Disable tracking &amp; ad SDKs** | Neutralizes Sentry, Adjust, Firebase Analytics, and third-party ad network initializers while preserving FacebookContentProvider for OAuth login. |
+| **Duolingo X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, Study Focus Timer &amp; OLED Night Dimmer) with floating X0R pill and zaxor-duolingo://settings deep link. |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode for silky animations. |
+| **Keep screen awake while studying** | Keeps the screen awake during lessons and listening drills. Toggleable live in the X0R Hub. |
+| **OLED Night Dimmer** | Adds an adjustable warm amber eye-protection screen overlay (0–65%) inside the Duolingo X0R Hub. |
+| **Study Focus Pomodoro Timer** | Adds a 15/25/45-minute Pomodoro study session timer inside the Duolingo X0R Hub with live pill countdown. |
+
+---
+
 ## Facebook (com.facebook.katana)
 
 <img src="https://publicmetadata.co.uk/com.facebook.katana" width="48" height="48" alt="">
@@ -577,6 +662,26 @@
 | **Video buffer &amp; ExoPlayer wakeup fix** | Tunes video LoadControl buffer watermarks and fixes ExoPlayerImplInternal's 10ms background wake-up battery drain. |
 | **View stories anonymously** | Prevents Facebook from sending DirectSeenMutation story-view reports and fb_stories_visit_profile events so you stay off viewers lists. |
 | **View-only comments reading mode** | Turns comment sections into calm read-only threads by hiding Like, Reply, and comment composer controls while preserving Copy and Share (HushFacebook #694 upstream sync). |
+
+---
+
+## Facebook Lite (com.facebook.lite)
+
+<img src="https://publicmetadata.co.uk/com.facebook.lite" width="48" height="48" alt="">
+
+**Supported versions:** `536.0.0.11.107`
+
+| Patch | Details |
+|---|---|
+| **AMOLED bars &amp; OLED Night Dimmer** | Applies pure black navigation bars and an adjustable warm amber eye-protection overlay (0–65%). |
+| **Change package name (Side-by-side clone)** | Installs Facebook Lite X0R alongside official Facebook Lite by rewriting package name, authorities, and Meta coexistence permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of Facebook Lite.<br><sub>Options: Custom app name</sub> |
+| **Disable in-app browser** | Disables BrowserLiteInMainProcessActivity and BrowserLiteProxyActivity in AndroidManifest so links open externally. |
+| **Disable tracking &amp; telemetry** | Removes AD_ID and AdServices tracking permissions and disables AppMeasurement receivers. |
+| **Facebook Lite X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles &amp; hook diagnostics) with floating X0R pill and zaxor-fblite://settings deep link. |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode for silky scrolling. |
+| **Install beside Meta apps** | Namespaces shared Meta signature permissions so patched Facebook Lite installs smoothly beside Facebook, Messenger, and Instagram. |
+| **Use system font** | Prevents downloaded Optimistic/InstagramSans font overrides so Android's crisp system font renders everywhere. |
 
 ---
 
@@ -1141,6 +1246,26 @@
 
 ---
 
+## LINE (jp.naver.line.android)
+
+<img src="https://publicmetadata.co.uk/jp.naver.line.android" width="48" height="48" alt="">
+
+**Supported versions:** `26.19.2` `26.19.0` `26.18.2`
+
+| Patch | Details |
+|---|---|
+| **AMOLED Black &amp; OLED Night Dimmer** | Applies pure black navigation bars and an adjustable warm amber eye-protection overlay (0–65%). |
+| **Block analytics &amp; telemetry** | Strips AD_ID / AdServices permissions and deactivates Firebase Analytics telemetry. |
+| **Change package name (Side-by-side clone)** | Installs LINE X0R alongside official LINE by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of LINE.<br><sub>Options: Custom app name</sub> |
+| **Hide LINE &amp; OpenChat ad views** | Hides LadAdView and LyadAdView containers cleanly without skipping View lifecycle hooks. Toggleable live in the X0R Hub. |
+| **Hide green dots &amp; N badges** | Suppresses green dots and N feature badges on settings rows and navigation bars. Toggleable live in the X0R Hub. |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode for silky chat scrolling. |
+| **LINE X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles &amp; hook diagnostics) with floating X0R pill and zaxor-line://settings deep link. |
+| **Recents privacy curtain (FLAG_SECURE)** | Opt-in FLAG_SECURE screen curtain hiding LINE chats in Android Recents and screen shares. |
+
+---
+
 ## Locket Widget (com.locket.Locket)
 
 <img src="https://publicmetadata.co.uk/com.locket.Locket" width="48" height="48" alt="">
@@ -1566,6 +1691,43 @@
 
 ---
 
+## Netflix (Android TV) (com.netflix.ninja)
+
+<img src="https://publicmetadata.co.uk/com.netflix.ninja" width="48" height="48" alt="">
+
+**Supported versions:** `13.2.2 build 27250` `13.0.1 build 25028`
+
+| Patch | Details |
+|---|---|
+| **Change package name (Side-by-side clone)** | Installs Netflix TV X0R alongside official Netflix Android TV by rewriting package name, authorities, and custom permissions (zero signature borrowing).<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of Netflix (Android TV).<br><sub>Options: Custom app name</sub> |
+| **Keep TV screen awake** | Prevents premature Android TV screensaver activation while browsing. |
+| **Minimize network telemetry &amp; AD_ID** | Removes AD_ID and AdServices tracking permissions, disables AppMeasurement services, and configures Firebase/GAID opt-out metadata without altering DRM or playback verification. |
+| **Netflix TV X0R Settings Hub** | Embeds the D-pad friendly Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, OLED TV Night Dimmer &amp; Sleep Timer) with zaxor-netflixtv://settings deep link. Widevine DRM &amp; CertCheck remain untouched. |
+| **OLED TV Night Dimmer** | Adds an adjustable warm ambient screen dimmer (0–65%) inside the Netflix TV X0R Hub. |
+| **Sleep timer (Auto-standby)** | Adds a 15 / 30 / 60 / 120-minute auto-standby sleep timer inside the Netflix TV X0R Hub. |
+
+---
+
+## PicsArt (com.picsart.studio)
+
+<img src="https://publicmetadata.co.uk/com.picsart.studio" width="48" height="48" alt="">
+
+**Supported versions:** `30.9.5` `30.7.8`
+
+| Patch | Details |
+|---|---|
+| **Change package name (Side-by-side clone)** | Installs PicsArt X0R alongside official PicsArt by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of PicsArt.<br><sub>Options: Custom app name</sub> |
+| **Disable tracking &amp; telemetry** | Removes AD_ID and AdServices tracking permissions, disables AppMeasurement receivers/services, and opts out of Firebase analytics. |
+| **Hide Try PRO button** | Hides the promotional Try PRO upsell badge in the editor toolbar cleanly (does not unlock paid tiers or bypass watermarks). Toggleable live in the X0R Hub. |
+| **High refresh rate (120Hz) &amp; Keep awake** | Requests the highest supported display refresh rate and keeps the screen awake while editing. |
+| **OLED Night Dimmer** | Adds an adjustable warm amber eye-protection overlay (0–65%) inside the PicsArt X0R Hub. |
+| **PicsArt X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, OLED Night Dimmer &amp; hook diagnostics) with zaxor-picsart://settings deep link. |
+| **Remove ads** | Enables PicsArt's internal ad-disabled check cleanly via zero-R8 string matching. Toggleable live in the X0R Hub. |
+
+---
+
 ## SoundCloud (com.soundcloud.android)
 
 <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="48" height="48" alt="">
@@ -1736,6 +1898,81 @@
 
 ---
 
+## Subway Surfers (com.kiloo.subwaysurf)
+
+<img src="https://publicmetadata.co.uk/com.kiloo.subwaysurf" width="48" height="48" alt="">
+
+**Supported versions:** `3.72.10` `3.72.0` `3.71.0`
+
+| Patch | Details |
+|---|---|
+| **Change package name (Side-by-side clone)** | Installs Subway Surfers X0R alongside official Subway Surfers by rewriting package name, all provider authorities (including FacebookContentProvider), and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of Subway Surfers.<br><sub>Options: Custom app name</sub> |
+| **Disable notifications** | Strips the POST_NOTIFICATIONS permission prompt to stop unsolicited game reminder notifications. |
+| **Disable tracking &amp; telemetry** | Stops Firebase Analytics event logging, disables AppMeasurement services, and removes AD_ID / AdServices permissions. |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode on capable Android displays. Toggleable live in the X0R Hub. |
+| **Keep screen awake** | Opt-in toggle preventing display timeout during paused runs. |
+| **OLED Night Dimmer** | Adds an adjustable warm amber eye-protection overlay (0–65%) inside the Subway Surfers X0R Hub. |
+| **Parked app for Android Auto** | Lists Subway Surfers on Android Auto while parked (Android 15+). |
+| **Remove non-rewarded ads** | Blocks banner and interstitial ad SDK loaders (AppLovin, AdMob, Pangle, Vungle, InMobi, IronSource, BidMachine) cleanly without spoofing rewarded-ad credits. Toggleable live in the X0R Hub. |
+| **Subway Surfers X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles, 120Hz &amp; OLED Dimmer) with floating X0R pill and zaxor-subwaysurfers://settings deep link. |
+
+---
+
+## Telegram (org.telegram.messenger)
+
+<img src="https://publicmetadata.co.uk/org.telegram.messenger" width="48" height="48" alt="">
+
+**Supported versions:** `13.4.6` `13.4.4` `13.3.1`
+
+| Patch | Details |
+|---|---|
+| **AMOLED bars &amp; OLED Night Dimmer** | Applies pure black navigation bars and an adjustable warm amber eye-protection overlay (0–65%) in the Telegram X0R Hub. |
+| **Change package name (Side-by-side clone)** | Installs Telegram X0R alongside official Telegram or Telegram Web by rewriting package name, relative component classes, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of Telegram.<br><sub>Options: Custom app name</sub> |
+| **Disable analytics &amp; telemetry** | Stops channel scroll read-metrics batches, Premium promo tap telemetry, dual-camera device telemetry, and Firebase Analytics collection. Toggleable live in the X0R Hub. |
+| **Disable auto-update prompts** | Blocks in-app update availability fetches so patched Telegram builds are not interrupted by update prompts. Toggleable live in the X0R Hub. |
+| **Double-back to exit** | Opt-in accidental exit confirmation when pressing back on Telegram's main screen. |
+| **Exact numbers** | Displays exact unrounded subscriber and post view counts instead of abbreviated K/M counters. Toggleable live in the X0R Hub. |
+| **Hide Premium, gifts &amp; Stars upsells** | Suppresses promotional Premium and Stars upsell fetches without unlocking any paid tier. Toggleable live in the X0R Hub. |
+| **Hide Stories requests** | Opt-in toggle stopping background Stories feed fetches for users preferring a clean chat list. Toggleable live in the X0R Hub. |
+| **Hide ads** | Blocks sponsored messages in channels, ads in Telegram's video player, and sponsored accounts in global search. Toggleable live in the X0R Hub. |
+| **Hide similar channel &amp; bot recommendations** | Drops similar channel and bot recommendation fetches for a distraction-free chat experience. Toggleable live in the X0R Hub. |
+| **Hide sponsored proxy promotions** | Drops sponsored proxy promotion fetches via the zero-R8 MTProto request gate. Toggleable live in the X0R Hub. |
+| **Keep screen awake** | Opt-in toggle keeping the display awake while reading long chats or channels. |
+| **Recents privacy curtain (FLAG_SECURE)** | Opt-in toggle applying FLAG_SECURE to hide Telegram chat previews in Android Recents and screen shares. |
+| **Strip link tracking (ClearURLs)** | Enables the ClearURLs parameter sanitizer stripping utm_*, fbclid, gclid, igsh, and si tracking tags. Toggleable live in the X0R Hub. |
+| **Telegram X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles &amp; hook diagnostics), universal zero-R8 MTProto request gate, floating X0R pill, and zaxor-telegram://settings deep link. |
+
+---
+
+## Telegram (Direct Web APK) (org.telegram.messenger.web)
+
+<img src="https://publicmetadata.co.uk/org.telegram.messenger.web" width="48" height="48" alt="">
+
+**Supported versions:** `13.4.6` `13.4.4`
+
+| Patch | Details |
+|---|---|
+| **AMOLED bars &amp; OLED Night Dimmer** | Applies pure black navigation bars and an adjustable warm amber eye-protection overlay (0–65%) in the Telegram X0R Hub. |
+| **Change package name (Side-by-side clone)** | Installs Telegram X0R alongside official Telegram or Telegram Web by rewriting package name, relative component classes, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of Telegram.<br><sub>Options: Custom app name</sub> |
+| **Disable analytics &amp; telemetry** | Stops channel scroll read-metrics batches, Premium promo tap telemetry, dual-camera device telemetry, and Firebase Analytics collection. Toggleable live in the X0R Hub. |
+| **Disable auto-update prompts** | Blocks in-app update availability fetches so patched Telegram builds are not interrupted by update prompts. Toggleable live in the X0R Hub. |
+| **Double-back to exit** | Opt-in accidental exit confirmation when pressing back on Telegram's main screen. |
+| **Exact numbers** | Displays exact unrounded subscriber and post view counts instead of abbreviated K/M counters. Toggleable live in the X0R Hub. |
+| **Hide Premium, gifts &amp; Stars upsells** | Suppresses promotional Premium and Stars upsell fetches without unlocking any paid tier. Toggleable live in the X0R Hub. |
+| **Hide Stories requests** | Opt-in toggle stopping background Stories feed fetches for users preferring a clean chat list. Toggleable live in the X0R Hub. |
+| **Hide ads** | Blocks sponsored messages in channels, ads in Telegram's video player, and sponsored accounts in global search. Toggleable live in the X0R Hub. |
+| **Hide similar channel &amp; bot recommendations** | Drops similar channel and bot recommendation fetches for a distraction-free chat experience. Toggleable live in the X0R Hub. |
+| **Hide sponsored proxy promotions** | Drops sponsored proxy promotion fetches via the zero-R8 MTProto request gate. Toggleable live in the X0R Hub. |
+| **Keep screen awake** | Opt-in toggle keeping the display awake while reading long chats or channels. |
+| **Recents privacy curtain (FLAG_SECURE)** | Opt-in toggle applying FLAG_SECURE to hide Telegram chat previews in Android Recents and screen shares. |
+| **Strip link tracking (ClearURLs)** | Enables the ClearURLs parameter sanitizer stripping utm_*, fbclid, gclid, igsh, and si tracking tags. Toggleable live in the X0R Hub. |
+| **Telegram X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles &amp; hook diagnostics), universal zero-R8 MTProto request gate, floating X0R pill, and zaxor-telegram://settings deep link. |
+
+---
+
 ## Threads (com.instagram.barcelona)
 
 <img src="https://publicmetadata.co.uk/com.instagram.barcelona" width="48" height="48" alt="">
@@ -1821,6 +2058,37 @@
 
 ---
 
+## TikTok (com.zhiliaoapp.musically)
+
+<img src="https://publicmetadata.co.uk/com.zhiliaoapp.musically" width="48" height="48" alt="">
+
+**Supported versions:** `48.1.3` `47.9.3` `47.4.3`
+
+| Patch | Details |
+|---|---|
+| **AMOLED bars &amp; OLED Night Dimmer** | Applies pure black navigation bars and an adjustable warm amber eye-protection overlay (0–65%). |
+| **Block feed ads &amp; sponsored cards** | Filters sponsored Aweme feed items and paid ad cards from FeedItemList.getItems(). Toggleable live in the X0R Hub. |
+| **Block popups &amp; floating pendants** | Suppresses PopSuite promo dialogs and floating reward pendants. Toggleable live in the X0R Hub. |
+| **Change package name (Side-by-side clone)** | Installs TikTok X0R alongside official TikTok by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of TikTok.<br><sub>Options: Custom app name</sub> |
+| **Disable on-device Pitaya AI** | Prevents background Pitaya on-device ML plugin initialization to conserve battery and RAM. Toggleable live in the X0R Hub. |
+| **Disable telemetry &amp; AppLog** | Blocks ByteDance AppLog tracking events, AppsFlyer init, and AD_ID/AdServices permissions. Toggleable live in the X0R Hub. |
+| **Hide AI-generated content** | Opt-in filter hiding feed videos flagged with AIGC / AI-generated disclosure metadata. Toggleable live in the X0R Hub. |
+| **Hide POI &amp; promo overlays** | Declutters location POI anchor chips over feed videos. Toggleable live in the X0R Hub. |
+| **Hide Shop &amp; LIVE feed cards** | Filters TikTok Shop product cards and unfollowed LIVE streams out of the feed. Toggleable live in the X0R Hub. |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode for smooth feed scrolling. |
+| **Keep screen awake** | Opt-in toggle preventing display dimming while browsing feeds. |
+| **Picture-in-Picture support** | Enables Android Picture-in-Picture manifest flags on TikTok's MainActivity. |
+| **Play SDR instead of HDR** | Opt-in toggle preventing automatic HDR screen brightness spikes on OLED devices. Toggleable live in the X0R Hub. |
+| **Play original audio (Disable auto-dubbing)** | Disables automatic AI TTS dubbing tracks so creators stay in their original voice. Toggleable live in the X0R Hub. |
+| **Sanitize sharing links** | Strips utm_*, _t, _r, checksum, share_link_id, and sec_uid tracking parameters from shared links. Toggleable live in the X0R Hub. |
+| **Show exact counts** | Displays exact unrounded like, comment, and view counts instead of abbreviated K/M counters. Toggleable live in the X0R Hub. |
+| **Skip splash &amp; TopView ads** | Stops SplashAdManager, TopView, and RealTimeSplash ad preload tasks cleanly at launch. Toggleable live in the X0R Hub. |
+| **Stop video looping** | Opt-in toggle disabling infinite auto-looping in TTVideoEngine. Toggleable live in the X0R Hub. |
+| **TikTok X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles, OLED Night Dimmer &amp; hook diagnostics) with floating X0R pill and zaxor-tiktok://settings deep link. |
+
+---
+
 ## Tinder (com.tinder)
 
 <img src="https://publicmetadata.co.uk/com.tinder" width="48" height="48" alt="">
@@ -1889,6 +2157,52 @@
 
 ---
 
+## Truecaller (com.truecaller)
+
+<img src="https://publicmetadata.co.uk/com.truecaller" width="48" height="48" alt="">
+
+**Supported versions:** `26.47.6` `26.46.7`
+
+| Patch | Details |
+|---|---|
+| **AMOLED bars &amp; OLED Night Dimmer** | Applies pure black navigation bars and an adjustable warm amber eye-protection overlay (0–65%). |
+| **Change package name (Side-by-side clone)** | Installs Truecaller X0R alongside official Truecaller by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of Truecaller.<br><sub>Options: Custom app name</sub> |
+| **Disable ads** | Hides banner, native, interstitial, Ads V2, and app-open ads cleanly via zero-R8 bytecode hooks and feature toggles. |
+| **Disable contact upload** | Blocks automatic phonebook contact discovery queries and disables call-assistant number sync. |
+| **Disable nags &amp; surveys** | Disables default-dialer banners, battery optimization nags, rating cards, and surveys via feature toggles. |
+| **Disable passive auto-launch** | Disables passive background auto-launch feature toggles to save battery. |
+| **Disable telemetry &amp; analytics** | Stops AppStartTracker, CleverTap, AppsFlyer, and heartbeat telemetry purely in bytecode without touching Truecaller's resource table. |
+| **Hide Assistant, Scam Feed &amp; Family clutter** | Opt-in toggle disabling Assistant, Scam Feed, and Family Protect tabs. |
+| **Hide after-call screen for contacts** | Opt-in toggle disabling full-screen after-call overlays for saved phonebook contacts. |
+| **Hide promotions &amp; subscription offers** | Hides referral cards and Premium upgrade promotions without unlocking paid tiers. |
+| **Privacy defaults &amp; hide Who Viewed Me** | Disables Who Viewed Me and promotional analytics toggles cleanly. |
+| **Restore classic call log** | Opt-in toggle restoring the classic call log presentation. |
+| **Truecaller X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles &amp; hook diagnostics) plus Truecaller's zero-R8 FeatureToggle resolver hook. |
+
+---
+
+## Twitch (tv.twitch.android.app)
+
+<img src="https://publicmetadata.co.uk/tv.twitch.android.app" width="48" height="48" alt="">
+
+**Supported versions:** `32.3.0` `32.0.0` `31.9.0`
+
+| Patch | Details |
+|---|---|
+| **AMOLED Black &amp; OLED Night Dimmer** | Applies pure black navigation bars and an adjustable warm amber eye-protection overlay (0–65%). |
+| **Block client &amp; display ads** | Disables RNVideoAdPlayer pre-roll builders and display ad requests cleanly. Toggleable live in the X0R Hub. |
+| **Block forced update prompts** | Suppresses forced in-app upgrade prompts on patched Twitch builds. Toggleable live in the X0R Hub. |
+| **Change package name (Side-by-side clone)** | Installs Twitch X0R alongside official Twitch by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Custom app name** | Changes the launcher display name of Twitch.<br><sub>Options: Custom app name</sub> |
+| **Disable analytics &amp; tracking** | Stops Sentry, Nielsen, comScore, and strips AD_ID / Install Referrer permissions while preserving watch-time Drops. |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode for ultra-smooth chat scrolling. |
+| **Keep screen awake** | Opt-in toggle keeping the display awake while watching streams or reading chat. |
+| **Stream Sleep Timer** | Adds an interactive Sleep Timer (15–90 min) in the Twitch X0R Hub. |
+| **Twitch X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles, Sleep Timer &amp; OLED Dimmer) with floating X0R pill and zaxor-twitch://settings deep link. |
+
+---
+
 ## WhatsApp (com.whatsapp)
 
 <img src="https://publicmetadata.co.uk/com.whatsapp" width="48" height="48" alt="">
@@ -1933,6 +2247,32 @@
 | **Strip GPS &amp; EXIF metadata on photo shares** | Removes GPS coordinates, EXIF camera tags, XMP, and comment blocks from shared JPEG photos without altering image quality. |
 | **Suppress software expired dialog** | Live-toggleable suppression of client-side software-expired and force-upgrade nags (GPL-3.0 credit: mich111discord/MightyMichs-Patches). |
 | **Thermal &amp; battery smooth-scroll governor** | Automatically caps refresh rate and smooth-scroll fling intensity under thermal throttling or low battery. |
+
+---
+
+## X (Twitter) (com.twitter.android)
+
+<img src="https://publicmetadata.co.uk/com.twitter.android" width="48" height="48" alt="">
+
+**Supported versions:** `12.48.1-prod.01` `12.46.1-prod.01` `12.19.1-release.0`
+
+| Patch | Details |
+|---|---|
+| **AMOLED Lights Out &amp; OLED Dimmer** | Applies pure black navigation bars and an adjustable warm amber eye-protection overlay (0–65%). |
+| **Block X Lite redirect** | Prevents forced redirection away from the main app to X Lite. |
+| **Change package name (Side-by-side clone)** | Installs X0R alongside official X / Twitter by rewriting package name, provider authorities, and custom permissions.<br><sub>Options: Clone package name</sub> |
+| **Clear tracking params** | Strips sessionToken, s=, t=, and utm_* tracking parameters from shared X / Twitter links. Toggleable live in the X0R Hub. |
+| **Custom app name** | Changes the launcher display name of X / Twitter.<br><sub>Options: Custom app name</sub> |
+| **Custom sharing domain (fxtwitter)** | Opt-in toggle rewriting shared x.com/twitter.com links to fxtwitter.com for rich embeds. |
+| **Disable auto timeline refresh** | Preserves timeline reading position across cold starts and tab switches. |
+| **Disable immersive video scroll** | Disables forced vertical swipe-to-next-video scrolling in the video player. |
+| **Disable telemetry &amp; Crashlytics** | Disables Crashlytics feature switches and removes AD_ID / AdServices tracking permissions. |
+| **Hide Premium &amp; Grok upsells** | Removes Premium and Grok subscription upsell banners without unlocking paid features. Toggleable live in the X0R Hub. |
+| **High refresh rate (120Hz)** | Requests the highest supported display refresh rate mode for smooth timeline scrolling. |
+| **Remove ads &amp; promoted posts** | Disables SSP ad client context and suppresses promoted timeline entries. Toggleable live in the X0R Hub. |
+| **Remove view count** | Opt-in toggle hiding public post impression counts from the inline action bar. |
+| **Use system font (Disable Chirp)** | Opt-in toggle disabling the Chirp font in favor of your Android system font. |
+| **X / Twitter X0R Settings Hub** | Embeds the Aurora X0R v4.0 Control Hub (96 global languages, 9 RTL, 5-mode Theme Studio, Support Center, live toggles &amp; hook diagnostics) plus unified Feature Switch engine across Classic X &amp; NewX. |
 
 ---
 

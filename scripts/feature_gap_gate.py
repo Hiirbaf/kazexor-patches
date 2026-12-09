@@ -103,6 +103,21 @@ REQUIRED_PACKAGES: Set[str] = {
     "com.google.android.apps.youtube.unplugged",
     "com.google.android.youtube.tvunplugged",
     "com.google.android.apps.youtube.vr.oculus",
+    # Wave U — 14 New Morphe Catalog Applications (22 -> 36 Apps)
+    "org.telegram.messenger",
+    "com.king.candycrushsaga",
+    "com.kiloo.subwaysurf",
+    "com.zhiliaoapp.musically",
+    "com.twitter.android",
+    "tv.twitch.android.app",
+    "jp.naver.line.android",
+    "com.truecaller",
+    "com.facebook.lite",
+    "com.duolingo",
+    "com.intsig.camscanner",
+    "com.netflix.ninja",
+    "com.picsart.studio",
+    "com.cloudflare.onedotonedotonedotone",
 }
 
 

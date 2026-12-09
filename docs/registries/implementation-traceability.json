@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "wave": "Wave V",
-  "generated_at": "2026-12-09T02:41:30Z",
-  "source_commit": "924218fc",
-  "total_live_registered_patches": 1987,
-  "total_traced_external_capabilities": 1564,
+  "generated_at": "2026-12-09T03:38:43Z",
+  "source_commit": "0665e73e",
+  "total_live_registered_patches": 2146,
+  "total_traced_external_capabilities": 1836,
   "wave_v_newly_reclaimed_capabilities": 132,
   "traced_capabilities": [
     {
@@ -317,6 +317,18 @@
       "status": "ALREADY_IMPLEMENTED",
       "kazexor_patch_names": [
         "Unlimited Game Review"
+      ]
+    },
+    {
+      "id": "CAP-ONEDOTONEDOTONEDOTONE-0002",
+      "package": "com.cloudflare.onedotonedotonedotone",
+      "app_name": "1.1.1.1",
+      "external_patch_name": "Disable analytics / telemetry",
+      "provider": "toidicakhia/morphe-app-patches",
+      "commit_sha": "f3b88ecb92e0",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable analytics & telemetry"
       ]
     },
     {
@@ -2588,6 +2600,42 @@
       ]
     },
     {
+      "id": "CAP-DUOLINGO-0001",
+      "package": "com.duolingo",
+      "app_name": "Duolingo",
+      "external_patch_name": "AMOLED dark theme",
+      "provider": "hyzor/hyzor-morphe-patches",
+      "commit_sha": "4aad84ef4adb",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "AMOLED dark theme"
+      ]
+    },
+    {
+      "id": "CAP-DUOLINGO-0002",
+      "package": "com.duolingo",
+      "app_name": "Duolingo",
+      "external_patch_name": "Disable dynamic app icon",
+      "provider": "hyzor/hyzor-morphe-patches",
+      "commit_sha": "4aad84ef4adb",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable dynamic app icon"
+      ]
+    },
+    {
+      "id": "CAP-DUOLINGO-0003",
+      "package": "com.duolingo",
+      "app_name": "Duolingo",
+      "external_patch_name": "Disable tracking",
+      "provider": "hyzor/hyzor-morphe-patches",
+      "commit_sha": "4aad84ef4adb",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable tracking & ad SDKs"
+      ]
+    },
+    {
       "id": "CAP-KATANA-0001",
       "package": "com.facebook.katana",
       "app_name": "Facebook",
@@ -4618,6 +4666,78 @@
       "status": "VERIFIED",
       "kazexor_patch_names": [
         "View stories anonymously"
+      ]
+    },
+    {
+      "id": "CAP-LITE-0001",
+      "package": "com.facebook.lite",
+      "app_name": "Facebook Lite",
+      "external_patch_name": "Clone install",
+      "provider": "sonnytf/patches",
+      "commit_sha": "7aefa490a238",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-LITE-0002",
+      "package": "com.facebook.lite",
+      "app_name": "Facebook Lite",
+      "external_patch_name": "Disable in-app browser",
+      "provider": "sonnytf/patches",
+      "commit_sha": "7aefa490a238",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable in-app browser"
+      ]
+    },
+    {
+      "id": "CAP-LITE-0005",
+      "package": "com.facebook.lite",
+      "app_name": "Facebook Lite",
+      "external_patch_name": "Install beside Meta's apps",
+      "provider": "sonnytf/patches",
+      "commit_sha": "7aefa490a238",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Install beside Meta apps"
+      ]
+    },
+    {
+      "id": "CAP-LITE-0006",
+      "package": "com.facebook.lite",
+      "app_name": "Facebook Lite",
+      "external_patch_name": "Morphe settings",
+      "provider": "sonnytf/patches",
+      "commit_sha": "7aefa490a238",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Facebook Lite X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-LITE-0010",
+      "package": "com.facebook.lite",
+      "app_name": "Facebook Lite",
+      "external_patch_name": "Use system font",
+      "provider": "sonnytf/patches",
+      "commit_sha": "7aefa490a238",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Use system font"
+      ]
+    },
+    {
+      "id": "CAP-LITE-0011",
+      "package": "com.facebook.lite",
+      "app_name": "Facebook Lite",
+      "external_patch_name": "Use system font in feed",
+      "provider": "sonnytf/patches",
+      "commit_sha": "7aefa490a238",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Use system font"
       ]
     },
     {
@@ -15204,6 +15324,138 @@
       ]
     },
     {
+      "id": "CAP-CAMSCANNER-0001",
+      "package": "com.intsig.camscanner",
+      "app_name": "CamScanner",
+      "external_patch_name": "Disable ads",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable ads"
+      ]
+    },
+    {
+      "id": "CAP-CAMSCANNER-0002",
+      "package": "com.intsig.camscanner",
+      "app_name": "CamScanner",
+      "external_patch_name": "Disable telemetry",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable telemetry & LogAgent"
+      ]
+    },
+    {
+      "id": "CAP-SUBWAYSURF-0005",
+      "package": "com.kiloo.subwaysurf",
+      "app_name": "Subway Surfers",
+      "external_patch_name": "Subway Surfers X0R Aurora v4.0 Policy-Clean Suite",
+      "provider": "k4z3x0r/kazexor-patches",
+      "commit_sha": "clean-room-w",
+      "status": "ALREADY_IMPLEMENTED",
+      "kazexor_patch_names": [
+        "Subway Surfers X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-CANDYCRUSHSAGA-0003",
+      "package": "com.king.candycrushsaga",
+      "app_name": "Candy Crush Saga",
+      "external_patch_name": "Disable events",
+      "provider": "hxreborn/morphe-patches",
+      "commit_sha": "e898390117cf",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable events"
+      ]
+    },
+    {
+      "id": "CAP-CANDYCRUSHSAGA-0004",
+      "package": "com.king.candycrushsaga",
+      "app_name": "Candy Crush Saga",
+      "external_patch_name": "Disable notifications",
+      "provider": "hxreborn/morphe-patches",
+      "commit_sha": "e898390117cf",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable notifications"
+      ]
+    },
+    {
+      "id": "CAP-CANDYCRUSHSAGA-0005",
+      "package": "com.king.candycrushsaga",
+      "app_name": "Candy Crush Saga",
+      "external_patch_name": "Disable tracking",
+      "provider": "hxreborn/morphe-patches",
+      "commit_sha": "e898390117cf",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable tracking"
+      ]
+    },
+    {
+      "id": "CAP-CANDYCRUSHSAGA-0006",
+      "package": "com.king.candycrushsaga",
+      "app_name": "Candy Crush Saga",
+      "external_patch_name": "Hide ads",
+      "provider": "hxreborn/morphe-patches",
+      "commit_sha": "e898390117cf",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide ads"
+      ]
+    },
+    {
+      "id": "CAP-CANDYCRUSHSAGA-0007",
+      "package": "com.king.candycrushsaga",
+      "app_name": "Candy Crush Saga",
+      "external_patch_name": "Parked app for Android Auto",
+      "provider": "hxreborn/morphe-patches",
+      "commit_sha": "e898390117cf",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Parked app for Android Auto"
+      ]
+    },
+    {
+      "id": "CAP-CANDYCRUSHSAGA-0008",
+      "package": "com.king.candycrushsaga",
+      "app_name": "Candy Crush Saga",
+      "external_patch_name": "Remove ad offers",
+      "provider": "hxreborn/morphe-patches",
+      "commit_sha": "e898390117cf",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Remove ad offers"
+      ]
+    },
+    {
+      "id": "CAP-CANDYCRUSHSAGA-0009",
+      "package": "com.king.candycrushsaga",
+      "app_name": "Candy Crush Saga",
+      "external_patch_name": "Remove offer pop-ups",
+      "provider": "hxreborn/morphe-patches",
+      "commit_sha": "e898390117cf",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Remove offer pop-ups"
+      ]
+    },
+    {
+      "id": "CAP-CANDYCRUSHSAGA-0010",
+      "package": "com.king.candycrushsaga",
+      "app_name": "Candy Crush Saga",
+      "external_patch_name": "Remove rating prompts",
+      "provider": "hxreborn/morphe-patches",
+      "commit_sha": "e898390117cf",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Remove rating prompts"
+      ]
+    },
+    {
       "id": "CAP-LVOVERSEAS-0001",
       "package": "com.lemon.lvoverseas",
       "app_name": "CapCut",
@@ -16748,6 +17000,78 @@
       ]
     },
     {
+      "id": "CAP-NINJA-0001",
+      "package": "com.netflix.ninja",
+      "app_name": "Netflix (Android TV)",
+      "external_patch_name": "Clone Netflix",
+      "provider": "ajstrick81/morphe-androidtv-patches",
+      "commit_sha": "580fc7208e94",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-NINJA-0003",
+      "package": "com.netflix.ninja",
+      "app_name": "Netflix (Android TV)",
+      "external_patch_name": "Minimize Network Fingerprint",
+      "provider": "ajstrick81/morphe-androidtv-patches",
+      "commit_sha": "580fc7208e94",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Minimize network telemetry & AD_ID"
+      ]
+    },
+    {
+      "id": "CAP-NINJA-0004",
+      "package": "com.netflix.ninja",
+      "app_name": "Netflix (Android TV)",
+      "external_patch_name": "Remove Netflix ads (bundle engine)",
+      "provider": "ajstrick81/morphe-androidtv-patches",
+      "commit_sha": "580fc7208e94",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Minimize network telemetry & AD_ID"
+      ]
+    },
+    {
+      "id": "CAP-NINJA-0005",
+      "package": "com.netflix.ninja",
+      "app_name": "Netflix (Android TV)",
+      "external_patch_name": "Remove Netflix ads (legacy engine)",
+      "provider": "ajstrick81/morphe-androidtv-patches",
+      "commit_sha": "580fc7208e94",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Minimize network telemetry & AD_ID"
+      ]
+    },
+    {
+      "id": "CAP-NINJA-0006",
+      "package": "com.netflix.ninja",
+      "app_name": "Netflix (Android TV)",
+      "external_patch_name": "Remove Netflix ads (loader)",
+      "provider": "ajstrick81/morphe-androidtv-patches",
+      "commit_sha": "580fc7208e94",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Minimize network telemetry & AD_ID"
+      ]
+    },
+    {
+      "id": "CAP-STUDIO-0003",
+      "package": "com.picsart.studio",
+      "app_name": "PicsArt",
+      "external_patch_name": "Remove Ads",
+      "provider": "WaggBR/Wagg13Patch_Morphe",
+      "commit_sha": "e5dd64e6e795",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads"
+      ]
+    },
+    {
       "id": "CAP-ANDROID-0001",
       "package": "com.soundcloud.android",
       "app_name": "SoundCloud",
@@ -17457,6 +17781,846 @@
       ]
     },
     {
+      "id": "CAP-TRUECALLER-0002",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Disable ads",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable ads"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0003",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Disable auto-launch",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable passive auto-launch"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0005",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Disable contact upload",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable contact upload"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0006",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Disable nags",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable nags & surveys"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0007",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Disable telemetry",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable telemetry & analytics"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0008",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Disable update prompts",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide Assistant, Scam Feed & Family clutter"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0016",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Hide Scam feed",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide Assistant, Scam Feed & Family clutter"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0017",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Hide Wear OS settings",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Truecaller X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0018",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Hide after-call screen for contacts",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide after-call screen for contacts"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0020",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Hide call log filters",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Restore classic call log"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0024",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Hide inbox cards",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable passive auto-launch"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0026",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Hide profile menu items",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Truecaller X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0027",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Hide promotions",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide promotions & subscription offers"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0028",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Hide subscription offers",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide promotions & subscription offers"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0030",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Patch settings",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Truecaller X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0031",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Privacy defaults",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Privacy defaults & hide Who Viewed Me"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0032",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Restore classic call log",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Restore classic call log"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0033",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Show caller number in call log",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Restore classic call log"
+      ]
+    },
+    {
+      "id": "CAP-TRUECALLER-0037",
+      "package": "com.truecaller",
+      "app_name": "Truecaller",
+      "external_patch_name": "Turn off Ad Campaign Analytics",
+      "provider": "heval99/Heval-Morphe-Patches",
+      "commit_sha": "5b5c0b38fc00",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable ads"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0001",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Add ability to copy media link",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0002",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Block redirecting to X Lite",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block X Lite redirect"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0003",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Block update screen",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide Premium & Grok upsells"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0005",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Change app icon",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0006",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Clear tracking params",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Clear tracking params"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0007",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Control video auto scroll",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable immersive video scroll"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0008",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Custom download folder",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0009",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Custom emoji font",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Use system font (Disable Chirp)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0010",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Custom font",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Use system font (Disable Chirp)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0011",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Custom share menu",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "X / Twitter X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0012",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Custom sharing domain",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Custom sharing domain (fxtwitter)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0013",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Customise post font size",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Use system font (Disable Chirp)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0022",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Customize side bar items",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0025",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Disable Play Store updates",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide Premium & Grok upsells"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0026",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Disable auto timeline scroll on launch",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable auto timeline refresh"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0027",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Disable chirp font",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Use system font (Disable Chirp)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0028",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Download patch",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0030",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Enable PiP mode automatically",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable auto timeline refresh"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0032",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Enable debug menu for posts",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "X / Twitter X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0038",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Hide Banner",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0041",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Hide FAB Menu Buttons",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "X / Twitter X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0042",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Hide Live Threads",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0044",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Hide badges from navigation bar icons",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0045",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Hide bookmark icon in timeline",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0046",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Hide community badges",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0051",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Hide post metrics",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Clear tracking params"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0052",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Hide promote button",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0055",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Import/Export login token",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Clear tracking params"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0057",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Log server response",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Clear tracking params"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0059",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Native downloader",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0060",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Native reader mode",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0063",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Client-side bookmark folders",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0064",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Clone",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0065",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Crash logs",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Clear tracking params"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0066",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Custom font",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Use system font (Disable Chirp)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0067",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Custom sharing domain",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Custom sharing domain (fxtwitter)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0070",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Customize media menu items",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "X / Twitter X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0072",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Customize post menu items",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "X / Twitter X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0075",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Disable automatic timeline refresh",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable auto timeline refresh"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0096",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Inline download button",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0099",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Redirect downloads to chosen folder",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0100",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Remove ads",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0101",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Remove share tracking parameters",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Clear tracking params"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0105",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Server error logging",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Clear tracking params"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0111",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Theme",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "AMOLED Lights Out & OLED Dimmer"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0114",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "NewX: Unlock downloads",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0117",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Remove Ads",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0120",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Remove view count",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove view count"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0125",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Show changelogs",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Clear tracking params"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0127",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Show post source label",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0130",
+      "package": "com.twitter.android",
+      "app_name": "Twitter / X",
+      "external_patch_name": "Support external downloader",
+      "provider": "crimera/piko",
+      "commit_sha": "969c49f4e2b5",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Remove ads & promoted posts"
+      ]
+    },
+    {
       "id": "CAP-WHATSAPP-0002",
       "package": "com.whatsapp",
       "app_name": "WhatsApp",
@@ -17646,6 +18810,596 @@
       "status": "VERIFIED",
       "kazexor_patch_names": [
         "Hide typing indicator"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0001",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "AMOLED dark theme",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "AMOLED bars & OLED Night Dimmer"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0004",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Activity status log",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable telemetry & AppLog"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0005",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Advanced downloads",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block feed ads & sponsored cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0009",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Always upload in HD",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block feed ads & sponsored cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0011",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Automatic video advance",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block feed ads & sponsored cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0016",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Block popups",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block popups & floating pendants"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0020",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Change app name",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)",
+        "Custom app name"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0026",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Copy bio and IDs",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Sanitize sharing links"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0027",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Copy comments without username",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Sanitize sharing links"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0029",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Custom launcher icon",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0033",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Disable login requirement",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable telemetry & AppLog"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0035",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Disable telemetry",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable telemetry & AppLog"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0036",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Disable the long press quick share",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Sanitize sharing links"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0039",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Downloads",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block feed ads & sponsored cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0050",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Fix Google login",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable telemetry & AppLog"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0051",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Fix Spotify login",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable telemetry & AppLog"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0058",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Hide CAPTCHA popups",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block popups & floating pendants"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0059",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Hide Play Store update offer",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block feed ads & sponsored cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0061",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Hide already seen videos",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block feed ads & sponsored cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0062",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Hide comment popup ads",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block feed ads & sponsored cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0064",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Hide feed LIVE button",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide Shop & LIVE feed cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0068",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Hide floating promotions",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block feed ads & sponsored cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0070",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Hide inbox stories",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block popups & floating pendants"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0072",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Hide read receipts",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block feed ads & sponsored cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0087",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Keep the next videos in full screen",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Keep screen awake"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0088",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Keep the screen's brightness in the camera",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Keep screen awake"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0089",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Keep the screen's refresh rate",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "High refresh rate (120Hz)",
+        "Keep screen awake"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0091",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "LIVE controls",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block popups & floating pendants"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0094",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Load all saved stickers",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block feed ads & sponsored cards"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0103",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Open external links directly",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Sanitize sharing links"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0105",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Picture-in-picture",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Picture-in-Picture support"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0106",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Play SDR instead of HDR",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Play SDR instead of HDR"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0107",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Play original audio",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Play original audio (Disable auto-dubbing)"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0114",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Remove LIVE extras",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block popups & floating pendants"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0116",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Remove content credential and card scanner assets",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Play original audio (Disable auto-dubbing)"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0121",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Report a newer phone to game LIVE",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block popups & floating pendants"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0125",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Run beside the store app",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0127",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Sanitize sharing links",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Sanitize sharing links"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0129",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Settings",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "TikTok X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0130",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Share sheet tools",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Sanitize sharing links"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0131",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Show LIVE search",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block popups & floating pendants"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0135",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Show exact counts",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Show exact counts"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0142",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Skip the splash ad",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Skip splash & TopView ads"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0143",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Skip update checks",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block popups & floating pendants"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0147",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Stop on-device AI profiling",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable on-device Pitaya AI"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0150",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Stop search autoplay",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Play original audio (Disable auto-dubbing)"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0151",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Stop video looping",
+      "provider": "SysAdminDoc/hushfeed",
+      "commit_sha": "89a84da6bbe2",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Stop video looping"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0163",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Force show Auto scroll",
+      "provider": "icysymmetra/tiktok-patches-for-morphe",
+      "commit_sha": "8759b348497f",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Play original audio (Disable auto-dubbing)"
+      ]
+    },
+    {
+      "id": "CAP-MUSICALLY-0164",
+      "package": "com.zhiliaoapp.musically",
+      "app_name": "TikTok",
+      "external_patch_name": "Remove card scanner assets",
+      "provider": "icysymmetra/tiktok-patches-for-morphe",
+      "commit_sha": "8759b348497f",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Play original audio (Disable auto-dubbing)"
       ]
     },
     {
@@ -18888,6 +20642,1518 @@
       "kazexor_patch_names": [
         "Hide video section in Timeline",
         "Hide Timeline ZVideo tab"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0001",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "AMOLED theme targets",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "AMOLED Black & OLED Night Dimmer"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0004",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Agent i in chat plus menu",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "LINE X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0005",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Agent i in home header",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0007",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Agent i in settings",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "LINE X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0008",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Agent i in wallet header",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0009",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Automatic read receipts",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0014",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Chat list header icons",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0015",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Chat plus menu items",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "LINE X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0017",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Disable chat preview",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0018",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Explicit mark as read",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0020",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Group readers",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0021",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Hide OpenChat ads",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0022",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Home ads",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0024",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Home feed live streams",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0025",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Home feed loading indicator",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0030",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "LINE AI beside image messages",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0031",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "LINE AI in message context menu",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "LINE X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0038",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Linimal resource catalog",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block analytics & telemetry"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0039",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Linimal settings component",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "LINE X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0040",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Linimal settings entry",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "LINE X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0041",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Linimal settings strings",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "LINE X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0042",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Manual read caller",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0043",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Manual read handoff",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0044",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Manual read permit",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0045",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Manual read while reading without receipt",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0046",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Mark as read on send",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0047",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "MicroG-RE auth error notification",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide green dots & N badges"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0053",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Push notifications while closed",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide green dots & N badges"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0054",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Read without receipt",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0055",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Read without receipt (scroll preview)",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0056",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Read without receipt from notifications",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0057",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Read without receipt receipt block",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0058",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Read without receipt session",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0059",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Read without receipt strings",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0060",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Read without receipt unread keep",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0061",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Scrollable preview",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0062",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "Smart Channel ads",
+      "provider": "uta-a/linimal",
+      "commit_sha": "4be7cd103b0c",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0063",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Ad] Hide ad views",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0064",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Ad] Remove banner ads",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0066",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Call] Record calls without notifying",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide green dots & N badges"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0073",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Chat] Hide attach menu extra tools",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "LINE X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0077",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Chat] Keep chats unread",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0079",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Chat] Show who read messages",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0080",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Fix] Restore Google login via MicroG-RE",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block analytics & telemetry"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0081",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Fix] Restore biometric login",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block analytics & telemetry"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0084",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Fix] Restore push notifications",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide green dots & N badges"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0086",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[General] Block analytics",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block analytics & telemetry"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0088",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[General] Disable VOOM",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0089",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[General] Enable themes on sub devices",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "AMOLED Black & OLED Night Dimmer"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0092",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[General] Hide new item badges",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0103",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Tab] Hide Shopping tab",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0104",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Tab] Hide VOOM tab",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-ANDROID-0105",
+      "package": "jp.naver.line.android",
+      "app_name": "LINE",
+      "external_patch_name": "[Tab] Hide Wallet tab",
+      "provider": "andrewliang25/morphe-patches",
+      "commit_sha": "e3f2a018fd82",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Hide LINE & OpenChat ad views"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0001",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "AMOLED black",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "AMOLED bars & OLED Night Dimmer"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0002",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Add Repeat to the message menu",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide ads"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0005",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Auto-forwarding rules",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable auto-update prompts"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0006",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Black and white launch logo",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable analytics & telemetry"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0011",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Chat preview buttons",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable auto-update prompts"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0012",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Disable analytics",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable analytics & telemetry"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0013",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Disable call debug upload",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide ads"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0016",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Disable draft link previews",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Strip link tracking (ClearURLs)"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0019",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Disable update checks",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable auto-update prompts"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0020",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Exact numbers",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Exact numbers"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0021",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Faster downloads",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide ads"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0028",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Hide Stories",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide Stories requests"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0030",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Hide ads",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide ads"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0041",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Hide promotional banners",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide ads"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0043",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Hide sender names when forwarding",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0044",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Hide sponsored proxy channel",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide sponsored proxy promotions"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0048",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "HushTelegram icon and name",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0049",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "HushTelegram settings",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Telegram X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0058",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Open links externally",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Strip link tracking (ClearURLs)"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0060",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Proxy in the chat list menu",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Telegram X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0062",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Repair Firebase push registration",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable analytics & telemetry"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0064",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Save downloaded files",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide ads"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0066",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Silence people outside your contacts",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0068",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Strip link tracking",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Strip link tracking (ClearURLs)"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0073",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Translate with an outside service",
+      "provider": "SysAdminDoc/HushTelegram",
+      "commit_sha": "a70d789a7464",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0086",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Disable auto-update",
+      "provider": "rushiforai/morphe-patches",
+      "commit_sha": "13b8a3d714ab",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable auto-update prompts"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0090",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Remove ads",
+      "provider": "rushiforai/morphe-patches",
+      "commit_sha": "13b8a3d714ab",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide ads"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0093",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Disable telemetry and analytics",
+      "provider": "rahul9999xda/morphe-patches",
+      "commit_sha": "4ea0dfec7deb",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Disable analytics & telemetry"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0094",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Hide Stories read status",
+      "provider": "rahul9999xda/morphe-patches",
+      "commit_sha": "4ea0dfec7deb",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Hide ads"
+      ]
+    },
+    {
+      "id": "CAP-MESSENGER-0095",
+      "package": "org.telegram.messenger",
+      "app_name": "Telegram",
+      "external_patch_name": "Morphe Settings",
+      "provider": "rahul9999xda/morphe-patches",
+      "commit_sha": "4ea0dfec7deb",
+      "status": "VERIFIED",
+      "kazexor_patch_names": [
+        "Telegram X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-APP-0003",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Avoid stitched ads",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0005",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Black theme",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "AMOLED Black & OLED Night Dimmer"
+      ]
+    },
+    {
+      "id": "CAP-APP-0006",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Block client ads",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0007",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Block display ads",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0008",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Block update prompts",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block forced update prompts"
+      ]
+    },
+    {
+      "id": "CAP-APP-0014",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Clone app",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-APP-0018",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Disable analytics",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable analytics & tracking"
+      ]
+    },
+    {
+      "id": "CAP-APP-0022",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Download clips",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0023",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Emote and badge info",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0034",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Hide chat header and input",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0036",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Hide content label",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-APP-0041",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Hide subscription upsells",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block forced update prompts"
+      ]
+    },
+    {
+      "id": "CAP-APP-0045",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Keep Drops banner",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0046",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Latency badge",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0047",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Lurk icon",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-APP-0048",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Mute live ads",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0052",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Refresh stream",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "High refresh rate (120Hz)"
+      ]
+    },
+    {
+      "id": "CAP-APP-0053",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Remove tracking permissions",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable analytics & tracking"
+      ]
+    },
+    {
+      "id": "CAP-APP-0054",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Rename app",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Change package name (Side-by-side clone)"
+      ]
+    },
+    {
+      "id": "CAP-APP-0058",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Sleep timer",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Stream Sleep Timer"
+      ]
+    },
+    {
+      "id": "CAP-APP-0062",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Third-party badges",
+      "provider": "jordanwoodson/lurk-morphe-patches",
+      "commit_sha": "7bbb53fc02bc",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0068",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Block TV ads",
+      "provider": "ajstrick81/morphe-androidtv-patches",
+      "commit_sha": "580fc7208e94",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0071",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Ads: Block ad server requests",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0072",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Ads: Block client video ads",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0073",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Ads: Cover unreplaced ads",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0074",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Ads: Disable picture-by-picture",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0075",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Ads: Replace stitched ads",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0076",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Chat: Badges and pronouns",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0078",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Chat: Emote and badge info",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0084",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Chat: Read chat aloud",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0090",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Fix login",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable analytics & tracking"
+      ]
+    },
+    {
+      "id": "CAP-APP-0091",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Fix login crash",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable analytics & tracking"
+      ]
+    },
+    {
+      "id": "CAP-APP-0093",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Interface: AMOLED black",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "AMOLED Black & OLED Night Dimmer"
+      ]
+    },
+    {
+      "id": "CAP-APP-0094",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Interface: Disable update prompts",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block forced update prompts"
+      ]
+    },
+    {
+      "id": "CAP-APP-0098",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Interface: Hide upsells",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block forced update prompts"
+      ]
+    },
+    {
+      "id": "CAP-APP-0102",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Player: Close instead of mini player",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0106",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Player: Latency badge",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0112",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Player: Reload when stalled",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0113",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Player: Reload, stats, mute and lock",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Block client & display ads"
+      ]
+    },
+    {
+      "id": "CAP-APP-0114",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Player: Remember settings per channel",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Twitch X0R Settings Hub"
+      ]
+    },
+    {
+      "id": "CAP-APP-0116",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Player: Sleep timer",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Stream Sleep Timer"
+      ]
+    },
+    {
+      "id": "CAP-APP-0122",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Privacy: Disable analytics",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable analytics & tracking"
+      ]
+    },
+    {
+      "id": "CAP-APP-0123",
+      "package": "tv.twitch.android.app",
+      "app_name": "Twitch",
+      "external_patch_name": "Privacy: Remove tracking permissions",
+      "provider": "sabopura/sabopura-morphe-patches",
+      "commit_sha": "790a72042ee3",
+      "status": "INTEGRATED",
+      "kazexor_patch_names": [
+        "Disable analytics & tracking"
       ]
     }
   ]

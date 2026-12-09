@@ -368,6 +368,78 @@ projects under GPL-3.0:
     register-clobber hardening (43 -> 0 unguarded sites + Zalo ChatDrawerButton & MinimalTopBar
     entry-capture fixes), and Aurora X0R v4.0 96-language / 9-RTL localization.
 
+- Wave U 14-App Morphe Catalog Expansion (22 -> 36 Apps / 37 Extensions; 100% Non-Root,
+  Zero Hardcoded R8 Names, Strict Policy & GPL-3.0 §7(b)/(c)/(e) Attributions):
+  - Telegram X0R (org.telegram.messenger + org.telegram.messenger.web 13.4.6/13.4.4/13.3.1,
+    16 policy-clean non-root patches; strictly excluding paid Premium spoofing, anti-delete,
+    anti-screenshot/View-Once bypasses, and download-speed spoofing):
+    SysAdminDoc/HushTelegram (@a70d789a7464ee3c9a07aedd0fcc69c045fecb11, GPL-3.0),
+    rahul9999xda/morphe-patches (@4ea0dfec7debfba4f2fd71a031daea9174ae4001, GPL-3.0),
+    rushiforai/morphe-patches (@13b8a3d714ab048101da69a358f42ac7932c34e9, GPL-3.0),
+    ineednotitle/Proteus-Patches (@9d5c9a1bd4704ffaf77ed48f59775e44ed4b9651, GPL-3.0).
+  - Candy Crush Saga X0R (com.king.candycrushsaga 1.342.1.1/1.341.2.1, 12 policy-clean
+    non-root patches; strictly excluding game economy cheats such as boosters, extra moves,
+    unlimited lives, and unlocked booster slots):
+    hxreborn/morphe-patches (@e898390117cf8e715d176245a1829cd6b554046f, GPL-3.0; per GPLv3
+    §7(b) preserving legal attribution to author hxreborn for King ABM ad-provider hooks,
+    ClientApi RPC JSON response filtering, tracking suppression, and Android Auto parked
+    manifest support).
+  - Subway Surfers X0R (com.kiloo.subwaysurf 3.72.10/3.72.0/3.71.0, 10 clean-room non-root
+    patches; zero code derived from NOASSERTION repos; strictly excluding coin/key/IAP/ad-skip
+    economy cheats).
+  - TikTok X0R (com.zhiliaoapp.musically 48.1.3/47.9.3/47.4.3, 20 policy-clean non-root
+    patches; strictly excluding watermark removal and DRM/integrity bypasses):
+    SysAdminDoc/hushfeed (@89a84da6bbe26f3ce7285513aea786d8ee70ce99, GPL-3.0; per GPLv3
+    §7(b)/(c)/(e) preserving origin notice and distinct KazeXor branding),
+    icysymmetra/tiktok-patches-for-morphe (@8759b348497f39f799baf1bc34015f4b51605b80,
+    GPL-3.0; per GPLv3 §7(b)/(c)/(e) preserving author notice and distinct branding).
+  - Twitter / X X0R (com.twitter.android 12.48.1-prod.01/12.46.1-prod.01/12.19.1-release.0
+    Classic & NewX, 15 policy-clean non-root patches; strictly excluding paid Premium/Blue
+    feature spoofing and Undo-tweet tier unlocks):
+    crimera/piko (@969c49f4e2b5d5e78e5ff8cf449299c40b620652, GPL-3.0; per GPLv3 §7(b)
+    preserving author attribution to crimera/piko for promoted tweet filtering, link tracking
+    sanitization, Grok/Explore declutter, and Classic/NewX compatibility research).
+  - Twitch X0R (tv.twitch.android.app 32.3.0/32.0.0/31.9.0, 10 policy-clean non-root
+    patches incl. Sleep Timer; strictly excluding paid Turbo/Subscriber unlocks and DRM
+    bypasses):
+    jordanwoodson/lurk-morphe-patches (@7bbb53fc02bc3c7937b4d3b6c291d5f95525b157, GPL-3.0),
+    sabopura/sabopura-morphe-patches (@790a72042ee38b32be37974f5d18f4f2a9ad77f0, GPL-3.0),
+    ajstrick81/morphe-androidtv-patches (@580fc7208e94a6a275fdb72811c3452babd59a0d, GPL-3.0).
+  - LINE X0R (jp.naver.line.android 26.19.2/26.19.0/26.18.2, 9 policy-clean non-root
+    patches; strictly excluding paid Premium/sticker unlocks and anti-delete/screenshot
+    bypasses):
+    uta-a/linimal (@4be7cd103b0c330d2e67fda1cbe55e1194bd32c1, GPL-3.0),
+    andrewliang25/morphe-patches (@e3f2a018fd823ae441f0fa18c8f340407809d58a, GPL-3.0).
+  - Truecaller X0R (com.truecaller 26.47.6/26.46.7, 14 policy-clean non-root patches;
+    strictly excluding paid Premium/Gold/Who-Viewed-My-Profile unlocks):
+    heval99/Heval-Morphe-Patches (@5b5c0b38fc00cba06995c793afa73ae39898cad5, GPL-3.0),
+    rushiforai/morphe-patches (@13b8a3d714ab048101da69a358f42ac7932c34e9, GPL-3.0).
+  - Facebook Lite X0R (com.facebook.lite 536.0.0.11.107, 9 policy-clean non-root patches):
+    sonnytf/patches (@7aefa490a2384607d65abfea0e7c7e8adc7df0da, GPL-3.0; Meta coexistence
+    permission namespacing, BrowserLite disable, and system font guard).
+  - Duolingo X0R (com.duolingo 6.107.4/6.106.7/6.106.6, 11 policy-clean non-root patches;
+    strictly excluding Super/Max Premium unlocks, Play Integrity login bypass, internal debug
+    menus, and RampUp timer cheats):
+    hyzor/hyzor-morphe-patches (@4aad84ef4adbc7f879df91098a6a7c696d91f131, GPL-3.0),
+    hxreborn/morphe-patches (@e898390117cf8e715d176245a1829cd6b554046f, GPL-3.0; §7(b) credit).
+  - CamScanner X0R (com.intsig.camscanner 7.29.6/7.27.0/7.24.5, 10 policy-clean non-root
+    patches incl. crash-safe LogAgent Init+record guard; strictly excluding Premium/Yearly
+    unlocks, PDF watermark removal, cloud cert bypass, and anti-tamper piracy bypass):
+    heval99/Heval-Morphe-Patches (@5b5c0b38fc00cba06995c793afa73ae39898cad5, GPL-3.0),
+    rushiforai/morphe-patches (@13b8a3d714ab048101da69a358f42ac7932c34e9, GPL-3.0).
+  - Netflix (Android TV) X0R (com.netflix.ninja 13.2.2/13.0.1, 7 policy-clean non-root
+    patches; Widevine DRM, DexGuard CertCheck, and Household checks strictly untouched):
+    ajstrick81/morphe-androidtv-patches (@580fc7208e94a6a275fdb72811c3452babd59a0d, GPL-3.0),
+    ineednotitle/Proteus-Patches (@9d5c9a1bd4704ffaf77ed48f59775e44ed4b9651, GPL-3.0).
+  - PicsArt X0R (com.picsart.studio 30.9.5/30.7.8, 8 policy-clean non-root patches; strictly
+    excluding Premium/Gold unlock, watermark removal, and SignatureCheckInit bypass):
+    WaggBR/Wagg13Patch_Morphe (@e5dd64e6e795eb4dcd9d4360881f7fbbff87a5f9, GPL-3.0),
+    rushiforai/morphe-patches (@13b8a3d714ab048101da69a358f42ac7932c34e9, GPL-3.0).
+  - 1.1.1.1 X0R (com.cloudflare.onedotonedotonedotone 6.38.12/6.38.11, 8 policy-clean
+    non-root patches; strictly excluding WARP+ spoofing and SSL CertificatePinner bypass):
+    toidicakhia/morphe-app-patches (@f3b88ecb92e0b827e53cab7685e79d3d18142ec8, GPL-3.0),
+    rushiforai/morphe-patches (@13b8a3d714ab048101da69a358f42ac7932c34e9, GPL-3.0).
+
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
 are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,

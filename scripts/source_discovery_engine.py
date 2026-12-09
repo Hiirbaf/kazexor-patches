@@ -62,6 +62,21 @@ PORTFOLIO_APPS: Dict[str, str] = {
     "com.google.android.apps.youtube.unplugged": "YouTube TV",
     "com.google.android.youtube.tvunplugged": "YouTube TV (Android TV)",
     "com.google.android.apps.youtube.vr.oculus": "YouTube VR",
+    # Wave U — 14 New Morphe Catalog Applications (22 -> 36 Apps)
+    "org.telegram.messenger": "Telegram",
+    "com.king.candycrushsaga": "Candy Crush Saga",
+    "com.kiloo.subwaysurf": "Subway Surfers",
+    "com.zhiliaoapp.musically": "TikTok",
+    "com.twitter.android": "Twitter / X",
+    "tv.twitch.android.app": "Twitch",
+    "jp.naver.line.android": "LINE",
+    "com.truecaller": "Truecaller",
+    "com.facebook.lite": "Facebook Lite",
+    "com.duolingo": "Duolingo",
+    "com.intsig.camscanner": "CamScanner",
+    "com.netflix.ninja": "Netflix (Android TV)",
+    "com.picsart.studio": "PicsArt",
+    "com.cloudflare.onedotonedotonedotone": "1.1.1.1",
 }
 
 PRIORITY_PACKAGES: Set[str] = {
@@ -76,6 +91,20 @@ PRIORITY_PACKAGES: Set[str] = {
     "com.google.android.apps.youtube.unplugged",
     "com.google.android.youtube.tvunplugged",
     "com.google.android.apps.youtube.vr.oculus",
+    "org.telegram.messenger",
+    "com.king.candycrushsaga",
+    "com.kiloo.subwaysurf",
+    "com.zhiliaoapp.musically",
+    "com.twitter.android",
+    "tv.twitch.android.app",
+    "jp.naver.line.android",
+    "com.truecaller",
+    "com.facebook.lite",
+    "com.duolingo",
+    "com.intsig.camscanner",
+    "com.netflix.ninja",
+    "com.picsart.studio",
+    "com.cloudflare.onedotonedotonedotone",
 }
 
 # Known self-hosted/external mirrors discovered outside GitHub when repos migrated
