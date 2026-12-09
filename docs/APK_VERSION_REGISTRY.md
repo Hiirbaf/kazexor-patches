@@ -53,6 +53,15 @@
 
 ---
 
+## 4. Wave T — Instagram 300-Patch Mega-Expansion & Discord Issue #26 Round 2 Verified Builds (`1,832` Live Patches)
+
+| Target | Package | Version | Size (MB) | DEX (`dexdump -c`) | Real ART `dex2oat64` | Patched APK SHA-256 | Dual-Device FIFO Verification |
+| :--- | :--- | :--- | ---: | :---: | :---: | :--- | :--- |
+| **Instagram 457 (Wave T `299/300` Clone)** | `com.instagram.x0r` | `457.0.0.55.73` | `170.37` | `37/37 PASS` (`classes34/35.dex` Wave T hooks) | `0` hard / `0` soft fails | `2609152E25156F5BC66A317037E8C9AD020A7408F12D3E79B5403968A531792F` | Android 15 `49d8c506` (`pid=4413`, `p50=5ms`, `p95=15ms`, `336.9 MB`, `themeSync=True`, `fatals=0`, stock IG untouched) & Non-Root 12L (`ART=Success`, `SU=NO_SU`, `fatals=0`) |
+| **Discord 356.11 (Wave T #26 `207/207` Clone)** | `com.discord.x0r` | `356.11 - Stable` | `249.09` | `5/5 PASS` (`HBC98 SHA-1 OK`) | `0` hard / `0` soft fails | `C4BAA95BD4E553E4C434A758D971F77DA653FEF2BE4261E67568AB03F2E3709A` | Android 15 `49d8c506` (`pid=5168`, `p50=6ms`, `332.1 MB`, `themeSync=True`, `fatals=0`) & Non-Root 12L (`pid=29157`, `0.0%` jank, `p50=5ms`, `331.3 MB`, `SU=NO_SU`, `fatals=0`) |
+
+---
+
 ## 4. Forward-Compatibility Probes (Honest Non-Claimed Targets)
 
 - **Threads `458.0.0.54.164` (`vc 512814858`, `arm64-v8a`, `minSdk 28`, `targetSdk 37`, `92/92` 16 KB ELF, SHA-256 `1DE2A128AB7EA3AC5AE994B02FDAA67697B65A09D08726785CF64DC3718C1F3F`, `apksigner RC=0` Meta lineage):** Acquired and evaluated locally against all 69 Threads patches. Meta's `457 → 458` Redex/Bloks refactor breaks `17` core patches (upstream `SysAdminDoc/HushThreads` also remains on `457.0.0.57.74`). Wave R proactively hardened `playInternal` (`ThreadLocal<WeakReference<Object>>` zero-arg D8 guard) and dual `.repository.PermalinkScreenCoordinator` resolution; verified **`457.0.0.57.74`** is honestly retained until full 17-patch migration is device-verified.

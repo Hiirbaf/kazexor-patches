@@ -38,6 +38,8 @@ object InstagramConstants {
     const val WAVE_O_FEED_COMMENTS_CLASS = "${EXTENSION_PREFIX}InstagramWaveOFeedCommentsHelpers;"
     const val WAVE_O_PLAYBACK_STORIES_CLASS = "${EXTENSION_PREFIX}InstagramWaveOPlaybackStoriesHelpers;"
     const val WAVE_O_SYSTEM_INNOVATIONS_CLASS = "${EXTENSION_PREFIX}InstagramWaveOSystemInnovationsHelpers;"
+    const val WAVE_T_SUPERSET_CLASS = "${EXTENSION_PREFIX}InstagramWaveTSupersetHelpers;"
+    const val WAVE_T_INNOVATIONS_CLASS = "${EXTENSION_PREFIX}InstagramWaveTInnovationsHelpers;"
     const val WAVE_V_HELPERS_CLASS = "${EXTENSION_PREFIX}InstagramWaveVHelpers;"
 
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.instagram.InstagramSettingsActivity"
@@ -64,7 +66,7 @@ object InstagramConstants {
     val COMPATIBILITY_INSTAGRAM = Compatibility(
         name = "Instagram",
         packageName = PACKAGE_NAME,
-        description = "Instagram X0R — 264 non-root modular patches: Full Ghost Mode & Action Guard, Per-Chat Lock & Glass Chat, Chat Bubbles & Call Blocker, Verified MediaStore HD & Non-Ephemeral DM Media/Voice Downloads, Background Play & PiP, ABR Quality & Data Saver, Full-Quality & HDR Uploads, Full-Res Photo Loader, Chronological Following & Feed Type Pills, Reels Seek/Skip/Speed/Auto-Scroll/Scroll-Resume/Origin-Finder/Quick-Interest/Swipe-Profile/Letterbox-Blur, Ambient Backdrop, Non-Personalized Explore, Stories Seek/Speed/Priority/iOS Cards/Stable Bottom Bar, Chat Media Gallery & Hidden Requests Hider, Three-Dot Menu Customizer, Profile Count Hider, Immersive Bars, Custom Fonts/Emoji, Phone Layout, Meta AI Removal, Offline Bookmark Vault, OLED HUD Guard, Scheduled Quiet Hours, and Aurora X0R Global Control Hub.",
+        description = "Instagram X0R — 302 non-root modular patches: Full Ghost Mode & Action Guard, Per-Chat Lock, Hidden Chats Vault & Deleted DM Archive, Run Without Play Services & Direct Share Guard, Hide Chat Call/Like/Save/Follow Buttons & Profile Follower Counts, Verified MediaStore HD & Non-Ephemeral DM Media/Voice Downloads, Background Play, Audio-Only Podcast Mode & Daily Reels Budget, Resume Reels & Swipe Saved Reels, Find Reel Origin, Dedicated 457 Blockers (AI Studio, GenAI, Friend Map, Schools, Threads Cross-Posts, Boost/Lead Ads, Zero-Rating, Avatars), DM Phishing & Secret Leak Shields, Dyslexia Reader & Bedtime Grayscale, Offline Saved Collections Markdown Exporter, One-Tap Quick Profiles, and Aurora X0R Global Control Hub.",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xE1306C,
         formFactor = FormFactor.MOBILE,
@@ -77,7 +79,7 @@ object InstagramConstants {
 }
 
 /**
- * All 263 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
+ * All 239 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
  * (enforced strictly by {@code InstagramExtensionSyncTest}).
  */
 internal object InstagramFeatureId {
@@ -368,21 +370,61 @@ internal object InstagramFeatureId {
     const val REEL_ACCENT_CAPTION_TINT = "reel_accent_caption_tint"
     const val SAVE_DM_CHAT_MEDIA_GUARD = "save_dm_chat_media_guard"
 
-    // 21. Wave V Upstream Reclamation & Ergonomics (16)
-    const val AMBIENT_LIGHT_BACKDROP = "ambient_light_backdrop"
-    const val BLUR_REELS_LETTERBOX_BARS = "blur_reels_letterbox_bars"
-    const val HIDE_PROFILE_FOLLOWER_COUNTS = "hide_profile_follower_counts"
-    const val HIDE_HIDDEN_DM_REQUESTS = "hide_hidden_dm_requests"
+    // 21. Wave T Mega-Expansion (+52: Piko + HushGram + 457 Surface Blockers + Flagship Innovations)
+    const val RUN_WITHOUT_PLAY_SERVICES = "run_without_play_services"
+    const val DIRECT_SHARE_SHORTCUT_LIMIT = "direct_share_shortcut_limit"
+    const val HIDE_CHAT_CALL_BUTTONS = "hide_chat_call_buttons"
+    const val SAVE_DELETED_DM_MESSAGES = "save_deleted_dm_messages"
+    const val HIDE_HIDDEN_REQUESTS_ROW = "hide_hidden_requests_row"
+    const val HIDDEN_CHATS_VAULT = "hidden_chats_vault"
+    const val CHAT_MEDIA_WALK = "chat_media_walk"
+    const val PRESERVE_UNKNOWN_FRIENDSHIP_STATE = "preserve_unknown_friendship_state"
+    const val DM_CHAT_THEME_OVERRIDE = "dm_chat_theme_override"
+    const val SANITIZE_INCOMING_INTENTS = "sanitize_incoming_intents"
+    const val RESUME_REELS_AFTER_SCROLLING = "resume_reels_after_scrolling"
+    const val SWIPE_SAVED_REELS = "swipe_saved_reels"
+    const val FIND_REEL_ORIGIN = "find_reel_origin"
     const val HIDE_REEL_AUTHOR_COMMENTS = "hide_reel_author_comments"
     const val HIDE_REELS_COMMENT_BAR = "hide_reels_comment_bar"
-    const val HIDE_REELS_FOLLOW_BUTTON = "hide_reels_follow_button"
-    const val HIDE_SAVE_BUTTONS = "hide_save_buttons"
-    const val RESUME_REELS_AFTER_SCROLL = "resume_reels_after_scroll"
-    const val FIND_ORIGINATING_REEL = "find_originating_reel"
-    const val EXPLORE_WITHOUT_PERSONALIZATION = "explore_without_personalization"
-    const val KEEP_STORY_BUTTONS_BELOW = "keep_story_buttons_below"
-    const val SWIPE_LEFT_OPEN_PROFILE = "swipe_left_open_profile"
-    const val SWIPE_CHAT_MEDIA_GALLERY = "swipe_chat_media_gallery"
+    const val HIDE_REELS_SAVE_BUTTON = "hide_reels_save_button"
+    const val HIDE_LIKE_BUTTONS = "hide_like_buttons"
+    const val BLUR_REEL_BARS = "blur_reel_bars"
+    const val SWIPE_LEFT_REEL_PROFILE = "swipe_left_reel_profile"
+    const val STORY_BUTTONS_ROOM = "story_buttons_room"
+    const val CUSTOM_STORY_TIMESTAMP_FORMAT = "custom_story_timestamp_format"
+    const val HIDE_FRIEND_MAP = "hide_friend_map"
+    const val HIDE_SCHOOLS_PROMPTS = "hide_schools_prompts"
+    const val BLOCK_AI_STUDIO_CHARACTERS = "block_ai_studio_characters"
+    const val BLOCK_GENAI_PROMPTS = "block_genai_prompts"
+    const val HIDE_THREADS_CROSSPOSTS = "hide_threads_crossposts"
+    const val HIDE_BOOST_PROMOTE_UPSELLS = "hide_boost_promote_upsells"
+    const val BLOCK_LEAD_GEN_AD_FORMS = "block_lead_gen_ad_forms"
+    const val HIDE_FANCLUB_SUBSCRIPTION_UPSELLS = "hide_fanclub_subscription_upsells"
+    const val HIDE_CARRIER_ZERO_RATING_BANNERS = "hide_carrier_zero_rating_banners"
+    const val HIDE_AVATAR_PROMPTS = "hide_avatar_prompts"
+    const val DISABLE_DISCOVER_PEOPLE = "disable_discover_people"
+    const val AMBIENT_LIGHT_FEED_GLOW = "ambient_light_feed_glow"
+    const val CUSTOM_LIKE_ANIMATION = "custom_like_animation"
+    const val SAVE_IN_POST_MENU = "save_in_post_menu"
     const val CUSTOMIZE_THREE_DOT_MENU = "customize_three_dot_menu"
-    const val REELS_QUICK_INTEREST_PILLS = "reels_quick_interest_pills"
+    const val EXPLORE_NO_PERSONALIZATION = "explore_no_personalization"
+    const val SHOW_ALL_RECENT_SEARCHES = "show_all_recent_searches"
+    const val REELS_INTEREST_QUICK_CONTROLS = "reels_interest_quick_controls"
+    const val EXACT_LAST_ACTIVE_INDICATOR = "exact_last_active_indicator"
+    const val DISABLE_COMMENT_DM_DOUBLE_TAP = "disable_comment_dm_double_tap"
+    const val UPLOAD_VIDEO_60FPS_BITRATE = "upload_video_60fps_bitrate"
+    const val REELS_AUDIO_ONLY_FOCUS = "reels_audio_only_focus"
+    const val DAILY_REELS_TIME_BUDGET = "daily_reels_time_budget"
+    const val MEDIA_METADATA_INSPECTOR = "media_metadata_inspector"
+    const val DM_PHISHING_LINK_SHIELD = "dm_phishing_link_shield"
+    const val DM_SECRET_LEAK_GUARD = "dm_secret_leak_guard"
+    const val COMMENT_KEYWORD_MUTE_FILTER = "comment_keyword_mute_filter"
+    const val DYSLEXIA_READER_CAPTIONS = "dyslexia_reader_captions"
+    const val SAVED_COLLECTIONS_EXPORTER = "saved_collections_exporter"
+    const val GRAYSCALE_BEDTIME_FILTER = "grayscale_bedtime_filter"
+    const val QUICK_PROFILE_PRESETS_ENGINE = "quick_profile_presets_engine"
+
+    // 22. Wave V Unique Reclamation Additions (+2 -> 302 Total)
+    const val HIDE_PROFILE_FOLLOWER_COUNTS = "hide_profile_follower_counts"
+    const val HIDE_REELS_FOLLOW_BUTTON = "hide_reels_follow_button"
 }

@@ -40,7 +40,6 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.WAVE_O_DM_PROFILE_C
 import app.zaxor.patches.instagram.shared.InstagramConstants.WAVE_O_FEED_COMMENTS_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.WAVE_O_PLAYBACK_STORIES_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.WAVE_O_SYSTEM_INNOVATIONS_CLASS
-import app.zaxor.patches.instagram.shared.InstagramConstants.WAVE_V_HELPERS_CLASS
 import app.zaxor.patches.threads.util.ControlFlow
 import app.zaxor.patches.threads.util.RegisterLiveness
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -101,11 +100,11 @@ internal class InstagramRunState {
     var waveOBackPressHooked = false
     var waveONotificationHooked = false
     var inboxSectionsHooked = false
-    var reelsFollowFlagHooked = false
-    var waveVPlayInternalHooked = false
-    var waveVTouchHooked = false
-    var waveVTigonExploreHooked = false
-    var waveVOverflowMenuHooked = false
+    var reelsFollowButtonFlagHooked = false
+    var waveTIgdsBannerHooked = false
+    var waveTUrlHandlerHooked = false
+    var waveTShareHandlerHooked = false
+    var waveTSavedCollectionHooked = false
     var appOnCreateMethod: MutableMethod? = null
     val markedFeatures = LinkedHashSet<String>()
     val appliedDefaults = LinkedHashSet<String>()
@@ -3095,90 +3094,14 @@ internal fun ensureInboxSectionsFilterHooked() {
     }
 }
 
-private const val SHARED_REELS_FOLLOW_BTN_FLAG = 0x81126f00006726L
+private const val REELS_FOLLOW_BTN_FLAG_SHARED = 0x81126f00006726L
 
-/**
- * Idempotent MobileConfig flag hook for the Reels inline Follow button (0x81126f00006726L),
- * shared cleanly between Clean Up Reels and Wave V Hide Reels Follow Button so the flag load
- * is answered exactly once regardless of which subset of patches is selected.
- */
 internal fun ensureReelsFollowButtonFlagHook() {
     val state = igRunState()
-    if (state.reelsFollowFlagHooked) return
-    state.reelsFollowFlagHooked = true
-
-    val followLoads = igFindFlagLoads("Hide Reels Follow button", SHARED_REELS_FOLLOW_BTN_FLAG, setOf("Z"), strict = false)
+    if (state.reelsFollowButtonFlagHooked) return
+    state.reelsFollowButtonFlagHooked = true
+    val followLoads = igFindFlagLoads("Hide Reels Follow button", REELS_FOLLOW_BTN_FLAG_SHARED, setOf("Z"), strict = false)
     if (followLoads.isNotEmpty()) {
-        igAnswerFlagLoads(followLoads.map { it to "$WAVE_V_HELPERS_CLASS->hideReelsFollowButtonFlag(I)Z" })
+        igAnswerFlagLoads(followLoads.map { it to "$WAVE_O_PLAYBACK_STORIES_CLASS->hideReelFollowButtonFlag(I)Z" })
     }
-}
-
-/**
- * Idempotent hook at entry of IgVideoPlayerImpl.playInternal(player, reason, playAfterSeek, ...)
- * powering Wave V Resume Reels After Scroll & Find Originating Reel tracking.
- */
-internal fun ensureWaveVPlayInternalHook() {
-    val state = igRunState()
-    if (state.waveVPlayInternalHooked) return
-    state.waveVPlayInternalHooked = true
-
-    val playInternalPair = igFindPlayInternal() ?: return
-    val (_, mutPlayInternal) = playInternalPair
-    if (0 !in mutPlayInternal.igJumpTargets()) {
-        mutPlayInternal.addInstructions(
-            0,
-            "invoke-static/range { p0 .. p1 }, $WAVE_V_HELPERS_CLASS->onReelPlayInternal(Ljava/lang/Object;Ljava/lang/String;)V",
-        )
-    }
-}
-
-/**
- * Idempotent touch-dispatch hook on IgFragmentActivity.dispatchTouchEvent for Wave V swipe gestures.
- */
-internal fun ensureWaveVTouchHook() {
-    val state = igRunState()
-    if (state.waveVTouchHooked) return
-    state.waveVTouchHooked = true
-
-    mutableClassDefByOrNull("Lcom/instagram/base/activity/IgFragmentActivity;")?.methods?.firstOrNull {
-        it.name == "dispatchTouchEvent" && it.returnType == "Z" &&
-            it.parameterTypes.map(Any::toString) == listOf("Landroid/view/MotionEvent;") &&
-            it.implementation != null && 0 !in it.igJumpTargets()
-    }?.addInstructions(
-        0,
-        "invoke-static/range { p1 .. p1 }, $WAVE_V_HELPERS_CLASS->onTouchDispatchWaveV(Landroid/view/MotionEvent;)V",
-    )
-}
-
-/**
- * Idempotent TigonServiceLayer URI sanitizer hook powering Wave V Explore Without Personalization.
- */
-internal fun ensureWaveVExploreUriHook() {
-    val state = igRunState()
-    if (state.waveVTigonExploreHooked) return
-    state.waveVTigonExploreHooked = true
-
-    val method = Fingerprint(
-        definingClass = TIGON_SERVICE_LAYER,
-        custom = { m, _ ->
-            m.name.startsWith("startRequest") &&
-                m.implementation?.instructions?.any {
-                    it.opcode == Opcode.IGET_OBJECT && it.igFieldRef()?.type == "Ljava/net/URI;"
-                } == true
-        },
-    ).methodOrNull ?: return
-
-    val uriLoad = method.instructions.firstOrNull {
-        it.opcode == Opcode.IGET_OBJECT && it.igFieldRef()?.type == "Ljava/net/URI;"
-    } ?: return
-    val insertIdx = uriLoad.location.index + 1
-    if (insertIdx in method.igJumpTargets()) return
-    val reg = (uriLoad as OneRegisterInstruction).registerA
-    method.addInstructions(
-        insertIdx,
-        """
-            invoke-static/range { v$reg .. v$reg }, $WAVE_V_HELPERS_CLASS->stripExplorePersonalizationUri(Ljava/net/URI;)Ljava/net/URI;
-            move-result-object v$reg
-        """.trimIndent(),
-    )
 }

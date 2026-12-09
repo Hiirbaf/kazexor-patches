@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-08T20:00:31",
-  "description": "## [1.73.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.73.0...v1.73.1) (2026-12-08)\n\n### 🐛 Bug Fixes\n\n* **discord:** prevent QuestDock null 'type' crash after login ([#26](https://github.com/k4z3x0r/kazexor-patches/issues/26)) ([f3ae0b3](https://github.com/k4z3x0r/kazexor-patches/commit/f3ae0b39d52df1b3db030f30efe343e0d726a7e3))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.73.1/patches-1.73.1.mpp",
+  "created_at": "2026-12-08T20:52:59",
+  "description": "## [1.74.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.73.1...v1.74.0) (2026-12-08)\n\n### ✨ New Features\n\n* **instagram:** expand Instagram X0R to 300 verified non-root patches (+52) & harden Discord [#26](https://github.com/k4z3x0r/kazexor-patches/issues/26) ([506c206](https://github.com/k4z3x0r/kazexor-patches/commit/506c2068dd524570848a39fe5a1f85e30a50d3c0))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.74.0/patches-1.74.0.mpp",
   "signature_download_url": "",
-  "version": "1.73.1"
+  "version": "1.74.0"
 }

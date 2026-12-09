@@ -320,16 +320,30 @@ projects under GPL-3.0:
   - Aurora X0R v4.0 Global Localization expanded from 53 -> 75 verified languages and 4 -> 7
     full RTL scripts (`ar`, `ckb`, `fa`, `he`, `ps`, `sd`, `ur`; 14,400 verified strings).
 
-- Wave V Ultimate Portfolio Integration, Zero-Obfuscation Reclamation & 1,949-Patch Milestone (GPL-3.0 attributions):
-  - brandonp2412/instagram-patches, brosssh/morphe-patches, ahmedyarub/morphe-patches,
-    SysAdminDoc/HushGram, crimera/piko, ineednotitle/Proteus-Patches, and
-    oomblues-ai/extra-morphe-patches-by-kveld (GPL-3.0: Instagram X0R +16 zero-Redex Wave V
-    reclamation patches including Ambient light backdrop, Blur letterbox bars around Reels,
-    Hide Followers/Following counts, Hide hidden DM requests button, Hide pinned author comments
-    on Reels, Hide Reels bottom comment bar/Follow/Save buttons, Resume Reels after scrolling
-    back, Find the Reel you came from, Explore without personalization, Keep Story buttons below
-    Story, Swipe left on Reels to open profile, Swipe through photos and posts in chat,
-    Customize three-dot overflow menu items, and Reels quick Interested/Not Interested pills).
+- Wave T Instagram 300-Patch Mega-Expansion & Discord Issue #26 Post-Login Fix (GPL-3.0 attributions):
+  - Discord Issue #26 post-login crash fix (`AdCreativeType.NO_FILL` non-null sentinel for
+    `useMobileQuestDock` + `useIsMobileQuestDockRenderedBase`): architecture research credited to
+    lildanlid1/Cordly (@a468e7e, GPL-3.0), implemented dynamically in pure 7-bit ASCII ES5 with zero hardcoded module IDs.
+  - Instagram X0R Mega-Expansion (`248 -> 300` verified non-root patches, +52 zero-stub patches):
+    SysAdminDoc/HushGram (@39ec39c), crimera/piko (@969c49f), ahmedyarub/morphe-patches (@779ea8c),
+    brandonp2412/instagram-patches (@35e5927), brosssh/morphe-patches (@de158a4),
+    ineednotitle/Proteus-Patches (@9d5c9a1), and SatanMerde/D-moniakPatches (@cbb9fb6) (all GPL-3.0:
+    Firebase PendingIntent.FLAG_IMMUTABLE Play-Services-free launch, Direct Share shortcut limit
+    guard, Hide DM call buttons, Local unsent DM archive, Hidden Requests & Hidden Chats Vault,
+    Chat Media Walk, Unknown Friendship status cache, Resume Reels after scrolling, Swipe Saved
+    Reels, Find Reel Origin, Hide Reel pinned author comments / comment bar / save / like buttons,
+    Reel letterbox styling, Swipe left to profile, Story buttons clearance & custom timestamp
+    formats, Discover People disable, Ambient feed elevation, Custom Like animation presets, Save
+    in post menu, Overflow menu declutter/reorder, Unpersonalized Explore, Expanded recent search
+    history, Quick Not-Interested topic filter, Compact Active-Now formatter, and Comment/DM
+    double-tap guard), plus 11 dedicated Instagram 457 surface blockers and 10 original flagship
+    non-root innovations.
+
+- Wave V Ultimate 22-App Portfolio Integration, Zero-Obfuscation Reclamation & 1,987-Patch Milestone (GPL-3.0 attributions):
+  - SysAdminDoc/HushGram, crimera/piko, ineednotitle/Proteus-Patches, and
+    oomblues-ai/extra-morphe-patches-by-kveld (GPL-3.0: Instagram X0R +2 unique zero-Redex Wave V
+    additions on top of Wave T 300 -> 302: Hide Followers and Following counts on profiles and
+    Hide Reels Follow button).
   - Kevz-ozz/Bettercord-Patches, fyfixCOM/fifix, JAPofc/JaPatch, and VenusIsJaded/Venus-Patches
     (GPL-3.0: Discord X0R +12 pure 7-bit ASCII ES5 HBC98 Wave V reclamation & ergonomics patches
     including Detailed message reactors sheet, Muted voice join & speaking reminder, Show voice
@@ -348,10 +362,11 @@ projects under GPL-3.0:
   - toidicakhia/morphe-app-patches (GPL-3.0: Locket Widget dynamic zero-offset Keep seasonal &
     holiday captions patch via overlay_items JSON without version-pinned HBC addresses).
   - spicetify/morphe-patches (GPL-3.0: Spotify zero-Lp structural Pin custom shortcuts on Home).
-  - Original KazeXor Wave V non-root engineering across all 22 applications (+169 verified
-    patches, 1,780 -> 1,949), Mini Chat rotation display-bounds clamping & detach guards on Zalo
-    and Messenger, D8 RETURN_VOID register-clobber hardening (43 -> 0 unguarded sites + Zalo
-    ChatDrawerButton entry-capture fix), and Aurora X0R v4.0 96-language / 9-RTL localization.
+  - Original KazeXor Wave V non-root engineering across all 22 applications (+155 unique Wave V
+    patches merged cleanly with Wave T +52 -> 1,987 verified non-root patches), Mini Chat
+    gravity-aware display-bounds clamping & detach guards on Zalo and Messenger, D8 RETURN_VOID
+    register-clobber hardening (43 -> 0 unguarded sites + Zalo ChatDrawerButton & MinimalTopBar
+    entry-capture fixes), and Aurora X0R v4.0 96-language / 9-RTL localization.
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)

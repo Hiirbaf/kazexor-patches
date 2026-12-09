@@ -383,6 +383,20 @@ public final class InstagramPrivacyAndDmHelpers {
                 }
             }
             if (!isMine) {
+                if (visualMedia(message) == null && InstagramSettings.isActive(InstagramPatchFeature.SAVE_DELETED_DM_MESSAGES)) {
+                    String sender = senderId(message);
+                    String msgDump = message.toString();
+                    if (msgDump != null && !msgDump.isEmpty()) {
+                        String low = msgDump.toLowerCase(Locale.ROOT);
+                        boolean ephemeral = low.contains("view_once") || low.contains("vanish") || low.contains("ephemeral");
+                        InstagramWaveTSupersetHelpers.archiveIncomingDmMessage(
+                                InstagramWaveODmProfileHelpers.getActiveThreadKey(),
+                                "dm_" + Integer.toHexString(msgDump.hashCode()),
+                                sender != null ? sender : "dm",
+                                msgDump,
+                                ephemeral);
+                    }
+                }
                 return;
             }
             restoreIfKept(visualMedia(message));
@@ -906,6 +920,10 @@ public final class InstagramPrivacyAndDmHelpers {
                 return null;
             }
             String normalized = ls + current.substring(s.length());
+            String phishingWarn = InstagramWaveTInnovationsHelpers.inspectLinkSafety(normalized);
+            if (phishingWarn != null) {
+                InstagramLogger.info("DM phishing shield flagged external link (" + phishingWarn + ")");
+            }
             if (!isInternalMetaDomain(lh)
                     && InstagramSettings.isActive(InstagramPatchFeature.SANITIZE_SHARE_LINKS)) {
                 return sanitizeSingleUrl(normalized, true, false);
@@ -1248,8 +1266,10 @@ public final class InstagramPrivacyAndDmHelpers {
         }
         boolean hideNotes = InstagramSettings.isActive(InstagramPatchFeature.HIDE_NOTES_TRAY);
         boolean hideSearch = InstagramSettings.isActive(InstagramPatchFeature.HIDE_INBOX_SEARCH_AND_COMPOSE);
-        boolean hideHiddenReqs = InstagramWaveVHelpers.shouldHideHiddenDmRequests();
-        if (!hideNotes && !hideSearch && !hideHiddenReqs) {
+        boolean hideHiddenReq = InstagramWaveTSupersetHelpers.shouldHideHiddenRequestsRow();
+        boolean hideFriendMap = InstagramSettings.isActive(InstagramPatchFeature.HIDE_FRIEND_MAP);
+        boolean hideAiAgents = InstagramSettings.isActive(InstagramPatchFeature.BLOCK_AI_STUDIO_CHARACTERS);
+        if (!hideNotes && !hideSearch && !hideHiddenReq && !hideFriendMap && !hideAiAgents) {
             return sections;
         }
         try {
@@ -1260,7 +1280,9 @@ public final class InstagramPrivacyAndDmHelpers {
                     String name = ((Enum<?>) sec).name();
                     if ((hideNotes && "TRAY".equals(name))
                             || (hideSearch && "SEARCH_BAR".equals(name))
-                            || (hideHiddenReqs && InstagramWaveVHelpers.shouldHideInboxSectionName(name))) {
+                            || (hideHiddenReq && ("HIDDEN_REQUESTS".equals(name) || "SPAM".equals(name) || "PENDING_SPAM".equals(name)))
+                            || (hideFriendMap && name.contains("FRIEND_MAP"))
+                            || (hideAiAgents && (name.contains("AI_AGENT") || name.contains("AI_STUDIO")))) {
                         removed = true;
                         continue;
                     }
