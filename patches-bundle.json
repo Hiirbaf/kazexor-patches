@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-08T20:52:59",
-  "description": "## [1.74.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.73.1...v1.74.0) (2026-12-08)\n\n### ✨ New Features\n\n* **instagram:** expand Instagram X0R to 300 verified non-root patches (+52) & harden Discord [#26](https://github.com/k4z3x0r/kazexor-patches/issues/26) ([506c206](https://github.com/k4z3x0r/kazexor-patches/commit/506c2068dd524570848a39fe5a1f85e30a50d3c0))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.74.0/patches-1.74.0.mpp",
+  "created_at": "2026-12-09T02:25:48",
+  "description": "## [1.75.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.74.0...v1.75.0) (2026-12-09)\n\n### ✨ New Features\n\n* expand KazeXor Patches to 36 apps (+14 Morphe catalog apps, Aurora X0R v4.0) ([cde09ae](https://github.com/k4z3x0r/kazexor-patches/commit/cde09ae5e3865a41174ecc604ba90f3856c8016a))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.75.0/patches-1.75.0.mpp",
   "signature_download_url": "",
-  "version": "1.74.0"
+  "version": "1.75.0"
 }
