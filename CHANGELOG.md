@@ -1,3 +1,20 @@
+## [1.76.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.75.0...v1.76.0) (2026-12-09)
+
+### ✨ New Features
+
+* **aurora,maps:** port AuroraPerformanceGovernor & CRC32 X0R1 share codes (preserving 96 locales/9 RTL) and fix Maps 26.49 Explore Sheet & Sponsored SearchAds ([#28](https://github.com/k4z3x0r/kazexor-patches/issues/28)) ([3b598cf](https://github.com/k4z3x0r/kazexor-patches/commit/3b598cf58949164d8e9d5b280079ce66e351c3af))
+* **batch2a:** add Snapchat, VSCO & Deezer X0R suites (29 zero-R8 patches, dual-device verified) & fix MobileAdsInitProvider ([d78e2c6](https://github.com/k4z3x0r/kazexor-patches/commit/d78e2c64c66fde865076116de8e2b9f3bfea8965))
+* **batch2b:** add Alight Motion, PicsArt, Lightroom, InShot, Remini & KineMaster X0R strictly non-entitlement suites (55 zero-R8 patches) ([01bb27b](https://github.com/k4z3x0r/kazexor-patches/commit/01bb27b3ccec7b5f4482eaf68299d8729a5cb36a))
+* **brave:** add Brave X0R 26-patch multi-channel suite with Aurora v4.0 Hub ([d058c8c](https://github.com/k4z3x0r/kazexor-patches/commit/d058c8c055146bdf34bcc6dab6cad2550a323cdd))
+* **pinterest:** add Pinterest X0R 14.46.0 suite with 16 zero-R8 patches and Aurora v4.0 Hub ([a0c3313](https://github.com/k4z3x0r/kazexor-patches/commit/a0c33131511bf8a7e1934de82696241a3e099ac2))
+* **reddit:** add Reddit X0R 2026.49.0 suite with 31 zero-R8 patches and Aurora v4.0 Hub ([4aac926](https://github.com/k4z3x0r/kazexor-patches/commit/4aac926260d2b7b284dfd0dc1ce71efbb1965d75))
+* **tiktoklite:** add TikTok Lite X0R suite (14 zero-R8 patches + Aurora v4.0 Hub, dual-device verified) ([d437969](https://github.com/k4z3x0r/kazexor-patches/commit/d437969bddc1483c8470792180b9d83d74e3e909))
+
+### 🐛 Bug Fixes
+
+* **patches:** add shared ReturnHookSafety.isParamIntact() D8 clobber guard across Wave V & core hook engines ([9602297](https://github.com/k4z3x0r/kazexor-patches/commit/9602297759f9f7de51312d57ff5221bb287e73b7))
+* **zalo:** prevent chat head touch-freeze after camera exit ([#30](https://github.com/k4z3x0r/kazexor-patches/issues/30)) & boost dark-mode Google Photos icon contrast ([#20](https://github.com/k4z3x0r/kazexor-patches/issues/20)) ([8790024](https://github.com/k4z3x0r/kazexor-patches/commit/8790024c3df0e5914c9b5b39c63911f435ac7497))
+
 ## [1.75.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.74.0...v1.75.0) (2026-12-09)
 
 ### ✨ New Features
