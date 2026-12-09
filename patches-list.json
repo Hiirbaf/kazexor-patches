@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "patches": [
     {
       "name": "1-tap driving profiles",
@@ -13469,6 +13469,118 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Bypass Effects Region Restriction",
+      "description": "Restores effects, transitions, and templates blocked by the region check.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Bypass GeoBlock Region Restriction",
+      "description": "Forces CapCut GeoBlock config lists (cert, dock, entrance, page, scheme) to empty so region-blocked surfaces stay enabled. Server-refused content may still fail to load.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
               "description": null
             },
             {
@@ -30712,6 +30824,62 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable CapCut Billing",
+      "description": "Makes Play Billing unavailable so CapCut falls back cleanly without Google Play.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -89843,6 +90011,72 @@
       "options": []
     },
     {
+      "name": "Remove Extra Language Assets",
+      "description": "Removes unselected CapCut asset locale bundles; English is always kept.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "locales",
+          "title": "Locales to keep",
+          "description": "Comma-separated language codes to preserve (e.g. 'en, es, pt, fr, de'). Base fallback and English are always retained.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "en",
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Remove Meta AI",
       "description": "Removes Meta AI surfaces (floating AI FAB, AI/MUSE bottom tabs, toolbar button, Create/Chat with AIs drawer items, and dynamic Meta AI MobileConfig flags). [Toggle in Settings: Live / Restart for tabs]",
       "default": true,
@@ -90082,6 +90316,128 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove Unused Native Libraries",
+      "description": "Zeroes unused companion native libraries; disabling speech engines breaks voice features.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "trimSpeechEngines",
+          "title": "Trim Speech Engines (Breaks Voice Features)",
+          "description": "WARNING: Stripping speech recognition and synthesis engines (libspeechengine.so, libspeechepg.so, libspeechsdk.so) breaks voice effects, text-to-speech, and automatic captions.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Remove Watermark",
+      "description": "Forces CapCut watermark-removal gates and default ending gate to allow export without watermark or outro.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -100219,6 +100575,62 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Skip Unsafe-Package Warning",
+      "description": "Redirects the unsafe-package warning to the template portal instead of blocking the app.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -111295,6 +111707,118 @@
       "options": []
     },
     {
+      "name": "Unlock Premium",
+      "description": "Unlocks local VIP gates; cloud-gated assets may still fail.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock Premium Templates",
+      "description": "Marks premium template styles as available so locked template features stay usable.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Unlock QR code & scanner",
       "description": "Enables Locket's hidden 3D gyroscope QR profile card and in-app camera QR friend scanner. [Toggle in Settings: Restart]",
       "default": true,
@@ -111335,6 +111859,62 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock Ultra HD Export",
+      "description": "Forces CapCut Ultra HD / high-resolution export gates to unlocked so 4K export options stay available.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -112205,6 +112785,62 @@
           }
         }
       ]
+    },
+    {
+      "name": "Use Alternate API Endpoints",
+      "description": "Uses official alternate endpoints when the default effects, feed, or template hosts are blocked.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.lemon.lvoverseas",
+          "name": "CapCut",
+          "description": "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
+          "apkFileType": "APK",
+          "appIconColor": "#00E5FF",
+          "signatures": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "20.5.0",
+              "versionCodes": {
+                "ARM64_V8A": 20501600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.3.0",
+              "versionCodes": {
+                "ARM64_V8A": 20300002
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "20.0.0",
+              "versionCodes": {
+                "ARM64_V8A": 20001600
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Use alternate API endpoints (v2-boot)",

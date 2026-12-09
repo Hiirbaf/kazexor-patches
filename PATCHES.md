@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.79.0** (`main`) · **2374 patches** across **51 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.80.0** (`main`) · **2385 patches** across **51 apps** · back to [README](README.md)
 
 ---
 
@@ -219,6 +219,8 @@
 | **Biometric &amp; PBKDF2 PIN App Lock** | Protects private CapCut drafts with Android BiometricPrompt + salted 100k PBKDF2-HMAC-SHA256 PIN and exponential lockout. |
 | **Block telemetry &amp; trackers** | Strips ad/attribution permissions, disables ad/tracking components (strictly preserving TicketGuardProvider, BDInstallProvider, push &amp; widgets), and runtime-toggleably neutralizes AppMeasurement, AppsFlyer, AppLog, APM/Slardar, Reporter, TempStatics, Gecko, Pitaya (onEvent only), BDTuring, and UserGrowth (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches &amp; kveld9/kveld-extra-morphe-patches). |
 | **Bluetooth A2DP latency awareness badge** | Detects active Bluetooth A2DP headphones when entering Editor and alerts about ~100-250ms audio sync latency. |
+| **Bypass Effects Region Restriction** | Restores effects, transitions, and templates blocked by the region check. |
+| **Bypass GeoBlock Region Restriction** | Forces CapCut GeoBlock config lists (cert, dock, entrance, page, scheme) to empty so region-blocked surfaces stay enabled. Server-refused content may still fail to load. |
 | **Change package name (Side-by-side install)** | Renames CapCut's package ID, custom permissions, and ContentProvider authorities so CapCut X0R installs cleanly alongside stock CapCut (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches).<br><sub>Options: Package name, App name</sub> |
 | **Cinema 2.39:1 &amp; 4:5 aspect matte guides** | Touch-passthrough preview-only cinema letterbox and 4:5 framing bars inside Editor (never baked into exports). |
 | **Cinema aspect-ratio preview matte** | Touch-passthrough preview letterbox/pillarbox framing matte (2.39:1 Anamorphic, 1.85:1 Cinema, 4:5 Portrait, 1:1 Square) inside Editor (never baked into exports). |
@@ -230,6 +232,7 @@
 | **Custom UI font scale for dense timelines** | Scales CapCut interface typography between 85% and 125% for cleaner multi-track labels on compact screens without changing system font settings. |
 | **Custom launcher app name** | Renames CapCut's launcher display label (e.g. 'CapCut X0R').<br><sub>Options: Launcher app name</sub> |
 | **Default startup tab (Projects / Edit)** | Prioritizes CapCut's local Projects/Edit workspace when launching instead of promotional template feeds. |
+| **Disable CapCut Billing** | Makes Play Billing unavailable so CapCut falls back cleanly without Google Play. |
 | **Disable Play Store auto-updates** | Sets manifest versionCode to Int.MAX_VALUE so Google Play does not overwrite CapCut X0R, while restoring the real versionCode on in-app PackageInfo queries. |
 | **Disable haptic feedback** | Silences View haptic feedback and Vibrator pulses during timeline scrubbing and UI taps (zero virtual recursion, live toggleable). |
 | **Draft crash recovery notice** | Tracks active editing sessions and displays an immediate recovery banner after an abnormal termination. |
@@ -269,6 +272,9 @@
 | **Preview playback speed quick presets (0.25x-4x)** | Persists and cycles local preview playback speed presets (0.25x, 0.5x, 1.0x, 1.5x, 2.0x, 4.0x) inside Editor via interactive corner pill and PlaybackParams bridge. |
 | **Privacy Recents shield (FLAG_SECURE)** | Applies per-window FLAG_SECURE to hide unreleased video edits in Android Recents and prevent unauthorized screenshots. |
 | **Project &amp; cache storage breakdown** | Displays ranked per-project disk footprint, cache share, and free storage ratios inside Draft Inspector. |
+| **Remove Extra Language Assets** | Removes unselected CapCut asset locale bundles; English is always kept.<br><sub>Options: Locales to keep</sub> |
+| **Remove Unused Native Libraries** | Zeroes unused companion native libraries; disabling speech engines breaks voice features.<br><sub>Options: Trim Speech Engines (Breaks Voice Features)</sub> |
+| **Remove Watermark** | Forces CapCut watermark-removal gates and default ending gate to allow export without watermark or outro. |
 | **Remove extra language assets** | Strips unselected assets/locales/*.json bundles from CapCut to reduce APK footprint while preserving English and chosen locales (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches &amp; durgesh0505/chiggi_morphe_patches).<br><sub>Options: Asset locales to keep</sub> |
 | **Remove unused native ad crash library** | Zeroes unused ad-SDK native crash reporter (libapplovin-native-crash-reporter.so) to reduce binary bloat (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches).<br><sub>Options: Also trim speech engines (breaks TTS / auto-captions)</sub> |
 | **Safe local draft backup &amp; export** | Exports local draft metadata JSON files and project notes as a timestamped ZIP archive using non-root private storage. |
@@ -276,12 +282,17 @@
 | **Scope internal deep links to own package** | Scopes unpackaged internal capcut:// Activity intents to this app's package ID so side-by-side CapCut X0R never pops Android's 'Open with' resolver. |
 | **Sensitive clipboard flag &amp; auto-clear** | Marks sensitive clipboard exports with Android 13+ EXTRA_IS_SENSITIVE and schedules identity-checked 60-second clipboard auto-clear so system overlays never expose settings backups or private links. |
 | **Settings menu** | Adds the CapCut X0R Aurora v3.5 Cyan-Obsidian Control Hub (96 languages + 9 RTL, Support Center, Theme Studio, Draft Inspector, Script/Shot Vault, Safe Cache Cleaner, Audio Monitor, Quick Profiles &amp; JSON Backup) accessible via floating X0R pill, dynamic launcher shortcut, and zaxor-capcut://settings deep link.<br><sub>Options: Default settings language</sub> |
+| **Skip Unsafe-Package Warning** | Redirects the unsafe-package warning to the template portal instead of blocking the app. |
 | **Studio ear-health volume safety guard** | Clamps headphone STREAM_MUSIC volume to a safe studio threshold (configurable 40-95%, default 75%) when entering Editor/Preview. |
 | **Suppress cold-start &amp; export login nags** | Suppresses repetitive cold-start and post-export login nag prompts while keeping real account login and authentication 100% functional (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches). |
 | **Suppress forced update popups** | Prevents server-driven forced update dialogs inside VersionUpdateService from interrupting editing sessions (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches). |
 | **Thermal throttling monitor during export** | Monitors Android API 29+ PowerManager thermal status during export flows to warn before thermal throttling. |
 | **Thumbnail cache budget &amp; memory limiter** | Enforces a configurable MB cap on thumbnail caches and evicts oldest thumbnails on trim-memory while strictly protecting Projects/ drafts. |
 | **Timeline precision scrub multiplier** | Applies a configurable fine-scrubbing horizontal touch scale (0.25x-0.75x) across the Editor timeline area for frame-accurate playhead alignment. |
+| **Unlock Premium** | Unlocks local VIP gates; cloud-gated assets may still fail. |
+| **Unlock Premium Templates** | Marks premium template styles as available so locked template features stay usable. |
+| **Unlock Ultra HD Export** | Forces CapCut Ultra HD / high-resolution export gates to unlocked so 4K export options stay available. |
+| **Use Alternate API Endpoints** | Uses official alternate endpoints when the default effects, feed, or template hosts are blocked. |
 | **Use alternate API endpoints (v2-boot)** | Routes CapCut's 4 official functional hosts (editor/feed/commerce/passport-api.capcutapi.com) to -v2-boot.capcutapi.com for congested networks while excluding all telemetry hosts (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches &amp; durgesh0505/chiggi_morphe_patches). |
 | **VPN &amp; proxy compatibility** | Suppresses false VPN and HTTP proxy warnings (isWifiProxy, checkIsVpnOn, and NetworkCapabilities VPN probe) while leaving real network routing intact (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches &amp; durgesh0505/chiggi_morphe_patches). |
 | **Workspace quick presets (Creator / Color / Battery)** | Enables 1-tap studio workspace preset switching with atomic undo inside CapCut X0R. |

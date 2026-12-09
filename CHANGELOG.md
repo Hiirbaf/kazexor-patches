@@ -1,3 +1,9 @@
+## [1.80.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.79.0...v1.80.0) (2026-12-09)
+
+### ✨ New Features
+
+* **capcut:** integrate pro unlock, export, watermark, template, and bypass patches ([4015ca7](https://github.com/k4z3x0r/kazexor-patches/commit/4015ca7c87f54010f4d0c6a669878586f1ab9471))
+
 ## [1.79.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.78.0...v1.79.0) (2026-12-09)
 
 ### ✨ New Features

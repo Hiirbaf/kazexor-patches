@@ -112,7 +112,7 @@ gh attestation verify patches-<version>.mpp --repo k4z3x0r/kazexor-patches
 <summary><strong>Click to expand / collapse the live 51-package index (auto-synced from <code>patches-list.json</code> on every release)</strong></summary>
 
 <!-- PATCHES_START -->
-> **[v1.79.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.79.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2374 patches** across **51 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.80.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.80.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2385 patches** across **51 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -123,7 +123,7 @@ gh attestation verify patches-<version>.mpp --repo k4z3x0r/kazexor-patches
 | 5 | <img src="https://publicmetadata.co.uk/com.brave.browser_nightly" width="24" height="24" align="absmiddle" alt=""> [**Brave Nightly**](PATCHES.md#brave-nightly-combravebrowser_nightly) | 26 | `1.103.19` | [`com.brave.browser_nightly`](https://play.google.com/store/apps/details?id=com.brave.browser_nightly) |
 | 6 | <img src="https://publicmetadata.co.uk/com.intsig.camscanner" width="24" height="24" align="absmiddle" alt=""> [**CamScanner**](PATCHES.md#camscanner-comintsigcamscanner) | 10 | `7.29.6.2611250000`, `7.27.0.2609220000`, `7.24.5.2608200000` | [`com.intsig.camscanner`](https://play.google.com/store/apps/details?id=com.intsig.camscanner) |
 | 7 | <img src="https://publicmetadata.co.uk/com.king.candycrushsaga" width="24" height="24" align="absmiddle" alt=""> [**Candy Crush Saga**](PATCHES.md#candy-crush-saga-comkingcandycrushsaga) | 12 | `1.342.1.1`, `1.341.2.1`, `1.340.0.1` | [`com.king.candycrushsaga`](https://play.google.com/store/apps/details?id=com.king.candycrushsaga) |
-| 8 | <img src="https://publicmetadata.co.uk/com.lemon.lvoverseas" width="24" height="24" align="absmiddle" alt=""> [**CapCut**](PATCHES.md#capcut-comlemonlvoverseas) | 79 | `20.5.0`, `20.3.0`, `20.0.0` | [`com.lemon.lvoverseas`](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas) |
+| 8 | <img src="https://publicmetadata.co.uk/com.lemon.lvoverseas" width="24" height="24" align="absmiddle" alt=""> [**CapCut**](PATCHES.md#capcut-comlemonlvoverseas) | 90 | `20.5.0`, `20.3.0`, `20.0.0` | [`com.lemon.lvoverseas`](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas) |
 | 9 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 61 | `4.10.33-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
 | 10 | <img src="https://publicmetadata.co.uk/deezer.android.app" width="24" height="24" align="absmiddle" alt=""> [**Deezer**](PATCHES.md#deezer-deezerandroidapp) | 9 | `9.0.27.3`, `9.0.26.3`, `1.0.1.1` | [`deezer.android.app`](https://play.google.com/store/apps/details?id=deezer.android.app) |
 | 11 | <img src="https://publicmetadata.co.uk/com.discord" width="24" height="24" align="absmiddle" alt=""> [**Discord**](PATCHES.md#discord-comdiscord) | 219 | `356.11 - Stable` | [`com.discord`](https://play.google.com/store/apps/details?id=com.discord) |
