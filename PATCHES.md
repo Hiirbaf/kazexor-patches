@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.78.0** (`main`) · **2376 patches** across **51 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.79.0** (`main`) · **2374 patches** across **51 apps** · back to [README](README.md)
 
 ---
 
@@ -236,7 +236,6 @@
 | **Edit session timer &amp; eye-rest reminder** | Tracks local editing session duration and surfaces gentle eye-rest break reminders. |
 | **Editor orientation &amp; landscape lock** | Locks Editor/Timeline windows to Portrait, Landscape, or Sensor Landscape for wide multi-track editing and restores cleanly on exit. |
 | **Export wake-lock &amp; completion chime** | Keeps screen awake during active exports, tracks render duration, and alerts cleanly upon completion. |
-| **Fix effects &amp; filters loading** | Restores free Filters, Video Effects, and Transitions loading on resigned CapCut builds by routing EffectConfiguration platform/deviceId through runtime-toggleable WAF normalization (Issue #24; strictly preserves all paid Pro entitlements; GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches). |
 | **Floating X0R quick-access pill** | Displays a draggable Cyan-Obsidian X0R pill with saved position and edge-snap (zero overlay permission, auto-hides inside Editor/Export). |
 | **Framing &amp; social safe-zone grid overlay** | Touch-passthrough preview-only Rule of Thirds (3x3), Golden Ratio, and 9:16 TikTok/Reels/Shorts HUD safe-zone guide (never baked into exports). |
 | **Global crash handler &amp; redacted logs** | Installs non-root CrashGuard UncaughtExceptionHandler + API 30+ ApplicationExitInfo recovery with automatic Safe Mode. |
@@ -272,7 +271,6 @@
 | **Project &amp; cache storage breakdown** | Displays ranked per-project disk footprint, cache share, and free storage ratios inside Draft Inspector. |
 | **Remove extra language assets** | Strips unselected assets/locales/*.json bundles from CapCut to reduce APK footprint while preserving English and chosen locales (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches &amp; durgesh0505/chiggi_morphe_patches).<br><sub>Options: Asset locales to keep</sub> |
 | **Remove unused native ad crash library** | Zeroes unused ad-SDK native crash reporter (libapplovin-native-crash-reporter.so) to reduce binary bloat (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches).<br><sub>Options: Also trim speech engines (breaks TTS / auto-captions)</sub> |
-| **Restore official signing certificate** | Pure non-root UID-scoped own-package certificate restoration (zero hidden-API bypass, zero reflection) resolving false 'Security Notice / unsafe app version' modals on resigned CapCut APKs (Issue #23). |
 | **Safe local draft backup &amp; export** | Exports local draft metadata JSON files and project notes as a timestamped ZIP archive using non-root private storage. |
 | **Sanitize shared &amp; copied links** | Strips tracking parameters (utm_*, fbclid, tt_from, share_app_id, u_code, sec_uid) from shared intents and clipboard links. |
 | **Scope internal deep links to own package** | Scopes unpackaged internal capcut:// Activity intents to this app's package ID so side-by-side CapCut X0R never pops Android's 'Open with' resolver. |
@@ -2920,7 +2918,7 @@
 | **Read-only chats** | Long-press a conversation in the Messages list to lock it read-only, preventing accidental messages, reactions, or calls. |
 | **Remove media backup age limit** | Overrides BACKUP_MEDIA_LIMIT_TIME_DAY readers to 0 so Zalo backs up older media without an age cutoff. |
 | **Restore Dev Tools menu** | Opt-in toggle in Zaxor Settings (Debugging) that unhides and wires functional Dev Tools inside Settings &gt; About Zalo. |
-| **Restore Google Drive backup** | Opt-in toggle in Zaxor Settings to unhide Zalo's hidden and maintenance-only Google Drive backup sections in Backup &amp; Restore settings. |
+| **Restore Google Drive backup** | Unhides Zalo's hidden and maintenance-only Google Drive backup sections in Backup &amp; Restore settings (enabled by default; toggleable in Zaxor Settings). |
 | **Restore profile music** | Opt-in toggle in Zaxor Settings to re-enable MP3 profile background music flags and prevent forcing migration to paid zStyle RBT. |
 | **Rich text formatting** | Adds a formatting toolbar (Aa) to the message composer and sends bold, italic, underline, strikethrough, size, color, lists and indent as rich text that the Zalo app and Zalo Web display. Copying a formatted message or composer text and pasting it into the composer keeps the formatting. Toggle in Zaxor Settings. |
 | **Save media** | Adds Save to Gallery for profile avatar, profile cover, Story, Zalo Video, feed videos, and post videos and photos. |
@@ -2937,6 +2935,6 @@
 | **View online status privately** | Hide your activity and show confirmed current-online status in the individual chat header when available. |
 | **Voice note tools** | Adds Save voice note (.m4a/.aac) to the message long-press menu and configurable playback speed (1.0x / 1.25x / 1.5x / 2.0x) for chat voice messages in Zaxor Settings. |
 | **Voice playback speed memory** | Remembers your preferred voice message playback speed (1.25x / 1.5x / 2.0x) across sessions instead of resetting to 1.0x. |
-| **Wall comment Google Photos picker** | Adds a Google Photos / system photo picker button next to the default gallery icon when commenting on Timeline / Wall posts (Issue #20). |
+| **Wall comment Google Photos picker** | Adds a high-contrast, theme-adaptive Google Photos / Android System Photo Picker button next to the default gallery icon when commenting on Wall &amp; Personal Profile posts and when creating new Wall posts (Issue #20). |
 
 ---

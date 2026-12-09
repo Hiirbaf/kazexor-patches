@@ -1,3 +1,9 @@
+## [1.79.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.78.0...v1.79.0) (2026-12-09)
+
+### ✨ New Features
+
+* **issues:** complete Zalo [#20](https://github.com/k4z3x0r/kazexor-patches/issues/20) 4-surface Photos picker, fix Maps 26.49 ART VerifyErrors & unified SearchAds, harden Zalo [#27](https://github.com/k4z3x0r/kazexor-patches/issues/27)/[#5](https://github.com/k4z3x0r/kazexor-patches/issues/5)/[#22](https://github.com/k4z3x0r/kazexor-patches/issues/22)/[#30](https://github.com/k4z3x0r/kazexor-patches/issues/30)/[#6](https://github.com/k4z3x0r/kazexor-patches/issues/6), Locket [#19](https://github.com/k4z3x0r/kazexor-patches/issues/19), Tinder [#21](https://github.com/k4z3x0r/kazexor-patches/issues/21) & align CapCut [#23](https://github.com/k4z3x0r/kazexor-patches/issues/23)-[#25](https://github.com/k4z3x0r/kazexor-patches/issues/25) policy ([f181724](https://github.com/k4z3x0r/kazexor-patches/commit/f181724fb319f7e2baabb430c91b9c94136d2e7d))
+
 ## [1.78.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.77.0...v1.78.0) (2026-12-09)
 
 ### ✨ New Features
