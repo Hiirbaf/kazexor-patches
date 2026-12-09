@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.CRC32;
 
 /**
  * Persistent appearance, motion, adaptive visual performance, and productivity (Favorites / Recents)
@@ -26,6 +27,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class AuroraConfig {
     public static final String PREFS_NAME = "zaxor_aurora_ui_prefs";
     public static final int JSON_SCHEMA_VERSION = 1;
+    public static final String SHARE_CODE_PREFIX = "X0R1-";
+    private static final int SHARE_CODE_PAYLOAD_BYTES = 28;
+    private static final int SHARE_CODE_TOTAL_BYTES = SHARE_CODE_PAYLOAD_BYTES + 4;
+    private static final char[] B64URL_ALPHABET =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".toCharArray();
     public static final int MAX_IMPORT_CHARS = 32_768;
     public static final int MAX_FAVORITES = 64;
     public static final int MAX_RECENTS = 16;
@@ -520,11 +526,175 @@ public final class AuroraConfig {
         return sb.toString();
     }
 
-    /** Parses and strictly clamps a flat Aurora JSON payload without persisting (fail-closed on schema). */
+    /** Exports a compact 48-character CRC32-verified cross-app theme share code ({@code X0R1-...}). */
+    public static String exportShareCode(Context context) {
+        return load(context).toShareCode();
+    }
+
+    /** Encodes all 21 Aurora theme/motion parameters into a compact CRC32-verified {@code X0R1-...} code. */
+    public String toShareCode() {
+        byte[] buf = new byte[SHARE_CODE_TOTAL_BYTES];
+        int p = 0;
+        buf[p++] = (byte) JSON_SCHEMA_VERSION;
+        buf[p++] = (byte) clamp(perfMode, PERF_ULTRA, PERF_CUSTOM);
+        buf[p++] = (byte) clamp(themePreset, 0, THEME_COUNT - 1);
+        buf[p++] = (byte) clamp(surfaceMode, SURFACE_AUTO, SURFACE_AMOLED);
+        int flags = (materialYou ? 1 : 0)
+            | (ambientEffects ? 2 : 0)
+            | (haptics ? 4 : 0)
+            | (highRefreshRate ? 8 : 0);
+        buf[p++] = (byte) flags;
+        buf[p++] = (byte) clamp(transparencyPct, 0, 40);
+        buf[p++] = (byte) clamp(glassPct, 0, 100);
+        buf[p++] = (byte) clamp(blurDp, 0, 24);
+        buf[p++] = (byte) clamp(glowPct, 0, 100);
+        buf[p++] = (byte) clamp(shadowPct, 0, 100);
+        buf[p++] = (byte) clamp(cornerRadiusDp, 8, 28);
+        buf[p++] = (byte) (((clamp(density, DENSITY_COMPACT, DENSITY_SPACIOUS) & 0x03) << 4)
+            | ((clamp(iconStyle, ICON_SQUIRCLE_GLOW, ICON_HOLOGRAPHIC) & 0x03) << 2)
+            | (clamp(motionIntensity, MOTION_OFF, MOTION_EXPRESSIVE) & 0x03));
+        p = writeRgb24(buf, p, customAccent);
+        p = writeRgb24(buf, p, customSecondary);
+        p = writeRgb24(buf, p, customBg);
+        p = writeRgb24(buf, p, customSurface);
+        int colorPresence = (customAccent != 0 ? 1 : 0)
+            | (customSecondary != 0 ? 2 : 0)
+            | (customBg != 0 ? 4 : 0)
+            | (customSurface != 0 ? 8 : 0);
+        buf[p++] = (byte) colorPresence;
+        buf[p++] = (byte) (normalizeMotionSpeed(motionSpeedPct) & 0xFF);
+        buf[p++] = 0;
+        buf[p++] = 0;
+        CRC32 crc = new CRC32();
+        crc.update(buf, 0, SHARE_CODE_PAYLOAD_BYTES);
+        long cval = crc.getValue();
+        buf[p++] = (byte) ((cval >>> 24) & 0xFF);
+        buf[p++] = (byte) ((cval >>> 16) & 0xFF);
+        buf[p++] = (byte) ((cval >>> 8) & 0xFF);
+        buf[p] = (byte) (cval & 0xFF);
+        return SHARE_CODE_PREFIX + encodeBase64Url(buf);
+    }
+
+    /** Decodes and strictly verifies a compact {@code X0R1-...} theme share code (fail-closed on CRC mismatch). */
+    public static AuroraConfig decodeShareCodeOrNull(String raw) {
+        if (raw == null || raw.length() > 128) return null;
+        String trimmed = raw.trim();
+        if (!trimmed.startsWith(SHARE_CODE_PREFIX)) return null;
+        byte[] buf = decodeBase64Url(trimmed.substring(SHARE_CODE_PREFIX.length()));
+        if (buf == null || buf.length != SHARE_CODE_TOTAL_BYTES) return null;
+        CRC32 crc = new CRC32();
+        crc.update(buf, 0, SHARE_CODE_PAYLOAD_BYTES);
+        long expected = crc.getValue();
+        long actual = (((long) (buf[28] & 0xFF)) << 24)
+            | (((long) (buf[29] & 0xFF)) << 16)
+            | (((long) (buf[30] & 0xFF)) << 8)
+            | ((long) (buf[31] & 0xFF));
+        if (expected != actual) return null;
+        if ((buf[0] & 0xFF) != JSON_SCHEMA_VERSION) return null;
+        AuroraConfig c = new AuroraConfig();
+        c.perfMode = clamp(buf[1] & 0xFF, PERF_ULTRA, PERF_CUSTOM);
+        c.themePreset = clamp(buf[2] & 0xFF, 0, THEME_COUNT - 1);
+        c.surfaceMode = clamp(buf[3] & 0xFF, SURFACE_AUTO, SURFACE_AMOLED);
+        int flags = buf[4] & 0xFF;
+        c.materialYou = (flags & 1) != 0;
+        c.ambientEffects = (flags & 2) != 0;
+        c.haptics = (flags & 4) != 0;
+        c.highRefreshRate = (flags & 8) != 0;
+        c.transparencyPct = clamp(buf[5] & 0xFF, 0, 40);
+        c.glassPct = clamp(buf[6] & 0xFF, 0, 100);
+        c.blurDp = clamp(buf[7] & 0xFF, 0, 24);
+        c.glowPct = clamp(buf[8] & 0xFF, 0, 100);
+        c.shadowPct = clamp(buf[9] & 0xFF, 0, 100);
+        c.cornerRadiusDp = clamp(buf[10] & 0xFF, 8, 28);
+        int packed = buf[11] & 0xFF;
+        c.density = clamp((packed >>> 4) & 0x03, DENSITY_COMPACT, DENSITY_SPACIOUS);
+        c.iconStyle = clamp((packed >>> 2) & 0x03, ICON_SQUIRCLE_GLOW, ICON_HOLOGRAPHIC);
+        c.motionIntensity = clamp(packed & 0x03, MOTION_OFF, MOTION_EXPRESSIVE);
+        int colorPresence = buf[24] & 0xFF;
+        c.customAccent = (colorPresence & 1) != 0 ? readRgb24Opaque(buf, 12) : 0;
+        c.customSecondary = (colorPresence & 2) != 0 ? readRgb24Opaque(buf, 15) : 0;
+        c.customBg = (colorPresence & 4) != 0 ? readRgb24Opaque(buf, 18) : 0;
+        c.customSurface = (colorPresence & 8) != 0 ? readRgb24Opaque(buf, 21) : 0;
+        c.motionSpeedPct = normalizeMotionSpeed(buf[25] & 0xFF);
+        return c;
+    }
+
+    private static int writeRgb24(byte[] buf, int pos, int argb) {
+        buf[pos++] = (byte) ((argb >>> 16) & 0xFF);
+        buf[pos++] = (byte) ((argb >>> 8) & 0xFF);
+        buf[pos++] = (byte) (argb & 0xFF);
+        return pos;
+    }
+
+    private static int readRgb24Opaque(byte[] buf, int pos) {
+        return 0xFF000000
+            | ((buf[pos] & 0xFF) << 16)
+            | ((buf[pos + 1] & 0xFF) << 8)
+            | (buf[pos + 2] & 0xFF);
+    }
+
+    private static String encodeBase64Url(byte[] data) {
+        StringBuilder out = new StringBuilder((data.length * 4 + 2) / 3);
+        int i = 0;
+        while (i < data.length) {
+            int b0 = data[i++] & 0xFF;
+            int b1 = i < data.length ? (data[i++] & 0xFF) : -1;
+            int b2 = i < data.length ? (data[i++] & 0xFF) : -1;
+            out.append(B64URL_ALPHABET[b0 >>> 2]);
+            out.append(B64URL_ALPHABET[((b0 & 0x03) << 4) | (b1 >= 0 ? (b1 >>> 4) : 0)]);
+            if (b1 >= 0) {
+                out.append(B64URL_ALPHABET[((b1 & 0x0F) << 2) | (b2 >= 0 ? (b2 >>> 6) : 0)]);
+            }
+            if (b2 >= 0) {
+                out.append(B64URL_ALPHABET[b2 & 0x3F]);
+            }
+        }
+        return out.toString();
+    }
+
+    private static int b64UrlVal(char c) {
+        if (c >= 'A' && c <= 'Z') return c - 'A';
+        if (c >= 'a' && c <= 'z') return 26 + (c - 'a');
+        if (c >= '0' && c <= '9') return 52 + (c - '0');
+        if (c == '-') return 62;
+        if (c == '_') return 63;
+        return -1;
+    }
+
+    private static byte[] decodeBase64Url(String s) {
+        if (s == null || s.isEmpty()) return null;
+        int len = s.length();
+        int rem = len & 3;
+        if (rem == 1) return null;
+        int outLen = (len / 4) * 3 + (rem == 2 ? 1 : (rem == 3 ? 2 : 0));
+        byte[] out = new byte[outLen];
+        int o = 0;
+        int i = 0;
+        while (i < len) {
+            int c0 = b64UrlVal(s.charAt(i++));
+            int c1 = b64UrlVal(s.charAt(i++));
+            int c2 = i < len ? b64UrlVal(s.charAt(i++)) : -2;
+            int c3 = i < len ? b64UrlVal(s.charAt(i++)) : -2;
+            if (c0 < 0 || c1 < 0 || c2 == -1 || c3 == -1) return null;
+            out[o++] = (byte) ((c0 << 2) | (c1 >>> 4));
+            if (c2 >= 0 && o < outLen) {
+                out[o++] = (byte) (((c1 & 0x0F) << 4) | (c2 >>> 2));
+            }
+            if (c3 >= 0 && o < outLen) {
+                out[o++] = (byte) (((c2 & 0x03) << 6) | c3);
+            }
+        }
+        return out;
+    }
+
+    /** Parses and strictly clamps either a flat Aurora JSON payload or a compact {@code X0R1-...} share code. */
     public static AuroraConfig parseJsonOrNull(String raw) {
         if (raw == null || raw.length() > MAX_IMPORT_CHARS) return null;
         String trimmed = raw.trim();
         if (trimmed.isEmpty()) return null;
+        if (trimmed.startsWith(SHARE_CODE_PREFIX)) {
+            return decodeShareCodeOrNull(trimmed);
+        }
         if (!trimmed.startsWith("{") || !trimmed.endsWith("}")) return null;
         Map<String, String> flat = parseFlatJsonObject(trimmed);
         if (!"zaxor-aurora-ui".equals(flat.get("format"))) return null;

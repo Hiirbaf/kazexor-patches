@@ -4,6 +4,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.fieldAccess
@@ -345,6 +346,55 @@ internal val hideAdsPatch = bytecodePatch(
         // Filter the unified row list at its typed getter. New Maps inlines the old row builder
         // into a much larger fragment method; filtering here preserves the independent case-5 gate
         // without borrowing registers from that fragment's unrelated view-model construction.
+        // Issue #28 fix: resolve the Placemark class's hasAd()Z method (e.g. Looi;.cx()Z on 26.49)
+        // structurally via the ad-proto type and bind it into SearchAds.placemarkAdMethodName().
+        run {
+            val adProtoType = placemarkFactory.method.parameterTypes.firstOrNull()?.toString()
+            val searchInsns = SearchRowsFingerprint.method.implementation?.instructions.orEmpty()
+            val placemarkTypes = searchInsns.mapNotNull { insn ->
+                val mr = (insn as? ReferenceInstruction)?.reference as? MethodReference ?: return@mapNotNull null
+                val rt = mr.returnType
+                if (rt.startsWith("L") && !rt.startsWith("Ljava/") && !rt.startsWith("Lorg/ungoogled/")) rt else null
+            }.distinct()
+            var resolvedAdMethod: String? = null
+            if (adProtoType != null) {
+                for (pmType in placemarkTypes) {
+                    val pmCls = classDefByOrNull(pmType) ?: continue
+                    val holderMethods = pmCls.methods.filter { m ->
+                        m.parameterTypes.isEmpty() && m.returnType.startsWith("L") &&
+                            !m.returnType.startsWith("Ljava/") &&
+                            classDefByOrNull(m.returnType)?.fields?.any { it.type == adProtoType } == true
+                    }.map { it.name }.toSet()
+                    if (holderMethods.isEmpty()) continue
+                    val adPred = pmCls.methods.firstOrNull { m ->
+                        if (m.parameterTypes.isNotEmpty() || m.returnType != "Z") return@firstOrNull false
+                        val body = m.implementation?.instructions?.toList() ?: return@firstOrNull false
+                        if (body.size > 16) return@firstOrNull false
+                        val callsHolder = body.any { ins ->
+                            val mr = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                            mr != null && mr.definingClass == pmType && mr.name in holderMethods
+                        }
+                        val testsBit = body.any { ins ->
+                            ins.opcode == Opcode.AND_INT_2ADDR || ins.opcode == Opcode.AND_INT_LIT8
+                        }
+                        callsHolder && testsBit
+                    }
+                    if (adPred != null) {
+                        resolvedAdMethod = adPred.name
+                        break
+                    }
+                }
+            }
+            if (!resolvedAdMethod.isNullOrEmpty()) {
+                val searchAdsCls = mutableClassDefBy("Lorg/ungoogled/ui/SearchAds;")
+                val marker = searchAdsCls.methods.firstOrNull {
+                    it.name == "placemarkAdMethodName" && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/String;"
+                }
+                if (marker != null && marker.implementation != null) {
+                    marker.replaceInstruction(0, "const-string v0, \"$resolvedAdMethod\"")
+                }
+            }
+        }
         SearchRowsFingerprint.method.apply {
             val returns = implementation!!.instructions.withIndex()
                 .filter { it.value.opcode == Opcode.RETURN_OBJECT }.map { it.index }

@@ -35,6 +35,7 @@ public final class AuroraMotion {
     private static final WeakHashMap<View, ValueAnimator> ACTIVE_VIEW_ANIMS = new WeakHashMap<>();
     private static volatile float lastMeasuredFps = 0f;
     private static volatile float lastP95FrameMs = 0f;
+    private static volatile FrameTimingSample lastFrameTimingSample = null;
 
     /** Real frame-timing summary computed from Choreographer frame intervals. */
     public static final class FrameTimingSample {
@@ -128,6 +129,7 @@ public final class AuroraMotion {
                     if (sample.avgFps > 0f) {
                         lastMeasuredFps = sample.avgFps;
                         lastP95FrameMs = sample.p95FrameMs;
+                        lastFrameTimingSample = sample;
                     }
                     if (!cancelled.get() && callback != null) {
                         callback.onMeasured(sample);
@@ -159,6 +161,16 @@ public final class AuroraMotion {
 
     public static float getLastP95FrameMs() {
         return lastP95FrameMs;
+    }
+
+    public static FrameTimingSample getLastFrameTimingSample() {
+        return lastFrameTimingSample;
+    }
+
+    public static void clearFrameTimingForTests() {
+        lastMeasuredFps = 0f;
+        lastP95FrameMs = 0f;
+        lastFrameTimingSample = null;
     }
 
     /** Pure analytical damped harmonic oscillator spring interpolator (M3 Expressive physics). */
