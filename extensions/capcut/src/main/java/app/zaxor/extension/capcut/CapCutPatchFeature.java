@@ -279,12 +279,6 @@ public enum CapCutPatchFeature {
             "Allowlists official CapCut, EffectPlatform, and asset CDN domains against Helios HTTP 410 drops while excluding telemetry subdomains.",
             "Đảm bảo các tên miền máy chủ CapCut & kho hiệu ứng chính thức không bị Helios chặn nhầm (lỗi 410)."
     ),
-    FIX_EFFECTS_FILTERS_LOADING(
-            "fix_effects_filters_loading", Section.PRIVACY, true, false,
-            "Fix effects & filters loading", "Sửa lỗi tải Bộ lọc & Hiệu ứng video (#24)",
-            "Normalizes EffectManager platform and deviceId parameters on resigned builds so free Filters, Video Effects, and Transitions load reliably without Shark WAF false blocks (preserves all Pro/paid entitlements).",
-            "Khôi phục tải danh mục Bộ lọc, Hiệu ứng video và Chuyển cảnh miễn phí bị chặn nhầm bởi bộ lọc WAF trên bản APK ký lại (giữ nguyên toàn bộ gói trả phí Pro)."
-    ),
     USE_ALTERNATE_API_ENDPOINTS(
             "use_alternate_api_endpoints", Section.PRIVACY, false, true,
             "Use alternate API endpoints (v2-boot)", "Dùng máy chủ API dự phòng v2-boot",
@@ -334,13 +328,7 @@ public enum CapCutPatchFeature {
             "Gắn cờ EXTRA_IS_SENSITIVE (Android 13+) để khung xem trước bộ nhớ tạm không làm lộ dữ liệu sao lưu."
     ),
 
-    // --- System, Diagnostics & Coexistence (9) ---
-    RESTORE_SIGNING_CERTIFICATE(
-            "restore_signing_certificate", Section.SYSTEM, true, false,
-            "Restore official signing certificate (Fix Security Notice)", "Khôi phục chứng chỉ ký gốc (Sửa lỗi Thông báo an toàn)",
-            "Pure non-root UID-scoped own-package certificate restoration (zero hidden-API bypass) preventing false unsafe-APK security modals on resigned builds.",
-            "Khôi phục thông tin chứng chỉ ký gốc chỉ riêng cho gói ứng dụng (không cần root hay phản chiếu ẩn), khắc phục hoàn toàn bảng chặn 'Thông báo về tính an toàn'."
-    ),
+    // --- System, Diagnostics & Coexistence (8) ---
     SCOPE_CLONE_DEEPLINKS(
             "scope_clone_deeplinks", Section.SYSTEM, true, false,
             "Scope internal deep links to own package", "Khóa liên kết nội bộ trong bản cài song song",

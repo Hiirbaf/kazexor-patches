@@ -1104,6 +1104,33 @@ public class MessengerExtensionTest {
         assertTrue((proxyFwh[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL) != 0);
 
         MessengerVoiceAndStoryHelpers.clearSavedChatHeadState(proxyToken);
+
+        // Repeated open/close/drag/keyboard cycles preserve FLAG_LAYOUT_NO_LIMITS & FLAG_ALT_FOCUSABLE_IM without drift
+        final int FLAG_LAYOUT_NO_LIMITS = 0x00000200;
+        final int FLAG_ALT_FOCUSABLE_IM = 0x00020000;
+        Object cycleToken = new Object();
+        int[] cfwh = { MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL | FLAG_LAYOUT_NO_LIMITS, 680, 920 };
+        float[] calpha = { 1.0f };
+        for (int i = 0; i < 10; i++) {
+            MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(cycleToken, 35, 0.8f, false, false, cfwh, calpha);
+            assertEquals(0.0f, calpha[0], 0.001f);
+            assertTrue((cfwh[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCHABLE) != 0);
+            if ((i % 2) == 0) {
+                cfwh[0] |= FLAG_ALT_FOCUSABLE_IM;
+            } else {
+                cfwh[0] &= ~FLAG_ALT_FOCUSABLE_IM;
+            }
+            MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(cycleToken, 35, 0.8f, true, false, cfwh, calpha);
+            assertEquals(0, cfwh[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCHABLE);
+            assertEquals(0, cfwh[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_FOCUSABLE);
+            assertTrue((cfwh[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL) != 0);
+            assertTrue((cfwh[0] & FLAG_LAYOUT_NO_LIMITS) != 0);
+            assertEquals((i % 2) == 0, (cfwh[0] & FLAG_ALT_FOCUSABLE_IM) != 0);
+            assertEquals(680, cfwh[1]);
+            assertEquals(920, cfwh[2]);
+            assertEquals(1.0f, calpha[0], 0.001f);
+        }
+        MessengerVoiceAndStoryHelpers.clearSavedChatHeadState(cycleToken);
     }
 
     @Test

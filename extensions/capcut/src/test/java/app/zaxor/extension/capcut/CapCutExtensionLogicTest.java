@@ -25,9 +25,9 @@ public class CapCutExtensionLogicTest {
     }
 
     @Test
-    public void patchFeatureCatalogHas80UniqueToggleableFeatures() {
+    public void patchFeatureCatalogHas78UniqueToggleableFeatures() {
         CapCutPatchFeature[] all = CapCutPatchFeature.values();
-        assertEquals(80, all.length);
+        assertEquals(78, all.length);
         for (CapCutPatchFeature f : all) {
             assertSame(f, CapCutPatchFeature.byId(f.id));
             assertFalse(f.titleEn.isEmpty());
@@ -54,7 +54,6 @@ public class CapCutExtensionLogicTest {
         CapCutSettings.setLoudnessMb(400);
         String json = CapCutSettings.exportBackupJson();
         assertTrue(json.contains("\"format\": \"zaxor-capcut-x0r\""));
-        assertFalse(json.contains(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE.id));
         assertFalse(json.contains(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS.id));
         assertFalse(json.contains(CapCutPatchFeature.BIOMETRIC_APP_LOCK.id));
 
@@ -160,26 +159,7 @@ public class CapCutExtensionLogicTest {
     }
 
     @Test
-    public void signatureCertDerMatchesOfficialByteDanceSha256AndFiltersUnsafePkgModalOnly() throws Exception {
-        byte[] der = java.util.Base64.getDecoder().decode(CapCutSignature.OFFICIAL_CERT_BASE64);
-        byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(der);
-        StringBuilder hex = new StringBuilder();
-        StringBuilder colon = new StringBuilder();
-        for (int i = 0; i < digest.length; i++) {
-            int b = digest[i] & 0xFF;
-            hex.append(String.format("%02x", b));
-            if (i > 0) colon.append(':');
-            colon.append(String.format("%02X", b));
-        }
-        assertEquals(CapCutSignature.OFFICIAL_CERT_SHA256, hex.toString());
-        assertEquals(CapCutSignature.OFFICIAL_CERT_SHA256_COLON, colon.toString());
-        assertEquals(CapCutSignature.OFFICIAL_CERT_SHA256_COLON, CapCutSignature.getOfficialSha256Colon("fallback"));
-
-        String unsafeSchema = "capcut://main/lynx?channel=image_lynx_global_unsafe_pkg_modal&bundle=template.js";
-        assertEquals("", CapCutSignature.filterUnsafePkgSchema(unsafeSchema));
-        String normalSchema = "capcut://main/lynx?channel=image_lynx_credits_center&bundle=template.js";
-        assertEquals(normalSchema, CapCutSignature.filterUnsafePkgSchema(normalSchema));
-
+    public void cloneDeeplinkScopingMatchesInternalCapCutSchemesOnly() {
         assertTrue(CapCutSignature.isInternalCapCutScheme("capcut"));
         assertTrue(CapCutSignature.isInternalCapCutScheme("snssdk3006"));
         assertFalse(CapCutSignature.isInternalCapCutScheme("https"));
@@ -217,9 +197,8 @@ public class CapCutExtensionLogicTest {
         assertFalse(CapCutSettings.togglePinnedDraft("Project_B"));
         assertTrue(CapCutSettings.getPinnedDrafts().isEmpty());
 
-        // Issue #24 functional host allowlist (hardened telemetry exclusions) & EffectManager Shark WAF normalization
+        // Functional host allowlist (hardened telemetry exclusions)
         CapCutSettings.markApplied(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS.id);
-        CapCutSettings.markApplied(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING.id);
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("feed-api.capcutapi.com"));
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("feed-api.capcutapi.com:443"));
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("feed-api.capcutapi.com."));
@@ -247,36 +226,23 @@ public class CapCutExtensionLogicTest {
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("bad..capcut.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("untrusted.example.com"));
 
-        assertEquals("windows", CapCutHooks.resolveEffectPlatform("android"));
-        assertEquals("0", CapCutHooks.resolveEffectDeviceId("7716892433669604884"));
-        CapCutSettings.setFeatureToggled(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING, false);
-        assertEquals("android", CapCutHooks.resolveEffectPlatform("android"));
-        assertEquals("7716892433669604884", CapCutHooks.resolveEffectDeviceId("7716892433669604884"));
-
-        // Quick Profiles must NEVER disable #23 RESTORE_SIGNING_CERTIFICATE, SCOPE_CLONE_DEEPLINKS, or #24 FIX_EFFECTS_FILTERS_LOADING
-        CapCutSettings.markApplied(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE.id);
+        // Quick Profiles must NEVER disable protected security or clone-deeplink features
         CapCutSettings.markApplied(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS.id);
-        CapCutSettings.setFeatureToggled(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE, true);
         CapCutSettings.setFeatureToggled(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS, true);
         for (String prof : new String[] { "creator_pro", "privacy_shield", "battery_saver" }) {
             CapCutSettings.applyProfile(prof);
-            assertTrue("Profile " + prof + " must preserve RESTORE_SIGNING_CERTIFICATE",
-                    CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE));
             assertTrue("Profile " + prof + " must preserve SCOPE_CLONE_DEEPLINKS",
                     CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS));
-            assertTrue("Profile " + prof + " must keep FIX_EFFECTS_FILTERS_LOADING active",
-                    CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING));
         }
 
-        // importBackupJson must cap pinned drafts <= 64 and never disable protected security/clone features
+        // importBackupJson must cap pinned drafts <= 64 and never disable protected clone features
         StringBuilder manyDrafts = new StringBuilder();
         for (int i = 0; i < 100; i++) manyDrafts.append("Draft_").append(i).append('\n');
         String maliciousJson = "{\"format\":\"zaxor-capcut-x0r\",\"schema\":1,"
                 + "\"capcut_pinned_drafts\":\"" + manyDrafts.toString().replace("\n", "\\n") + "\","
-                + "\"features\":{\"restore_signing_certificate\":false,\"scope_clone_deeplinks\":false}}";
+                + "\"features\":{\"scope_clone_deeplinks\":false}}";
         assertTrue(CapCutSettings.importBackupJson(maliciousJson) > 0);
         assertEquals(64, CapCutSettings.getPinnedDrafts().size());
-        assertTrue(CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE));
         assertTrue(CapCutSettings.isFeatureToggledOn(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS));
 
         // shouldScopeCloneDeeplinks must stay false when unapplied

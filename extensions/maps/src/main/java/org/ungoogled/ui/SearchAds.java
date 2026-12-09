@@ -5,87 +5,132 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Filters sponsored entries from Maps' parsed unified search rows:
- *  - Placemark objects (Maps 26.44–26.49+): invokes the patch-time-resolved hasAd() boolean
- *    accessor (e.g. Looi;.cx()Z checking the ad-proto presence bitmask).
- *  - Legacy proto rows: checks oneof discriminator field `c` == 5 (ad) or 10 (sponsored listing).
+ * Filters sponsored entries from Maps' search result lists:
+ *  - Unified search row protos (e.g., Lchov; / Lchaq;): int oneof case `c == 5` (standard ad row)
+ *    or `c == 10` (sponsored business listing / "Visit Site" card), covering both native and
+ *    Elements-rendered sponsored rows.
+ *  - Placemark lists (e.g., Looi;): sponsored placemarks where the patch-resolved `isAd()` predicate
+ *    (e.g., `cG()` on 26.49) returns true.
  */
 public final class SearchAds {
-    private static final class CachedAccessor {
-        final Class<?> cls;
-        final Method adMethod;
-        final Field oneofField;
-        CachedAccessor(Class<?> cls, Method adMethod, Field oneofField) {
-            this.cls = cls;
-            this.adMethod = adMethod;
-            this.oneofField = oneofField;
+    private static final int MAX_INSPECTOR_CACHE = 64;
+
+    private static final class RowInspector {
+        final Field intOneofCaseField;
+        final Method placemarkIsAdMethod;
+
+        RowInspector(Field intOneofCaseField, Method placemarkIsAdMethod) {
+            this.intOneofCaseField = intOneofCaseField;
+            this.placemarkIsAdMethod = placemarkIsAdMethod;
         }
     }
 
-    private static volatile CachedAccessor cached;
+    private static final ConcurrentHashMap<Class<?>, RowInspector> INSPECTORS = new ConcurrentHashMap<>();
 
     private SearchAds() {}
 
-    /** Rewritten at patch time by HideAdsPatch with the exact Placemark hasAd()Z method name (e.g. "cx"). */
-    public static String placemarkAdMethodName() {
+    /**
+     * Rewritten at patch time by HideAdsPatch with the exact obfuscated boolean predicate on Maps'
+     * placemark class (e.g., "cG" on 26.49). Empty string disables placemark reflection lookup.
+     */
+    public static String placemarkIsAdMethod() {
         return "";
     }
 
+    /** Back-compat alias kept for existing unit tests. */
+    public static String placemarkAdMethodName() {
+        return placemarkIsAdMethod();
+    }
+
     public static List<?> filter(List<?> rows) {
-        return filter(rows, Shapes.HIDE_ADS && !ZaxorMapsPrefs.isMasterPaused());
+        return filter(rows, Shapes.HIDE_ADS && !ZaxorMapsPrefs.isMasterPaused(), placemarkIsAdMethod());
     }
 
     static List<?> filter(List<?> rows, boolean hide) {
-        return filterWithAdMethod(rows, hide, placemarkAdMethodName());
+        return filter(rows, hide, placemarkIsAdMethod());
     }
 
     static List<?> filterWithAdMethod(List<?> rows, boolean hide, String adMethodName) {
+        return filter(rows, hide, adMethodName);
+    }
+
+    static List<?> filter(List<?> rows, boolean hide, String isAdMethodName) {
         if (!hide || rows == null || rows.isEmpty()) return rows;
         List<Object> kept = new ArrayList<>(rows.size());
-        int dropped = 0;
+        int droppedRows = 0;
+        int droppedPlacemarks = 0;
         for (Object row : rows) {
-            boolean sponsored = false;
+            int adKind = 0; // 0 = organic, 1 = unified row ad, 2 = placemark ad
             if (row != null) {
+                RowInspector inspector = inspectorFor(row.getClass(), isAdMethodName);
                 try {
-                    Class<?> cls = row.getClass();
-                    CachedAccessor c = cached;
-                    if (c == null || c.cls != cls) {
-                        Method m = null;
-                        if (adMethodName != null && !adMethodName.isEmpty()) {
-                            try {
-                                Method candidate = cls.getMethod(adMethodName);
-                                if (candidate.getReturnType() == boolean.class) m = candidate;
-                            } catch (ReflectiveOperationException ignored) {}
+                    if (inspector.intOneofCaseField != null) {
+                        int oneofCase = inspector.intOneofCaseField.getInt(row);
+                        if (oneofCase == 5 || oneofCase == 10) {
+                            adKind = 1;
                         }
-                        Field f = null;
-                        if (m == null) {
-                            try {
-                                Field candidate = cls.getField("c");
-                                if (candidate.getType() == int.class) f = candidate;
-                            } catch (ReflectiveOperationException ignored) {}
+                    } else if (inspector.placemarkIsAdMethod != null) {
+                        Object res = inspector.placemarkIsAdMethod.invoke(row);
+                        if (Boolean.TRUE.equals(res)) {
+                            adKind = 2;
                         }
-                        c = new CachedAccessor(cls, m, f);
-                        cached = c;
                     }
-                    if (c.adMethod != null) {
-                        sponsored = Boolean.TRUE.equals(c.adMethod.invoke(row));
-                    } else if (c.oneofField != null) {
-                        int oneofCase = c.oneofField.getInt(row);
-                        sponsored = (oneofCase == 5 || oneofCase == 10);
-                    }
-                } catch (ReflectiveOperationException | IllegalArgumentException ignored) { }
+                } catch (Throwable ignored) { }
             }
-            if (sponsored) {
-                dropped++;
+            if (adKind == 1) {
+                droppedRows++;
+            } else if (adKind == 2) {
+                droppedPlacemarks++;
             } else {
                 kept.add(row);
             }
         }
-        if (dropped > 0) {
+        if (droppedRows > 0) {
             ZaxorMapsPrefs.recordHit("ads.search_rows_dropped");
         }
+        if (droppedPlacemarks > 0) {
+            ZaxorMapsPrefs.recordHit("ads.placemarks_dropped");
+        }
         return kept;
+    }
+
+    private static RowInspector inspectorFor(Class<?> cls, String isAdMethodName) {
+        RowInspector existing = INSPECTORS.get(cls);
+        if (existing != null) {
+            // Re-resolve only if a test explicitly supplied a different predicate name.
+            if (isAdMethodName == null || isAdMethodName.isEmpty()
+                    || (existing.placemarkIsAdMethod != null && isAdMethodName.equals(existing.placemarkIsAdMethod.getName()))
+                    || existing.intOneofCaseField != null) {
+                return existing;
+            }
+        }
+        Field intCase = null;
+        try {
+            Field f = cls.getField("c");
+            if (f.getType() == int.class) {
+                f.setAccessible(true);
+                intCase = f;
+            }
+        } catch (ReflectiveOperationException ignored) { }
+
+        Method isAd = null;
+        if (intCase == null && isAdMethodName != null && !isAdMethodName.isEmpty()) {
+            try {
+                Method m = cls.getMethod(isAdMethodName);
+                if (m.getReturnType() == boolean.class) {
+                    m.setAccessible(true);
+                    isAd = m;
+                }
+            } catch (ReflectiveOperationException ignored) { }
+        }
+
+        RowInspector created = new RowInspector(intCase, isAd);
+        if (INSPECTORS.size() < MAX_INSPECTOR_CACHE) {
+            INSPECTORS.put(cls, created);
+        }
+        return created;
     }
 }

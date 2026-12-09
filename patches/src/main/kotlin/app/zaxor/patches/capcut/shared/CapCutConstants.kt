@@ -40,7 +40,7 @@ internal object CapCutConstants {
     val COMPATIBILITY_CAPCUT = Compatibility(
         name = "CapCut",
         packageName = PACKAGE_NAME,
-        description = "Customize CapCut with CapCut X0R (81 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), pure non-root signing certificate restoration (fixes Security Notice #23/#25), Effects & Filters WAF loading fix (#24), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+        description = "Customize CapCut with CapCut X0R (79 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all platform integrity checks, security warnings, server-side access controls, paid tiers, watermarks, and Play Billing.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x00E5FF,
         formFactor = FormFactor.MOBILE,
@@ -139,7 +139,6 @@ internal object CapCutFeatureId {
     // Privacy, Network & Anti-Clutter (11)
     const val BLOCK_TELEMETRY_TRACKERS = "block_telemetry_trackers"
     const val ALLOW_FUNCTIONAL_HOSTS = "allow_functional_hosts"
-    const val FIX_EFFECTS_FILTERS_LOADING = "fix_effects_filters_loading"
     const val USE_ALTERNATE_API_ENDPOINTS = "use_alternate_api_endpoints"
     const val VPN_PROXY_COMPATIBILITY = "vpn_proxy_compatibility"
     const val SUPPRESS_LOGIN_NAGS = "suppress_login_nags"
@@ -150,8 +149,7 @@ internal object CapCutFeatureId {
     const val STRICT_PRIVACY_CLIPBOARD = "strict_privacy_clipboard"
     const val PER_APP_PROXY_ROUTER = "per_app_proxy_router"
 
-    // System, Diagnostics & Coexistence (9)
-    const val RESTORE_SIGNING_CERTIFICATE = "restore_signing_certificate"
+    // System, Diagnostics & Coexistence (8)
     const val SCOPE_CLONE_DEEPLINKS = "scope_clone_deeplinks"
     const val SUPPRESS_FORCED_UPDATE_POPUPS = "suppress_forced_update_popups"
     const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
@@ -206,7 +204,6 @@ internal object CapCutFeatureId {
         BACKGROUND_PREVIEW_AUTOPAUSE,
         BLOCK_TELEMETRY_TRACKERS,
         ALLOW_FUNCTIONAL_HOSTS,
-        FIX_EFFECTS_FILTERS_LOADING,
         USE_ALTERNATE_API_ENDPOINTS,
         VPN_PROXY_COMPATIBILITY,
         SUPPRESS_LOGIN_NAGS,
@@ -215,7 +212,6 @@ internal object CapCutFeatureId {
         BIOMETRIC_APP_LOCK,
         PRIVACY_RECENTS_SHIELD,
         STRICT_PRIVACY_CLIPBOARD,
-        RESTORE_SIGNING_CERTIFICATE,
         SCOPE_CLONE_DEEPLINKS,
         SUPPRESS_FORCED_UPDATE_POPUPS,
         FLOATING_SETTINGS_PILL,

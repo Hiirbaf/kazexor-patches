@@ -5,7 +5,7 @@
   "repositories_probed": 332,
   "active_external_providers": 263,
   "portfolio_apps_count": 48,
-  "total_live_kazexor_patches": 2308,
+  "total_live_kazexor_patches": 2306,
   "total_unique_external_candidates": 2869,
   "global_status_counts": {
     "ALREADY_IMPLEMENTED": 948,
@@ -30561,7 +30561,7 @@
     "com.lemon.lvoverseas": {
       "app_name": "CapCut",
       "package_name": "com.lemon.lvoverseas",
-      "our_patch_count": 81,
+      "our_patch_count": 79,
       "external_providers_count": 2,
       "external_providers": [
         {

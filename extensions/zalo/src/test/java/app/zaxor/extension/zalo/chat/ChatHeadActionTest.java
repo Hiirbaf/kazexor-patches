@@ -308,4 +308,59 @@ public class ChatHeadActionTest {
         assertTrue((fwh[0] & flagWatchOutsideTouch) != 0);
         assertEquals(1.0f, alpha[0], 0.001f);
     }
+
+    @Test
+    public void preservesDragAndKeyboardFlagsAcrossRepeatedOpenCloseAndVisibleTouchProxyCycles() {
+        final int FLAG_LAYOUT_NO_LIMITS = 0x00000200;
+        final int FLAG_ALT_FOCUSABLE_IM = 0x00020000;
+        Object chatToken = new Object();
+        int[] fwh = { ChatHeadAction.FLAG_NOT_TOUCH_MODAL | FLAG_LAYOUT_NO_LIMITS, 720, 960 };
+        float[] alpha = { 1.0f };
+
+        // Repeated hide/reopen cycles while drag and IME keyboard flags change mid-lifecycle
+        for (int cycle = 0; cycle < 10; cycle++) {
+            // Minimize / hide
+            ChatHeadAction.applyOverlaySanitization(chatToken, 35, 0.8f, false, false, fwh, alpha);
+            assertTrue((fwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE) != 0);
+            assertTrue((fwh[0] & ChatHeadAction.FLAG_NOT_FOCUSABLE) != 0);
+            assertEquals(0.0f, alpha[0], 0.001f);
+
+            // Simulate Zalo toggling keyboard IME flag while hidden/repositioning
+            if ((cycle % 2) == 0) {
+                fwh[0] |= FLAG_ALT_FOCUSABLE_IM;
+            } else {
+                fwh[0] &= ~FLAG_ALT_FOCUSABLE_IM;
+            }
+
+            // Reopen / maximize -> must restore touchable & focusable AND keep drag/keyboard bits intact
+            ChatHeadAction.applyOverlaySanitization(chatToken, 35, 0.8f, true, false, fwh, alpha);
+            assertEquals(0, fwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE);
+            assertEquals(0, fwh[0] & ChatHeadAction.FLAG_NOT_FOCUSABLE);
+            assertTrue((fwh[0] & ChatHeadAction.FLAG_NOT_TOUCH_MODAL) != 0);
+            assertTrue((fwh[0] & FLAG_LAYOUT_NO_LIMITS) != 0);
+            assertEquals((cycle % 2) == 0, (fwh[0] & FLAG_ALT_FOCUSABLE_IM) != 0);
+            assertEquals(720, fwh[1]);
+            assertEquals(960, fwh[2]);
+            assertEquals(1.0f, alpha[0], 0.001f);
+        }
+
+        // Closing removes saved state so stale overlays never leak
+        ChatHeadAction.applyOverlaySanitization(chatToken, 35, 0.8f, false, false, fwh, alpha);
+        ChatHeadAction.clearSavedOverlayState(chatToken);
+
+        // Visible plain-View touch proxy collapses to 0x0 while NOT_TOUCHABLE and restores dimensions when touchable again
+        Object visibleProxy = new Object();
+        int[] vfwh = { ChatHeadAction.FLAG_NOT_TOUCHABLE, 1080, 2400 };
+        float[] valpha = { 1.0f };
+        ChatHeadAction.applyOverlaySanitization(visibleProxy, 35, 0.8f, true, true, vfwh, valpha);
+        assertEquals(0, vfwh[1]);
+        assertEquals(0, vfwh[2]);
+        assertEquals(0.0f, valpha[0], 0.001f);
+
+        vfwh[0] &= ~ChatHeadAction.FLAG_NOT_TOUCHABLE;
+        ChatHeadAction.applyOverlaySanitization(visibleProxy, 35, 0.8f, true, true, vfwh, valpha);
+        assertEquals(1080, vfwh[1]);
+        assertEquals(2400, vfwh[2]);
+        assertEquals(1.0f, valpha[0], 0.001f);
+    }
 }

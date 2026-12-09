@@ -561,6 +561,7 @@ public final class ZaxorMapsPrefs {
         prefs(ctx).edit().putBoolean(KEY_MASTER_PAUSE, paused).commit();
         MASTER_PAUSED = paused;
         refresh(ctx);
+        Shapes.refreshHideFlags(ctx);
     }
 
     public static boolean getBool(Context ctx, String key, boolean defVal) {
@@ -667,6 +668,7 @@ public final class ZaxorMapsPrefs {
                 ed.commit();
             }
             refresh(ctx);
+            Shapes.refreshHideFlags(ctx);
             return count;
         } catch (Throwable t) {
             return -1;
@@ -781,6 +783,7 @@ public final class ZaxorMapsPrefs {
         }
         ued.commit();
         refresh(ctx);
+        Shapes.refreshHideFlags(ctx);
     }
 
     static boolean isSensitiveKey(String key) {

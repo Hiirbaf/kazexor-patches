@@ -177,10 +177,8 @@ public final class ChatHeadAction {
                 if (saved.fromHidden && origFlags == saved.appliedHiddenFlags) {
                     origFlags = saved.flags;
                 } else {
-                    // Issue #30 fix: if Zalo mutated unrelated LayoutParams.flags bits while
-                    // the chat head was hidden (e.g., during camera redirect/collapse/restore),
-                    // still strip the exact NOT_TOUCHABLE / NOT_FOCUSABLE bits we injected so
-                    // the chat head avatar never stays permanently frozen/untouchable.
+                    // Issue #22 / #30 fix: undo ONLY the flag bits we mutated while preserving unrelated
+                    // drag/keyboard/IM/watch-outside flags Zalo updated during hide/camera/collapse.
                     origFlags &= ~saved.addedFlags;
                     if ((origFlags & FLAG_NOT_FOCUSABLE) == 0) {
                         origFlags |= saved.clearedFlags;
@@ -219,7 +217,6 @@ public final class ChatHeadAction {
         } else if (isVisible && !isEmptyTouchProxy && viewToken instanceof View) {
             clearProxySizeTag((View) viewToken);
         }
-
         inoutFlagsWH[0] = safeFlags;
         inoutFlagsWH[1] = isEmptyTouchProxy ? 0 : origWidth;
         inoutFlagsWH[2] = isEmptyTouchProxy ? 0 : origHeight;

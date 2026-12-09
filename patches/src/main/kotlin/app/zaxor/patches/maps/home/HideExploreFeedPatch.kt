@@ -55,39 +55,36 @@ internal val hideExploreFeedPatch = bytecodePatch(
             if (scratch == stateReg) throw PatchException("explore sheet merge point reuses the state register")
 
             // Issue #28 fix: resolve the actual HIDDEN enum constant from the sheet-state enum's
-            // <clinit> (e.g. Lpjb;->a:Lpjb; in Maps 26.49) rather than reusing stateField
-            // (Lagwx;->a:Lpjb; holds Lpjb;.c = EXPANDED, which forced the Explore sheet open!).
+            // <clinit> (e.g., Lpjb;->a:Lpjb; in 26.49, Lpic;->a:Lpic; in 26.47, Lpfx;->a:Lpfx; in 26.44).
+            // Do NOT reuse stateField (e.g., Lagwx;->a:Lpjb;), which holds EXPANDED (75f)
+            // and would force the Explore sheet open instead of hiding it.
             val enumType = stateField.type
-            val hiddenField: FieldReference = run {
-                val clinit = classDefByOrNull(enumType)?.methods?.firstOrNull { it.name == "<clinit>" }
-                val insns = clinit?.implementation?.instructions?.toList().orEmpty()
-                var resolved: FieldReference? = null
-                for (i in insns.indices) {
-                    val insn = insns[i]
-                    if (insn.opcode == Opcode.CONST_STRING &&
-                        ((insn as? ReferenceInstruction)?.reference as? StringReference)?.string == "HIDDEN"
-                    ) {
-                        for (j in i + 1 until minOf(i + 10, insns.size)) {
-                            if (insns[j].opcode == Opcode.SPUT_OBJECT) {
-                                val ref = (insns[j] as? ReferenceInstruction)?.reference as? FieldReference
-                                if (ref != null && ref.definingClass == enumType && ref.type == enumType) {
-                                    resolved = ref
-                                    break
-                                }
-                            }
-                        }
-                        if (resolved != null) break
-                    }
+            val clinit = classDefByOrNull(enumType)?.methods?.firstOrNull { it.name == "<clinit>" }
+                ?.implementation?.instructions?.toList()
+                ?: throw PatchException("explore sheet state enum $enumType has no <clinit>")
+            var hiddenField: FieldReference? = null
+            for (i in clinit.indices) {
+                val insn = clinit[i]
+                if (insn.opcode == Opcode.CONST_STRING &&
+                    ((insn as ReferenceInstruction).reference as? StringReference)?.string == "HIDDEN"
+                ) {
+                    hiddenField = (i + 1 until minOf(clinit.size, i + 10))
+                        .asSequence()
+                        .filter { clinit[it].opcode == Opcode.SPUT_OBJECT }
+                        .mapNotNull { (clinit[it] as ReferenceInstruction).reference as? FieldReference }
+                        .firstOrNull { it.definingClass == enumType && it.type == enumType }
+                    if (hiddenField != null) break
                 }
-                resolved ?: stateField
             }
+            val hidden = hiddenField
+                ?: throw PatchException("HIDDEN constant not found in explore sheet state enum $enumType")
 
             addInstructionsAtLabel(mergePoint, "sget-boolean v$scratch, $SHAPES->HIDE_EXPLORE:Z")
             addInstructionsWithLabels(
                 mergePoint + 1,
                 """
                     if-eqz v$scratch, :keep_state
-                    sget-object v$stateReg, ${hiddenField.definingClass}->${hiddenField.name}:${hiddenField.type}
+                    sget-object v$stateReg, ${hidden.definingClass}->${hidden.name}:${hidden.type}
                 """,
                 ExternalLabel("keep_state", implementation!!.instructions[mergePoint + 1]),
             )

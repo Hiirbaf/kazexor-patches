@@ -18,7 +18,7 @@
     <img src="https://img.shields.io/badge/Apps-48%20(%2051%20Packages%20)-06B6D4?style=for-the-badge&logo=android" alt="48 Apps">
   </a>
   <a href="PATCHES.md">
-    <img src="https://img.shields.io/badge/Patches-2%2C308%20Unique-8B5CF6?style=for-the-badge" alt="2,308 Unique Patches">
+    <img src="https://img.shields.io/badge/Patches-2%2C306%20Unique-8B5CF6?style=for-the-badge" alt="2,306 Unique Patches">
   </a>
 </p>
 
@@ -64,7 +64,7 @@
 
 | Pillar | Live Verified Specification |
 | :--- | :--- |
-| **Portfolio Scale** | **48 Android Apps** (`51` package channels) &middot; **2,308 unique non-root patches** (**2,376** catalog entries) |
+| **Portfolio Scale** | **48 Android Apps** (`51` package channels) &middot; **2,306 unique non-root patches** (**2,374** catalog entries) |
 | **Adaptive UI Engine** | **Aurora X0R v4.0** across all 48 apps &middot; `0.25×` AGSL GPU shader &middot; **14 Themes** &middot; **WCAG 2.2 AA** &middot; `AuroraPerformanceGovernor` &middot; `X0R1` CRC32 share codes |
 | **Global Localization** | **96 Languages** including **9 full RTL scripts** (`ar`, `ckb`, `fa`, `he`, `ps`, `sd`, `ug`, `ur`, `yi`) &middot; **18,432** validated strings |
 | **Privacy & Diagnostics** | Zero telemetry &middot; In-app **Smart Support Center** &middot; Linear $O(N)$ **`AuroraRedactor`** PII scrubber &middot; TXT/JSON/ZIP exports &middot; Safe Recovery |
@@ -123,7 +123,7 @@ gh attestation verify patches-<version>.mpp --repo k4z3x0r/kazexor-patches
 | 5 | <img src="https://publicmetadata.co.uk/com.brave.browser_nightly" width="24" height="24" align="absmiddle" alt=""> [**Brave Nightly**](PATCHES.md#brave-nightly-combravebrowser_nightly) | 26 | `1.103.19` | [`com.brave.browser_nightly`](https://play.google.com/store/apps/details?id=com.brave.browser_nightly) |
 | 6 | <img src="https://publicmetadata.co.uk/com.intsig.camscanner" width="24" height="24" align="absmiddle" alt=""> [**CamScanner**](PATCHES.md#camscanner-comintsigcamscanner) | 10 | `7.29.6.2611250000`, `7.27.0.2609220000`, `7.24.5.2608200000` | [`com.intsig.camscanner`](https://play.google.com/store/apps/details?id=com.intsig.camscanner) |
 | 7 | <img src="https://publicmetadata.co.uk/com.king.candycrushsaga" width="24" height="24" align="absmiddle" alt=""> [**Candy Crush Saga**](PATCHES.md#candy-crush-saga-comkingcandycrushsaga) | 12 | `1.342.1.1`, `1.341.2.1`, `1.340.0.1` | [`com.king.candycrushsaga`](https://play.google.com/store/apps/details?id=com.king.candycrushsaga) |
-| 8 | <img src="https://publicmetadata.co.uk/com.lemon.lvoverseas" width="24" height="24" align="absmiddle" alt=""> [**CapCut**](PATCHES.md#capcut-comlemonlvoverseas) | 81 | `20.5.0`, `20.3.0`, `20.0.0` | [`com.lemon.lvoverseas`](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas) |
+| 8 | <img src="https://publicmetadata.co.uk/com.lemon.lvoverseas" width="24" height="24" align="absmiddle" alt=""> [**CapCut**](PATCHES.md#capcut-comlemonlvoverseas) | 79 | `20.5.0`, `20.3.0`, `20.0.0` | [`com.lemon.lvoverseas`](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas) |
 | 9 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 61 | `4.10.33-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
 | 10 | <img src="https://publicmetadata.co.uk/deezer.android.app" width="24" height="24" align="absmiddle" alt=""> [**Deezer**](PATCHES.md#deezer-deezerandroidapp) | 9 | `9.0.27.3`, `9.0.26.3`, `1.0.1.1` | [`deezer.android.app`](https://play.google.com/store/apps/details?id=deezer.android.app) |
 | 11 | <img src="https://publicmetadata.co.uk/com.discord" width="24" height="24" align="absmiddle" alt=""> [**Discord**](PATCHES.md#discord-comdiscord) | 219 | `356.11 - Stable` | [`com.discord`](https://play.google.com/store/apps/details?id=com.discord) |
@@ -231,9 +231,9 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>Sáng Tạo, Chỉnh Sửa Ảnh & Video</strong> — CapCut (81) · Google Photos (60) · Lightroom (10) · VSCO (10) · Alight Motion (9) · InShot (9) · Remini (9) · KineMaster (9) · PicsArt (8)</summary>
+<summary><strong>Sáng Tạo, Chỉnh Sửa Ảnh & Video</strong> — CapCut (79) · Google Photos (60) · Lightroom (10) · VSCO (10) · Alight Motion (9) · InShot (9) · Remini (9) · KineMaster (9) · PicsArt (8)</summary>
 
-- **CapCut (`81` bản vá · `20.5.0` — [`Catalog`](docs/capcut/PATCH_CATALOG.md) · [`Test`](docs/capcut/TEST_RESULTS.md)):** Hỗ trợ hạng nhất 100% Non-Root — tối ưu trải nghiệm timeline & xem trước, dọn dẹp splash/telemetry/thẻ rườm rà, kho ghi chú & sao lưu nháp ZIP cục bộ, trình dọn cache thông minh, 120Hz AMOLED + Night Dimmer, khóa xoay, khóa sinh trắc học/PIN và nhân bản song song (`com.lemon.lvoverseas.x0r`). *(Bảo toàn toàn vẹn gói Pro/VIP, Play Billing, DRM, watermark và `libluster.so`.)*
+- **CapCut (`79` bản vá · `20.5.0` — [`Catalog`](docs/capcut/PATCH_CATALOG.md) · [`Test`](docs/capcut/TEST_RESULTS.md)):** Hỗ trợ hạng nhất 100% Non-Root — tối ưu trải nghiệm timeline & xem trước, dọn dẹp splash/telemetry/thẻ rườm rà, kho ghi chú & sao lưu nháp ZIP cục bộ, trình dọn cache thông minh, 120Hz AMOLED + Night Dimmer, khóa xoay, khóa sinh trắc học/PIN và nhân bản song song (`com.lemon.lvoverseas.x0r`). *(Bảo toàn toàn vẹn kiểm tra toàn vẹn chữ ký, cảnh báo bảo mật, kiểm soát truy cập máy chủ, gói Pro/VIP, Play Billing, DRM, watermark và `libluster.so`.)*
 - **Google Photos (`60` bản vá · `8.3.0` — [`Catalog`](docs/photos/PATCH_CATALOG.md) · [`Test`](docs/photos/TEST_RESULTS.md)):** Xóa EXIF/GPS JPEG không nén lại (`ITU-T T.81`), dọn thẻ quảng bá Google One/in ảnh, tối ưu truy vấn SQL timeline v8.3, MicroG-RE, khóa PBKDF2-100k, `FLAG_SECURE`, AMOLED 120Hz và nhân bản song song. *(Không giả mạo quyền lưu trữ Pixel.)*
 - **Bộ Ứng Dụng Sáng Tạo Sạch Chính Sách:** **Lightroom Mobile (`10` · [`Docs`](docs/lightroom/README.md))**, **VSCO (`10` · [`Docs`](docs/vsco/README.md))**, **Alight Motion (`9` · [`Docs`](docs/alightmotion/README.md))**, **InShot (`9` · [`Docs`](docs/inshot/README.md))**, **Remini (`9` · [`Docs`](docs/remini/README.md))**, **KineMaster (`9` · [`Docs`](docs/kinemaster/README.md))**, **PicsArt (`8` · [`Docs`](docs/picsart/README.md))** — tập trung dọn quảng cáo/telemetry, 120Hz AMOLED, quyền riêng tư hiển thị & Aurora X0R v4.0 (0% bẻ khóa Pro/Watermark/PairIP).
 
@@ -253,9 +253,9 @@ flowchart LR
 
 <a id="en"></a>
 
-## English — Ecosystem Highlights (48 Apps · 2,308 Unique Patches)
+## English — Ecosystem Highlights (48 Apps · 2,306 Unique Patches)
 
-**KazeXor Patches** delivers a clean, privacy-first, **120–144Hz** optimized, **100% Non-Root** Android patching suite for **Morphe** across **48 applications (`2,308` unique patches / `2,376` catalog entries on `51` package channels)**. Every optional capability exposes an independent live **ON/OFF** switch inside **Aurora X0R v4.0** (**96 global languages / 9 RTL**, `Master Pause`, secret-redacted JSON backup/restore, and an offline-capable Smart Support & Diagnostics Center).
+**KazeXor Patches** delivers a clean, privacy-first, **120–144Hz** optimized, **100% Non-Root** Android patching suite for **Morphe** across **48 applications (`2,306` unique patches / `2,374` catalog entries on `51` package channels)**. Every optional capability exposes an independent live **ON/OFF** switch inside **Aurora X0R v4.0** (**96 global languages / 9 RTL**, `Master Pause`, secret-redacted JSON backup/restore, and an offline-capable Smart Support & Diagnostics Center).
 
 <details>
 <summary><strong>Social & Messaging</strong> — Instagram (302) · Discord (219) · Messenger (175) · Facebook (171) · Zalo (142) · Locket (141) · Threads (74) · Tinder (57) · WhatsApp (36) · Reddit (31) · Telegram (16×2) · X/Twitter (15) · Snapchat (10) · Facebook Lite (9) · LINE (9)</summary>
@@ -282,9 +282,9 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>Creative, Photo & Video Editing</strong> — CapCut (81) · Google Photos (60) · Lightroom (10) · VSCO (10) · Alight Motion (9) · InShot (9) · Remini (9) · KineMaster (9) · PicsArt (8)</summary>
+<summary><strong>Creative, Photo & Video Editing</strong> — CapCut (79) · Google Photos (60) · Lightroom (10) · VSCO (10) · Alight Motion (9) · InShot (9) · Remini (9) · KineMaster (9) · PicsArt (8)</summary>
 
-- **CapCut (`81` patches · `20.5.0` — [`Catalog`](docs/capcut/PATCH_CATALOG.md) · [`Tests`](docs/capcut/TEST_RESULTS.md)):** First-class non-root suite with timeline/preview ergonomics, local draft notes & safe ZIP backup, smart cache cleaner, 120Hz AMOLED & Night Dimmer, splash/telemetry cleanup, Biometric/PIN Lock, and Clone. *(Strictly preserves Pro/VIP entitlements, Play Billing, DRM, watermarks, and `libluster.so`.)*
+- **CapCut (`79` patches · `20.5.0` — [`Catalog`](docs/capcut/PATCH_CATALOG.md) · [`Tests`](docs/capcut/TEST_RESULTS.md)):** First-class non-root suite with timeline/preview ergonomics, local draft notes & safe ZIP backup, smart cache cleaner, 120Hz AMOLED & Night Dimmer, splash/telemetry cleanup, Biometric/PIN Lock, and Clone. *(Strictly preserves platform integrity checks, security warnings, server-side access controls, Pro/VIP entitlements, Play Billing, DRM, watermarks, and `libluster.so`.)*
 - **Google Photos (`60` patches · `8.3.0` — [`Catalog`](docs/photos/PATCH_CATALOG.md) · [`Tests`](docs/photos/TEST_RESULTS.md)):** Lossless `ITU-T T.81` JPEG EXIF/GPS scrubber, Google One/print upsell declutter, hardened v8.3 timeline SQL handling, MicroG-RE, PBKDF2-100k Lock, `FLAG_SECURE`, 120Hz AMOLED, and Clone. *(Zero Pixel storage spoofing.)*
 - **Policy-Clean Creative Suites:** **Lightroom Mobile (`10`)**, **VSCO (`10`)**, **Alight Motion (`9`)**, **InShot (`9`)**, **Remini (`9`)**, **KineMaster (`9`)**, and **PicsArt (`8`)** — ad/telemetry hygiene, 120Hz display comfort, and Aurora X0R v4.0 (zero Pro/Watermark/PairIP bypasses).
 

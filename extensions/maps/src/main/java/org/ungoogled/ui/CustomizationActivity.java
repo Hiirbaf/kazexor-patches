@@ -1646,7 +1646,8 @@ public final class CustomizationActivity extends Activity {
         if (Shapes.hideAdsPatched()) {
             Switch ads = new Switch(this);
             ads.setChecked(Shapes.hideAdsEnabled(this));
-            body.addView(toggleRow("Hide sponsored content", "Removes promoted pins & sponsored search results", ads));
+            body.addView(toggleRow(t("Ẩn nội dung tài trợ & quảng cáo", "Hide sponsored content"),
+                    t("Gỡ ghim quảng cáo trên bản đồ và kết quả tìm kiếm được tài trợ", "Removes promoted pins & sponsored search results"), ads));
             ads.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {
                 Shapes.setHideAdsEnabled(this, on);
                 restartSoon(b);
@@ -1656,7 +1657,8 @@ public final class CustomizationActivity extends Activity {
         if (Shapes.hideExplorePatched()) {
             Switch explore = new Switch(this);
             explore.setChecked(Shapes.hideExploreEnabled(this));
-            body.addView(toggleRow("Hide explore sheet", null, explore));
+            body.addView(toggleRow(t("Ẩn bảng Khám phá (Explore)", "Hide explore sheet"),
+                    t("Giữ bảng Khám phá dưới màn hình chính luôn ẩn khi khởi chạy", "Starts the home screen with the Explore feed sheet hidden"), explore));
             explore.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {
                 Shapes.setHideExploreEnabled(this, on);
                 restartSoon(b);
@@ -1666,7 +1668,8 @@ public final class CustomizationActivity extends Activity {
         if (Shapes.hideTabsPatched()) {
             Switch tabs = new Switch(this);
             tabs.setChecked(Shapes.hideTabsEnabled(this));
-            body.addView(toggleRow("Hide bottom tabs", null, tabs));
+            body.addView(toggleRow(t("Ẩn thanh tab phía dưới", "Hide bottom tabs"),
+                    t("Ẩn dải tab Khám phá / Đóng góp / Bạn ở đáy màn hình chính", "Hides the Explore / Contribute / You bottom tab strip"), tabs));
             tabs.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {
                 Shapes.setHideTabsEnabled(this, on);
                 restartSoon(b);
@@ -1676,7 +1679,8 @@ public final class CustomizationActivity extends Activity {
         if (Shapes.hideDirectoryPatched()) {
             Switch directory = new Switch(this);
             directory.setChecked(Shapes.hideDirectoryEnabled(this));
-            body.addView(toggleRow("Hide suggestions", null, directory));
+            body.addView(toggleRow(t("Ẩn gợi ý danh mục địa điểm", "Hide suggestions"),
+                    t("Ẩn hàng doanh nghiệp gợi ý (Directory carousel) dưới phần đầu trang địa điểm", "Hides the Directory business carousel under a place sheet header"), directory));
             // read each time a place sheet opens, so no restart
             directory.setOnCheckedChangeListener((CompoundButton b, boolean on) -> Shapes.setHideDirectoryEnabled(this, on));
         }

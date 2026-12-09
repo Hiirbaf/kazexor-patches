@@ -105,22 +105,6 @@ public final class CapCutHooks {
         return host.equals(rootDomain) || host.endsWith("." + rootDomain);
     }
 
-    public static String resolveEffectPlatform(String original) {
-        if (CapCutSettings.isFeatureActive(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING)) {
-            CapCutLogger.recordHit(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING.id);
-            return "windows";
-        }
-        return original;
-    }
-
-    public static String resolveEffectDeviceId(String original) {
-        if (CapCutSettings.isFeatureActive(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING)) {
-            CapCutLogger.recordHit(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING.id);
-            return "0";
-        }
-        return original;
-    }
-
     public static boolean shouldHideVpnProxy() {
         boolean active = CapCutSettings.isFeatureActive(CapCutPatchFeature.VPN_PROXY_COMPATIBILITY);
         if (active) CapCutLogger.recordHit("vpn_proxy_compatibility");
@@ -164,12 +148,6 @@ public final class CapCutHooks {
     public static boolean shouldForceDefaultEditTab() {
         boolean active = CapCutSettings.isFeatureActive(CapCutPatchFeature.DEFAULT_STARTUP_EDIT_TAB);
         if (active) CapCutLogger.recordHit("default_startup_edit_tab");
-        return active;
-    }
-
-    public static boolean shouldRestoreSigningCertificate() {
-        boolean active = CapCutSignature.shouldRestoreSignature();
-        if (active) CapCutLogger.recordHit(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE.id);
         return active;
     }
 

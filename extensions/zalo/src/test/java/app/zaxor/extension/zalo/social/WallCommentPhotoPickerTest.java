@@ -13,6 +13,9 @@ import org.junit.Test;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 public class WallCommentPhotoPickerTest {
 
@@ -120,6 +123,71 @@ public class WallCommentPhotoPickerTest {
                 (WallCommentPhotoPicker.resolveBackdropStrokeColor(true) & 0x00FFFFFF) == 0x00FFFFFF);
         assertEquals(0, WallCommentPhotoPicker.resolveBackdropFillColor(false) & 0x00FFFFFF);
     }
+
+    static class FakeStatusComposer {
+        @SuppressWarnings("unused")
+        void applyPickedPhotos(java.util.ArrayList<?> selected, java.util.ArrayList<?> modified) {}
+    }
+
+    @Test
+    public void badgePaletteProvidesHighContrastAcrossLightDarkAmoledAndCustomThemes() {
+        // Dark / AMOLED / Dark Custom surfaces
+        WallCommentPhotoPicker.BadgePalette darkPalette = WallCommentPhotoPicker.resolveBadgePalette(true);
+        assertTrue("AMOLED #000000 must be detected as dark", WallCommentPhotoPicker.isDarkColor(0xFF000000));
+        assertTrue("Dark #121212 must be detected as dark", WallCommentPhotoPicker.isDarkColor(0xFF121212));
+        assertTrue("Dark custom #1D2330 must be detected as dark", WallCommentPhotoPicker.isDarkColor(0xFF1D2330));
+        assertFalse("Light #FFFFFF must be detected as light", WallCommentPhotoPicker.isDarkColor(0xFFFFFFFF));
+        assertFalse("Light custom #F2F4F8 must be detected as light", WallCommentPhotoPicker.isDarkColor(0xFFF2F4F8));
+
+        // Badge disc contrast against Dark, AMOLED, and Dark Custom composer bars must exceed WCAG AA (4.5:1)
+        assertTrue(WallCommentPhotoPicker.computeContrastRatio(darkPalette.badgeFillColor, 0xFF000000) >= 15.0);
+        assertTrue(WallCommentPhotoPicker.computeContrastRatio(darkPalette.badgeFillColor, 0xFF121212) >= 15.0);
+        assertTrue(WallCommentPhotoPicker.computeContrastRatio(darkPalette.badgeFillColor, 0xFF1D2330) >= 12.0);
+
+        // Light surface border must clearly separate badge edge from white composer bar (>= 4.5:1)
+        WallCommentPhotoPicker.BadgePalette lightPalette = WallCommentPhotoPicker.resolveBadgePalette(false);
+        assertTrue(WallCommentPhotoPicker.computeContrastRatio(lightPalette.borderColor, 0xFFFFFFFF) >= 4.5);
+    }
+
+    @Test
+    public void allFourSurfaceThreadLocalStacksHandleNullsAndClearCleanly() {
+        WallCommentPhotoPicker.rememberDetailRoot(null, null);
+        WallCommentPhotoPicker.rememberImageCommentRoot(null, null);
+        WallCommentPhotoPicker.rememberStatusComposer(null);
+        assertEquals(0, WallCommentPhotoPicker.pendingSurfaceDepthForTest(WallCommentPhotoPicker.SURFACE_FEED_DETAIL));
+        assertEquals(0, WallCommentPhotoPicker.pendingSurfaceDepthForTest(WallCommentPhotoPicker.SURFACE_IMAGE_COMMENT));
+        assertEquals(0, WallCommentPhotoPicker.pendingSurfaceDepthForTest(WallCommentPhotoPicker.SURFACE_STATUS_COMPOSER));
+
+        // Attach pending on empty stacks must be safe no-ops
+        WallCommentPhotoPicker.attachPendingDetail();
+        WallCommentPhotoPicker.attachPendingImageComment();
+        WallCommentPhotoPicker.attachPendingStatusComposer();
+
+        // Status composer with non-null host pushes and pops cleanly without leaking ThreadLocal
+        WallCommentPhotoPicker.rememberStatusComposer(new Object());
+        assertEquals(1, WallCommentPhotoPicker.pendingSurfaceDepthForTest(WallCommentPhotoPicker.SURFACE_STATUS_COMPOSER));
+        WallCommentPhotoPicker.attachPendingStatusComposer();
+        assertEquals(0, WallCommentPhotoPicker.pendingSurfaceDepthForTest(WallCommentPhotoPicker.SURFACE_STATUS_COMPOSER));
+    }
+
+    @Test
+    public void postComposerMergesExistingAndNewPhotosWithoutDuplicatesAndFindsTwoArgCallback() {
+        List<Object> merged = WallCommentPhotoPicker.mergePostMediaItems(
+                Arrays.asList("photo_a", "photo_b"),
+                Arrays.asList("photo_b", "photo_c", null)
+        );
+        assertEquals(Arrays.asList("photo_a", "photo_b", "photo_c"), merged);
+        assertEquals(Collections.singletonList("photo_x"),
+                WallCommentPhotoPicker.mergePostMediaItems(null, Collections.singletonList("photo_x")));
+
+        assertNotNull(WallCommentPhotoPicker.findTwoArrayListCallbackMethod(FakeStatusComposer.class, "applyPickedPhotos"));
+        assertTrue(WallCommentPhotoPicker.extractSelectedUris(null, true).isEmpty());
+        assertEquals(".avif", WallCommentPhotoPicker.resolveExtension("image/avif"));
+        assertFalse("MP4 video header must be rejected even if ftyp present",
+                WallCommentPhotoPicker.isValidImageHeader(
+                        new byte[]{0, 0, 0, 0x18, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm'}, 12));
+    }
+
     @Test
     public void cleanupStaleTempFilesOnlyDeletesExpiredZaxorCommentFiles() throws Exception {
         File dir = Files.createTempDirectory("zaxor_wall_cmt_test").toFile();

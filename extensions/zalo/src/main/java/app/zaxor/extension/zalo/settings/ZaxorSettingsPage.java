@@ -1630,15 +1630,15 @@ public final class ZaxorSettingsPage {
             SettingsSearch.tagKeywords(precacheRow, "timeline precache reload refresh battery data saver nhat ky tai truoc lam moi");
         }
         if ((features2 & FEATURE2_WALL_COMMENT_GOOGLE_PHOTOS) != 0) {
-            String wallPhotosLabel = vietnamese ? "Chọn ảnh Google Photos khi bình luận Tường nhà" : "Google Photos picker in Wall comments";
+            String wallPhotosLabel = vietnamese ? "Chọn ảnh Google Photos (Bình luận & Đăng bài)" : "Google Photos picker (Comments & New Posts)";
             String wallPhotosNote = vietnamese
-                ? "Thêm nút mở Google Photos (hoặc trình chọn ảnh hệ thống) ngay cạnh thư viện mặc định khi bình luận bài viết trên Tường nhà / Nhật ký"
-                : "Adds a Google Photos / system photo picker button next to the default gallery icon in Timeline / Wall post comments";
+                ? "Thêm nút Google Photos nổi bật trên cả giao diện Sáng/Tối/AMOLED cạnh thư viện gốc khi bình luận Tường nhà, trang cá nhân và tạo bài viết mới"
+                : "Adds a high-contrast Google Photos / system photo picker button (Light/Dark/AMOLED-ready) next to the default gallery icon in Wall comments, profile post comments, and new wall posts";
             View wallPhotosRow = ZaloUi.toggleRow(list, context, wallPhotosLabel, "photo",
                 prefs.getBoolean(ZaxorPrefs.WALL_COMMENT_GOOGLE_PHOTOS, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.WALL_COMMENT_GOOGLE_PHOTOS, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(wallPhotosRow), wallPhotosLabel, wallPhotosNote, darkMode);
-            SettingsSearch.tagKeywords(wallPhotosRow, "google photos wall timeline comment picker photo gallery binh luan tuong nha nhat ky chon anh");
+            SettingsSearch.tagKeywords(wallPhotosRow, "google photos wall timeline profile post comment picker photo gallery binh luan dang bai tuong nha trang ca nhan nhat ky chon anh");
         }
         if ((features & FEATURE_VIDEO_ADS) != 0) {
             ZaloUi.addGroup(list, context, "Zalo Video", darkMode);
@@ -2112,7 +2112,7 @@ public final class ZaxorSettingsPage {
                     ? "Mở lại các mục sao lưu Google Drive đang bị ẩn hoặc khóa bảo trì trong Cài đặt Sao lưu của Zalo"
                     : "Unhides Zalo's hidden and maintenance-gated Google Drive backup UI sections";
                 View driveRow = ZaloUi.toggleRow(list, context, driveLabel, "auto_clockwise",
-                    prefs.getBoolean(ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP, false), darkMode,
+                    prefs.getBoolean(ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP, true), darkMode,
                     (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP, checked).apply());
                 ZaloUi.setRowNote(ZaloUi.rowTitle(driveRow), driveLabel, driveNote, darkMode);
                 SettingsSearch.tagKeywords(driveRow, "google drive backup restore hidden sao luu khoi phuc");

@@ -1093,10 +1093,15 @@ public final class ZaxorExtras {
         }
     }
 
-    /** Unhide Zalo's hidden / maintenance-only Google Drive backup UI sections; opt-in default off. */
+    /** Unhide Zalo's hidden / maintenance-only Google Drive backup UI sections (default ON when patched; #27). */
     public static boolean isRestoreGoogleDriveBackupEnabled() {
         Context context = ZaloEnv.appContext(Patch.RESTORE_GOOGLE_DRIVE_BACKUP);
-        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP, false);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP, true);
+    }
+
+    /** Pure default resolver for unit tests (null preference defaults to enabled). */
+    public static boolean resolveRestoreGoogleDriveBackupDefault(Boolean savedPreference) {
+        return savedPreference == null || savedPreference.booleanValue();
     }
 
     /** Pure normalizer for custom disappearing-message TTL in seconds (0 = Zalo default, max 30d). */

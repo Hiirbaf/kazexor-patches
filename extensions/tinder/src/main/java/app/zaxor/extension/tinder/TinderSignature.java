@@ -46,7 +46,7 @@ public final class TinderSignature {
     private static volatile Context appContextRef = null;
     private static volatile String gmscoreVendorGroupId = "app.revanced";
     private static volatile boolean gmscoreBundled = false;
-    private static volatile boolean gmscoreInstalled = true;
+    private static volatile boolean gmscoreInstalled = false;
     private static volatile Signature cachedOfficialSignature;
     private static final Set<SigningInfo> OWN_SIGNING_INFOS =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));

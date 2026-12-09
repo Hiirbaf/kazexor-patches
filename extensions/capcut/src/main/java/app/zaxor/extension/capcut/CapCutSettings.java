@@ -149,7 +149,6 @@ public final class CapCutSettings {
         boolean securityCritical = f == CapCutPatchFeature.BIOMETRIC_APP_LOCK
                 || f == CapCutPatchFeature.PRIVACY_RECENTS_SHIELD
                 || f == CapCutPatchFeature.CRASH_HANDLER_LOGS
-                || f == CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE
                 || f == CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS;
         if (!securityCritical) {
             if (isMasterPaused()) return false;
@@ -441,7 +440,6 @@ public final class CapCutSettings {
     private static boolean isProtectedFromProfileOrBackup(CapCutPatchFeature f) {
         return f == CapCutPatchFeature.BIOMETRIC_APP_LOCK
                 || f == CapCutPatchFeature.PRIVACY_RECENTS_SHIELD
-                || f == CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE
                 || f == CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS;
     }
 
@@ -473,7 +471,6 @@ public final class CapCutSettings {
                             || f.section == CapCutPatchFeature.Section.AUDIO
                             || f == CapCutPatchFeature.BLOCK_TELEMETRY_TRACKERS
                             || f == CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS
-                            || f == CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING
                             || f == CapCutPatchFeature.SANITIZE_SHARED_LINKS
                             || f == CapCutPatchFeature.CRASH_HANDLER_LOGS
                             || f == CapCutPatchFeature.DRAFT_CRASH_RECOVERY_NOTICE
@@ -498,7 +495,6 @@ public final class CapCutSettings {
                             || f == CapCutPatchFeature.EXPORT_THERMAL_MONITOR
                             || f == CapCutPatchFeature.BLOCK_TELEMETRY_TRACKERS
                             || f == CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS
-                            || f == CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING
                             || f == CapCutPatchFeature.CRASH_HANDLER_LOGS
                             || f == CapCutPatchFeature.FLOATING_SETTINGS_PILL);
                 }

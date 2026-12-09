@@ -81,10 +81,9 @@ class CapCutExtensionSyncTest {
         capcutBluetoothA2dpLatencyBadgePatch,
         capcutBackgroundPreviewAutoPausePatch,
         capcutAudioPeakHeadroomMeterPatch,
-        // Privacy & Network (12)
+        // Privacy & Network (11)
         capcutBlockTelemetryTrackersPatch,
         capcutAllowFunctionalHostsPatch,
-        capcutFixEffectsFiltersLoadingPatch,
         capcutUseAlternateApiEndpointsPatch,
         capcutVpnProxyCompatibilityPatch,
         capcutSuppressLoginNagsPatch,
@@ -94,8 +93,7 @@ class CapCutExtensionSyncTest {
         capcutPrivacyRecentsShieldPatch,
         capcutStrictPrivacyClipboardPatch,
         capcutPerAppProxyRouterPatch,
-        // System & Coexistence (9)
-        capcutRestoreSigningCertificatePatch,
+        // System & Coexistence (8)
         capcutScopeCloneDeeplinksPatch,
         capcutSuppressForcedUpdatePopupsPatch,
         capcutFloatingSettingsPillPatch,
@@ -116,10 +114,10 @@ class CapCutExtensionSyncTest {
     }
 
     @Test
-    fun `capcut patch suite has 81 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
-        assertEquals(81, allPatches.size)
+    fun `capcut patch suite has 79 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
+        assertEquals(79, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
-        assertEquals(81, names.size, "Every CapCut patch must declare a non-null name")
+        assertEquals(79, names.size, "Every CapCut patch must declare a non-null name")
         assertEquals(names.toSet().size, names.size, "Duplicate CapCut patch names detected")
 
         val versions = CapCutConstants.COMPATIBILITY_CAPCUT.targets.mapNotNull { it.version }
@@ -169,6 +167,14 @@ class CapCutExtensionSyncTest {
             "CrackingInterceptor",
             "com.pgl.ssdk",
             "LX/",
+            // Permanent policy guard (Issues #23/#24/#25): never suppress security notices, spoof ByteDance cert, or spoof EffectManager WAF
+            "image_lynx_global_unsafe_pkg_modal",
+            "showApkError",
+            "OFFICIAL_CERT_BASE64",
+            "resolveEffectPlatform",
+            "resolveEffectDeviceId",
+            "restore_signing_certificate",
+            "fix_effects_filters_loading",
         )
         for (dir in dirs) {
             for (f in dir.walkTopDown().filter { it.isFile && (it.extension == "kt" || it.extension == "java" || it.extension == "xml") }) {
