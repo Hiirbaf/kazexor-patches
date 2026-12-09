@@ -64,7 +64,6 @@ val pinterestDisableGmaAndSandboxPatch = patch(
     execute {
         markPinterestFeatureApplied(PinterestFeatureId.DISABLE_GMA_AND_SANDBOX)
         val dropMeta = setOf(
-            "com.google.android.gms.ads.APPLICATION_ID",
             "com.google.android.gms.ads.flag.NATIVE_AD_DEBUGGER_ENABLED",
             "com.google.android.gms.ads.flag.DISABLE_CRASH_REPORTING",
         )
@@ -83,6 +82,13 @@ val pinterestDisableGmaAndSandboxPatch = patch(
                 if (p.getAttribute("android:name") in dropPerms) p.parentNode?.removeChild(p)
             }
             val app = doc.getElementsByTagName("application").item(0) as? Element ?: return@use
+            val providers = app.getElementsByTagName("provider")
+            for (i in 0 until providers.length) {
+                val prov = providers.item(i) as? Element ?: continue
+                if (prov.getAttribute("android:name") == "com.google.android.gms.ads.MobileAdsInitProvider") {
+                    prov.setAttribute("android:enabled", "false")
+                }
+            }
             val metas = app.getElementsByTagName("meta-data")
             for (i in metas.length - 1 downTo 0) {
                 val m = metas.item(i) as? Element ?: continue
