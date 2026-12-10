@@ -45,9 +45,9 @@ final class ChessComProfile {
                 }
                 JSONObject stats = new JSONObject(sb.toString());
                 String text = "";
-                text = add(text, stats, "chess_rapid", "Rapid");
-                text = add(text, stats, "chess_blitz", "Blitz");
-                text = add(text, stats, "chess_bullet", "Bullet");
+                text = add(text, stats, "chess_rapid", "\u23F1\uFE0F");
+                text = add(text, stats, "chess_blitz", "\u26A1\uFE0F");
+                text = add(text, stats, "chess_bullet", "\u2604\uFE0F");
                 rating = text;
                 onDone.run();
             } catch (Throwable t) {
