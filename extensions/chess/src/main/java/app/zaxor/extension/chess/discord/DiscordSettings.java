@@ -30,7 +30,7 @@ public final class DiscordSettings {
 
     /** The chess.com username shown in the activity; empty when not set. */
     public static String chessComUser() {
-        String user = "hiirbaf_0";
+        String user = get(CHESS_USER, "").trim();
         return user.matches("[A-Za-z0-9_-]{3,25}") ? user : "";
     }
 
